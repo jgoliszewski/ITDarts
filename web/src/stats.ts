@@ -190,7 +190,7 @@ export const METRICS: Partial<Record<GameId, Metric[]>> = {
   ],
   bobs27: [
     { label: 'Score', better: 'higher', main: true, perMatch: true, fmt: f1, value: (t, m) => perMatch(t.points, m), sub: () => 'average per game, going out counts as 0' },
-    { label: 'Double hit rate', better: 'higher', fmt: fmtPct, value: t => percent(t.hits, t.darts), sub: t => `${t.hits ?? 0} / ${t.darts ?? 0} darts` },
+    { label: 'Hit rate', better: 'higher', fmt: fmtPct, value: t => percent(t.hits, t.darts), sub: t => `${t.hits ?? 0} / ${t.darts ?? 0} darts` },
     total('Games completed', 'completed'),
   ],
   hol: [{

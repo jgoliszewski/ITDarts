@@ -11,8 +11,8 @@ export type SegmentState = 'target' | 'done' | 'danger' | 'off' | 'closedAll' | 
 
 export type Role = 'hare' | 'hound';
 
-/** The part of the wedge that counts: any segment, the big single (1), the double (2) or the treble (3). For the bull 2 is the bullseye. */
-export type TargetRing = 'any' | 1 | 2 | 3;
+/** The part of the wedge that counts: any segment, both singles, the big single (1), the double (2) or the treble (3). For the bull 2 is the bullseye, 'singles' the outer bull. */
+export type TargetRing = 'any' | 'singles' | 1 | 2 | 3;
 
 export interface Segment {
   state: SegmentState;
@@ -91,6 +91,7 @@ export function isLit(b: BoardTargets, n: number, part: 'in' | 'big' | 2 | 3): b
   if (s.state === 'none') return !b.wholeRing || (n !== BULL && part === b.wholeRing);
   if (s.state === 'closedAll' || s.ring === undefined) return false;
   if (s.ring === 'any') return true;
+  if (s.ring === 'singles') return part === 'in' || part === 'big';
   return s.ring === 1 ? part === 'big' : s.ring === part;
 }
 

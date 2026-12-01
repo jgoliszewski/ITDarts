@@ -6,6 +6,8 @@ import { BULL_OFF, compactTurns, cutShort, frame, isGone, isValidTurnEvent, next
 
 export interface Bobs27Options {
   bullOff: BullOff;
+  /** Doubles: the round's double (the bullseye in the bull round). Singles: either single of the round's number (the outer bull). */
+  target: 'doubles' | 'singles';
 }
 
 export const START = 27;
@@ -14,11 +16,11 @@ export const ROUNDS = 21;
 
 /** The sector of a round's target: its number, 25 in the bull round (only the bullseye counts). */
 export const sectorOf = (round: number) => (round <= 20 ? round : 25);
-/** What a hit on the round's double is worth, and what a visit with none costs. */
-export const doubleValue = (round: number) => (round <= 20 ? 2 * round : 50);
-export const roundName = (round: number) => (round <= 20 ? `D${round}` : 'Bull');
-/** The most a round can still give: three darts on the double. */
-const roundMax = (round: number) => 3 * doubleValue(round);
+/** What a hit on the round's target is worth, and what a visit with none costs. */
+export const doubleValue = (round: number, singles = false) => (round <= 20 ? (singles ? 1 : 2) * round : singles ? 25 : 50);
+export const roundName = (round: number, singles = false) => (round <= 20 ? `${singles ? 'S' : 'D'}${round}` : 'Bull');
+/** The most a round can still give: three darts on the target. */
+const roundMax = (round: number, singles: boolean) => 3 * doubleValue(round, singles);
 
 interface State extends Turn {
   points: number[];
@@ -38,7 +40,7 @@ interface State extends Turn {
   ended: boolean;
 }
 
-function play(t: Turns, players: number): State {
+function play(t: Turns, players: number, singles: boolean): State {
   const zero = () => Array<number>(players).fill(0);
   const points = Array<number>(players).fill(START);
   const darts = zero(), hits = zero(), done = zero(), outAt = zero();
@@ -52,8 +54,8 @@ function play(t: Turns, players: number): State {
       goods.push([]);
       continue;
     }
-    const sector = sectorOf(round), value = doubleValue(round);
-    const w = walk(v, d => ({ good: d.n === sector && d.m === 2 }));
+    const sector = sectorOf(round), value = doubleValue(round, singles);
+    const w = walk(v, d => ({ good: d.n === sector && d.m === (singles ? 1 : 2) }));
     const hit = w.good.filter(Boolean).length;
     goods.push(w.good);
     hits[p] += hit;
@@ -125,8 +127,9 @@ export interface Bobs27View extends MiniView {
 }
 
 function view(events: TurnEvent[], players: number, o: Bobs27Options): Bobs27View {
-  const t = replayTurns(events, players, o.bullOff, x => play(x, players));
-  const s = play(t, players);
+  const t = replayTurns(events, players, o.bullOff, x => play(x, players, o.target === 'singles'));
+  const singles = o.target === 'singles';
+  const s = play(t, players, singles);
   const f = frame(t, s);
   const c = f.current;
   // A visit's headline: what it gave or cost; going out says so (the card adds the name).
@@ -139,16 +142,16 @@ function view(events: TurnEvent[], players: number, o: Bobs27Options): Bobs27Vie
     hero: {
       big: signed(s.points[c]),
       // The bull round is short so the caption stays on one line.
-      caption: s.round > 20 ? 'Round 21 · Bull' : `Round ${s.round} / ${ROUNDS} · ${roundName(s.round)}`,
+      caption: s.round > 20 ? 'Round 21 · Bull' : `Round ${s.round} / ${ROUNDS} · ${roundName(s.round, singles)}`,
       note: s.missed ? `${signed(s.delta)} · missed visit` : s.delta > 0 ? `+${s.delta} this visit` : '',
     },
     rows: s.points.map((pts, i) => ({
       value: signed(pts),
       // The player up keeps the round of the visit on screen, like the hero.
-      meta: s.outAt[i] ? `Out at ${roundName(s.outAt[i])}` : finished(i) ? 'Finished' : (i === c ? s.round : s.done[i] + 1) > 20 ? 'Bull round' : `Round ${i === c ? s.round : s.done[i] + 1} · ${roundName(i === c ? s.round : s.done[i] + 1)}`,
+      meta: s.outAt[i] ? `Out at ${roundName(s.outAt[i], singles)}` : finished(i) ? 'Finished' : (i === c ? s.round : s.done[i] + 1) > 20 ? 'Bull round' : `Round ${i === c ? s.round : s.done[i] + 1} · ${roundName(i === c ? s.round : s.done[i] + 1, singles)}`,
       out: s.outAt[i] > 0,
     })),
-    result: !s.over ? '' : `${s.winners.length > 1 ? 'Shared win · ' : ''}${s.outAt[w] ? `Out at ${roundName(s.outAt[w])}` : plural(s.points[w], 'point')}`,
+    result: !s.over ? '' : `${s.winners.length > 1 ? 'Shared win · ' : ''}${s.outAt[w] ? `Out at ${roundName(s.outAt[w], singles)}` : plural(s.points[w], 'point')}`,
     // Only a game the player played through the bull round counts for the record.
     scores: s.points.map((pts, i) => (s.over && !s.ended && finished(i) ? pts : null)),
     stats: s.points.map((pts, i) => ({ darts: s.darts[i], hits: s.hits[i], points: s.outAt[i] ? 0 : pts, outAt: s.outAt[i], completed: finished(i) ? 1 : 0 })),
@@ -162,8 +165,12 @@ function view(events: TurnEvent[], players: number, o: Bobs27Options): Bobs27Vie
   };
 }
 
-const OPTIONS: OptionDef<Bobs27Options>[] = [BULL_OFF as OptionDef<Bobs27Options>];
-const DEFAULTS: Bobs27Options = { bullOff: 'off' };
+const OPTIONS: OptionDef<Bobs27Options>[] = [
+  BULL_OFF as OptionDef<Bobs27Options>,
+  { key: 'target', label: 'Target', info: 'Doubles: the double of the round, the bullseye in the bull round. Singles: either single of the round, the outer bull in the bull round.', choices: [['doubles', 'Doubles'], ['singles', 'Singles']] },
+];
+const DEFAULTS: Bobs27Options = { bullOff: 'off', target: 'doubles' };
+const describe = (o: Bobs27Options) => (o.target === 'singles' ? "Bob's 27 · Singles" : "Bob's 27");
 
 export const bobs27: GameModule<Bobs27Options, Bobs27View> = {
   id: 'bobs27',
@@ -176,35 +183,37 @@ export const bobs27: GameModule<Bobs27Options, Bobs27View> = {
   howTo: {
     goal: 'Start on 27 points and play 21 rounds: D1 to D20, then the bull. Finish with as many points as you can.',
     turn: 'One visit of three darts per round, at the double of the round. With more players you take turns, each on your own round.',
-    counts: 'Every dart in the double of the round adds its value (D5 adds 10, the bull round 50). A visit with no hit takes that value away once. In the bull round only the bullseye counts, not the outer bull.',
+    counts: 'Every dart in the double of the round adds its value (D5 adds 10, the bull round 50). A visit with no hit takes that value away once. In the bull round only the bullseye counts, not the outer bull. With Target Singles, either single of the round counts instead (S5 adds 5, the outer bull 25).',
     win: 'A score of 0 or less after a visit puts you out. The game ends when everyone has played the bull round or is out. Those who finished rank by points, then those who went out, the later the better; ties share the win. Alone, finishing wins and going out ends the game.',
   },
   record: {
-    variant: () => ({ key: 'bobs27', label: "Bob's 27" }),
+    // Doubles keep the key the record had before the option existed.
+    variant: o => ({ key: o.target === 'singles' ? 'bobs27:singles' : 'bobs27', label: describe(o) }),
     better: 'higher',
     format: v => plural(v, 'point'),
     // Three doubles in every round left, the darts of this one included; nothing once out.
-    bound: (v, p) => {
+    bound: (v, p, o) => {
+      const singles = o.target === 'singles';
       if (v.phase === 'matchWon') return v.scores[p] ?? 0;
       if (v.eliminated[p]) return 0;
       const mine = p === v.current && v.visit.dartsLeft > 0;
       // The visit of the player throwing is still open: only its darts left count, then the rounds after it.
-      let max = v.points[p] + (mine ? v.visit.dartsLeft * doubleValue(v.done[p] + 1) : 0);
-      for (let r = v.done[p] + (mine ? 2 : 1); r <= ROUNDS; r++) max += roundMax(r);
+      let max = v.points[p] + (mine ? v.visit.dartsLeft * doubleValue(v.done[p] + 1, singles) : 0);
+      for (let r = v.done[p] + (mine ? 2 : 1); r <= ROUNDS; r++) max += roundMax(r, singles);
       return max;
     },
   },
   normalizeOptions: input => normalizeByDefs(OPTIONS, DEFAULTS, input),
-  describe: () => "Bob's 27",
+  describe,
   view,
   compact: (events, players, o) => {
-    const t = replayTurns(events, players, o.bullOff, x => play(x, players));
-    const s = play(t, players);
+    const t = replayTurns(events, players, o.bullOff, x => play(x, players, o.target === 'singles'));
+    const s = play(t, players, o.target === 'singles');
     return compactTurns(t, s, players, s.winners.length === 1 ? s.winners[0] : null);
   },
   happenings: (events, players, o) => {
-    const t = replayTurns(events, players, o.bullOff, x => play(x, players));
-    return turnHappenings(t, play(t, players));
+    const t = replayTurns(events, players, o.bullOff, x => play(x, players, o.target === 'singles'));
+    return turnHappenings(t, play(t, players, o.target === 'singles'));
   },
   isValidEvent: isValidTurnEvent,
 };

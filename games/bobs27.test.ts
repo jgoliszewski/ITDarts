@@ -428,12 +428,12 @@ describe("bob's 27: stats, record and options", () => {
     expect(rec.format(1)).toBe('1 point');
   });
 
-  it('takes 1 to 8 players and only the bull-off option', () => {
+  it('takes 1 to 8 players and the bull-off and target options', () => {
     expect(b27.group).toBe('practice');
     expect(b27.minPlayers).toBe(1);
     expect(b27.maxPlayers).toBeUndefined();
-    expect(b27.options.map(o => o.key)).toEqual(['bullOff']);
-    expect(b27.normalizeOptions({ bullOff: 'nope' })).toEqual({ bullOff: 'off' });
+    expect(b27.options.map(o => o.key)).toEqual(['bullOff', 'target']);
+    expect(b27.normalizeOptions({ bullOff: 'nope' })).toEqual({ bullOff: 'off', target: 'doubles' });
   });
 
   it('compacts the log to one leg with the winner', () => {
