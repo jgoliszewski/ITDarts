@@ -233,7 +233,8 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 .hero-checkout.long .num { font-size: calc(60 * var(--u)); }
 /* Beside the 121 ladder the panel is narrower: a three-dart route must not run into the ladder. */
 .hero.split.with-ladder .hero-checkout.long .num { font-size: calc(52 * var(--u)); }
-.hero-checkout.setup .caps { color: var(--muted); }
+/* ponytail: plain fade, to be tuned. */
+.hero-checkout.gone { animation: fade-out 0.8s ease-in forwards; }
 /* Knockout: the score to beat turns green once this visit is past it. */
 .mini-big.safe .caps, .mini-big.safe .num { color: var(--green); }
 .prow .meta.list-hearts { gap: calc(6 * var(--u)); font-size: calc(60 * var(--u)); line-height: 1; color: var(--off); }

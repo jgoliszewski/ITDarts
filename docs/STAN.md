@@ -9,6 +9,7 @@ Stan na 2026-11-27. Aktualizuj przy każdym większym kroku.
 
 ## Gotowe
 
+- **Podpowiedź bez „Setup”** (2026-12-01, [UI.md](UI.md#ekran-wyników)): X01, 121, Catch 40 i Random Checkouts pokazują tylko checkout. Gdy finiszu już nie ma, ostatnia trasa się wygasza (`.hero-checkout.gone`, zwykły fade 0,8 s do dopracowania). Sprawdzone `npm test` i `npm run typecheck`; nieoglądane na ekranie.
 - **Catch 40: opcja „Targets”** (2026-11-27, gałąź `jgoliszewskiitboom/catch40-targets`, [GRY.md](GRY.md#catch-40), [STATYSTYKI.md](STATYSTYKI.md#inne-gry), plan w `.scratch/catch40-targets/`): liczba celów 5 / 10 / 20 / 40 (domyślnie 5, zawsze od 61), licznik „Attempt N / M” i pasek z opcji, nagłówek „Catch 40 · 10 targets”, rekord osobno na długość (40 zostaje pod `catch40`), główna statystyka „Points per target” na `/stats` (ekran końca i Podsumowanie zostają przy „Points”), warianty rekordów sortowane liczbowo (5, 10, 20, 40). Mecze zapisane przed opcją liczą się jako 40 (`normalizeOptions` bez klucza `targets`).
   - **Sprawdzone:** `npm test` i `npm run typecheck`; testy silnika z mutacjami (`games/catch40.test.ts`: koniec po 5/10/20 celach, 2 graczy przy 5 celach, klucze rekordu, `normalizeOptions`), `web/src/stats.test.ts`, `server/stats.test.ts` (kolejność wariantów); zrzuty `dev:shot` 1920×1080 (setup, hero, ekran końca, `/stats`, lobby) w `.scratch/catch40-targets/shots/`.
   - **Niesprawdzone:** prawdziwa tarcza i telefon; ekran 375 px i kiosk 1280×720.

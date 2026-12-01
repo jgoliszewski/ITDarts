@@ -183,15 +183,16 @@ describe('hints', () => {
     expect(r(100, 1)).toBe('setup T20');
     expect(r(35, 1)).toMatch(/^setup S/); // a single that leaves a double
   });
-  it('shows setup darts only when they are more than plain T20s', () => {
-    expect(hintLines(501, 3, 'double')).toEqual({ checkout: null, setup: null });
-    expect(hintLines(169, 3, 'double').setup).toMatch(/^T20 · /);
+  it('shows only checkouts, never setup darts', () => {
+    expect(hintLines(501, 3, 'double')).toEqual({ checkout: null });
+    expect(hintLines(169, 3, 'double')).toEqual({ checkout: null });
+    expect(hintLines(101, 1, 'double')).toEqual({ checkout: null });
+    expect(hintLines(101, 2, 'double')).toEqual({ checkout: 'T17 · Bull' });
   });
   it('updates after each dart of the visit', () => {
     const v = run([d('T20'), d('S1')], opts({ startScore: 141 }));
     expect(v.scores[0]).toBe(80);
     expect(v.checkout).toBeNull();
-    expect(v.setup).not.toBeNull();
     expect(run([d('T20')], opts({ startScore: 141 })).checkout).toBe('T19 · D12');
   });
   it('follows the PDC chart and carries on its route while the darts hit', () => {

@@ -88,11 +88,13 @@ function ToBeat({ lowest, visit }: { lowest: number | null; visit: number }) {
   );
 }
 
-/** Checkout route, or setup darts for the next visit when no checkout is on. */
-export function RouteHint({ checkout, setup }: { checkout: string | null; setup: string | null }) {
-  if (!checkout && !setup) return null;
-  const route = checkout ?? setup!;
-  return <div className={`hero-checkout ${checkout ? '' : 'setup'} ${route.split('·').length > 2 ? 'long' : ''}`}><div className="caps">{checkout ? 'Checkout' : 'Setup'}</div><div className="num">{route}</div></div>;
+/** Checkout route; when the finish is gone (a miss, a bogey), the last route fades out instead of vanishing. */
+export function RouteHint({ checkout }: { checkout: string | null }) {
+  const last = useRef(checkout);
+  if (checkout) last.current = checkout;
+  const route = last.current;
+  if (!route) return null;
+  return <div className={`hero-checkout ${checkout ? '' : 'gone'} ${route.split('·').length > 2 ? 'long' : ''}`}><div className="caps">Checkout</div><div className="num">{route}</div></div>;
 }
 
 /**
@@ -278,7 +280,7 @@ export function MiniHero({ m, flash, onDart, canEdit, onRecords, overflow = fals
       </div>}
       {split && (
         <TurnPanel total={visitScored(m) ?? 0}>
-          {(m.game === '121' || m.game === 'randomco' || m.game === 'catch40') && <RouteHint checkout={m.view.checkout} setup={m.view.setup} />}
+          {(m.game === '121' || m.game === 'randomco' || m.game === 'catch40') && <RouteHint checkout={m.view.checkout} />}
         </TurnPanel>
       )}
       {m.game === '121' && <Ladder target={m.view.target} marks={ladderMarks(m.record, m.roster)} onOpen={onRecords} />}

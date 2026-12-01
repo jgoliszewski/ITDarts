@@ -184,7 +184,6 @@ export interface RcView extends MiniView {
   /** Every number drawn so far, in order; the last one is open while nobody closed it. */
   history: CheckoutRow[];
   checkout: string | null;
-  setup: string | null;
   /** A checkout is on with the darts left in the visit, hints or not (for “you require”). */
   reach: boolean;
   coop: boolean;
@@ -197,7 +196,7 @@ function view(events: TurnEvent[], players: number, o: RcOptions): RcView {
   const f = frame(t, s);
   const remaining = s.left[f.current];
   const thrown = f.visit.darts.map(d => d.dart);
-  const hints = o.hints && f.visit.dartsLeft > 0 ? hintLines(remaining, f.visit.dartsLeft, o.checkOut, s.scored, thrown) : { checkout: null, setup: null };
+  const hints = o.hints && f.visit.dartsLeft > 0 ? hintLines(remaining, f.visit.dartsLeft, o.checkOut, s.scored, thrown) : { checkout: null };
   const total = s.points.reduce((a, b) => a + b, 0);
   const best = Math.max(...s.points);
   const result = coop ? `${plural(total, 'checkout')} together`

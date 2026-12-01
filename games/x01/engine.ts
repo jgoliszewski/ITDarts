@@ -332,8 +332,6 @@ export interface X01View {
   visit: { player: number; darts: DartRec[]; total: number; bust: boolean; checkout: boolean; dartsLeft: number };
   /** Checkout route for the darts left, or null. */
   checkout: string | null;
-  /** Setup darts for the next visit when no checkout is on, or null. */
-  setup: string | null;
   lastLeg: { winner: number; checkout: Dart; darts: number; avg: number | null } | null;
   matchWinner: number | null;
   stats: PlayerMatchStats[];
@@ -377,7 +375,7 @@ export function view(raw: Raw, players: number, o: X01Options): X01View {
       scores: Array(players).fill(o.startScore), legs: Array(players).fill(0), sets: Array(players).fill(0),
       checkedIn: Array(players).fill(o.checkIn === 'straight'),
       visit: { player: 0, darts: [], total: 0, bust: false, checkout: false, dartsLeft: 3 },
-      checkout: null, setup: null, lastLeg: null, matchWinner: null, stats,
+      checkout: null, lastLeg: null, matchWinner: null, stats,
       bullOff: bullView(raw.bull, players, o.bullOff), order: null, removed: Array(players).fill(null),
     };
   }
@@ -412,7 +410,7 @@ export function view(raw: Raw, players: number, o: X01Options): X01View {
   }
 
   const remaining = cur.scores[current];
-  const hints = cur.winner === null && checkedIn[current] ? hintLines(remaining, dartsLeft, o.checkOut, total, visitDarts.slice(0, openVisit?.live ?? 0).map(d => d.dart)) : { checkout: null, setup: null };
+  const hints = cur.winner === null && checkedIn[current] ? hintLines(remaining, dartsLeft, o.checkOut, total, visitDarts.slice(0, openVisit?.live ?? 0).map(d => d.dart)) : { checkout: null };
   const legNo = o.matchMode.kind === 'sets' ? results.filter(r => r.set === cur.set).length : results.length;
 
   return {

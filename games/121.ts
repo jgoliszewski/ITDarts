@@ -98,7 +98,6 @@ export interface View121 extends MiniView {
   /** Darts in a whole attempt. */
   attemptDarts: number;
   checkout: string | null;
-  setup: string | null;
   coop: boolean;
 }
 
@@ -106,9 +105,7 @@ function view(events: TurnEvent[], players: number, o: O121): View121 {
   const t = replayTurns(events, players, o.bullOff, x => play(x, players, o));
   const s = play(t, players, o);
   const f = frame(t, s);
-  const hints = f.visit.dartsLeft === 0 ? { checkout: null, setup: null } : hintLines(s.remaining, f.visit.dartsLeft, 'double', s.scored, f.visit.darts.map(d => d.dart));
-  // A setup on the attempt's last visit leads nowhere: the target starts over.
-  if (s.attemptLeft <= f.visit.dartsLeft) hints.setup = null;
+  const hints = f.visit.dartsLeft === 0 ? { checkout: null } : hintLines(s.remaining, f.visit.dartsLeft, 'double', s.scored, f.visit.darts.map(d => d.dart));
   return {
     ...f,
     winners: [],

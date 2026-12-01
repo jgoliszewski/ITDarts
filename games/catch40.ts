@@ -128,7 +128,6 @@ export interface Catch40View extends MiniView {
   /** Targets played per player, of `targets`. */
   progress: number[];
   checkout: string | null;
-  setup: string | null;
 }
 
 function view(events: TurnEvent[], players: number, o: Catch40Options): Catch40View {
@@ -142,10 +141,8 @@ function view(events: TurnEvent[], players: number, o: Catch40Options): Catch40V
   const shown = s.held ?? { player: c, progress: s.progress[c], remaining: s.remaining[c], attemptLeft: s.attemptLeft[c], visitNo: s.visitNo[c] };
   const done = shown.progress >= o.targets;
   const hints = done || f.visit.dartsLeft === 0
-    ? { checkout: null, setup: null }
+    ? { checkout: null }
     : hintLines(shown.remaining, f.visit.dartsLeft, 'double', s.scored, f.visit.darts.map(d => d.dart));
-  // A setup on the attempt's last visit leads nowhere: the next target starts over.
-  if (shown.attemptLeft <= f.visit.dartsLeft) hints.setup = null;
   return {
     ...f,
     winners: s.winners,

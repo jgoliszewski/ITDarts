@@ -73,7 +73,7 @@ function Hero({ m, flash, onDart, canEdit }: { m: X01Match; flash: number | null
         <div className="hero-score num">{v.scores[p]}</div>
       </div>
       <TurnPanel total={visitScored(m) ?? 0}>
-        {visit.bust ? <div className="hero-bust num">BUST</div> : <RouteHint checkout={v.checkout} setup={v.setup} />}
+        {visit.bust ? <div className="hero-bust num">BUST</div> : <RouteHint checkout={v.checkout} />}
       </TurnPanel>
       <div className="hero-darts">
         {[0, 1, 2].map(i => {

@@ -4,7 +4,7 @@ import type { CheckOut } from './rules.ts';
 import { finishesLeg, lowestFinish } from './rules.ts';
 
 // Double-out checkouts follow the PDC checkout chart. Everything the chart doesn't cover (fewer darts than its route,
-// 40 or less, setup darts when no checkout is on, single and master out) comes from an optimal policy:
+// 40 or less, single and master out) comes from an optimal policy:
 // each aim minimises the expected darts still needed to finish the leg, given where darts land when they miss
 // (Kohler 1982; Haugh & Wang 2022 solve darts the same way). A bust sends the score back.
 
@@ -221,11 +221,8 @@ export function hint(remaining: number, dartsLeft: number, rule: CheckOut, score
 
 export const formatRoute = (route: Dart[]) => route.map(label).join(' · ');
 
-/** The hint as the screens show it: a checkout route, or setup darts unless it's plain scoring on T20 that leaves no finish. */
-export function hintLines(remaining: number, dartsLeft: number, rule: CheckOut, scored = 0, thrown: Dart[] = []): { checkout: string | null; setup: string | null } {
+/** The hint as the screens show it: a checkout route only; no setup darts when the darts left can't finish. */
+export function hintLines(remaining: number, dartsLeft: number, rule: CheckOut, scored = 0, thrown: Dart[] = []): { checkout: string | null } {
   const h = hint(remaining, dartsLeft, rule, scored, thrown);
-  if (!h) return { checkout: null, setup: null };
-  if (h.finish) return { checkout: formatRoute(h.darts), setup: null };
-  const scoring = h.darts.every(d => d.n === 20 && d.m === 3) && remaining - 60 * h.darts.length > 170;
-  return { checkout: null, setup: scoring ? null : formatRoute(h.darts) };
+  return { checkout: h?.finish ? formatRoute(h.darts) : null };
 }

@@ -72,8 +72,7 @@ function Players({ m, onPick }: { m: LiveMatch; onPick?: (i: number) => void }) 
 function checkoutHint(m: LiveMatch): string | null {
   if (m.view.phase !== 'throwing') return null;
   if (!isX01(m) && m.game !== '121' && m.game !== 'randomco' && m.game !== 'catch40') return null;
-  const { checkout, setup } = m.view;
-  return checkout ? `Checkout ${checkout}` : setup ? `Setup ${setup}` : null;
+  return m.view.checkout ? `Checkout ${m.view.checkout}` : null;
 }
 
 function Darts({ m, editable, onDart }: { m: LiveMatch; editable: boolean; onDart: (i: number) => void }) {
