@@ -38,8 +38,9 @@ export function boardTargets(m: BoardMatch): { board: BoardTargets; label: strin
       return { board: boardOf(OFF, [[n, { state: 'target', ring: 'any', ticks: hit }]]), label: `Round sector ${n}` };
     }
     case 'bobs27': {
-      // Only the double of the round is lit, orange; in the bull round the bullseye.
+      // Only the double of the round is lit, orange; in the bull round the bullseye. Singles: both singles, the outer bull.
       const n = m.view.sector;
+      if (m.options.target === 'singles') return { board: boardOf(OFF, [[n, { state: 'target', ring: 'singles' }]]), label: n === BULL ? 'Aim for the outer bull' : `Aim for S${n}` };
       return { board: boardOf(OFF, [[n, { state: 'target', ring: 2 }]]), label: n === BULL ? 'Aim for the bullseye' : `Aim for D${n}` };
     }
     case 'football': {

@@ -188,7 +188,7 @@ export function resultValue(gameId: GameId, options: unknown, p: { score: number
   // Bob's 27 keeps a record score only from a finished game: a player who went out shows where, the rest their final points.
   if (gameId === 'bobs27' && p.stats) {
     const s = JSON.parse(p.stats) as { points?: number; outAt?: number };
-    return s.outAt ? `Out at ${roundName(s.outAt)}` : game.record!.format(s.points ?? 0);
+    return s.outAt ? `Out at ${roundName(s.outAt, (options as { target?: string } | null)?.target === 'singles')}` : game.record!.format(s.points ?? 0);
   }
   return p.won ? 'Won' : '';
 }
