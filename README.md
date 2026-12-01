@@ -41,6 +41,7 @@ Uruchamia symulator Board Managera (`http://localhost:3180`, przyciski do rzucan
 
 Jednorazowa instancja obok Twojego deva, bez jego bazy i bez `effects/` z repo: atrapa tarczy na `3380`, atrapa WLED na `3390` i serwer na `3300` z gotowym webem (bez Vite). Dane i kopia `effects/` leżą w nowym folderze tymczasowym, adres WLED jest ustawiony, a presety wgrane. Po starcie skrypt wypisuje adresy i folder.
 
+- **Dźwięk:** instancja do zrzutów startuje z wyciszeniem efektów i callera. Do testu dźwięku można je włączyć w menu tej instancji.
 - **Koniec:** Ctrl+C zamyka trzy procesy, które sam uruchomił, i usuwa folder. Ze skryptu, bez konsoli: utwórz plik `stop` w folderze tymczasowym (Windows nie pozwala wysłać procesowi sygnału, na który mógłby odpowiedzieć).
 - **Porty:** gdy 3300, 3380 lub 3390 jest zajęty, kończy się błędem i niczego nie zatrzymuje.
 - **Flagi serwera:** `--effects <folder>` i `--web <folder>` (domyślnie `effects` i `dist/web`), obok `--data`, `--port` i `--board`.

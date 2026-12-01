@@ -85,9 +85,9 @@ try {
   await Promise.all([waitFor(`http://localhost:${BOARD}/`), waitFor(`http://localhost:${WLED}/json/info`), waitFor(`http://localhost:${SERVER}/api/effects`)]);
 
   const r = await fetch(`http://localhost:${SERVER}/api/effects/settings`, {
-    method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ wled: { address: `localhost:${WLED}` } }),
+    method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ muted: true, wled: { address: `localhost:${WLED}` } }),
   });
-  if (!r.ok) throw new Error(`setting the WLED address: ${r.status}`);
+  if (!r.ok) throw new Error(`setting screenshot effects: ${r.status}`);
   // From the temporary folder: the upload writes its backup to ./data/backups.
   const up = spawnSync(process.execPath, ['--import', tsx, join(root, 'server/effects/leds-upload.ts'), '--wled', `localhost:${WLED}`], { cwd: tmp, stdio: ['ignore', 'ignore', 'inherit'] });
   if (up.status !== 0) throw new Error('uploading the presets failed');

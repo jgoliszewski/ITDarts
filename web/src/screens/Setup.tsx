@@ -14,7 +14,7 @@ import { Avatar } from '../components/Avatar.tsx';
 import { GameIcon } from '../components/GameIcon.tsx';
 import { HowToButton, HowToScreen } from '../components/HowTo.tsx';
 import { fits, initialsOf, lineupBlock, startLabel, throwOrder } from '../match.ts';
-import { Icon, act, toast } from '../components/ui.tsx';
+import { Icon, SegmentedControl, act, toast } from '../components/ui.tsx';
 import { store } from '../util.ts';
 
 const LAST_GAME_KEY = 'itdarts.lastGame';
@@ -97,7 +97,8 @@ function X01Section({ options, setOptions }: { options: X01Options; setOptions: 
         <Seg value={options.startScore} options={[[201, '201'], [301, '301'], [501, '501']]} onChange={v => setOptions({ ...options, startScore: v })} />
       </div>
       <div className="section"><Label def={x01Def('Match mode')} text="Match mode" />
-        <Seg value={mm.kind} options={[['off', 'Off'], ['legs', 'Legs'], ['sets', 'Sets']]}
+        <SegmentedControl label="Match mode" value={mm.kind}
+          options={[{ value: 'off', label: 'Off' }, { value: 'legs', label: 'Legs' }, { value: 'sets', label: 'Sets' }]}
           onChange={k => setOptions({ ...options, matchMode: k === 'off' ? { kind: 'off' } : k === 'legs' ? { kind: 'legs', firstTo: 3 } : { kind: 'sets', firstTo: 2, legsPerSet: 3 } })} />
       </div>
       <div className="section"><Label def={x01Def('checkOut')} text="Check-out" />

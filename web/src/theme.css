@@ -1,0 +1,47 @@
+:root {
+  --control-line: #6E6E75;
+  --accent-text: var(--accent);
+  --focus: var(--accent);
+  --on-text: var(--ink);
+}
+
+/* Grafit. The accent fill keeps the same orange and dark ink in both modes. */
+:root[data-theme="light"], [data-theme="light"] {
+  color-scheme: light;
+  --bg: #F3F4F6;
+  --card: #FFFFFF;
+  --card2: #F0F1F4;
+  --tile: #E8E9ED;
+  --raised: #E8E9ED;
+  --sheet: #FFFFFF;
+  --line: #D5D7DD;
+  --control-line: #85858E;
+  --text: #17171B;
+  --soft: #33343C;
+  --muted: #53545F;
+  --muted2: #5D5E68;
+  /* One orange for text and outlines: 3.6:1 on white, 3.2:1 on the lightest grey, for big numbers and bold labels. */
+  --accent-text: #DD6400;
+  --accent-border: var(--accent-text);
+  --focus: var(--accent-text);
+  --on-text: #FFFFFF;
+  --green: #1A6844;
+  --green-bg: #E0F3E8;
+  --amber: #795006;
+  --amber-bg: #FFF0D0;
+  --red: #A02C39;
+  --red-soft: var(--red);
+  --red-bg: #FBE6E8;
+  --dart-hit-bg: #22B46C;
+  --dart-hit-text: var(--ink);
+  --dart-miss-bg: #F94755;
+  --dart-miss-text: var(--ink);
+  --turn-card-bust-text: var(--dart-miss-bg);
+  --turn-card-takeout-text: #B94A00;
+  --turn-card-takeout-track: #E7BF8E;
+  --off: var(--control-line);
+  --toast: var(--card);
+  --key: var(--raised);
+  --shadow-float: 0 8px 24px #15172224;
+  --scrim: #17171B80;
+}

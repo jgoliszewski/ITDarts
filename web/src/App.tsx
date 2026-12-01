@@ -33,7 +33,7 @@ function usePath(): string {
   return path;
 }
 
-/** Fades the app in when `key` changes (not on the first render). Opacity only, so it stays under reduced motion. */
+/** Fades the app in when `key` changes (not on the first render). */
 function useScreenFade(key: string) {
   const prev = useRef(key);
   useLayoutEffect(() => {

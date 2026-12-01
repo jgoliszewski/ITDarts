@@ -1,10 +1,11 @@
-import type { KeyboardEvent } from 'react';
-import { useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import type { Coords, Dart } from '../../../games/darts.ts';
-import { BOARD_ORDER, label, value } from '../../../games/darts.ts';
-import { Dartboard } from './Dartboard.tsx';
-import { tabKey } from './interaction.ts';
-import { useModal } from './ui.tsx';
+import { label } from '../../../games/darts.ts';
+import { Dartboard, dartboardFieldColors } from './Dartboard.tsx';
+import { NearbyDarts } from './NearbyDarts.tsx';
+import { IconButton, SegmentedControl, SegmentedTabs } from './controls.tsx';
+import { Icon, useModal } from './primitives.tsx';
+import { usePopupFit } from './popupFit.ts';
 
 export interface FixTarget {
   /** Dart index in the visit. */
@@ -15,139 +16,134 @@ export interface FixTarget {
 
 const same = (a: Dart | null, n: number, m: number) => !!a && a.n === n && a.m === m;
 
-function Key({ n, m, cur, onPick, small, bare }: { n: number; m: 1 | 2 | 3; cur: Dart | null; onPick: (d: Dart) => void; small?: boolean; bare?: boolean }) {
+function Key({ n, m, cur, onPick, bare, fieldColor }: {
+  n: number; m: Dart['m']; cur: Dart | null; onPick: (d: Dart) => void; bare?: boolean; fieldColor?: boolean;
+}) {
   const d = { n, m };
+  const field = fieldColor ? dartboardFieldColors(d) : undefined;
   return (
-    <button className={`key ${small ? 'sm' : ''} ${same(cur, n, m) ? 'on' : ''}`} onClick={() => onPick(d)} aria-label={label(d)}>
+    <button type="button" className={`key sm ${same(cur, n, m) ? 'on' : ''} ${n === 0 ? 'miss' : ''}`}
+      style={field && { backgroundColor: field.fill, color: field.ink }}
+      onClick={() => onPick(d)} aria-label={label(d)}>
       <b>{bare ? n : label(d)}</b>
-      {!small && <small>{value(d)}</small>}
     </button>
   );
 }
 
-/** The keypad from the “All” tab: Single/Double/Triple and 1–20. */
-export function Keypad({ cur, onPick }: { cur: Dart | null; onPick: (d: Dart) => void }) {
+const multipliers = [{ value: 1, label: 'Single' }, { value: 2, label: 'Double' }, { value: 3, label: 'Triple' }] as const;
+
+/** The keypad from the “All numbers” tab: Single/Double/Triple and 1–20. */
+export function Keypad({ cur, onPick, withMiss = true }: { cur: Dart | null; onPick: (d: Dart) => void; withMiss?: boolean }) {
   const [mult, setMult] = useState<1 | 2 | 3>(cur && cur.n > 0 && cur.n <= 20 ? cur.m : 1);
   return (
     <>
-      <div className="mult-row">
-        {([['Single', 1], ['Double', 2], ['Triple', 3]] as const).map(([l, m]) => (
-          <button key={m} aria-pressed={mult === m} onClick={() => setMult(m)}>{l}</button>
-        ))}
-      </div>
+      <SegmentedControl label="Multiplier" options={multipliers} value={mult} onChange={setMult} />
       <div className="num-grid">
-        {Array.from({ length: 20 }, (_, i) => <Key key={i} n={i + 1} m={mult} cur={cur} onPick={onPick} small bare />)}
+        {Array.from({ length: 20 }, (_, i) => <Key key={i} n={i + 1} m={mult} cur={cur} onPick={onPick} bare />)}
       </div>
-      <Others cur={cur} onPick={onPick} bare />
+      <BullKeys cur={cur} onPick={onPick} withMiss={withMiss} />
     </>
   );
 }
 
-/** Miss, 25 and Bull. Under Nearby they keep the row label column; under All (`bare`) they line up with the keypad. */
-function Others({ cur, onPick, bare }: { cur: Dart | null; onPick: (d: Dart) => void; bare?: boolean }) {
+function BullKeys({ cur, onPick, withMiss = false, nearby = false }: {
+  cur: Dart | null; onPick: (d: Dart) => void; withMiss?: boolean; nearby?: boolean;
+}) {
   return (
-    <div className={`fix-grid ${bare ? 'bare' : ''}`}>
-      {!bare && <span className="rl">Other</span>}
-      <Key n={0} m={1} cur={cur} onPick={onPick} small />
-      <Key n={25} m={1} cur={cur} onPick={onPick} small />
-      <Key n={25} m={2} cur={cur} onPick={onPick} small />
+    <div className={`fix-bulls${nearby ? ' nearby-bulls' : ''}`} data-with-miss={withMiss || undefined}>
+      {withMiss && <Key n={0} m={1} cur={cur} onPick={onPick} />}
+      <Key n={25} m={1} cur={cur} onPick={onPick} fieldColor={nearby} />
+      <Key n={25} m={2} cur={cur} onPick={onPick} fieldColor={nearby} />
     </div>
   );
 }
 
-function Nearby({ cur, onPick }: { cur: Dart | null; onPick: (d: Dart) => void }) {
-  const base = cur && cur.n >= 1 && cur.n <= 20 ? cur.n : 20;
-  const i = BOARD_ORDER.indexOf(base);
-  const cols = [BOARD_ORDER[(i + 19) % 20], base, BOARD_ORDER[(i + 1) % 20]];
-  return (
-    <>
-      <div className="fix-grid">
-        <span />
-        {cols.map(n => <span key={n} className="cl">{n === base && cur ? `${n} · READ` : n}</span>)}
-      </div>
-      {([['Double', 2], ['Single', 1], ['Triple', 3]] as const).map(([name, m]) => (
-        <div key={m} className="fix-grid">
-          <span className="rl">{name}</span>
-          {cols.map(n => <Key key={n} n={n} m={m} cur={cur} onPick={onPick} />)}
-        </div>
-      ))}
-      <Others cur={cur} onPick={onPick} />
-    </>
-  );
-}
+type FixTab = 'nearby' | 'all' | 'board';
+const TAB_LABELS = { nearby: 'Nearby', all: 'All numbers', board: 'Board' } as const;
 
 export function FixSheet({ target, visit, wide, who, onPick, onClose }: {
   target: FixTarget;
-  visit: { dart: Dart; coords?: { x: number; y: number } }[];
+  visit: { dart: Dart; coords?: Coords }[];
   wide: boolean;
   who: string;
   onPick: (d: Dart, coords?: Coords) => void;
   onClose: () => void;
 }) {
-  const adding = target.dart === null;
-  const [tab, setTab] = useState<'nearby' | 'all'>(adding ? 'all' : 'nearby');
+  const dart = target.dart;
+  const [tab, setTab] = useState<FixTab>(dart ? 'nearby' : 'all');
+  const id = useId();
   const box = useRef<HTMLDivElement>(null);
+  const startHeight = useRef<number | null>(null);
+  const resize = useRef<Animation | null>(null);
   useModal(box, onClose);
+  usePopupFit(box, wide ? 'center' : 'bottom');
 
-  const title = adding ? `Add dart ${target.index + 1}` : `Fix dart ${target.index + 1}`;
-  const head = (
-    <div className="sheet-head">
-      <b>{title}</b>
-      <span>{adding ? who : <>read as <b>{label(target.dart!)}</b></>}</span>
-      {/* On the wide screen Cancel sits in the header so the keypad fits without scrolling. */}
-      {wide && <button className="btn danger" onClick={onClose}>Cancel</button>}
-    </div>
-  );
-  // Real tabs (B#20): selected, pointing at the keys they show, and moved with the arrow keys (one tab stop).
-  const TABS = ['nearby', 'all'] as const;
-  const onTabKey = (e: KeyboardEvent) => {
-    const next = tabKey(e.key, TABS.indexOf(tab), TABS.length);
-    if (next === null) return;
-    e.preventDefault();
-    setTab(TABS[next]);
-    document.getElementById(`fix-tab-${TABS[next]}`)?.focus();
+  useLayoutEffect(() => {
+    const node = box.current;
+    const from = startHeight.current;
+    startHeight.current = null;
+    if (!node || from === null || from === node.offsetHeight) return;
+    const style = getComputedStyle(node);
+    const time = style.getPropertyValue('--dur-base').trim();
+    resize.current = node.animate([{ height: `${from}px` }, { height: `${node.offsetHeight}px` }], {
+      duration: parseFloat(time) * (time.endsWith('ms') ? 1 : 1000),
+      easing: style.getPropertyValue('--ease-out').trim(),
+    });
+  }, [tab]);
+  useLayoutEffect(() => () => resize.current?.cancel(), []);
+
+  const title = `${dart ? 'Fix' : 'Add'} dart ${target.index + 1}`;
+  const tabs: FixTab[] = dart ? ['nearby', 'all'] : ['all'];
+  if (!wide) tabs.push('board');
+  const showTabs = tabs.length > 1;
+  const switchTab = (next: FixTab, animate: boolean) => {
+    // Sample the currently visible size before interrupting an in-flight transition.
+    startHeight.current = animate ? box.current?.offsetHeight ?? null : null;
+    resize.current?.cancel();
+    setTab(next);
   };
-  const tabs = (
-    <div className="seg" role="tablist" aria-label="Keys" onKeyDown={onTabKey}>
-      {TABS.map(t => (
-        <button key={t} role="tab" id={`fix-tab-${t}`} aria-selected={tab === t} tabIndex={tab === t ? 0 : -1} aria-controls="fix-panel" onClick={() => setTab(t)}>
-          {t === 'nearby' ? 'Nearby' : 'All'}
-        </button>
-      ))}
+  const panel = (name: FixTab) => showTabs ? {
+    id: `${id}-panel-${name}`, role: 'tabpanel', 'aria-labelledby': `${id}-tab-${name}`, hidden: tab !== name,
+  } : {};
+  const board = (
+    <div className="fix-board" {...(wide ? {} : panel('board'))}>
+      <Dartboard marks={visit} hot={dart ? target.index : undefined} selected={dart} onPick={onPick} />
+      <p>Tap the field where the dart landed. Tap the rim for a miss.</p>
     </div>
   );
-  const pad = (
-    <div id="fix-panel" role="tabpanel" aria-labelledby={`fix-tab-${tab}`} className="fix-panel">
-      {tab === 'nearby' ? <Nearby cur={target.dart} onPick={onPick} /> : <Keypad cur={target.dart} onPick={onPick} />}
+  // The big screen says only what the window does; the keypad and the board mark the field being fixed.
+  const heading = (
+    <div className="fix-heading">
+      <h2 id={`${id}-title`}>{wide ? `${dart ? 'Fix' : 'Add'} dart` : title}</h2>
+      {!wide && <p id={`${id}-context`}>{dart ? <>Read as <strong>{label(dart)}</strong></> : who}</p>}
     </div>
   );
-
-  if (wide) {
-    return (
-      <>
-        <div className="scrim" onClick={onClose} />
-        <div ref={box} tabIndex={-1} className="wide-fix" role="dialog" aria-modal="true" aria-label={title}>
-          <div className="left">
-            {head}
-            {tabs}
-            {pad}
-          </div>
-          <div className="board-wrap">
-            <Dartboard marks={visit} hot={adding ? undefined : target.index} selected={target.dart} onPick={onPick} size={900} />
-            <p className="muted">Or tap where the dart really landed, outside the board for a miss.</p>
-          </div>
-        </div>
-      </>
-    );
-  }
+  const close = <IconButton className="fix-close" label="Close" onClick={onClose}>{Icon.close(24)}</IconButton>;
   return (
     <>
-      <div className="scrim" onClick={onClose} />
-      <div ref={box} tabIndex={-1} className="sheet" role="dialog" aria-modal="true" aria-label={title}>
-        {head}
-        {tabs}
-        {pad}
-        <button className="btn block" onClick={onClose}>Cancel</button>
+      <div className="scrim" aria-hidden="true" onClick={onClose} />
+      <div ref={box} tabIndex={-1} className={`dart-editor ${wide ? 'wide-fix' : 'sheet'}`}
+        role="dialog" aria-modal="true" aria-labelledby={`${id}-title`} aria-describedby={wide ? undefined : `${id}-context`}>
+        {/* The big screen gives the board the full height: the title heads the keypad column, the close button sits in the corner. */}
+        {!wide && <header className="fix-header">{heading}{close}</header>}
+        <div className="fix-body">
+          <div className="fix-entry">
+            {wide && heading}
+            {showTabs && (
+              <SegmentedTabs id={id} label="Dart entry" value={tab} onChange={switchTab}
+                options={tabs.map(value => ({ value, label: value === 'all' && !dart ? 'Numbers' : TAB_LABELS[value] }))} />
+            )}
+            {dart && <div className="fix-panel" {...panel('nearby')}>
+              <NearbyDarts cur={dart} onPick={onPick} />
+              <BullKeys cur={dart} onPick={onPick} nearby />
+            </div>}
+            <div className="fix-panel" {...panel('all')}><Keypad cur={dart} onPick={onPick} withMiss={false} /></div>
+            {!wide && board}
+            <div className="fix-miss"><Key n={0} m={1} cur={dart} onPick={onPick} /></div>
+          </div>
+          {wide && board}
+        </div>
+        {wide && close}
       </div>
     </>
   );

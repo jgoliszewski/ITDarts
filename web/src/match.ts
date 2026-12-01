@@ -1,5 +1,5 @@
 // What the pilot can do right now, shared by the laptop bar and the phone pilot.
-import { value } from '../../games/darts.ts';
+import { label, value } from '../../games/darts.ts';
 import { dartPoints } from '../../games/bullseye.ts';
 import { MAX_PLAYERS } from '../../games/index.ts';
 import type { GameModule } from '../../games/index.ts';
@@ -77,6 +77,10 @@ export const endsNormally = (m: LiveMatch) =>
 /** Points a dart shows on its tile; in Higher or Lower T1 is worth zero, in Bullseye the dart's points (+2 … −1). */
 export const dartValue = (m: LiveMatch, rec: DartRec): string | number =>
   m.game === 'bullseye' ? signed(dartPoints(rec), true) : m.game === 'hol' ? holValue(rec.dart) : value(rec.dart);
+
+export function dartFace(m: LiveMatch, rec: DartRec) {
+  return { field: label(rec.dart), value: dartValue(m, rec) };
+}
 
 /**
  * Tile colour for a minigame dart: games counted in hits show green or red; scoring games dim the darts that did nothing.

@@ -1,0 +1,107 @@
+import type { ReactNode } from 'react';
+import { useRef } from 'react';
+import type { MiniMatch } from '../match.ts';
+import type { PbRow as PbRowData, PodiumStep } from '../records.ts';
+import { shortDate } from '../util.ts';
+import { usePopupFit } from './popupFit.ts';
+import { Icon } from './primitives.tsx';
+
+export interface ResultTile { label: string; value: ReactNode }
+
+interface ResultCardProps {
+  layout?: 'scoreboard' | 'pilot';
+  /** “Leg 2 won”, “Winner”, “Shared win”, “Game over” in green; the record screen's “Office record” in orange. */
+  kicker: string;
+  /** Before the kicker: the record screen's trophy. */
+  icon?: ReactNode;
+  tone?: 'win' | 'record';
+  /** The winner, or the record's number when `numeric`; the record screen's podium stands in its place. */
+  title?: ReactNode;
+  numeric?: boolean;
+  note?: ReactNode;
+  tiles?: ResultTile[];
+  /** Across the top of the card: the new record band. */
+  banner?: ReactNode;
+  /** Under the tiles: the record screen's podium and PB pills. */
+  badge?: ReactNode;
+  actions?: ReactNode;
+}
+
+/** Leg end, match end and the record screen: one card on the scoreboard and on the pilot (DESIGN.md, Nakładki Ekranu wyników). */
+export function ResultCard({ layout = 'scoreboard', kicker, icon, tone = 'win', title, numeric, note, tiles = [], banner, badge, actions }: ResultCardProps) {
+  const card = useRef<HTMLElement>(null);
+  const pilot = layout === 'pilot';
+  usePopupFit(card, 'parent', !pilot);
+  const grid = tiles.length > 0 && (
+    <div className={pilot ? 'p-result-grid' : 'result-grid'} style={{ gridTemplateColumns: `repeat(${Math.min(3, tiles.length)}, minmax(0, 1fr))` }}>
+      {tiles.map(t => <div key={t.label}><span className="l">{t.label}</span><span className="num">{t.value}</span></div>)}
+    </div>
+  );
+  return (
+    <section ref={card} className={`${pilot ? 'box p-result' : 'result-card'} ${tone} ${banner ? 'has-band' : ''}`} aria-label={kicker}>
+      {banner}
+      <div className="kicker">{icon}{kicker}</div>
+      {title !== undefined && <div className={numeric ? 'winner num' : 'winner'}>{title}</div>}
+      {note && <div className="so-far">{note}</div>}
+      {grid}
+      {badge}
+      {actions && <div className="actions">{actions}</div>}
+    </section>
+  );
+}
+
+/** The band across the top of a minigame's result when it set a record. */
+export function RecordBanner({ n }: { n: MiniMatch['newRecord'] }) {
+  if (!n) return null;
+  return (
+    <div className="record-band" role="status">
+      {Icon.trophy()}
+      <span>
+        <b>{n.office ? 'New office record' : n.team ? 'New team best' : 'New personal best'}</b>
+        {n.personal.length > 0 && <i>{n.office ? 'Personal best: ' : ''}{n.personal.join(', ')}</i>}
+      </span>
+    </div>
+  );
+}
+
+/** The record screen's podium: 2nd, 1st and 3rd of the office, the players of this match marked. */
+export function RecordPodium({ steps }: { steps: PodiumStep[] }) {
+  if (steps.length === 0) return null;
+  return (
+    <div className="record-podium">
+      {[2, 1, 3].map(place => {
+        const s = steps.find(x => x.place === place);
+        if (!s) return <div key={place} className="podium-step none" />;
+        return (
+          <div key={place} className={`podium-step p${place} ${s.mine ? 'mine' : ''}`}>
+            <span className="pl">{place}</span>
+            <span className="podium-val"><span className="num">{s.num}</span>{place === 1 && s.unit && <span className="u">{s.unit}</span>}</span>
+            <b>{s.by}</b>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+const ordinal = (n: number) => `${n}${[11, 12, 13].includes(n % 100) ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
+
+/** The record screen's rows under the podium: who and their best, a small label line over a big value line. */
+export function PbRows({ rows, two }: { rows: PbRowData[]; two: boolean }) {
+  if (rows.length === 0) return null;
+  return (
+    <div className={`pb-rows ${two ? 'two' : ''}`}>
+      {rows.map(r => {
+        const meta = [r.place !== null && `${ordinal(r.place)} place`, r.when === 'first' ? 'First game' : r.when !== null && shortDate(r.when)].filter(Boolean).join(' · ');
+        return (
+          <div key={r.who} className="pb-row">
+            <span className="l">{r.label === 'Team' ? 'Team best' : 'Personal best'}</span>
+            <span className="l end">{meta}</span>
+            <b className="who">{r.who}</b>
+            <span className="v end"><span className="num">{r.num ?? '–'}</span>{r.num !== null && r.unit && <span className="u">{r.unit}</span>}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

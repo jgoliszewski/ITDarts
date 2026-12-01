@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import type { BoardAction, ClientState } from '../../../server/protocol.ts';
 import { DOT, TargetBoard, coordsSpot } from '../components/Dartboard.tsx';
 import { Dialog, Icon, act, useModal } from '../components/ui.tsx';
+import { usePopupFit } from '../components/popupFit.ts';
 import { ago, useNow } from '../util.ts';
 import { Switch } from './effects/parts.tsx';
 import { boardPill } from './Scoreboard.tsx';
@@ -106,10 +107,13 @@ export function BoardPanel({ s, wide, onClose, onShowQr }: { s: ClientState; wid
   // The laptop drawer is a modal (A#15): Escape closes it, focus stays inside.
   const drawer = useRef<HTMLElement>(null);
   useModal(drawer, close, wide && !testing);
+  usePopupFit(drawer, 'right', wide && !testing);
   // Test board on the laptop covers the screen: a modal of its own, so focus moves into it, not back under it.
   // Escape leaves the test for the panel.
   const test = useRef<HTMLDivElement>(null);
   useModal(test, () => void act({ type: 'boardTest', on: false }), wide && testing);
+  const testContent = useRef<HTMLDivElement>(null);
+  usePopupFit(testContent, 'parent', wide && testing);
 
   // The same buttons in the panel and in Test board, lower in the test so the events keep their room.
   const controls = (
@@ -132,7 +136,7 @@ export function BoardPanel({ s, wide, onClose, onShowQr }: { s: ClientState; wid
     </Dialog>
   );
 
-  const body = testing ? <><BoardTest s={s} now={now} controls={controls} />{dialog}</> : (
+  const body = testing ? <BoardTest s={s} now={now} controls={controls} /> : (
     <>
       <section className="box">
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 'var(--fs-ui-lg)', fontWeight: 800 }}><span className={`dot ${pill.dot}`} />{status}</div>
@@ -169,12 +173,16 @@ export function BoardPanel({ s, wide, onClose, onShowQr }: { s: ClientState; wid
         </section>
       )}
       <div style={{ marginTop: 'auto', fontSize: 'var(--fs-ui-sm)', color: 'var(--muted2)' }}>Camera and detection settings stay in Board Manager (:{b.address.split(':')[1] ?? '3180'}).</div>
-      {dialog}
     </>
   );
 
   // A full screen on the laptop: the board as big as it fits, events beside it, nothing to scroll.
-  if (wide && testing) return <div ref={test} tabIndex={-1} className="board-test-full" role="dialog" aria-modal="true" aria-label="Test board">{body}</div>;
+  if (wide && testing) return (
+    <div ref={test} tabIndex={-1} className="board-test-full" role="dialog" aria-modal="true" aria-label="Test board">
+      <div ref={testContent} className="board-test-fit">{body}</div>
+      {dialog}
+    </div>
+  );
   if (wide) {
     return (
       <>
@@ -186,6 +194,7 @@ export function BoardPanel({ s, wide, onClose, onShowQr }: { s: ClientState; wid
           </div>
           {body}
         </aside>
+        {dialog && <div className="board-confirm">{dialog}</div>}
       </>
     );
   }
@@ -196,6 +205,7 @@ export function BoardPanel({ s, wide, onClose, onShowQr }: { s: ClientState; wid
         <h1>Board</h1>
       </header>
       <div className="phone-body">{body}</div>
+      {dialog}
     </div>
   );
 }

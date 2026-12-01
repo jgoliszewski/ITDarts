@@ -1,17 +1,22 @@
 import type { ReactNode } from 'react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { label } from '../../../games/darts.ts';
 import type { GameId } from '../../../games/index.ts';
 import type { Verdict } from '../../../games/turns.ts';
 import { signed } from '../../../games/turns.ts';
 import type { ClientState, LiveMatch } from '../../../server/protocol.ts';
-import { DartFace } from '../components/DartFace.tsx';
+import { DartTile } from '../components/DartTile.tsx';
 import { GameIcon } from '../components/GameIcon.tsx';
 import { HowToOverlay } from '../components/HowTo.tsx';
 import { BullOffPanel } from '../components/BullOff.tsx';
-import { Icon, Logo, Qr, act, pilotUrl } from '../components/ui.tsx';
+import { Pips, PlayerRow } from '../components/PlayerRow.tsx';
+import { usePopupFit } from '../components/popupFit.ts';
+import { TurnCard } from '../components/TurnCard.tsx';
+import { GameActions } from '../components/GameActions.tsx';
+import { ResultCard } from '../components/ResultCard.tsx';
+import { Button, Icon, Logo, Presence, Qr, act, pilotUrl } from '../components/ui.tsx';
 import type { X01Match } from '../match.ts';
-import { controls, dartTone, heroCorner, isX01, legTarget, pickProps, playOrder, removedNote, visitScored, x01Dead } from '../match.ts';
+import { controls, dartFace, dartTone, heroCorner, isX01, legTarget, playOrder, removedNote, visitScored, x01Dead } from '../match.ts';
 import { FxLayer, useAnim } from '../components/FxLayer.tsx';
 import { fmtAvg, useNow } from '../util.ts';
 import { CricketGrid, MiniEnd, MiniHero, MiniList, MiniSide, RecordIntro, RecordModal, RouteHint, TurnPanel, hasBoard } from './MiniBoard.tsx';
@@ -44,10 +49,6 @@ export function BigHeader({ s, sub, game, onBoard, onMenu }: { s: ClientState; s
   );
 }
 
-export function Pips({ won, of }: { won: number; of: number }) {
-  return <div className="pips">{Array.from({ length: of }, (_, i) => <span key={i} className={`pip ${i < won ? 'on' : ''}`} />)}</div>;
-}
-
 /**
  * X01 hero, variant D (DECISIONS.md): name and legs on top, the score big on the left, and on the right half This turn
  * with the visit total and under it the checkout route or BUST. The corner pill only says "Checked out" or that a double
@@ -63,7 +64,7 @@ function Hero({ m, flash, onDart, canEdit }: { m: X01Match; flash: number | null
   return (
     <section className="hero split">
       <div className="hero-top">
-        {Icon.play()}
+        <span className="active-player-indicator" aria-hidden="true" />
         <div className="hero-name">{m.roster[p].name}</div>
         {target ? <Pips won={v.legs[p]} of={target} /> : null}
         <div className="spacer" />
@@ -80,15 +81,11 @@ function Hero({ m, flash, onDart, canEdit }: { m: X01Match; flash: number | null
           const d = visit.darts[i];
           if (!d) {
             const addable = canEdit && i === visit.darts.length && visit.dartsLeft > 0 && v.phase === 'throwing' && !visit.bust;
-            return addable
-              ? <button key={i} className="dart-tile empty" onClick={() => onDart(i)}><span className="lbl">+ Add</span></button>
-              : <div key={i} className="dart-tile empty" />;
+            return <DartTile key={i} onClick={addable ? () => onDart(i) : undefined} />;
           }
-          const tile = <DartFace m={m} rec={d} />;
-          const cls = `dart-tile ${dead[i] ? 'dead' : ''} ${flash === i ? 'flash' : ''}`;
-          return canEdit
-            ? <button key={`${i}-${flash}`} className={cls} onClick={() => onDart(i)} aria-label={`Fix dart ${i + 1}: ${label(d.dart)}`}>{tile}</button>
-            : <div key={`${i}-${flash}`} className={cls}>{tile}</div>;
+          const face = dartFace(m, d);
+          return <DartTile key={`${i}-${flash}`} face={face} tone={dead[i] ? 'dead' : ''} corrected={flash === i}
+            onClick={canEdit ? () => onDart(i) : undefined} actionLabel={`Fix dart ${i + 1}: ${face.field}`} />;
         })}
       </div>
     </section>
@@ -108,18 +105,14 @@ function PlayerList({ m, onPick }: { m: X01Match; onPick?: (i: number) => void }
         const active = i === v.current && v.phase !== 'bulloff';
         const note = removedNote(m, i);
         return (
-          <div key={i} className={`prow ${compact ? 'compact' : ''} ${active ? 'active' : ''} ${note ? 'out' : ''}`} {...pickProps(onPick, i, r.name)}>
-            <div className="info">
-              <div className="name">{r.name}</div>
-              <div className="meta">
-                {note && <span>{note} ·</span>}
-                {sets && <span>Sets {v.sets[i]} ·</span>}
-                {target ? <Pips won={v.legs[i]} of={target} /> : <span>{v.legs[i]} {v.legs[i] === 1 ? 'leg' : 'legs'}</span>}
-                <span style={{ marginLeft: 8 }}>avg {fmtAvg(v.stats[i].matchAvg)}</span>
-              </div>
-            </div>
-            <div className="score num">{v.scores[i]}</div>
-          </div>
+          <PlayerRow key={i} name={r.name} score={v.scores[i]} active={active} out={!!note} compact={compact}
+            onRemove={onPick ? () => onPick(i) : undefined}
+            meta={<>
+              {note && <span>{note} ·</span>}
+              {sets && <span>Sets {v.sets[i]} ·</span>}
+              {target ? <Pips won={v.legs[i]} of={target} /> : <span>{v.legs[i]} {v.legs[i] === 1 ? 'leg' : 'legs'}</span>}
+              <span style={{ marginLeft: 8 }}>avg {fmtAvg(v.stats[i].matchAvg)}</span>
+            </>} />
         );
       })}
     </div>
@@ -155,7 +148,9 @@ function StatsCards({ m }: { m: X01Match }) {
 }
 
 /** The finished visit, from its last dart until the takeout ends (docs/UI.md, Tura i takeout). */
-function TurnCard({ s, m, onDart, canEdit }: { s: ClientState; m: LiveMatch; onDart: (i: number) => void; canEdit: boolean }) {
+function TurnOverlay({ s, m, onDart, canEdit, onDismiss }: {
+  s: ClientState; m: LiveMatch; onDart: (i: number) => void; canEdit: boolean; onDismiss: () => void;
+}) {
   const now = useNow(1000);
   const v = m.view;
   const takeout = s.board.takeout.active;
@@ -169,90 +164,71 @@ function TurnCard({ s, m, onDart, canEdit }: { s: ClientState; m: LiveMatch; onD
   // Cricket counts marks, so a fixed S17 to T17 shows; hits would not change.
   const [n, unit] = m.game === 'cricket' ? [m.view.visitMarks, 'mark'] : [hits, 'hit'];
   // Bullseye: the visit's points with a sign, +3 or −2.
-  const big = verdict ? verdict.text : m.game === 'bullseye' ? signed(m.view.visitPoints, true) : scored !== null ? String(scored) : `${n} ${unit}${n === 1 ? '' : 's'}`;
+  const headline = verdict ? verdict.text : m.game === 'bullseye' ? signed(m.view.visitPoints, true) : scored !== null ? String(scored) : `${n} ${unit}${n === 1 ? '' : 's'}`;
+  const dead = isX01(m) ? x01Dead(m) : null;
+  const tone = verdict?.tone ?? (scored === null ? 'neutral' : undefined);
   // Only the name, the headline and the darts; what the visit left shows on the hero once the card is gone.
   return (
-    <div className="overlay">
-      <div className="overlay-card">
-        {darts.length > 0 && (
-          <div className="body">
-            <div className="who">{m.roster[v.current].name}</div>
-            <div className={`bigscore num ${verdict ? `verdict ${verdict.tone}` : scored === null ? 'verdict' : ''}`}>{big}</div>
-            <div className="card-darts">
-              {[0, 1, 2].map(i => {
-                const d = darts[i];
-                if (!d) {
-                  // A dart the board missed can be added until the takeout ends (docs/UI.md, Tura i takeout).
-                  const addable = canEdit && i === darts.length && v.visit.dartsLeft > 0;
-                  return addable
-                    ? <button key={i} className="dart-tile empty" onClick={() => onDart(i)}><span className="lbl">+ Add</span></button>
-                    : <div key={i} className="dart-tile empty" />;
-                }
-                const tile = <DartFace m={m} rec={d} />;
-                const cls = `dart-tile ${isX01(m) ? (x01Dead(m)[i] ? 'dead' : '') : dartTone(m, good![i], d)}`;
-                return canEdit
-                  ? <button key={i} className={cls} onClick={() => onDart(i)} aria-label={`Fix dart ${i + 1}: ${label(d.dart)}`}>{tile}</button>
-                  : <div key={i} className={cls}>{tile}</div>;
-              })}
-            </div>
-            {!takeout && <div className="pull">Pull the darts</div>}
-          </div>
-        )}
-        {takeout && (
-          <div className="takeout-band">
-            {Icon.spinner()}
-            <div>
-              <div className="t1">Removing darts</div>
-              <div className="t2">Don't throw yet. Darts thrown before Ready won't count.</div>
-            </div>
-          </div>
-        )}
-        {stuck && <div className="stuck">Board stuck? Tap Takeout done.</div>}
-      </div>
+    <div className="overlay turn-overlay turn-surface" onClick={event => {
+      if (event.target === event.currentTarget) onDismiss();
+    }}>
+      <TurnCard status={stuck ? 'stuck' : takeout ? 'removing' : 'pull'}
+        result={darts.length ? { player: m.roster[v.current].name, headline, tone } : undefined}>
+        {darts.length > 0 && [0, 1, 2].map(i => {
+          const d = darts[i];
+          if (!d) {
+            // A dart the board missed can be added until the takeout ends (docs/UI.md, Tura i takeout).
+            const addable = canEdit && i === darts.length && v.visit.dartsLeft > 0;
+            return <DartTile key={i} onClick={addable ? () => onDart(i) : undefined} />;
+          }
+          const face = dartFace(m, d);
+          const dartStyle = isX01(m) ? (dead?.[i] ? 'dead' : '') : dartTone(m, m.view.visit.good[i], d);
+          return <DartTile key={i} face={face} tone={dartStyle}
+            onClick={canEdit ? () => onDart(i) : undefined} actionLabel={`Fix dart ${i + 1}: ${face.field}`} />;
+        })}
+      </TurnCard>
     </div>
   );
 }
 
 // Leg and match end look the same in every game: kicker, winner and big tiles, with no lines under them;
 // the action row under the side column says what comes next (docs/UI.md, Start i koniec meczu).
-function LegEnd({ m }: { m: X01Match }) {
+const toSummary = () => act({ type: 'closeMatch', then: 'summary' });
+
+/** What the leg end says, on the scoreboard and on the pilot. */
+export function legEnd(m: X01Match) {
   const v = m.view;
   const leg = v.lastLeg!;
+  return {
+    kicker: `${m.options.matchMode.kind === 'sets' ? `Set ${v.set} · ` : ''}Leg ${v.legNo} won`,
+    title: m.roster[leg.winner].name,
+    tiles: [{ label: 'Checkout', value: label(leg.checkout) }, { label: 'Darts', value: leg.darts }, { label: 'Leg avg', value: fmtAvg(leg.avg) }],
+  };
+}
+
+export function matchEnd(m: X01Match) {
+  const v = m.view;
+  const w = v.matchWinner!;
   const sets = m.options.matchMode.kind === 'sets';
-  return (
-    <div className="overlay">
-      <div className="result-card enter">
-        <div className="kicker">{sets ? `SET ${v.set} · ` : ''}LEG {v.legNo} WON</div>
-        <div className="winner">{m.roster[leg.winner].name}</div>
-        <div className="result-grid">
-          <div><div className="l">Checkout</div><div className="num">{label(leg.checkout)}</div></div>
-          <div><div className="l">Darts</div><div className="num">{leg.darts}</div></div>
-          <div><div className="l">Leg avg</div><div className="num">{fmtAvg(leg.avg)}</div></div>
-        </div>
-      </div>
-    </div>
-  );
+  return {
+    kicker: 'Winner',
+    title: m.roster[w].name,
+    tiles: [
+      { label: sets ? 'Sets' : 'Legs', value: [...(sets ? v.sets : v.legs)].sort((a, b) => b - a).join('–') },
+      { label: 'Match avg', value: fmtAvg(v.stats[w].matchAvg) },
+      { label: 'Checkout', value: v.lastLeg ? label(v.lastLeg.checkout) : '–' },
+    ],
+  };
+}
+
+function LegEnd({ m }: { m: X01Match }) {
+  return <div className="overlay result-overlay turn-surface"><ResultCard {...legEnd(m)} /></div>;
 }
 
 function MatchEnd({ m, isPilot }: { m: X01Match; isPilot: boolean }) {
-  const v = m.view;
-  const w = v.matchWinner!;
   return (
-    <div className="overlay">
-      <div className="result-card">
-        <div className="kicker">WINNER</div>
-        <div className="winner">{m.roster[w].name}</div>
-        <div className="result-grid">
-          <div><div className="l">{m.options.matchMode.kind === 'sets' ? 'Sets' : 'Legs'}</div><div className="num">{[...(m.options.matchMode.kind === 'sets' ? v.sets : v.legs)].sort((a, b) => b - a).join('–')}</div></div>
-          <div><div className="l">Match avg</div><div className="num">{fmtAvg(v.stats[w].matchAvg)}</div></div>
-          <div><div className="l">Checkout</div><div className="num">{v.lastLeg ? label(v.lastLeg.checkout) : '–'}</div></div>
-        </div>
-        {isPilot && (
-          <div className="actions">
-            <button className="btn primary" onClick={() => act({ type: 'closeMatch', then: 'summary' })}>Summary</button>
-          </div>
-        )}
-      </div>
+    <div className="overlay result-overlay turn-surface">
+      <ResultCard {...matchEnd(m)} actions={isPilot && <Button variant="primary" onClick={toSummary}>Summary</Button>} />
     </div>
   );
 }
@@ -269,15 +245,19 @@ function BullOff({ m, isPilot }: { m: LiveMatch; isPilot: boolean }) {
 
 export function QrOverlay({ s, onClose }: { s: ClientState; onClose: () => void }) {
   const url = pilotUrl(s);
+  const content = useRef<HTMLDivElement>(null);
+  usePopupFit(content, 'parent');
   return (
     <div className="qr-overlay" onClick={onClose} role="dialog" aria-label="Scan to take control">
-      <Qr text={url} />
-      <div className="lobby-text">
-        <div className="kicker">PILOT</div>
-        <h1>Scan to take<br />control</h1>
-        <p>Your phone becomes the pilot.</p>
-        <div className="url">or open <b>{url.replace(/^https?:\/\//, '').replace(/\/$/, '')}</b></div>
-        <p style={{ fontSize: 'calc(20 * var(--u))' }}>Tap anywhere to close</p>
+      <div ref={content} className="qr-content">
+        <Qr text={url} />
+        <div className="lobby-text">
+          <div className="kicker">PILOT</div>
+          <h1>Scan to take<br />control</h1>
+          <p>Your phone becomes the pilot.</p>
+          <div className="url">or open <b>{url.replace(/^https?:\/\//, '').replace(/\/$/, '')}</b></div>
+          <p style={{ fontSize: 'calc(20 * var(--u))' }}>Tap anywhere to close</p>
+        </div>
       </div>
     </div>
   );
@@ -316,18 +296,18 @@ export function Scoreboard({ s, onMenu, onBoard, onFix, onEnd, onPlayer, overlay
   const takeout = s.board.takeout.active;
   const reroll = m.game === 'killer' && m.view.canReroll && !m.intro;
   const finished = v.visit.darts.length > 0 && v.visit.dartsLeft === 0;
+  const showTurn = v.phase === 'throwing' && (takeout || finished) && !m.bullTakeout;
+  const [turnDismissed, setTurnDismissed] = useState(false);
+  useEffect(() => {
+    if (!showTurn) setTurnDismissed(false);
+  }, [showTurn]);
 
   // The last row of the right column; the third button (Reroll or End match) gets a row above Undo and the main action.
-  const third = reroll ? <button className="btn" onClick={() => act({ type: 'reroll' })}>Reroll numbers</button>
-    : c.endInstead ? <button className="btn" onClick={onEnd}>End match</button>
-    : c.finish ? <button className="btn" onClick={() => act({ type: 'endMatch', save: true })}>Finish</button> : null;
-  const actions = isPilot && (third || c.canUndo || c.primary) && (
-    <div className="side-actions">
-      {third && <div className="third">{third}</div>}
-      {c.canUndo && <button className="btn" onClick={() => act({ type: 'undo' })}>{Icon.undo()}Undo</button>}
-      {c.primary && <button className="btn primary" onClick={() => act(c.primary!.cmd)}>{c.primary.label}</button>}
-    </div>
-  );
+  const third = reroll ? { label: 'Reroll numbers', onClick: () => act({ type: 'reroll' }) }
+    : c.endInstead ? { label: 'End match', onClick: onEnd }
+    : c.finish ? { label: 'Finish', onClick: () => act({ type: 'endMatch', save: true }) } : null;
+  const actions = isPilot && <GameActions extra={third ?? undefined} onUndo={c.canUndo ? () => act({ type: 'undo' }) : undefined}
+    primary={c.primary ? { label: c.primary.label, onClick: () => act(c.primary!.cmd) } : undefined} />;
 
   return (
     <div className="big">
@@ -349,7 +329,9 @@ export function Scoreboard({ s, onMenu, onBoard, onFix, onEnd, onPlayer, overlay
       </main>
       {m.intro && !isX01(m) ? <RecordIntro m={m} isPilot={isPilot} />
         : (v.phase === 'bulloff' || m.bullTakeout) && <BullOff m={m} isPilot={isPilot} />}
-      {v.phase === 'throwing' && (takeout || finished) && !m.bullTakeout && <TurnCard s={s} m={m} onDart={onFix} canEdit={isPilot} />}
+      <Presence>{showTurn && !turnDismissed && (
+        <TurnOverlay s={s} m={m} onDart={onFix} canEdit={isPilot} onDismiss={() => setTurnDismissed(true)} />
+      )}</Presence>
       {isX01(m) && m.view.phase === 'legWon' && <LegEnd m={m} />}
       {v.phase === 'matchWon' && (isX01(m) ? <MatchEnd m={m} isPilot={isPilot} /> : <MiniEnd m={m} isPilot={isPilot} />)}
       {records === m.key && !isX01(m) && m.record && <RecordModal m={m} onClose={() => setRecords(null)} />}

@@ -1,6 +1,6 @@
 # ITDarts: stan prac
 
-Stan na 2026-11-27. Aktualizuj przy każdym większym kroku.
+Stan na 2026-12-01. Aktualizuj przy każdym większym kroku.
 
 ## Gałęzie
 
@@ -9,7 +9,16 @@ Stan na 2026-11-27. Aktualizuj przy każdym większym kroku.
 
 ## Gotowe
 
+- **Koniec gry i rekordy w katalogu** (2026-12-01). Karta wyniku (`ResultCard`), wiersz akcji gry (`GameActions`) i kafelek rekordu (`RecordTile`) są współdzielone przez Ekran wyników, telefon, lobby i katalog („Game end and records”). Karta wyniku dostała wygląd karty Tury (Soft 28 px, obrys, cień, skalowanie, wejście opacity i 98%). Liczby rekordów w kafelkach i pigułkach używają `accent-text`, więc jasny motyw ma kontrast. Po feedbacku: imię zwycięzcy pomarańczowe, nowy rekord jako pomarańczowy pasek u góry karty, Ekran rekordu z podium biura i PB tylko spoza podium (`recordPodium` z testami i mutacjami), duże okno lotki bez nagłówka (tytuł nad klawiaturą, tarcza bez tła). Ekran rekordu pokazuje pod podium wiersz PB (podpis i miejsce nad imieniem i wynikiem) tylko dla graczy spoza podium. Kafelek rekordu zostaje w wariancie A. Jasny motyw ma jeden pomarańcz tekstu `#DD6400` zamiast `#9C4100` i `#E56800`. Sprawdzone `npm test` (1088), `npm run typecheck` i oba motywy w katalogu. Nieoglądane w aplikacji na żywo (`dev:shot`). [Design system](../DESIGN.md#components)
+- **Dodawanie i Poprawka lotki** (2026-12-01). Duże okno pokazuje klawiaturę po lewej i zatwierdzoną tarczę Black po prawej. Telefon przełącza klawiaturę i tarczę w dolnym oknie. Oba układy można otworzyć w katalogu w „Add and fix darts”. [UI](UI.md#pilot-w-trakcie-meczu)
 - **Podpowiedź bez „Setup”** (2026-12-01, [UI.md](UI.md#ekran-wyników)): X01, 121, Catch 40 i Random Checkouts pokazują tylko checkout. Gdy finiszu już nie ma, ostatnia trasa się wygasza (`.hero-checkout.gone`, zwykły fade 0,8 s do dopracowania). Sprawdzone `npm test` i `npm run typecheck`; nieoglądane na ekranie.
+- **Komponenty rozgrywki 501** (2026-12-01). Wspólny wiersz gracza z pomarańczowym podświetleniem aktywnej kolejki działa na Pilocie i Ekranie wyników. Karta Tury jest współdzielonym komponentem Ekranu wyników i katalogu. Katalog pokazuje stany Score, Bust, Takeout i Stuck oraz oba motywy. [Design system](../DESIGN.md#components)
+
+- **Soft i kafelek lotki** (2026-12-01). Kontrolki używają Soft 14 px. `DartTile` obsługuje Pilota, Ekran wyników i Kartę Tury. Katalog pokazuje oba układy i sześć stanów kafelka, w tym ręczne wpisanie lotki. [Design system](../DESIGN.md#components)
+
+- **Ruch niezależny od Windows** (2026-12-01). Animacje interfejsu, Momenty i katalog działają także przy systemowym ograniczeniu ruchu. „Match format” po kliknięciu lub stuknięciu przesuwa zaznaczenie w 200 ms. [Ruch UI](UI.md#ruch-ui)
+
+- **Grafit i pierwsze komponenty** (2026-12-01). Wybrana paleta ma ciemne tło `#0A0A0B`, jasne `#F3F4F6` i wspólny pomarańcz `#F58224`. Pod `/components.html` w Vite można przełączać motyw i sprawdzać kontrolki, statusy, dialogi i klawiaturę Poprawki. [Design system](../DESIGN.md#components)
 - **Catch 40: opcja „Targets”** (2026-11-27, gałąź `jgoliszewskiitboom/catch40-targets`, [GRY.md](GRY.md#catch-40), [STATYSTYKI.md](STATYSTYKI.md#inne-gry), plan w `.scratch/catch40-targets/`): liczba celów 5 / 10 / 20 / 40 (domyślnie 5, zawsze od 61), licznik „Attempt N / M” i pasek z opcji, nagłówek „Catch 40 · 10 targets”, rekord osobno na długość (40 zostaje pod `catch40`), główna statystyka „Points per target” na `/stats` (ekran końca i Podsumowanie zostają przy „Points”), warianty rekordów sortowane liczbowo (5, 10, 20, 40). Mecze zapisane przed opcją liczą się jako 40 (`normalizeOptions` bez klucza `targets`).
   - **Sprawdzone:** `npm test` i `npm run typecheck`; testy silnika z mutacjami (`games/catch40.test.ts`: koniec po 5/10/20 celach, 2 graczy przy 5 celach, klucze rekordu, `normalizeOptions`), `web/src/stats.test.ts`, `server/stats.test.ts` (kolejność wariantów); zrzuty `dev:shot` 1920×1080 (setup, hero, ekran końca, `/stats`, lobby) w `.scratch/catch40-targets/shots/`.
   - **Niesprawdzone:** prawdziwa tarcza i telefon; ekran 375 px i kiosk 1280×720.

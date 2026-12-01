@@ -1,20 +1,15 @@
 import type { ReactNode } from 'react';
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ClientState, LobbyRecord, PlayerInfo } from '../../../server/protocol.ts';
 import { GameIcon } from '../components/GameIcon.tsx';
 import { HowToOverlay } from '../components/HowTo.tsx';
 import { Dialog, Presence, act } from '../components/ui.tsx';
 import { RematchLabel } from '../components/Avatar.tsx';
+import { NoRecords, RecordTile } from '../components/RecordTile.tsx';
 import type { RecordPage } from '../records.ts';
 import type { Gesture, GestureResult, PointerStep } from '../records.ts';
-import { ROTATE_RESPONSE, SWIPE_RESPONSE, attemptCommand, attemptHint, attemptReady, dotWeight, gestureClick, gestureDown, gestureEnd, gestureMove, groupByGame, groupSpan, groupTitle, idleGesture, lastLine, nextPage, recordPages, splitValue, springStep, togglePick } from '../records.ts';
-import { shortDate } from '../util.ts';
+import { ROTATE_RESPONSE, SWIPE_RESPONSE, attemptCommand, attemptHint, attemptReady, dotWeight, gestureClick, gestureDown, gestureEnd, gestureMove, groupByGame, groupSpan, groupTitle, idleGesture, lastLine, nextPage, recordPages, springStep, togglePick } from '../records.ts';
 import { BigHeader } from './Scoreboard.tsx';
-
-/** The options of a variant, broken only at their " · " separators: a segment like "1–20" or "Co-op" never splits. */
-function OptionLabel({ text }: { text: string }) {
-  return <>{text.split(' · ').map((seg, i) => <Fragment key={i}>{i > 0 && ' · '}<span className="opt">{seg}</span></Fragment>)}</>;
-}
 
 /**
  * Office records of the minigames on the phone pilot's home (D6): one tile per variant with a record, grouped by game
@@ -33,20 +28,14 @@ export function Records({ lastId, onPick }: { lastId: number | undefined; onPick
     <div className="card lobby-records">
       <div className="caps">Office records</div>
       {records.length === 0 ? (
-        <div className="record-tile empty"><b>No records yet</b><span>Play a minigame to set one</span></div>
+        <NoRecords layout="pilot" />
       ) : (
         <div className="record-groups">
           {[...groupByGame(records)].map(([game, items]) => (
             <section key={game} className="record-group">
               <h2 className="record-ghead"><GameIcon game={game} className="record-gico" /><span>{items[0].title}</span><span className="gline" /></h2>
               <div className="record-list">
-                {items.map(r => (
-                  <button key={r.key} className="record-tile" onClick={() => onPick(r)} aria-label={`New match: ${r.label}`}>
-                    <span className="what"><OptionLabel text={r.sub || r.title} /></span>
-                    <span className="num">{r.value}</span>
-                    <span className="who" title={r.who}>{r.who} · {shortDate(r.at)}</span>
-                  </button>
-                ))}
+                {items.map(r => <RecordTile key={r.key} r={r} layout="pilot" onPick={onPick} />)}
               </div>
             </section>
           ))}
@@ -57,25 +46,6 @@ export function Records({ lastId, onPick }: { lastId: number | undefined; onPick
 }
 
 const ROTATE_MS = 10_000;
-
-function RecordTile({ r, tab, onPick }: { r: LobbyRecord; tab: boolean; onPick: (r: LobbyRecord) => void }) {
-  const [num, unit] = splitValue(r.value);
-  return (
-    <button className="rec-tile" tabIndex={tab ? 0 : -1} onClick={() => onPick(r)} aria-label={`Record attempt: ${r.label}, record ${r.value} by ${r.who}`}>
-      <span className="what"><OptionLabel text={r.sub || r.title} /></span>
-      <span className="val"><span className="num">{num}</span>{unit && <span className="unit">{unit}</span>}</span>
-      <span className="who" title={r.who}>{r.who}</span>
-      <span className="chase">
-        {r.chase.length === 0 && <span className="row none">Nobody close yet</span>}
-        {r.chase.map((c, i) => (
-          <span key={i} className="row" title={`${i + 2}. ${c.who} ${c.value}`}>
-            <span className={`pl ${i === 1 ? 'bronze' : ''}`}>{i + 2}</span><span className="nm">{c.who}</span><span className="v">{splitValue(c.value)[0]}</span>
-          </span>
-        ))}
-      </span>
-    </button>
-  );
-}
 
 function RecordPageView({ page, tab, onPick }: { page: RecordPage; tab: boolean; onPick: (r: LobbyRecord) => void }) {
   // A page that is not the current one (and the copy of the first) is out of the accessibility tree, and out of the tab order.
@@ -106,7 +76,6 @@ type Phase = Gesture['touch']['phase'];
  * being open). A moving strip can be caught at any moment and is then held where it is. The strip has the first page once
  * more behind the last, so the rotation slides on from the last page to the first instead of running back. A tap opens the
  * attempt popup. The pointer logic is the pure gesture machine in records.ts; this only applies its results.
- * The slide ignores prefers-reduced-motion on purpose (docs/UI.md): a released swipe always runs on, it never jumps.
  */
 function RecordGrid({ lastId, paused, onPick }: { lastId: number | undefined; paused: boolean; onPick: (r: LobbyRecord) => void }) {
   const [records, setRecords] = useState<LobbyRecord[] | null>(null);
@@ -235,7 +204,7 @@ function RecordGrid({ lastId, paused, onPick }: { lastId: number | undefined; pa
     <>
       <div ref={pager} className={`rec-pager ${phase === 'dragging' ? 'dragging' : ''}`} onPointerDown={onDown} onPointerMove={onMove} onClickCapture={onClick}>
         {records !== null && n === 0 ? (
-          <div className="rec-page" style={{ gridTemplateColumns: '1fr', gridTemplateRows: '1fr' }}><div className="rec-tile empty"><b>No records yet</b><span>Play a minigame to set one</span></div></div>
+          <div className="rec-page" style={{ gridTemplateColumns: '1fr', gridTemplateRows: '1fr' }}><NoRecords /></div>
         ) : (
           <div className="rec-track" ref={track}>
             {pages.map((p, i) => <RecordPageView key={i} page={p} tab={i === cur} onPick={onPick} />)}

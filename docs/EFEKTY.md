@@ -235,7 +235,7 @@ Animacje są na sztywno w kodzie i nie da się ich konfigurować w UI. Nie bloku
 | Wygrany mecz | konfetti |
 | T20, Bull | błysk kafelka lotki |
 
-**Reduced motion** (od 2026-11-18, `prefers-reduced-motion: reduce`, jeden blok na końcu `web/src/styles.css`) obejmuje też Momenty. Zostaje przezroczystość i kolor, znika przesunięcie, skalowanie i ruch ciągły: „180” bez skalowania (tło nadal gaśnie), plakietka 140+ bez przesunięcia, konfetti ukryte, serca i karty bez „pop”, drabinka i odometr 121 od razu w stanie końcowym, spinner takeoutu stoi. Bez ustawienia wszystko działa jak dotąd. Jedna zmiana poza tym blokiem (zaakceptowana po review brancha, 2026-11-18): utracone serce Momentu „Life lost” gaśnie do koloru `--off` zamiast `#3A3A40`, bo z daleka jest wtedy lepiej widoczne (Off Floor Rule z [DESIGN.md](../DESIGN.md)). Sprawdzone na emulacji CDP dla „180” i spinnera, pozostałe reguły tylko w kodzie ([DESIGN.md](../DESIGN.md#ruch)).
+Momenty odtwarzają pełne animacje także przy `prefers-reduced-motion: reduce`. Utracone serce Momentu „Life lost” gaśnie do koloru `--off`, żeby było widoczne z daleka. Zobacz [zasady ruchu i kontrastu](../DESIGN.md#ruch).
 
 W Free throw i Gotcha grają te same animacje z tych samych faktów (180, 140+ z sumą Tury w plakietce, błysk kafelka).
 

@@ -1,9 +1,11 @@
 // Rules tab: the list grouped by trigger, and the When → Then editor (docs/EFEKTY.md, Układ strony).
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { GameEvent, Trigger, TriggerKind } from '../../../../games/effects.ts';
 import { FX_GROUPS, GAME_EVENT_LABELS, MAX_LEFT, SIMPLE_LABELS, groupOfTrigger, priority, triggerLabel } from '../../../../games/effects.ts';
 import type { Rule, RuleInput } from '../../../../server/effects/store.ts';
 import { Dialog, Icon } from '../../components/ui.tsx';
+import { usePopupFit } from '../../components/popupFit.ts';
 import { playSound } from '../../sound.ts';
 import type { EffectsData } from './api.ts';
 import { call, go, presetName, presetOf, setDirtyCheck, tryLed } from './api.ts';
@@ -150,7 +152,7 @@ const TRIGGER_GROUPS: Section<[KindChoice, string, string]>[] = FX_GROUPS
 function TriggerPicker({ wide, onPick, onClose }: { wide: boolean; onPick: (t: Trigger) => void; onClose: () => void }) {
   return (
     <Sheet title="Add trigger" wide={wide} onClose={onClose}>
-      <GroupList sections={TRIGGER_GROUPS} noun={['trigger', 'triggers']} searching={false} shutByDefault={() => false} render={items => (
+      <GroupList sections={TRIGGER_GROUPS} noun={['trigger', 'triggers']} searching={false} shutByDefault={() => true} render={items => (
         <div className="fx-tiles">
           {items.map(([k, label, info]) => (
             <button key={k} className="fx-tile" onClick={() => { onPick(newTrigger(k)); onClose(); }}>
@@ -348,26 +350,30 @@ export function RuleEditor({ d, rule, wide }: { d: EffectsData; rule: Rule | nul
       </div>
       <p className="muted" style={{ margin: 0, fontSize: 13 }}>Test plays the sound on this device and the LEDs on the controller{off.length > 0 ? `, although ${off.join(' and ')} ${off.length > 1 ? 'are' : 'is'} off in the menu` : ''}.</p>
 
-      {sheet === 'trigger' && <TriggerPicker wide={wide} onClose={() => setSheet(null)} onPick={t => { set({ triggers: [...r.triggers, t] }); setChip(r.triggers.length); }} />}
-      {sheet === 'sound' && <SoundPicker d={d} wide={wide} taken={r.sounds} onClose={() => setSheet(null)} onPick={id => set({ sounds: [...r.sounds, id] })} />}
-      {sheet === 'preset' && (
-        <PresetPicker d={d} wide={wide} value={r.led?.preset ?? null} none={r.led ? 'No LEDs' : null} onClose={() => setSheet(null)}
-          onPick={id => set({ led: id === null ? null : { preset: id, seconds: r.led?.seconds ?? 1 } })} />
-      )}
-      {askDelete && (
-        <Dialog title="Delete this rule?" onClose={() => setAskDelete(false)} actions={<>
-          <button className="btn" onClick={() => setAskDelete(false)}>Keep</button>
-          <button className="btn danger" onClick={remove}>Delete</button>
-        </>}>
-          <p>{r.name || whenText(r) || 'This rule'} stops playing. Its sounds stay in the library.</p>
-        </Dialog>
-      )}
+      {createPortal(<>
+        {sheet === 'trigger' && <TriggerPicker wide={wide} onClose={() => setSheet(null)} onPick={t => { set({ triggers: [...r.triggers, t] }); setChip(r.triggers.length); }} />}
+        {sheet === 'sound' && <SoundPicker d={d} wide={wide} taken={r.sounds} onClose={() => setSheet(null)} onPick={id => set({ sounds: [...r.sounds, id] })} />}
+        {sheet === 'preset' && (
+          <PresetPicker d={d} wide={wide} value={r.led?.preset ?? null} none={r.led ? 'No LEDs' : null} onClose={() => setSheet(null)}
+            onPick={id => set({ led: id === null ? null : { preset: id, seconds: r.led?.seconds ?? 1 } })} />
+        )}
+        {askDelete && (
+          <Dialog title="Delete this rule?" onClose={() => setAskDelete(false)} actions={<>
+            <button className="btn" onClick={() => setAskDelete(false)}>Keep</button>
+            <button className="btn danger" onClick={remove}>Delete</button>
+          </>}>
+            <p>{r.name || whenText(r) || 'This rule'} stops playing. Its sounds stay in the library.</p>
+          </Dialog>
+        )}
+      </>, document.body)}
     </div>
   );
 }
 
 /** The editor over the whole screen. Escape closes it, unless a picker or dialog is open on top. */
 export function RuleModal({ d, rule, wide }: { d: EffectsData; rule: Rule | null; wide: boolean }) {
+  const content = useRef<HTMLDivElement>(null);
+  usePopupFit(content, 'parent');
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && !document.querySelector('.scrim') && go('/effects/rules');
     addEventListener('keydown', k);
@@ -375,7 +381,7 @@ export function RuleModal({ d, rule, wide }: { d: EffectsData; rule: Rule | null
   }, []);
   return (
     <div className="fx-modal" role="dialog" aria-modal="true" aria-label={rule ? rule.name || whenText(rule) : 'New rule'}>
-      <div className="fx-modal-body"><RuleEditor d={d} rule={rule} wide={wide} /></div>
+      <div ref={content} className="fx-modal-body"><RuleEditor d={d} rule={rule} wide={wide} /></div>
     </div>
   );
 }

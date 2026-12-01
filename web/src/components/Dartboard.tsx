@@ -1,10 +1,11 @@
-import type { MouseEvent, ReactNode } from 'react';
+import { useState } from 'react';
+import type { KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import type { Coords, Dart } from '../../../games/darts.ts';
-import { BOARD_ORDER, BOARD_RADIUS_MM as R_MM } from '../../../games/darts.ts';
+import { BOARD_ORDER, BOARD_RADIUS_MM as R_MM, isBigSingle } from '../../../games/darts.ts';
 
 // Rings drawn fatter than real ones so a finger can hit doubles and trebles (UI.md).
 // bull, outer bull, treble in, treble out, double in, double out
-export const R = [20, 46, 168, 220, 290, 340];
+export const R = [25, 57, 145, 187, 249, 301];
 // Near real proportions for boards that are only looked at; trebles, doubles and the bulls a bit wider so they read on the big screen.
 export const SHOWN = [16, 36, 188, 214, 314, 340];
 /** Radius of a dart's dot. Without coords dots sit in the middle of their field, so a single never shows on a treble. */
@@ -68,45 +69,121 @@ function tapCoords(e: MouseEvent<SVGElement>): Coords | undefined {
   return spotCoords(p.x, p.y);
 }
 
-export function Dartboard({ marks, selected, hot, onPick, size = 760 }: {
-  marks: { dart: Dart; coords?: { x: number; y: number } }[];
+const RIM = 378;
+const INPUT_SINGLE = [{ fill: '#302F32', ink: '#FFFFFF' }, { fill: '#F1DFC0', ink: '#17171B' }];
+const INPUT_RING = [{ fill: '#C94648', ink: '#FFFFFF' }, { fill: '#34855A', ink: '#FFFFFF' }];
+const SPIDER = 'var(--dart-wire)';
+const SELECTION = 'var(--dart-selection)';
+const BANDS = [1, 3, 1, 2] as const;
+const BAND_LABELS = ['Inner single', 'Triple', 'Outer single', 'Double'];
+
+export function dartboardFieldColors({ n, m }: Dart) {
+  if (n === 25) return INPUT_RING[m === 2 ? 0 : 1];
+  const index = Math.max(0, BOARD_ORDER.indexOf(n));
+  return (m === 1 ? INPUT_SINGLE : INPUT_RING)[index % 2];
+}
+
+/** Four circular fillets tangent to the number ring and the radial edges. */
+function numberOutline(first: number, last: number) {
+  const inside = R[5] + 3, outside = RIM - 4, fillet = 16;
+  const innerTurn = Math.asin(fillet / (inside + fillet)) * 180 / Math.PI;
+  const outerTurn = Math.asin(fillet / (outside - fillet)) * 180 / Math.PI;
+  const innerSide = Math.sqrt((inside + fillet) ** 2 - fillet ** 2);
+  const outerSide = Math.sqrt((outside - fillet) ** 2 - fillet ** 2);
+  const at = (radius: number, angle: number) => pt(radius, angle).join(' ');
+  const corner = `A${fillet} ${fillet} 0 0 1`;
+  return `M${at(outside, first + outerTurn)}
+    A${outside} ${outside} 0 0 1 ${at(outside, last - outerTurn)}
+    ${corner} ${at(outerSide, last)} L${at(innerSide, last)}
+    ${corner} ${at(inside, last - innerTurn)}
+    A${inside} ${inside} 0 0 0 ${at(inside, first + innerTurn)}
+    ${corner} ${at(innerSide, first)} L${at(outerSide, first)}
+    ${corner} ${at(outside, first + outerTurn)}Z`;
+}
+
+function nextField(field: string, key: string) {
+  if (field === 'miss') return '0:3';
+  if (field === 'bull') return 'outer';
+  if (field === 'outer') return key === 'ArrowDown' ? 'bull' : '0:0';
+  const [sector, band] = field.split(':').map(Number);
+  if (key === 'ArrowUp') return band === 3 ? 'miss' : `${sector}:${band + 1}`;
+  if (key === 'ArrowDown') return band === 0 ? 'outer' : `${sector}:${band - 1}`;
+  const count = BOARD_ORDER.length;
+  return `${(sector + (key === 'ArrowRight' ? 1 : -1) + count) % count}:${band}`;
+}
+
+export function Dartboard({ marks, selected, hot, onPick }: {
+  marks: { dart: Dart; coords?: Coords }[];
   selected: Dart | null;
-  /** Index of the dart being fixed: drawn bigger with a thicker rim (its field is orange already). */
+  /** Index of the dart being fixed. */
   hot?: number;
   /** With where the tap fell, so the fix keeps it (Football and Bullseye tell the inner from the outer single). */
   onPick: (d: Dart, coords?: Coords) => void;
-  size?: number;
 }) {
-  const isSel = (n: number, m: number) => !!selected && selected.n === n && selected.m === m;
+  const sector = selected ? BOARD_ORDER.indexOf(selected.n) : -1;
+  const band = selected?.m === 1 ? (isBigSingle({ dart: selected, coords: hot === undefined ? undefined : marks[hot]?.coords }) ? 2 : 0)
+    : selected?.m === 3 ? 1 : 3;
+  const choice = !selected ? null : sector >= 0 ? `${sector}:${band}` : selected.n === 0 ? 'miss' : selected.m === 1 ? 'outer' : 'bull';
+  const [focus, setFocus] = useState(choice ?? '0:2');
+  const a1 = sector * 18 - 9, a2 = a1 + 18;
+  const outline = { fill: 'none', stroke: SELECTION, strokeWidth: 4, strokeLinejoin: 'round' as const };
+
+  const field = (id: string, dart: Dart, description: string, center: readonly [number, number]) => ({
+    'data-field': id,
+    role: 'button',
+    'aria-label': description,
+    'aria-pressed': id === choice,
+    tabIndex: id === focus ? 0 : -1,
+    pointerEvents: 'fill' as const,
+    onClick: (event: MouseEvent<SVGElement>) => onPick(dart, event.detail === 0 ? spotCoords(...center) : tapCoords(event)),
+    onKeyDown: (event: KeyboardEvent<SVGElement>) => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        onPick(dart, spotCoords(...center));
+      } else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
+        event.preventDefault();
+        const next = nextField(id, event.key);
+        setFocus(next);
+        event.currentTarget.ownerSVGElement?.querySelector<SVGElement>(`[data-field="${next}"]`)?.focus({ preventScroll: true });
+      }
+    },
+  });
+
   return (
-    <svg className="dartboard" width={size} height={size} viewBox="-380 -380 760 760" role="img" aria-label="Dartboard: tap where the dart landed">
-      <circle className="hit" cx="0" cy="0" r="380" fill="#141416" onClick={e => onPick({ n: 0, m: 1 }, tapCoords(e))} />
-      {BOARD_ORDER.map((n, k) => {
-        const [x, y] = pt(360, k * 18);
-        return <text key={`t${n}`} x={x} y={y} fill="#A1A1A6" fontSize="24" fontWeight="700" fontFamily="Barlow Condensed, Inter, sans-serif" textAnchor="middle" dominantBaseline="central">{n}</text>;
-      })}
-      {BOARD_ORDER.map((n, k) => {
-        const a1 = k * 18 - 9, a2 = k * 18 + 9, dark = k % 2 === 0;
-        const single = dark ? '#232327' : '#4A4A50', ring = dark ? '#B8322F' : '#1F8A52';
-        const parts: [number, number, 1 | 2 | 3, string][] = [[R[1], R[2], 1, single], [R[2], R[3], 3, ring], [R[3], R[4], 1, single], [R[4], R[5], 2, ring]];
-        return parts.map(([r1, r2, m, fill], j) => (
-          <path key={`${n}-${j}`} d={arc(r1, r2, a1, a2)} fill={isSel(n, m) ? '#F58224' : fill} stroke="#0A0A0B" strokeWidth="2" onClick={e => onPick({ n, m }, tapCoords(e))}>
-            <title>{`${m === 3 ? 'T' : m === 2 ? 'D' : 'S'}${n}`}</title>
-          </path>
-        ));
-      })}
-      <circle className="hit" cx="0" cy="0" r={R[1]} fill={isSel(25, 1) ? '#F58224' : '#1F8A52'} stroke="#0A0A0B" strokeWidth="2" onClick={e => onPick({ n: 25, m: 1 }, tapCoords(e))} />
-      <circle className="hit" cx="0" cy="0" r={R[0]} fill={isSel(25, 2) ? '#F58224' : '#B8322F'} stroke="#0A0A0B" strokeWidth="2" onClick={e => onPick({ n: 25, m: 2 }, tapCoords(e))} />
-      {marks.map(({ dart, coords }, i) => {
-        // Where the dart really stuck when the board told us; the middle of its field for a dart typed in by hand.
-        const [x, y] = coords ? inputSpot(coords.x, coords.y) : dartSpot(dart, i);
-        return <circle key={i} pointerEvents="none" cx={x} cy={y} r={i === hot ? DOT + 4 : DOT} fill="#FFFFFF" stroke="#0A0A0B" strokeWidth={i === hot ? 3 : 2} />;
-      })}
+    <svg className="dartboard" viewBox="-380 -380 760 760" role="group" aria-label="Dartboard" stroke={SPIDER} strokeWidth="3">
+      <circle className="rim" r={RIM} fill={INPUT_SINGLE[0].fill} stroke="#625F64" strokeWidth="1.7" {...field('miss', { n: 0, m: 1 }, 'Miss', pt(339, 195))} />
+      {BOARD_ORDER.map((n, k) => BANDS.map((m, j) => (
+        <path key={`${n}-${j}`} d={arc(R[j + 1], R[j + 2], k * 18 - 9, k * 18 + 9)}
+          fill={dartboardFieldColors({ n, m }).fill}
+          {...field(`${k}:${j}`, { n, m }, `${BAND_LABELS[j]} ${n}`, pt((R[j + 1] + R[j + 2]) / 2, k * 18))} />
+      )))}
+      <circle r={R[1]} fill={INPUT_RING[1].fill} {...field('outer', { n: 25, m: 1 }, 'Outer bull', pt((R[0] + R[1]) / 2, 0))} />
+      <circle r={R[0]} fill={INPUT_RING[0].fill} {...field('bull', { n: 25, m: 2 }, 'Bullseye', [0, 0])} />
+      <g aria-hidden="true" pointerEvents="none">
+        {sector >= 0 && <>
+          <path className="number-selection" d={numberOutline(a1, a2)} fill={SELECTION} stroke="none" />
+          <path d={arc(R[band + 1], R[band + 2], a1, a2)} {...outline} />
+        </>}
+        {choice === 'outer' && <circle r={R[1]} {...outline} />}
+        {(choice === 'bull' || choice === 'outer') && <circle r={R[0]} {...outline} />}
+        {choice === 'miss' && <circle r={RIM - 3} {...outline} />}
+        {BOARD_ORDER.map((n, k) => {
+          const angle = k * 18, [x, y] = pt(341, angle);
+          const rotation = angle < 90 ? angle : angle < 270 ? angle - 180 : angle - 360;
+          return <text key={n} x={x} y={y} transform={`rotate(${rotation} ${x} ${y})`}
+            fill={selected?.n === n ? '#20170E' : '#FAF5E9'} stroke="none">{n}</text>;
+        })}
+        {marks.map(({ dart, coords }, i) => {
+          const [x, y] = coords ? inputSpot(coords.x, coords.y) : dartSpot(dart, i);
+          return <circle key={i} cx={x} cy={y} r={i === hot ? DOT + 2 : DOT - 1} fill={i === hot ? SELECTION : INPUT_RING[i % 2].fill} stroke="#FFFFFF" strokeWidth="2.5" />;
+        })}
+      </g>
     </svg>
   );
 }
 
-// The input board's colours (Dartboard above).
+// Read-only board colours used for the board test and statistics heatmap.
 const SINGLE = ['#232327', '#4A4A50'], RING = ['#B8322F', '#1F8A52'];
 
 /** Read-only board in full colours, near real proportions (SHOWN): the Heatmap's base and the Test board's, with what they draw over it. */

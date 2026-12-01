@@ -1,9 +1,11 @@
 // “How to play”: the game's own text in a fixed layout, on the pilot or on the big screen.
+import { useRef } from 'react';
 import type { GameId } from '../../../games/index.ts';
 import { GAMES } from '../../../games/index.ts';
 import type { OptionDef } from '../../../games/turns.ts';
 import type { ClientState } from '../../../server/protocol.ts';
 import { Icon, act } from './ui.tsx';
+import { usePopupFit } from './popupFit.ts';
 
 export function HowToButton({ onClick, compact }: { onClick: () => void; compact?: boolean }) {
   return (
@@ -66,10 +68,12 @@ export function HowToScreen({ game, options, onClose }: { game: GameId; options:
 /** On the scoreboard or lobby while the pilot shows it there. The pilot or the first dart closes it. */
 export function HowToOverlay({ s }: { s: ClientState }) {
   const h = s.howTo;
+  const card = useRef<HTMLDivElement>(null);
+  usePopupFit(card, 'parent', !!h);
   if (!h) return null;
   return (
     <div className="overlay howto-overlay">
-      <div className="howto-card">
+      <div ref={card} className="howto-card">
         <div className="option-row">
           <div className="kicker">HOW TO PLAY · {GAMES[h.game].name.toUpperCase()}</div>
           {s.you.isPilot && <button className="btn primary" onClick={() => act({ type: 'showHowTo', game: null })}>Close</button>}

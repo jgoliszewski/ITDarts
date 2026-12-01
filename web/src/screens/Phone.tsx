@@ -1,19 +1,22 @@
-import { label } from '../../../games/darts.ts';
 import { plural } from '../../../games/turns.ts';
 import type { ClientState, LiveMatch } from '../../../server/protocol.ts';
 import type { ReactNode } from 'react';
 import type { Dart } from '../../../games/darts.ts';
 import { BullOffPanel } from '../components/BullOff.tsx';
+import { DartTile } from '../components/DartTile.tsx';
 import { Keypad } from '../components/FixSheet.tsx';
+import { Pips, PlayerRow } from '../components/PlayerRow.tsx';
 import { AvatarChip, RematchLabel } from '../components/Avatar.tsx';
 import { playerColor } from '../components/Compare.tsx';
-import { Icon, act } from '../components/ui.tsx';
+import { Button, Icon, act } from '../components/ui.tsx';
 import type { LobbyRecord } from '../../../server/protocol.ts';
-import { aimHint, controls, dartTone, dartValue, initialsOf, isX01, legTarget, pickProps, playOrder, removedNote, shortDescription, turnHead, winnersOf, x01Dead } from '../match.ts';
-import { fmtAvg, shortDate } from '../util.ts';
+import { aimHint, controls, dartFace, dartTone, initialsOf, isX01, legTarget, playOrder, removedNote, shortDescription, turnHead, x01Dead } from '../match.ts';
+import { fmtAvg } from '../util.ts';
 import { Records } from './Lobby.tsx';
-import { NewRecord } from './MiniBoard.tsx';
-import { Pips, boardPill } from './Scoreboard.tsx';
+import { miniEnd, recordIntro } from './MiniBoard.tsx';
+import { boardPill, legEnd, matchEnd } from './Scoreboard.tsx';
+import { GameActions } from '../components/GameActions.tsx';
+import { RecordBanner, ResultCard } from '../components/ResultCard.tsx';
 
 function PhoneHeader({ s, title, onMenu, onBoard }: { s: ClientState; title: string; onMenu: () => void; onBoard?: () => void }) {
   const pill = boardPill(s);
@@ -59,10 +62,9 @@ function Players({ m, onPick }: { m: LiveMatch; onPick?: (i: number) => void }) 
         // Hare and Hounds: the count big, its total small.
         const [count, total] = m.game === 'hare' ? big.split(' / ') : [big];
         return (
-          <div key={i} className={`p-player ${active ? 'active' : ''} ${out || note ? 'out' : ''} ${onPick ? 'pickable' : ''}`} {...pickProps(onPick, i, r.name)}>
-            <div className="who"><b>{r.name}</b><span>{meta}</span></div>
-            <div className="num">{count}{total && <span className="of"> / {total}</span>}</div>
-          </div>
+          <PlayerRow key={i} layout="pilot" name={r.name} meta={meta} active={active} out={out || !!note}
+            score={<>{count}{total && <span className="of"> / {total}</span>}</>}
+            onRemove={onPick ? () => onPick(i) : undefined} />
         );
       })}
     </div>
@@ -84,16 +86,12 @@ function Darts({ m, editable, onDart }: { m: LiveMatch; editable: boolean; onDar
         const d = v.visit.darts[i];
         if (!d) {
           const addable = editable && i === v.visit.darts.length && v.visit.dartsLeft > 0 && v.phase === 'throwing';
-          return addable
-            ? <button key={i} className="p-dart empty" onClick={() => onDart(i)}><span className="lbl">+ Add dart</span></button>
-            : <div key={i} className="p-dart empty" />;
+          return <DartTile key={i} layout="pilot" onClick={addable ? () => onDart(i) : undefined} />;
         }
-        const inner = <><span className="num">{dartValue(m, d)}</span><span className="lbl">{label(d.dart)}</span></>;
         // As on the scoreboard (D1): neutral in scoring games, a dart that did nothing dimmed, green and red in games counted in hits.
         const tone = isX01(m) ? (x01Dead(m)[i] ? 'dead' : '') : dartTone(m, m.view.visit.good[i], d);
-        return editable
-          ? <button key={`${i}-${flash}`} className={`p-dart ${tone} ${flash === i ? 'flash' : ''}`} onClick={() => onDart(i)}>{inner}</button>
-          : <div key={i} className={`p-dart ${tone}`}>{inner}</div>;
+        return <DartTile key={editable ? `${i}-${flash}` : i} layout="pilot" face={dartFace(m, d)} tone={tone}
+          corrected={editable && flash === i} onClick={editable ? () => onDart(i) : undefined} />;
       })}
     </div>
   );
@@ -116,40 +114,19 @@ function Turn({ m, editable, onDart, hint }: { m: LiveMatch; editable: boolean; 
 
 function PhaseCard({ s, m }: { s: ClientState; m: LiveMatch }) {
   const v = m.view;
-  if (m.intro && m.record) {
-    const r = m.record;
-    return (
-      <div className="box">
-        <div className="caps" style={{ color: 'var(--accent)', fontSize: 'var(--fs-ui-sm)' }}>Office record · {r.label}</div>
-        <b style={{ fontSize: 'var(--fs-ui-xl)' }}>{r.value ? `${r.value} · ${r.by}${r.at ? ` · ${shortDate(r.at)}` : ''}` : 'No record yet'}</b>
-        <button className="btn block" onClick={() => act({ type: 'skipIntro' })}>Skip</button>
-      </div>
-    );
+  if (m.intro && m.record && !isX01(m)) {
+    return <ResultCard layout="pilot" {...recordIntro(m)} actions={<Button className="block" onClick={() => act({ type: 'skipIntro' })}>Skip</Button>} />;
   }
   const b = v.bullOff;
   if (b && (v.phase === 'bulloff' || m.bullTakeout)) {
     return <div className="box p-bull"><BullOffPanel m={m} b={b} picks /></div>;
   }
-  const leg = isX01(m) && m.view.phase === 'legWon' ? m.view.lastLeg : null;
-  if (isX01(m) && leg) {
-    return (
-      <div className="box">
-        <div className="caps" style={{ color: 'var(--green)', fontSize: 'var(--fs-ui-sm)' }}>Leg {m.view.legNo} won</div>
-        <b style={{ fontSize: 'var(--fs-ui-xl)' }}>{m.roster[leg.winner].name}</b>
-        <span className="muted" style={{ fontSize: 'var(--fs-ui-sm)' }}>{label(leg.checkout)} · {leg.darts} darts · avg {fmtAvg(leg.avg)}</span>
-      </div>
-    );
-  }
+  if (isX01(m) && m.view.phase === 'legWon' && m.view.lastLeg) return <ResultCard layout="pilot" {...legEnd(m)} />;
   if (v.phase === 'matchWon') {
-    return (
-      <div className="box">
-        <div className="caps" style={{ color: 'var(--green)', fontSize: 'var(--fs-ui-sm)' }}>Game over</div>
-        <b style={{ fontSize: 'var(--fs-ui-xl)' }}>{isX01(m) ? m.roster[m.view.matchWinner!].name : winnersOf(m)}</b>
-        {!isX01(m) && <span className="muted" style={{ fontSize: 'var(--fs-ui-sm)' }}>{m.view.result}</span>}
-        {!isX01(m) && <NewRecord m={m} />}
-        <button className="btn primary block" onClick={() => act({ type: 'closeMatch', then: 'summary' })}>Summary</button>
-      </div>
-    );
+    const summary = <Button variant="primary" className="block" onClick={() => act({ type: 'closeMatch', then: 'summary' })}>Summary</Button>;
+    return isX01(m)
+      ? <ResultCard layout="pilot" {...matchEnd(m)} actions={summary} />
+      : <ResultCard layout="pilot" {...miniEnd(m)} banner={m.newRecord && <RecordBanner n={m.newRecord} />} actions={summary} />;
   }
   if (s.board.takeout.active) {
     return <div className="banner info" style={{ borderRadius: 16 }}>Removing darts… don't throw yet</div>;
@@ -190,14 +167,9 @@ export function PhonePilot({ s, onMenu, onBoard, onFix, onEnd, onPlayer }: {
           </div>
         )}
       </div>
-      {(!inBull || c.canUndo) && (
-        <div className={`p-actions ${c.endInstead || c.finish ? 'three' : 'lead'}`}>
-          <button className="btn" onClick={() => act({ type: 'undo' })}>Undo</button>
-          {c.endInstead && <button className="btn" onClick={onEnd}>End match</button>}
-          {c.finish && <button className="btn" onClick={() => act({ type: 'endMatch', save: true })}>Finish</button>}
-          {c.primary ? <button className="btn primary" onClick={() => act(c.primary!.cmd)}>{c.primary.label}</button> : <span />}
-        </div>
-      )}
+      <GameActions layout="pilot" onUndo={c.canUndo ? () => act({ type: 'undo' }) : undefined}
+        extra={c.endInstead ? { label: 'End match', onClick: onEnd } : c.finish ? { label: 'Finish', onClick: () => act({ type: 'endMatch', save: true }) } : undefined}
+        primary={c.primary ? { label: c.primary.label, onClick: () => act(c.primary!.cmd) } : undefined} />
     </div>
   );
 }

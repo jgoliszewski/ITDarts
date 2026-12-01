@@ -156,7 +156,7 @@ Jeden ekran siatki 4×2 kafelków rekordów w lobby kiosku, z grupami po grach p
 _Avoid_: slajd, karuzela (w UI bez nazwy)
 
 **Ekran rekordu**:
-Kilkusekundowy ekran przed startem gry z rekordem biura dla wybranego wariantu gry, a pod nim rekordami osobistymi graczy albo rekordem składu.
+Kilkusekundowy ekran przed startem gry z podium biura (trzy najlepsze wyniki) dla wybranego wariantu gry, a pod nim rekordami osobistymi graczy spoza podium albo rekordem składu.
 _Avoid_: intro, splash
 
 **Poza zasięgiem**:

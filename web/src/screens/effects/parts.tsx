@@ -1,9 +1,10 @@
 // Small pieces shared by the Effects tabs.
 import type { ReactNode } from 'react';
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
 import type { CheckoutCond, DartPattern } from '../../../../games/effects.ts';
 import { patternLabel } from '../../../../games/effects.ts';
-import { Icon } from '../../components/ui.tsx';
+import { Icon, useModal } from '../../components/ui.tsx';
+import { usePopupFit } from '../../components/popupFit.ts';
 import { store } from '../../util.ts';
 import type { EffectsData } from './api.ts';
 import { tryLed } from './api.ts';
@@ -85,15 +86,13 @@ export const Dot = ({ color, size = 12 }: { color: string | null | undefined; si
 
 /** Bottom sheet on the phone, a centred dialog on the laptop. */
 export function Sheet({ title, wide, onClose, children }: { title: string; wide: boolean; onClose: () => void; children: ReactNode }) {
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    addEventListener('keydown', k);
-    return () => removeEventListener('keydown', k);
-  }, [onClose]);
+  const box = useRef<HTMLDivElement>(null);
+  usePopupFit(box, wide ? 'center' : 'bottom');
+  useModal(box, onClose);
   return (
     <>
       <div className="scrim" onClick={onClose} />
-      <div className={wide ? 'dialog fx-sheet-wide' : 'sheet fx-sheet'} role="dialog" aria-modal="true" aria-label={title}>
+      <div ref={box} tabIndex={-1} className={wide ? 'dialog fx-sheet-wide' : 'sheet fx-sheet'} role="dialog" aria-modal="true" aria-label={title}>
         {!wide && <div className="grab" />}
         <div className="option-row">
           <h2 style={{ margin: 0, fontSize: 20 }}>{title}</h2>

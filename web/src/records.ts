@@ -48,35 +48,49 @@ export function ladderMarks(r: RecordInfo | null, roster: RosterEntry[]): Ladder
   return [...(own?.res ? [{ value: own.res.raw, kind: 'pb' as const, label: own.label }] : []), { value: r.raw, kind: 'best', label: 'Best' }];
 }
 
-export interface IntroPill {
-  kind: RecordKind;
-  label: string;
-  value: number | null;
+/** The record screen's row for a player (co-op: the lineup) off the podium. */
+export interface PbRow {
+  label: 'PB' | 'Team';
   who: string;
+  /** The number and its unit, null for no result yet. */
+  num: string | null;
+  unit: string;
+  place: number | null;
   /** The date, 'first' for no result yet, null for none shown. */
   when: number | 'first' | null;
 }
 
+function pbRow(label: PbRow['label'], who: string, res: RecordResult | null | undefined, dated: boolean): PbRow {
+  const [num, unit] = res ? splitValue(res.value) : [null, ''];
+  return { label, who, num, unit, place: res?.place ?? null, when: dated ? res?.at ?? 'first' : null };
+}
+
+/** A step of the record screen's podium: the office top 3, with the players of this match on it marked. */
+export interface PodiumStep { place: number; num: string; unit: string; by: string; mine: boolean }
+
 /**
- * The record screen under the office record: the PB of each player (no guests; with several players without dates, in two
- * columns from 5), or the co-op Team best. Nothing while the variant has no record at all.
+ * The record screen (docs/UI.md#rekordy-w-trakcie-gry): the office top 3 as a podium and a PB pill (co-op: Team) only for
+ * players not on it, dated for a solo player. Guests have none. Nothing while the variant has no record at all.
  */
-export function introPills(r: RecordInfo, roster: RosterEntry[]): { two: boolean; pills: IntroPill[] } {
-  if (r.raw === null) return { two: false, pills: [] };
+export function recordPodium(r: RecordInfo, roster: RosterEntry[]): { steps: PodiumStep[]; pills: PbRow[]; two: boolean } {
+  if (r.raw === null) return { steps: [], pills: [], two: false };
+  const onPodium = (res: RecordResult | null | undefined) => !!res && res.place <= 3;
+  const mine = new Set(r.coop ? [r.team?.place] : roster.map((p, i) => (p.playerId === null ? undefined : r.personal[i]?.place)));
+  const steps = r.top.filter(t => t.place <= 3).map(t => {
+    const [num, unit] = splitValue(t.value);
+    return { place: t.place, num, unit, by: t.by, mine: mine.has(t.place) };
+  });
   if (r.coop) {
     const own = ownRecord(r, roster, 0);
-    const pills: IntroPill[] = own ? [{ kind: 'pb', label: 'Team', value: own.res?.raw ?? null, who: own.res?.by ?? roster.map(p => p.name).join(' & '), when: own.res?.at ?? 'first' }] : [];
-    return { two: false, pills };
+    const pills = own && !onPodium(own.res) ? [pbRow('Team', own.res?.by ?? roster.map(p => p.name).join(' & '), own.res, true)] : [];
+    return { steps, pills, two: false };
   }
   const solo = roster.length === 1;
-  const pills = roster.flatMap((p, i): IntroPill[] => {
-    if (p.playerId === null) return [];
+  const pills = roster.flatMap((p, i): PbRow[] => {
     const res = r.personal[i];
-    // The number is right above for a solo record holder.
-    if (holds(res)) return [{ kind: 'both', label: 'Best · PB', value: solo ? null : res!.raw, who: p.name, when: null }];
-    return [{ kind: 'pb', label: 'PB', value: res?.raw ?? null, who: p.name, when: solo ? res?.at ?? 'first' : null }];
+    return p.playerId === null || onPodium(res) ? [] : [pbRow('PB', p.name, res, solo)];
   });
-  return { two: roster.length >= 5, pills };
+  return { steps, pills, two: pills.length >= 5 };
 }
 
 export type TopRow = (RecordResult & { me: boolean }) | 'gap';

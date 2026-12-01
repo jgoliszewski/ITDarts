@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { LobbyRecord, MatchSummary, RecordInfo, RecordResult, RosterEntry } from '../../server/protocol.ts';
-import { introPills, ladderMarks, modalRows, ownRecord, recordPills, splitValue, attemptHint, attemptReady, togglePick, attemptCommand, lastLine, recordPages, groupSpan, groupTitle, gestureDown, gestureMove, gestureEnd, gestureClick, idleGesture, lockAxis, rubberBand, holdPosition, swipeSpeed, projectPage, springStep, dotWeight, nextPage } from './records.ts';
+import { recordPodium, ladderMarks, modalRows, ownRecord, recordPills, splitValue, attemptHint, attemptReady, togglePick, attemptCommand, lastLine, recordPages, groupSpan, groupTitle, gestureDown, gestureMove, gestureEnd, gestureClick, idleGesture, lockAxis, rubberBand, holdPosition, swipeSpeed, projectPage, springStep, dotWeight, nextPage } from './records.ts';
 
 const res = (raw: number, place: number, by = 'X', at = 0): RecordResult => ({ raw, value: `${raw} darts`, by, at, place });
 const info = (o: Partial<RecordInfo> = {}): RecordInfo => ({
@@ -94,32 +94,47 @@ describe('121 ladder marks', () => {
   });
 });
 
-describe('record screen pills', () => {
-  it('shows the PB of a solo player with its date, or First game', () => {
-    expect(introPills(info({ personal: [res(31, 4, 'Ann', 5)] }), [ann])).toEqual({ two: false, pills: [{ kind: 'pb', label: 'PB', value: 31, who: 'Ann', when: 5 }] });
-    expect(introPills(info(), [ann]).pills).toEqual([{ kind: 'pb', label: 'PB', value: null, who: 'Ann', when: 'first' }]);
+describe('record screen podium', () => {
+  const top = [res(23, 1, 'Ewa', 1), res(27, 2, 'Bob', 2), res(31, 3, 'Cid', 3), res(35, 4, 'Ann', 4)];
+
+  it('stands the office top 3 on the podium with the unit split off', () => {
+    expect(recordPodium(info({ top }), [guest]).steps).toEqual([
+      { place: 1, num: '23', unit: 'darts', by: 'Ewa', mine: false },
+      { place: 2, num: '27', unit: 'darts', by: 'Bob', mine: false },
+      { place: 3, num: '31', unit: 'darts', by: 'Cid', mine: false },
+    ]);
   });
 
-  it('shows Best · PB without a number for a solo record holder', () => {
-    expect(introPills(info({ by: 'Ann', personal: [res(23, 1, 'Ann')] }), [ann]).pills).toEqual([{ kind: 'both', label: 'Best · PB', value: null, who: 'Ann', when: null }]);
+  it('marks a player on the podium and gives no PB pill', () => {
+    const p = recordPodium(info({ top, personal: [res(27, 2, 'Bob')] }), [bob]);
+    expect(p.steps.map(s => s.mine)).toEqual([false, true, false]);
+    expect(p.pills).toEqual([]);
+    expect(recordPodium(info({ top, personal: [res(31, 3, 'Ann')] }), [ann]).pills).toEqual([]);
   });
 
-  it('shows one pill per player without dates, guests left out, two columns from 5 players', () => {
-    const r = info({ personal: [res(23, 1), res(31, 3), null] });
-    expect(introPills(r, [ann, bob, guest]).pills.map(p => [p.kind, p.who, p.value, p.when])).toEqual([['both', 'Ann', 23, null], ['pb', 'Bob', 31, null]]);
+  it('gives a solo player off the podium one dated PB pill, or First game', () => {
+    expect(recordPodium(info({ top, personal: [res(35, 4, 'Ann', 5)] }), [ann]).pills).toEqual([{ label: 'PB', who: 'Ann', num: '35', unit: 'darts', place: 4, when: 5 }]);
+    expect(recordPodium(info({ top }), [ann]).pills).toEqual([{ label: 'PB', who: 'Ann', num: null, unit: '', place: null, when: 'first' }]);
+  });
+
+  it('gives pills only to players off the podium, without dates, guests left out, two columns from 5', () => {
+    const p = recordPodium(info({ top, personal: [res(35, 4), res(27, 2), null] }), [ann, bob, guest]);
+    expect(p.pills.map(x => [x.who, x.num, x.place, x.when])).toEqual([['Ann', '35', 4, null]]);
     const five = [1, 2, 3, 4, 5].map(i => ({ playerId: i, name: `P${i}` }));
-    expect(introPills(info({ personal: five.map(() => null) }), five).two).toBe(true);
-    expect(introPills(info({ personal: [null, null, null, null] }), five.slice(0, 4)).two).toBe(false);
+    expect(recordPodium(info({ top }), five).two).toBe(true);
+    expect(recordPodium(info({ top }), five.slice(0, 4)).two).toBe(false);
   });
 
-  it('shows the Team best in co-op with the lineup and nothing with a guest', () => {
-    expect(introPills(info({ coop: true, team: res(29, 2, 'Ann & Bob', 7) }), [ann, bob]).pills).toEqual([{ kind: 'pb', label: 'Team', value: 29, who: 'Ann & Bob', when: 7 }]);
-    expect(introPills(info({ coop: true }), [ann, bob]).pills).toEqual([{ kind: 'pb', label: 'Team', value: null, who: 'Ann & Bob', when: 'first' }]);
-    expect(introPills(info({ coop: true }), [ann, guest]).pills).toEqual([]);
+  it('marks the co-op lineup on the podium, or shows its Team best, and nothing with a guest', () => {
+    expect(recordPodium(info({ coop: true, top, team: res(27, 2, 'Ann & Bob') }), [ann, bob])).toMatchObject({ pills: [] });
+    expect(recordPodium(info({ coop: true, top, team: res(27, 2, 'Ann & Bob') }), [ann, bob]).steps[1].mine).toBe(true);
+    expect(recordPodium(info({ coop: true, top, team: res(35, 4, 'Ann & Bob', 7) }), [ann, bob]).pills).toEqual([{ label: 'Team', who: 'Ann & Bob', num: '35', unit: 'darts', place: 4, when: 7 }]);
+    expect(recordPodium(info({ coop: true, top }), [ann, bob]).pills).toEqual([{ label: 'Team', who: 'Ann & Bob', num: null, unit: '', place: null, when: 'first' }]);
+    expect(recordPodium(info({ coop: true, top }), [ann, guest]).pills).toEqual([]);
   });
 
   it('shows nothing while the variant has no record at all', () => {
-    expect(introPills(info({ value: null, raw: null }), [ann]).pills).toEqual([]);
+    expect(recordPodium(info({ value: null, raw: null }), [ann])).toEqual({ steps: [], pills: [], two: false });
   });
 });
 

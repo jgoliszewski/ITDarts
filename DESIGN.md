@@ -1,6 +1,6 @@
 ---
 name: ITDarts
-description: Biurowy system do darta w ITBOOM. Ciemny motyw, jeden pomarańczowy akcent, liczby czytelne z trzech metrów, obsługa kciukiem.
+description: Biurowy system do darta w ITBOOM. Grafit, pomarańczowy akcent, liczby czytelne z trzech metrów, obsługa kciukiem.
 colors:
   bg: "#0A0A0B"
   card: "#141416"
@@ -148,6 +148,9 @@ typography:
     fontFeature: "tnum"
 rounded:
   pill: "9999px"
+  control: "14px"
+  segment: "18px"
+  option: "10px"
   card: "36px"
   row: "26px"
   tile: "18px"
@@ -169,7 +172,7 @@ components:
     backgroundColor: "{colors.accent}"
     textColor: "{colors.on-accent}"
     typography: "{typography.ui-md}"
-    rounded: "{rounded.pill}"
+    rounded: "{rounded.control}"
     padding: "0 24px"
     height: "52px"
   button-primary-disabled:
@@ -179,26 +182,26 @@ components:
     backgroundColor: "{colors.raised}"
     textColor: "{colors.text}"
     typography: "{typography.ui-md}"
-    rounded: "{rounded.pill}"
+    rounded: "{rounded.control}"
     padding: "0 24px"
     height: "52px"
   button-danger:
     backgroundColor: "{colors.red-bg}"
     textColor: "{colors.red-soft}"
     typography: "{typography.ui-md}"
-    rounded: "{rounded.pill}"
+    rounded: "{rounded.control}"
     padding: "0 24px"
     height: "52px"
   button-ghost:
     backgroundColor: "transparent"
     textColor: "{colors.text}"
-    rounded: "{rounded.pill}"
+    rounded: "{rounded.control}"
     height: "52px"
   chip:
     backgroundColor: "transparent"
     textColor: "{colors.text}"
     typography: "{typography.ui-sm}"
-    rounded: "{rounded.pill}"
+    rounded: "{rounded.control}"
     padding: "0 14px"
     height: "44px"
   chip-on:
@@ -208,12 +211,13 @@ components:
     backgroundColor: "{colors.card}"
     textColor: "{colors.soft}"
     typography: "{typography.ui-sm}"
-    rounded: "{rounded.pill}"
+    rounded: "{rounded.segment}"
     padding: "4px"
     height: "52px"
   segment-on:
     backgroundColor: "{colors.text}"
     textColor: "{colors.ink}"
+    rounded: "{rounded.control}"
   dialog:
     backgroundColor: "{colors.sheet}"
     textColor: "{colors.text}"
@@ -244,7 +248,7 @@ components:
     backgroundColor: "{colors.card-2}"
     textColor: "{colors.text}"
     typography: "{typography.ui-md}"
-    rounded: "{rounded.key}"
+    rounded: "{rounded.control}"
     padding: "6px"
   dart-tile-x01:
     backgroundColor: "{colors.raised}"
@@ -303,12 +307,12 @@ components:
 
 Ekran wyników to tablica wyników w pubie: czyta się ją z trzech metrów, w półmroku, w przerwie między rzutami. Pilot to druga strona tej samej tablicy: wąski, ciemny, obsługiwany kciukiem jedną ręką, kiedy w drugiej jest lotka. System ma dwie skale, ale jeden charakter. Czarne tło, szare karty bez obramowań, jedna pomarańcza dla tego, co dzieje się teraz (aktywny gracz, główna akcja), liczby w wąskim Barlow Condensed, które da się odczytać z daleka, i reszta tekstu w Inter.
 
-Gęstość jest niska na Ekranie wyników i średnia na Pilocie. Na Ekranie wyników liczy się to, co widać z oche: wynik 400 px, imię, trzy lotki. Na Pilocie liczy się to, co da się trafić kciukiem: 44 px minimum, przyciski w kształcie pigułki, press zamiast hover. Dekoracja jest zbędna, a ruch jest po to, żeby potwierdzić dotyk albo pokazać, skąd coś przyszło, nigdy po to, żeby opóźnić odczyt wyniku. Celebracja należy do Momentów ([docs/EFEKTY.md](docs/EFEKTY.md)), nie do UI.
+Gęstość jest niska na Ekranie wyników i średnia na Pilocie. Na Ekranie wyników liczy się to, co widać z oche: wynik 400 px, imię, trzy lotki. Na Pilocie cele dotykowe mają co najmniej 44 px, a przyciski reagują na naciśnięcie. Ruch potwierdza dotyk albo pokazuje pochodzenie elementu. Celebracja należy do Momentów ([docs/EFEKTY.md](docs/EFEKTY.md)).
 
-Odrzucone wprost (z [docs/UI.md](docs/UI.md)): kolory per gracz poza Summary i Compare, jasny motyw, emoji zamiast ikon, pełne serca, ruch w liczbach wyniku.
+Odrzucone wprost (z [docs/UI.md](docs/UI.md)): kolory per gracz poza Summary i Compare, emoji zamiast ikon, pełne serca, ruch w liczbach wyniku.
 
 **Key Characteristics:**
-- Jeden ciemny motyw, tylko angielski w UI, czcionki lokalne (offline, bez CDN).
+- Grafit jako paleta. Ekrany aplikacji używają ciemnego motywu. Katalog komponentów pokazuje Grafit również w jasnym motywie. UI jest po angielsku, z lokalnymi czcionkami.
 - Jeden akcent `#F58224`. Czarny (`ink`) tekst na pomarańczowym, nigdy biały.
 - Czytelność z daleka wygrywa z estetyką: rozmiar i kontrast przed ozdobą.
 - Dotyk przed myszą: stan `:active`, bez `:hover` (poza `(hover: hover) and (pointer: fine)`).
@@ -455,12 +459,12 @@ Nazwane, w kolejności od dołu. Wartości są dzisiejsze: system nadaje nazwy, 
 
 ## Shapes
 
-Kształt to **pigułka i zaokrąglony prostokąt**. Przyciski, chipy, segmenty, przełączniki i kropki są pigułką (`9999px`). Karty i wiersze są prostokątami z dużym promieniem.
+**Soft** nadaje przyciskom, polom, chipom i statusom tarczy promień 14 px. Ramka segmentów ma 18 px, zaznaczenie 14 px, a pozycje listy wyboru 10 px. Przełączniki i kropki używają `pill`. Karty i wiersze mają własne promienie.
 
 ### Promienie
 - **Ekran wyników (`u`):** `card` 36 (hero, lista, karty prawej kolumny, nakładki; dziś 36/40), `row` 26 (wiersz listy, kafelek lotki; dziś 28/26), `tile` 18 (kafelki statystyk, wizyt, komórki Cricketa; dziś 14/18/20/24).
 - **Pilot (px):** `sheet` 28 (dialog, sheet, wide-fix), `box` 20 (karty, kafelek gry, wiersz gracza, lotka; dziś 18/20/22/24), `key` 16 (pole, klawisz, wiersz listy, dropdown; dziś 14/16), `sm` 12 (dymek, plakietka). Wiersze tabel i `cmp-val` 10 → `sm` 12.
-- **Pigułka** `9999px`: wszystko, co stukane i małe.
+- **Pigułka** `9999px`: przełączniki, kropki i paski postępu.
 
 ### Reguła zagnieżdżenia
 Element zagnieżdżony ma promień **o jeden stopień mniejszy** od rodzica: `sheet` 28 → `box` 20 → `key` 16 → `sm` 12; `card` 36 → `row` 26 → `tile` 18. Wyjątek: pigułka może stać w dowolnym rodzicu. Dzięki temu odstęp od krawędzi rodzica wygląda równo na rogach.
@@ -470,10 +474,14 @@ Ikony liniowe, siatka 24, kreska 2 w kolorze tekstu (jedna na grę w `GameIcon.t
 
 ## Components
 
+Katalog deweloperski jest dostępny pod `/components.html` w Vite (`npx vite --open /components.html`). Zawiera kontrolki, statusy tarczy, dialog, toasty i klawiaturę Poprawki. Sekcja „501 match components” pozwala przełączyć układ wiersza gracza, zmienić aktywnego gracza i sprawdzić stany Karty Tury. Pod nią są oba układy kafelków lotek. Sekcja „Game end and records” pokazuje kartę wyniku (popupy dla Ekranu wyników, podgląd na szerokości telefonu dla Pilota), wiersz akcji w każdym stanie meczu i kafelki rekordów. Współdzielone kontrolki są w `web/src/components/controls.tsx` i `web/src/components/primitives.tsx`.
+
+Jasny Grafit korzysta z tła `#F3F4F6`, kart `#FFFFFF` i tekstu `#17171B`. Pomarańcz przycisków ma w obu motywach `#F58224` i tekst `#111111`. Pomarańczowy tekst, obrys przycisku głównego i obrys fokusu w jasnej wersji używają jednego odcienia `#DD6400` (od 2026-12-01, wcześniej brązowawy `#9C4100` i osobny `#E56800` na karcie Tury). Ma 3,6:1 na białym i 3,2:1 na najjaśniejszej szarości. To wystarcza dla dużego i pogrubionego tekstu (liczby, imiona, kickery Ekranu wyników). Drobne pomarańczowe etykiety (kicker Ekranu rekordu na telefonie, „Read as” w Poprawce, etykieta „Best”) mają w jasnym motywie mniej niż 4,5:1 i czekają na decyzję przy przebudowie ekranów. Wartości są w `web/src/theme.css`.
+
 Wartości liczbowe są w frontmatterze (`components`), tu jest charakter i zachowanie. **Tory interakcji:** na dotyku jest tylko `:active` (press), `:hover` tylko w `@media (hover: hover) and (pointer: fine)`; `:focus-visible` to obrys 2 px `accent` z odsunięciem 2 px.
 
 ### Buttons
-Pigułka, 52 px wysokości, 16 px / 600, padding 0 24. Na kiosku przycisk jest większy (`calc(64 * u)` w prawej kolumnie, 80u na kartach wyników), ale nie niższy niż 44 px.
+Zaokrąglony prostokąt, 14 px promienia, 52 px wysokości i 24 px poziomego odstępu. Na kiosku przycisk ma co najmniej 44 px wysokości.
 - **Primary** (`button-primary`): `accent` + `ink`, waga 800. Jeden na ekran. „Next player”, „Start match”, „Takeout done”.
 - **Secondary** (`button-secondary`, domyślny `.btn`): `raised` + `text`.
 - **Danger** (`button-danger`): `red-bg` + `red-soft`, waga 700. „Remove from match”, restart, discard.
@@ -482,28 +490,38 @@ Pigułka, 52 px wysokości, 16 px / 600, padding 0 24. Na kiosku przycisk jest w
 - **Press:** `:active` → `scale(0.97)` w `--dur-press`; większe powierzchnie (kafelek gry, karta gracza, wiersz listy) `scale(0.98)`. Wiersze graczy na Ekranie wyników (stuknięcie → Wycofanie): `opacity: 0.8`, bez skali. Przycisk wyłączony nie reaguje.
 
 ### Chips / segmenty
-- **Chip** (`chip`, `chip-on`): pigułka 44 px, obrys `line`; zaznaczony: tło `text`, tekst `ink`. Z ikoną gry z lewej (kolor tekstu). Pomarańcz tylko dla „zaznaczone i aktywne” w kontekście akcji.
-- **Segment** (`segment`, `segment-on`): grupa w pigułce na `card`, przycisk 44 px; zaznaczony `text` + `ink`. **Jeden wspólny komponent** zamiast `.seg`, `.mult-row` i `.chip.on`. Zmiana zaznaczenia przez opacity warstwy tła w `--dur-fast`.
+- **Chip** (`chip`, `chip-on`) ma 44 px wysokości, promień 14 px i obrys `line`. Zaznaczenie używa tła `text` i tekstu `ink`. Pomarańcz oznacza opcję zaznaczoną i aktywną w kontekście akcji.
+- **Segment** (`SegmentedControl`). Opcja ma co najmniej 44 px wysokości. Kliknięcie i stuknięcie przesuwają zaznaczenie wraz z kontrastowym tekstem. Klawiatura zmienia zaznaczenie od razu.
 - **Switch:** 48×28, gałka przesuwana `transform`, tor `accent` gdy włączony; wyłączony `line`.
 
 ### Cards / wiersze
 - **Karta** (`card`): `card`, `rounded.card` 36u, padding 28u/32u, bez obramowania i cienia. Wersja Pilota (`card-ui`): `rounded.box`.
-- **Wiersz gracza** (`player-row`): `card-2`, `rounded.row`, imię `tv-name`, wynik `tv-score`. **Aktywny** (`player-row-active`): `accent` + `on-accent`, meta w `accent-ink`, kropki legów `off-on-accent` (niewygrany) i `ink` (wygrany). Wycofany: tekst i ikony w kolorze `off` (3,43:1 na `card-2`) zamiast `opacity: .4` (dawało 1,8–3,0:1). Zmiana aktywnego gracza jest natychmiastowa, bez przejścia koloru.
+- **Wiersz gracza** (`PlayerRow`): osobny kafelek na tle `card`, `rounded.row`, imię `tv-name`, wynik `tv-score`. Pilot ma układ z wartościami w px. **Aktywny**: `accent` + `on-accent`, meta w `accent-ink`, kropki legów `off-on-accent` (niewygrany) i `ink` (wygrany). Zmiana kolejki zachowuje rozmiary wiersza i tekstu. Tło i kolor tekstu zmieniają się od razu. Wycofany ma tekst w `muted2` i kropki w `off`. U Pilota wiersz otwierający Wycofanie jest natywnym przyciskiem.
 - **Wiersz kompaktowy** od 5 graczy: ten sam komponent, padding 14u/24u, `tv-name` 26, wynik 72.
 
 ### Kafelek lotki
-Szerokość 230u, wysokość 160u, `rounded.row`, wielkie pole nad małą wartością (T20 / 60).
+`DartTile` jest wspólny dla Pilota i Ekranu wyników. Ekran wyników pokazuje pole nad wartością (T20 / 60) w kafelku 230u × 160u o promieniu `rounded.row`. Dolna wartość ma rozmiar 28u, także na Karcie Tury. Pilot pokazuje wartość nad polem (60 / T20).
 - **X01** (`dart-tile-x01`, D1): `raised` + `text`. Pomarańcz ma tylko suma Tury obok kafelków.
-- **Minigierki liczone trafieniami** (ATC, Full Board, Cricket, Killer): `dart-tile-hit` zielony i `dart-tile-miss` czerwony, tekst `ink`. Bez zmian.
+- **Minigierki liczone trafieniami** (ATC, Full Board, Cricket, Killer): zielony kafelek trafienia i czerwony kafelek pudła, oba z tekstem `ink`. Jasny Grafit używa tu teł `#22B46C` i `#F94755`.
 - **Pozostałe minigierki** (121, Higher or Lower): kafelek bez wyniku to `dart-tile-dead` (`raised` + `muted`). Kafelek z wynikiem zostaje taki jak dziś (decyzja do potwierdzenia przy tickecie Ekranu wyników).
-- **Pusty:** obrys przerywany `line`, bez wypełnienia. Poprawka z Pilota: zielony pierścień 1,6 s (Moment `flash`), poza zakresem.
+- **Pusty:** obrys przerywany `line`, bez wypełnienia. Pierwsze wolne pole, które Pilot może uzupełnić, pokazuje „+ Add” na Ekranie wyników albo „+ Add dart” na telefonie. W katalogu „Manual entry” otwiera tę samą klawiaturę. Poprawka z Pilota: zielony pierścień 1,6 s (Moment `flash`), poza zakresem.
 - Brak animacji wejścia w Turze (setki razy dziennie, w tym samym miejscu co Moment).
 
 ### Dialog
+W całej aplikacji popupy, dolne arkusze, wysuwane panele i otwarte listy dopasowują się do dostępnego miejsca przez proporcjonalne skalowanie powierzchni razem z jej treścią i akcjami. W popupach nie ma wewnętrznego przewijania.
+
 Wyśrodkowany, `sheet` + `rounded.sheet` 28, padding 28, szerokość `min(560px, 100vw − 32px)` (`one-row`: 680). Tytuł `ui-xl`, tekst `soft`, akcje po prawej (na wąskim ekranie w kolumnie). Pod `scrim`. Wejście: opacity + `scale(.96)` w `--dur-base`; Esc zamyka, fokus uwięziony w oknie i wraca do wywołującego. Tytuł i imię nie powtarzają tej samej treści.
 
-### Sheet (Poprawka na telefonie)
-Dolny arkusz `sheet`, `rounded` 28 28 0 0, `max-width: 560px`, uchwyt `faint` 40×5. Wchodzi od dołu `translateY(100%)` w `--dur-sheet` z `--ease-drawer`. Na laptopie ta sama zawartość to `wide-fix` (prawie cały ekran, opacity + `scale(.98)`).
+### Dodawanie i Poprawka lotki
+Przycisk zamknięcia w prawym górnym rogu ma pole 44 × 44 px i ikonę 24 px przed skalowaniem. Przycisk, kliknięcie tła i Esc zamykają okno bez zapisu.
+
+Na telefonie dolny arkusz `sheet` ma promień 28 px u góry i szerokość do 560 px. Tab „Board” przełącza klawiaturę na tarczę. Na dużym ekranie `wide-fix` to wyśrodkowane okno do 1080 px z klawiaturą po lewej i tarczą po prawej. Nie ma nagłówka: tarcza zajmuje całą wysokość okna, a przycisk zamknięcia stoi w jej prawym górnym rogu. Tytuł zostaje dla czytników ekranu. Wejścia używają `--dur-sheet` z `--ease-drawer` na telefonie oraz opacity i `scale(.98)` w `--dur-base` na dużym ekranie.
+
+Zakładki i mnożnik używają zaznaczenia z „Match format”. Gdy kliknięcie zmienia wysokość okna, przejście trwa 200 ms i można je odwrócić kolejnym stuknięciem. Przełączenie klawiaturą jest natychmiastowe. Wspólny klawisz „Miss” na dole ma 94 px wysokości, tło `red-bg` i tekst `red-soft`.
+
+„Nearby” przedstawia dziewięć pól jako wycinek tarczy z osobnymi kafelkami 25 i Bull. Kafelki oraz wycinek korzystają z palety tarczy do wpisywania i czarnego obrysu o grubości 2 px. Klawiatura „All numbers” używa wyglądu zwykłych klawiszy.
+
+Tarcza do wpisywania ma grafitową obręcz, jasne i ciemne pola oraz czarnego pająka w obu motywach. Jej geometria powiększa double, triple i bulle, a wewnętrzny singiel ma większe pole do stuknięcia niż triple. Poprawiane pole ma pomarańczowy obrys i zaokrąglone zaznaczenie numeru.
 
 ### Drawer (Panel tarczy)
 Od prawej krawędzi, `drawer`, 600 px, padding 32. Wejście `translateX(100%)` w `--dur-sheet` z `--ease-drawer`, scrim z fade.
@@ -512,16 +530,22 @@ Od prawej krawędzi, `drawer`, 600 px, padding 32. Wejście `translateX(100%)` w
 `toast`, `rounded.box`, padding 12/16, `ui-md`, `shadow-float`. Błąd: `red-bg` + `red-soft`. **Na Ekranie wyników** (`.big`) stoi pod nagłówkiem przy lewej krawędzi (nad hero), w `u`, nie wchodzi na prawą kolumnę i wiersz przycisków. **Gdzie indziej** na dole pośrodku. Wchodzi od swojej krawędzi (`translateY(±8px)`) w `--dur-base`, wychodzi samym opacity w `--dur-exit`. Akcja w toaście ma 44 px.
 
 ### Dropdown
-Przycisk `card` + obrys `line`, 44 px, wartość w `Barlow` wersalikami, znacznik koloru z lewej, strzałka obraca się o 180°. Lista `card-2`, `rounded.key`, `shadow-float`, pozycje ≥ 44 px, **pełna obsługa klawiatury** (strzałki, Enter, Esc). Wejście `scale(.97)` z `transform-origin: top`.
+Przycisk i lista mają promień 14 px, a pozycje listy 10 px. Wartość jest w `Barlow` wersalikami, po lewej stoi znacznik koloru, a strzałka obraca się o 180°. Pozycje mają co najmniej 44 px wysokości przed skalowaniem. Listę obsługują strzałki, Enter i Esc. Jeśli poniżej brakuje miejsca, lista może otworzyć się nad przyciskiem. Wejście używa `scale(.97)` od krawędzi sąsiadującej z przyciskiem.
 
 ### Pola
-Wysokość 52 px, padding 0 16, `rounded.key`, obrys `line`; fokus: obrys `accent`. Placeholder `muted-2`.
+Wysokość 52 px, poziomy odstęp 16 px, promień 14 px i obrys `line`. Fokus używa `focus`, a tekst zastępczy `muted-2`.
 
 ### EmptyState (nowy)
 Dla pustych danych (`/stats` bez meczów, brak rekordów, brak ostatniego meczu w Lobby, gracz bez meczów). Wyśrodkowany: tytuł `ui-lg` w `text`, jedno zdanie `ui-md` w `muted`, **jedna** akcja (np. „New match”), padding 40/24, bez ramki i bez ilustracji. Nie pokazuje braku danych jako zera.
 
 ### Nakładki Ekranu wyników
-Karta Tury i wynik legu/meczu: `sheet` + `rounded.card` 40 → **36** (system), pod `scrim`. Wspólny wygląd: kicker `tv-lead`, wielki napis, kafelki `result-grid` (`raised`, `tile`). Karta Tury **nie** ma animacji wejścia (konflikt z Momentami). Wiersz przycisków leży nad nakładką.
+Karta Tury ma powierzchnię `sheet` i promień Soft 28 px. Imię, wynik lub werdykt i trzy kafelki lotek stoją jeden pod drugim na środku karty. Suma punktów, liczba marków i liczba trafień są pomarańczowe, a „Bust” jest czerwony. U dołu pojawia się bursztynowy komunikat o wyjęciu lotek. Jasny Grafit używa na karcie własnych odcieni wyniku, „Bust” i „Removing darts”. Karta skaluje się do dostępnego miejsca. Wejście i wyjście używają opacity i skali 98%, odpowiednio przez 200 ms i 150 ms. Karta zamyka się po wyjęciu lotek lub kliknięciu w przyciemnienie. Wiersz przycisków leży nad przyciemnieniem.
+
+**Karta wyniku** (`ResultCard`) obsługuje koniec legu, koniec meczu i Ekran rekordu na Ekranie wyników i na Pilocie. Na Ekranie wyników wygląda jak karta Tury: `sheet`, promień Soft 28 px, obrys `line`, `shadow-float`, skalowanie do dostępnego miejsca i to samo wejście i wyjście. Kicker wygranej jest zielony, kicker Ekranu rekordu pomarańczowy (`accent-text`). Imię zwycięzcy jest pomarańczowe w obu układach. Gdy na dole jest przycisk, dolny odstęp karty ma 40u zamiast 64u. Pod imieniem stoją kafelki `result-grid` i przycisk Pilota. Nowy rekord to pomarańczowy pasek z pucharem przez całą górę karty (`RecordBanner`, tekst `ink`, podpis `accent-ink`). Ekran rekordu ma zamiast imienia podium biura (`RecordPodium`: stopnie 2–1–3 na `raised`, rekord w pomarańczu, gracz tego meczu z obrysem `accent`) i pigułki PB tylko graczy spoza podium. Na Pilocie ta sama treść stoi w karcie `box` z kafelkami w px.
+
+**Akcje gry** (`GameActions`) to ostatni wiersz Pilota w meczu: Undo, opcjonalny środkowy przycisk (Reroll numbers, End match, Finish) i główna akcja. Na Ekranie wyników środkowy przycisk ma własny wiersz nad Undo i główną akcją, na telefonie wszystkie trzy stoją w jednym wierszu. Jeden przycisk zajmuje całą szerokość.
+
+**Kafelek rekordu** (`RecordTile`) pokazuje rekord biura wariantu minigierki. Na kiosku ma liczbę w `accent-text`, jednostkę, imię i pościg (2. i 3. miejsce), a na telefonie liczbę, imię i datę. Brak rekordów to kafelek z obrysem przerywanym (`NoRecords`).
 
 ### Ruch
 Pełne tokeny: sidecar `.impeccable/design.json` → `extensions.motion`, a tu zasady.
@@ -529,6 +553,7 @@ Pełne tokeny: sidecar `.impeccable/design.json` → `extensions.motion`, a tu z
 | token | wartość | do czego |
 |---|---|---|
 | `--ease-out` | `cubic-bezier(0.23, 1, 0.32, 1)` | wejścia, press, zmiany stanu |
+| `--ease-in-out` | `cubic-bezier(0.77, 0, 0.175, 1)` | przesunięcie zaznaczenia w `SegmentedControl` |
 | `--ease-drawer` | `cubic-bezier(0.32, 0.72, 0, 1)` | sheet i drawer od krawędzi |
 | `--dur-press` | 120 ms | `:active` |
 | `--dur-fast` | 150 ms | zakładki, segmenty, chipy, switch, strzałki, dropdown, dymek, wiersz listy |
@@ -541,7 +566,8 @@ Mapowanie klas interakcji:
 | klasa interakcji | właściwości | czas | krzywa |
 |---|---|---|---|
 | press | `transform: scale(.97/.98)`; wiersze graczy `opacity: .8` | `--dur-press` | `--ease-out` |
-| zaznaczenie: zakładka, segment, chip, switch | `opacity` warstwy tła; `transform` gałki | `--dur-fast` | `--ease-out` |
+| zaznaczenie w `SegmentedControl` | `clip-path` tła i kontrastowego tekstu | `--dur-base` | `--ease-in-out` |
+| zaznaczenie: zakładka, chip, switch | `opacity` warstwy tła lub `transform` gałki | `--dur-fast` | `--ease-out` |
 | strzałka rozwinięcia | `transform: rotate` | `--dur-fast` | `--ease-out` |
 | popover, dropdown, dymek | `opacity` + `scale(.97)` / `translateY(-4px)` | `--dur-fast` | `--ease-out` |
 | wejście wiersza listy (Setup) | `opacity` + `translateY(-4px)` | `--dur-fast` | `--ease-out` |
@@ -555,14 +581,14 @@ Mapowanie klas interakcji:
 
 **Przejścia ekranów:** krótki crossfade ~200 ms wszędzie (decyzja użytkownika): WAAPI `opacity` na `#root` przy zmianie ekranu; `@view-transition` dla przejść między dokumentami (`/stats`, `/effects`).
 
-**Reduced motion** (wyjątek: strony rekordów w lobby jadą sprężyną także przy `reduce`, [UI.md](docs/UI.md#lobby-i-qr); `@media (prefers-reduced-motion: reduce)`, jeden blok na końcu `styles.css`, **obejmuje też Momenty**, sam CSS, zachowanie bez ustawienia bez zmian): zostaje `opacity` i kolor (fade scrimów, dialogów, toastów, ekranów; press `scale(.97)`; winieta Bust, tło 180, błysk kropek, pierścień kafelka). Znika `transform` i ruch ciągły: „180” bez skali, plakietka 140+ bez przesunięcia, konfetti `display: none`, `pop` kart i serc samym opacity, drgnięcie serca (zostaje kolor), drabinka i odometr 121 w stanie końcowym, spinner takeoutu stoi, gałka switcha i wejście wiersza bez przesunięcia, `::view-transition-group(*)` 0 s.
+**Ustawienie systemowe.** Animacje ITDarts, w tym Momenty i katalog komponentów, działają także przy `prefers-reduced-motion: reduce`.
 
 ## Do's and Don'ts
 
 ### Do:
 - **Do** używać jednego akcentu `#F58224` tylko dla „teraz” i „główne”: aktywny gracz, jedna główna akcja, główna metryka, suma Tury.
 - **Do** pisać `ink` (`#111111`) na pomarańczowym, zielonym, czerwonym, żółtym i kolorach graczy.
-- **Do** trzymać jeden ciemny motyw i UI wyłącznie po angielsku (dokumentacja po polsku).
+- **Do** używać palety Grafit i pisać UI po angielsku (dokumentacja po polsku).
 - **Do** ładować Barlow Condensed i Inter lokalnie: aplikacja działa offline, bez CDN i zewnętrznych czcionek, skryptów i obrazów.
 - **Do** animować tylko `transform` i `opacity` (wyjątek: tor 48×28 switcha, kolor błysku kropek).
 - **Do** dawać stan `:active` każdemu elementowi, który da się stuknąć, i `:focus-visible` (obrys 2 px `accent`).
@@ -577,7 +603,6 @@ Mapowanie klas interakcji:
 ### Don't:
 - **Don't** dodawać drugiego akcentu ani koloru per gracz poza Summary i Compare (zostaje do trybu drużynowego).
 - **Don't** pisać białego tekstu na pomarańczowym (2,4:1).
-- **Don't** dodawać jasnego motywu ani przełącznika motywu.
 - **Don't** używać emoji jako ikon ani pełnych serc (konturowe SVG; w tekście ♡).
 - **Don't** animować liczb wyniku, kafelków lotek w Turze, wejścia karty Tury ani zmiany aktywnego gracza.
 - **Don't** dodawać `:hover` poza `@media (hover: hover) and (pointer: fine)`. Pilot to dotyk.

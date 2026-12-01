@@ -1,9 +1,9 @@
 // Scoreboard parts for the minigames: hero, player list, game widgets, record screen and end screen.
 import type { ReactNode } from 'react';
 import { useLayoutEffect, useRef } from 'react';
+import { usePopupFit } from '../components/popupFit.ts';
 import { LIVES } from '../../../games/121.ts';
 import { GAMES } from '../../../games/index.ts';
-import { label } from '../../../games/darts.ts';
 import { KNOCKOUT_LIVES, roundEndText } from '../../../games/knockout.ts';
 import { SECTORS } from '../../../games/race.ts';
 import { FIRST_TARGET } from '../../../games/catch40.ts';
@@ -12,14 +12,15 @@ import { boardTargets } from './boardTargets.ts';
 import { boardCaption, boardNote, boardProgress, boardStats } from './boardHero.ts';
 import { Avatar } from '../components/Avatar.tsx';
 import { gameStats, playerColor } from '../components/Compare.tsx';
-import { DartFace } from '../components/DartFace.tsx';
-import { Icon, act } from '../components/ui.tsx';
+import { DartTile } from '../components/DartTile.tsx';
+import { PlayerRow } from '../components/PlayerRow.tsx';
+import { Button, Icon, act } from '../components/ui.tsx';
+import { PbRows, RecordBanner, RecordPodium, ResultCard } from '../components/ResultCard.tsx';
 import { HeroBoard, RoleToken } from '../components/HeroBoard.tsx';
 import { Ladder, Odometer } from '../components/Ladder.tsx';
 import type { MiniMatch } from '../match.ts';
-import { cricketHeaders, dartTone, initialsOf, pickProps, playOrder, removedNote, turnPanel, visitScored, winnersOf } from '../match.ts';
-import type { IntroPill } from '../records.ts';
-import { introPills, ladderMarks, modalRows, ownRecord, recordPills, splitValue } from '../records.ts';
+import { cricketHeaders, dartFace, dartTone, initialsOf, pickProps, playOrder, removedNote, turnPanel, visitScored, winnersOf } from '../match.ts';
+import { ladderMarks, recordPodium, modalRows, ownRecord, recordPills, splitValue } from '../records.ts';
 import { shortDate } from '../util.ts';
 
 const TICKS = [0, 30, 60, 90, 120, 150, 180];
@@ -185,15 +186,11 @@ function HeroDarts({ m, flash, onDart, canEdit }: { m: MiniMatch; flash: number 
       const d = visit.darts[i];
       if (!d) {
         const addable = canEdit && i === visit.darts.length && visit.dartsLeft > 0 && v.phase === 'throwing';
-        return addable
-          ? <button key={i} className="dart-tile empty" onClick={() => onDart(i)}><span className="lbl">+ Add</span></button>
-          : <div key={i} className="dart-tile empty" />;
+        return <DartTile key={i} onClick={addable ? () => onDart(i) : undefined} />;
       }
-      const tile = <DartFace m={m} rec={d} />;
-      const cls = `dart-tile ${dartTone(m, visit.good[i], d)} ${flash === i ? 'flash' : ''}`;
-      return canEdit
-        ? <button key={`${i}-${flash}`} className={cls} onClick={() => onDart(i)} aria-label={`Fix dart ${i + 1}: ${label(d.dart)}`}>{tile}</button>
-        : <div key={`${i}-${flash}`} className={cls}>{tile}</div>;
+      const face = dartFace(m, d);
+      return <DartTile key={`${i}-${flash}`} face={face} tone={dartTone(m, visit.good[i], d)} corrected={flash === i}
+        onClick={canEdit ? () => onDart(i) : undefined} actionLabel={`Fix dart ${i + 1}: ${face.field}`} />;
     })}
   </div>
   );
@@ -358,18 +355,17 @@ export function MiniList({ m, onPick }: { m: MiniMatch; onPick?: (i: number) => 
         // Hare and Hounds: the role with its token, and the count over its total in small.
         const role = m.game === 'hare' ? roleOf(m, i) : null;
         const [count, total] = role ? row.value.split(' / ') : [row.value];
+        const showHearts = !note && hearts && !row.out;
         return (
-          <div key={i} className={`prow ${compact ? 'compact' : ''} ${active ? 'active' : ''} ${row.out || note ? 'out' : ''}`} {...pickProps(onPick, i, r.name)}>
-            <div className="info">
-              <div className="name">{r.name}</div>
-              {note ? <div className="meta"><span>{note}</span></div>
-                : hearts && !row.out
-                ? <div className="meta list-hearts" aria-label={row.meta}><span className="lh">{Array.from({ length: hearts.max }, (_, k) => <span key={k} className={k < hearts.lives[i] ? 'on' : ''}>{Icon.heart()}</span>)}</span>{m.game === 'killer' && m.view.killer[i] && <b className="tag">Killer</b>}</div>
-                : <div className="meta">{role && <RoleToken role={role} />}<span>{row.meta}</span></div>}
-              {bar !== null && <span className="pbar" role="presentation"><i style={{ width: `${(bar * 100).toFixed(1)}%` }} /></span>}
-            </div>
-            <div className={`score num ${board && !role && row.value.length > 3 ? 'long' : ''}`}>{count}{total && <span className="of"> / {total}</span>}</div>
-          </div>
+          <PlayerRow key={i} name={r.name} active={active} compact={compact} out={row.out || !!note}
+            longScore={board && !role && row.value.length > 3} metaClassName={showHearts ? 'list-hearts' : undefined}
+            score={<>{count}{total && <span className="of"> / {total}</span>}</>}
+            onRemove={onPick ? () => onPick(i) : undefined}
+            meta={note ? <span>{note}</span>
+              : showHearts
+              ? <><span className="lh" role="img" aria-label={row.meta}>{Array.from({ length: hearts.max }, (_, k) => <span key={k} className={k < hearts.lives[i] ? 'on' : ''}>{Icon.heart()}</span>)}</span>{m.game === 'killer' && m.view.killer[i] && <b className="tag">Killer</b>}</>
+              : <>{role && <RoleToken role={role} />}<span>{row.meta}</span></>}
+            details={bar !== null && <span className="pbar" role="presentation"><i style={{ width: `${(bar * 100).toFixed(1)}%` }} /></span>} />
         );
       })}
     </div>
@@ -427,44 +423,26 @@ export function CricketGrid({ m, onPick, overflow = false, onOverflow }: { m: Ex
   );
 }
 
-/** The record screen's pill: PB or Team, the number, who and when. */
-function BigPill({ p }: { p: IntroPill }) {
-  return (
-    <div className={`rp ${p.kind}`}>
-      {p.label}{p.value !== null || p.kind !== 'both' ? <b className="num">{p.value ?? '–'}</b> : null}
-      <span className="nm">{p.who}</span>
-      {p.when !== null && <i>{p.when === 'first' ? 'First game' : shortDate(p.when)}</i>}
-    </div>
-  );
+/** What the record screen says, on the scoreboard and on the pilot. */
+/** What the record screen says, on the scoreboard and on the pilot: the office podium and the PBs of players not on it. */
+export function recordIntro(m: MiniMatch) {
+  const r = m.record!;
+  const kicker = `Office record · ${r.label}`;
+  if (!r.value) return { kicker, tone: 'record' as const, title: 'No record yet' };
+  const p = recordPodium(r, m.roster);
+  return {
+    kicker, tone: 'record' as const, icon: Icon.trophy(),
+    badge: <>
+      <RecordPodium steps={p.steps} />
+      <PbRows rows={p.pills} two={p.two} />
+    </>,
+  };
 }
 
 export function RecordIntro({ m, isPilot }: { m: MiniMatch; isPilot: boolean }) {
-  const r = m.record!;
-  const own = introPills(r, m.roster);
   return (
-    <div className="overlay">
-      <div className="result-card">
-        <div className="kicker" style={{ color: 'var(--accent)' }}>OFFICE RECORD · {r.label.toUpperCase()}</div>
-        {r.value ? (
-          <>
-            <div className="winner num" style={{ fontSize: 'calc(160 * var(--u))' }}>{r.value}</div>
-            <div className="so-far">{r.by}{r.at ? ` · ${shortDate(r.at)}` : ''}</div>
-          </>
-        ) : <div className="winner">No record yet</div>}
-        {own.pills.length > 0 && <div className={`big-pills ${own.two ? 'two' : ''}`}>{own.pills.map(p => <BigPill key={p.who} p={p} />)}</div>}
-        {isPilot && <div className="actions"><button className="btn" onClick={() => act({ type: 'skipIntro' })}>Skip</button></div>}
-      </div>
-    </div>
-  );
-}
-
-export function NewRecord({ m }: { m: MiniMatch }) {
-  const n = m.newRecord;
-  if (!n) return null;
-  return (
-    <div className="new-record">
-      {n.office ? 'NEW OFFICE RECORD' : n.team ? 'NEW TEAM BEST' : 'NEW PERSONAL BEST'}
-      {n.personal.length > 0 && <span>{n.office ? 'Personal best: ' : ''}{n.personal.join(', ')}</span>}
+    <div className="overlay result-overlay turn-surface">
+      <ResultCard {...recordIntro(m)} actions={isPilot && <Button onClick={() => act({ type: 'skipIntro' })}>Skip</Button>} />
     </div>
   );
 }
@@ -487,6 +465,8 @@ function ModalRow({ cls = '', label, who, value, when, now = false }: { cls?: st
  * the player's or lineup's row marked, its place under a gap when it is lower. X or a tap outside the card closes it.
  */
 export function RecordModal({ m, onClose }: { m: MiniMatch; onClose: () => void }) {
+  const card = useRef<HTMLDivElement>(null);
+  usePopupFit(card, 'parent');
   const r = m.record!;
   const p = m.view.current;
   const own = ownRecord(r, m.roster, p);
@@ -496,7 +476,7 @@ export function RecordModal({ m, onClose }: { m: MiniMatch; onClose: () => void 
   const rows = modalRows(r, m.roster, p);
   return (
     <div className="overlay records" onClick={e => e.target === e.currentTarget && onClose()}>
-      <div className="modal" role="dialog" aria-label={`Records · ${r.label}`}>
+      <div ref={card} className="modal" role="dialog" aria-label={`Records · ${r.label}`}>
         <button className="x" aria-label="Close" onClick={onClose}>{Icon.close()}</button>
         <div><div className="caps kick">Records</div><h2>{r.label}</h2></div>
         <div className="cols">
@@ -535,29 +515,23 @@ export function RecordModal({ m, onClose }: { m: MiniMatch; onClose: () => void 
 }
 
 /** Like X01's match end: kicker, winner, the game's result and the winner's numbers in big tiles (docs/UI.md, Start i koniec meczu). */
-export function MiniEnd({ m, isPilot }: { m: MiniMatch; isPilot: boolean }) {
+export function miniEnd(m: MiniMatch) {
   const v = m.view;
   // Free throw has no winner, but its one player's numbers are the result.
   const who = v.winners.length === 1 ? v.winners[0] : m.game === 'freethrow' ? 0 : null;
-  const tiles = who === null ? [] : gameStats(m.game, v.stats[who] ?? {});
+  return {
+    kicker: v.winners.length > 1 ? 'Shared win' : v.winners.length === 1 ? 'Winner' : 'Game over',
+    title: winnersOf(m),
+    note: v.result,
+    tiles: who === null ? [] : gameStats(m.game, v.stats[who] ?? {}).map(([label, value]) => ({ label, value })),
+  };
+}
+
+export function MiniEnd({ m, isPilot }: { m: MiniMatch; isPilot: boolean }) {
   return (
-    <div className="overlay">
-      <div className="result-card">
-        <div className="kicker">{v.winners.length > 1 ? 'SHARED WIN' : v.winners.length === 1 ? 'WINNER' : 'GAME OVER'}</div>
-        <div className="winner">{winnersOf(m)}</div>
-        <div className="so-far">{v.result}</div>
-        {tiles.length > 0 && (
-          <div className="result-grid" style={{ gridTemplateColumns: `repeat(${Math.min(3, tiles.length)}, minmax(0, 1fr))` }}>
-            {tiles.map(([l, val]) => <div key={l}><div className="l">{l}</div><div className="num">{val}</div></div>)}
-          </div>
-        )}
-        <NewRecord m={m} />
-        {isPilot && (
-          <div className="actions">
-            <button className="btn primary" onClick={() => act({ type: 'closeMatch', then: 'summary' })}>Summary</button>
-          </div>
-        )}
-      </div>
+    <div className="overlay result-overlay turn-surface">
+      <ResultCard {...miniEnd(m)} banner={m.newRecord && <RecordBanner n={m.newRecord} />}
+        actions={isPilot && <Button variant="primary" onClick={() => act({ type: 'closeMatch', then: 'summary' })}>Summary</Button>} />
     </div>
   );
 }
