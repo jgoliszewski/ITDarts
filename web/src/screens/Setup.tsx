@@ -1,5 +1,5 @@
-import type { CSSProperties, ReactNode } from 'react';
-import { Fragment, useEffect, useState } from 'react';
+import type { CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
 import type { GameId, GameModule } from '../../../games/index.ts';
 import { GAMES, GAME_GROUPS, MAX_PLAYERS } from '../../../games/index.ts';
 import { hasBullOff, slotLabel, withBullOff } from '../../../games/quick.ts';
@@ -12,6 +12,7 @@ import type { BullOff, X01Options } from '../../../games/x01/rules.ts';
 import type { ClientState, RosterEntry } from '../../../server/protocol.ts';
 import { Avatar } from '../components/Avatar.tsx';
 import { GameIcon } from '../components/GameIcon.tsx';
+import { GameTile, PlayerTile, StepperRow, Steps, THROW_FIRST, ThrowFirst } from '../components/SetupParts.tsx';
 import { HowToButton, HowToScreen } from '../components/HowTo.tsx';
 import { fits, initialsOf, lineupBlock, startLabel, throwOrder } from '../match.ts';
 import { Icon, SegmentedControl, act, toast } from '../components/ui.tsx';
@@ -46,13 +47,6 @@ const blockText = (g: GameModule) => (g.maxPlayers === 1 ? `${g.name} is for 1 p
 const namesShort = (r: RosterEntry[]) => (r.length <= 3 ? r.map(p => p.name).join(', ') : `${r[0].name}, ${r[1].name} +${r.length - 2}`);
 const andList = (l: string[]) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}` : l[0]);
 
-const ico = (c: ReactNode) => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{c}</svg>;
-/** Who throws first: the BullOff value ('off' is Random), its name, one sentence and an icon. */
-const THROW_FIRST: [BullOff, string, string, ReactNode][] = [
-  ['off', 'Random', 'Order drawn when the match starts.', ico(<><rect x="4" y="4" width="16" height="16" rx="3" /><circle cx="9" cy="9" r="1" fill="currentColor" /><circle cx="15" cy="15" r="1" fill="currentColor" /><circle cx="15" cy="9" r="1" fill="currentColor" /><circle cx="9" cy="15" r="1" fill="currentColor" /></>)],
-  ['closest', 'Closest', 'Bull-off: closest to the bull throws first.', ico(<><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3" /></>)],
-  ['pdc', 'PDC', 'Bull-off by PDC rules, a bull re-throws.', ico(<><circle cx="12" cy="12" r="8" /><path d="M12 7v10M7 12h10" /></>)],
-];
 
 function Seg<T extends string | number | boolean>({ value, options, onChange }: { value: T; options: [T, string][]; onChange: (v: T) => void }) {
   return (
@@ -62,28 +56,8 @@ function Seg<T extends string | number | boolean>({ value, options, onChange }: 
   );
 }
 
-function Stepper({ value, min, max, onChange, label }: { value: number; min: number; max: number; onChange: (v: number) => void; label: string }) {
-  return (
-    <div className="stepper">
-      <button aria-label={`Fewer ${label}`} onClick={() => onChange(Math.max(min, value - 1))}>−</button>
-      <span className="num">{value}</span>
-      <button aria-label={`More ${label}`} onClick={() => onChange(Math.min(max, value + 1))}>+</button>
-    </div>
-  );
-}
-
 function Label({ def, text }: { def?: OptionDef<any>; text: string }) {
   return <div className="opt-label"><b>{text}</b>{def && <div className="opt-desc">{def.info}</div>}</div>;
-}
-
-/** A stepper with its name, level with the switches beside it in the options grid. */
-function StepperRow({ title, sub, ...stepper }: { title: string; sub: string; value: number; min: number; max: number; label: string; onChange: (v: number) => void }) {
-  return (
-    <div className="option-row stepper-row">
-      <div><b>{title}</b><div className="muted">{sub}</div></div>
-      <Stepper {...stepper} />
-    </div>
-  );
 }
 
 const x01Def = (key: string) => X01_OPTIONS.find(d => d.key === key || d.label === key);
@@ -179,25 +153,6 @@ function MiniSection({ game, options, players, setOptions: save }: { game: GameI
   );
 }
 
-function Steps({ steps, at, onGo }: { steps: { label: string; value?: string }[]; at: number; onGo: (i: number) => void }) {
-  return (
-    <nav className="steps" aria-label="Steps">
-      {steps.map((s, i) => {
-        const inner = <><span className="n">{i < at ? '✓' : i + 1}</span><span className="label">{s.label}</span>{i < at && s.value && <span className="val">· {s.value}</span>}</>;
-        return (
-          <Fragment key={s.label}>
-            {i > 0 && <span className="step-sep" />}
-            {/* Steps go back only (Q10): the done ones are buttons. */}
-            {i < at
-              ? <button className="step done" onClick={() => onGo(i)}>{inner}</button>
-              : <span className={`step ${i === at ? 'cur' : ''}`} aria-current={i === at ? 'step' : undefined}>{inner}</span>}
-          </Fragment>
-        );
-      })}
-    </nav>
-  );
-}
-
 type Step = 'game' | 'players' | 'options';
 const ORDER: Step[] = ['game', 'players', 'options'];
 
@@ -283,7 +238,7 @@ export function Setup({ s, preset, onClose }: { s: ClientState; preset?: { game:
 
   if (howTo) return <HowToScreen game={game} options={options} onClose={() => setHowTo(false)} />;
 
-  const steps = ORDER.map(st => ({ label: st[0].toUpperCase() + st.slice(1), value: st === 'players' ? namesShort(roster) : st === 'game' ? g.name : undefined }));
+  const steps = ORDER.map(st => ({ label: st[0].toUpperCase() + st.slice(1) }));
 
   const header = (
     <header className="phone-header setup-head">
@@ -303,13 +258,7 @@ export function Setup({ s, preset, onClose }: { s: ClientState; preset?: { game:
           <div className="game-grid">
             {ids.map(id => {
               const t = GAMES[id];
-              return (
-                <button key={id} className={`game-tile ${id === game ? 'on' : ''}`} aria-pressed={id === game} onClick={() => pickGame(id)}>
-                  <GameIcon game={id} className="tile-icon" stroke={1.25} />
-                  <b>{t.name}</b>
-                  <span>{t.blurb}</span>
-                </button>
-              );
+              return <GameTile key={id} game={id} name={t.name} blurb={t.blurb} on={id === game} onPick={() => pickGame(id)} />;
             })}
           </div>
         </section>
@@ -349,11 +298,7 @@ export function Setup({ s, preset, onClose }: { s: ClientState; preset?: { game:
             <div className="ptiles" style={{ '--rows': Math.ceil((all.length + (adding ? 0 : 1)) / 3) } as CSSProperties}>
               {all.map((r, k) => {
                 const on = roster.some(x => same(x, r));
-                return (
-                  <button key={`${r.playerId ?? 'g'}-${r.name}`} className={`ptile ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => toggle(r)}>
-                    <Avatar text={tileInitials[k]} tone={null} name={r.name} decorative /><span className="nm">{r.name}</span>{r.playerId === null && <span className="muted">guest</span>}<span className="mark">{on && '✓'}</span>
-                  </button>
-                );
+                return <PlayerTile key={`${r.playerId ?? 'g'}-${r.name}`} name={r.name} initials={tileInitials[k]} guest={r.playerId === null} on={on} onToggle={() => toggle(r)} />;
               })}
               {!adding && <button className="ptile dash" onClick={startGuest}>+ Guest</button>}
             </div>
@@ -369,20 +314,7 @@ export function Setup({ s, preset, onClose }: { s: ClientState; preset?: { game:
           <div className="throw-col">
             {hasBullOff(game) && <>
               <div className="caps" id="tf-label">Who throws first</div>
-              <div className="tf" role="radiogroup" aria-labelledby="tf-label" onKeyDown={e => {
-                const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
-                if (!d || n < 2) return;
-                e.preventDefault();
-                const next = THROW_FIRST[(THROW_FIRST.findIndex(t => t[0] === bullOff) + d + THROW_FIRST.length) % THROW_FIRST.length][0];
-                setBullOff(next);
-                (e.currentTarget.querySelector(`[data-v="${next}"]`) as HTMLElement | null)?.focus();
-              }}>
-                {THROW_FIRST.map(([v, label, desc, icon]) => (
-                  <button key={v} data-v={v} className="tfc" role="radio" aria-checked={n >= 2 && bullOff === v} tabIndex={bullOff === v ? 0 : -1} disabled={n < 2} onClick={() => setBullOff(v)}>
-                    <span className="ic">{icon}</span><span className="tx"><b>{label}</b><span>{n < 2 ? '2+ players' : desc}</span></span>
-                  </button>
-                ))}
-              </div>
+              <ThrowFirst value={bullOff} options={THROW_FIRST} disabled={n < 2} onChange={setBullOff} />
             </>}
             <div className="tf-sum muted">{n ? <><b>{plural(n, 'player')}:</b> {roster.map(r => r.name).join(', ')}</> : 'Tap players to add them.'}</div>
             <div className="setup-foot">
@@ -411,7 +343,7 @@ export function Setup({ s, preset, onClose }: { s: ClientState; preset?: { game:
           <div className="who-card">
             <div className="caps">{plural(n, 'player')}</div>
             <div className="pchips">{roster.map((r, k) => <span key={`${r.playerId ?? 'g'}-${r.name}`} className="pchip"><Avatar text={chipInitials[k]} tone={null} name={r.name} decorative />{r.name}</span>)}</div>
-            {n >= 2 && hasBullOff(game) && <div className="muted">Throws first: <b>{THROW_FIRST.find(t => t[0] === bullOff)![1]}</b></div>}
+            {n >= 2 && hasBullOff(game) && <div className="muted">Throws first: <b>{THROW_FIRST.find(t => t.value === bullOff)!.label}</b></div>}
           </div>
         </aside>
         <div className="setup-opts">

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { KeyboardEvent, MouseEvent, ReactNode } from 'react';
+import type { KeyboardEvent, MouseEvent } from 'react';
 import type { Coords, Dart } from '../../../games/darts.ts';
 import { BOARD_ORDER, BOARD_RADIUS_MM as R_MM, isBigSingle } from '../../../games/darts.ts';
 
@@ -72,6 +72,8 @@ function tapCoords(e: MouseEvent<SVGElement>): Coords | undefined {
 const RIM = 378;
 const INPUT_SINGLE = [{ fill: '#302F32', ink: '#FFFFFF' }, { fill: '#F1DFC0', ink: '#17171B' }];
 const INPUT_RING = [{ fill: '#C94648', ink: '#FFFFFF' }, { fill: '#34855A', ink: '#FFFFFF' }];
+/** The board's fields in full colour, the same on every board: graphite and cream singles, red and green rings. */
+export const BOARD_SINGLE = INPUT_SINGLE.map(f => f.fill), BOARD_RING = INPUT_RING.map(f => f.fill);
 const SPIDER = 'var(--dart-wire)';
 const SELECTION = 'var(--dart-selection)';
 const BANDS = [1, 3, 1, 2] as const;
@@ -179,32 +181,6 @@ export function Dartboard({ marks, selected, hot, onPick }: {
           return <circle key={i} cx={x} cy={y} r={i === hot ? DOT + 2 : DOT - 1} fill={i === hot ? SELECTION : INPUT_RING[i % 2].fill} stroke="#FFFFFF" strokeWidth="2.5" />;
         })}
       </g>
-    </svg>
-  );
-}
-
-// Read-only board colours used for the board test and statistics heatmap.
-const SINGLE = ['#232327', '#4A4A50'], RING = ['#B8322F', '#1F8A52'];
-
-/** Read-only board in full colours, near real proportions (SHOWN): the Heatmap's base and the Test board's, with what they draw over it. */
-export function TargetBoard({ label, children }: { label: string; children?: ReactNode }) {
-  const S = SHOWN;
-  return (
-    <svg className="target-board" viewBox="-380 -380 760 760" role="img" aria-label={label}>
-      <circle cx="0" cy="0" r="380" fill="#141416" />
-      {BOARD_ORDER.map((n, k) => {
-        const parts: [number, number, 1 | 2 | 3][] = [[S[1], S[2], 1], [S[2], S[3], 3], [S[3], S[4], 1], [S[4], S[5], 2]];
-        return parts.map(([r1, r2, m], j) => (
-          <path key={`${n}-${j}`} d={arc(r1, r2, k * 18 - 9, k * 18 + 9)} fill={m === 1 ? SINGLE[k % 2] : RING[k % 2]} stroke="#0A0A0B" strokeWidth="2" />
-        ));
-      })}
-      <circle cx="0" cy="0" r={S[1]} fill={RING[1]} stroke="#0A0A0B" strokeWidth="2" />
-      <circle cx="0" cy="0" r={S[0]} fill={RING[0]} stroke="#0A0A0B" strokeWidth="2" />
-      {BOARD_ORDER.map((n, k) => {
-        const [x, y] = pt(360, k * 18);
-        return <text key={`t${n}`} x={x} y={y} fill="#A1A1A6" fontSize="30" fontWeight="700" fontFamily="Barlow Condensed, Inter, sans-serif" textAnchor="middle" dominantBaseline="central">{n}</text>;
-      })}
-      {children}
     </svg>
   );
 }

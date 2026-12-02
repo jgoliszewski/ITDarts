@@ -1,21 +1,22 @@
 // The hero board of the games with a board (docs/UI.md, Ekran wyników): a ring of numbers round the board, one state per segment
-// (targets.ts), the ring that counts outlined, the rest dimmed, and this Turn's darts as dots.
+// (targets.ts), the real board in full colour with the ring that counts outlined, and this Turn's darts as dots.
+import { useId } from 'react';
+import type { ReactNode } from 'react';
 import type { Dart } from '../../../games/darts.ts';
 import { BOARD_ORDER } from '../../../games/darts.ts';
-import { DOT, SHOWN as S, arc, dartSpot, inputSpot, pt } from './Dartboard.tsx';
+import { BOARD_RING as RING, BOARD_SINGLE as SINGLE, DOT, SHOWN as S, arc, dartSpot, inputSpot, pt } from './Dartboard.tsx';
 import type { BoardTargets, Role, Run, Segment, SegmentState } from './targets.ts';
-import { BULL, isLit, numberTurn, outlineKey, runs } from './targets.ts';
+import { BULL, boardOf, numberTurn, outlineKey, runs } from './targets.ts';
 
-const SINGLE = ['#232327', '#4A4A50'], RING = ['#B8322F', '#1F8A52'];
-// Dimmed wedge, “Lighter”: dark enough to drop back, light enough to still read as a board.
-const DIM_SINGLE = ['#1E1E21', '#2C2C30'], DIM_RING = ['#432D2C', '#26392E'];
 const ACCENT = '#F58224', GREEN = '#3CCB7F', RED = '#FF5A5F', INK = '#111111', WIRE = '#0A0A0B';
 const BAND = '#1F1F23', INK_OFF = 'rgba(17,17,17,.25)';
 // Hare and Hounds role colours (--hare, --hound in styles.css).
 const HARE = '#16B2C9', HOUND = '#A78BFA';
 const FONT = 'Barlow Condensed, Inter, sans-serif';
+/** Half the drawing's side: the viewBox is -VIEW..VIEW both ways. */
+export const VIEW = 432;
 // The number ring (S1): a band round the double ring, the number in it, ticks on its inner edge.
-const B_IN = 346, B_OUT = 420, NUM_R = 392, NUM_SIZE = 36, TICK = [350, 361] as const;
+const B_IN = 346, B_OUT = 420, NUM_R = 392, NUM_SIZE = 40, TICK = [350, 361] as const;
 // The band's gap at a run's end, wider where a run in another state colour touches it (degrees of the outline's trim).
 const GAP = 2.5, CLASH_GAP = 9, CLASH_DEG = 2.2;
 
@@ -30,6 +31,7 @@ const LOOK: Record<SegmentState, [string, string, string, string]> = {
   hare: [HARE, INK, INK, INK_OFF],
   hound: [HOUND, INK, INK, INK_OFF],
 };
+
 
 /** The hare and the hound on the 24 grid, line drawings with a few filled dots (eye, nose), in the role colour. */
 function Glyph({ role, colour }: { role: Role; colour: string }) {
@@ -49,7 +51,7 @@ export function RoleToken({ role }: { role: Role }) {
 }
 
 // Tokens sit on the band's inner edge; the number of their sector moves out and shrinks to make room.
-const TOKEN_R = 364, ROLE_NUM_R = 404, ROLE_NUM_SIZE = 32;
+const TOKEN_R = 364, ROLE_NUM_R = 404, ROLE_NUM_SIZE = 35;
 const OUTLINE: Partial<Record<SegmentState, string>> = { target: ACCENT, danger: RED };
 const RING_R = { 1: [S[3], S[4]], 2: [S[4], S[5]], 3: [S[2], S[3]] } as const;
 
@@ -92,19 +94,23 @@ function Ticks({ angle, flipped, on, of: [onCol, offCol] }: { angle: number; fli
   })}</>;
 }
 
-export function HeroBoard({ board, darts, label }: {
+export function HeroBoard({ board, darts, label, children }: {
   board: BoardTargets;
   /** With coords a dot sits where the dart stuck; without (fixed or added by hand) in the middle of its field. */
   darts: { dart: Dart; good: boolean; coords?: { x: number; y: number } }[];
   label: string;
+  /** Drawn over the board and the darts, under the numbers. */
+  children?: ReactNode;
 }) {
+  // One pattern per board: with several on a page (the catalog) a shared id would take the first board's colours.
+  const hatchId = `hb-hatch${useId().replace(/[^\w-]/g, '')}`, hatch = `url(#${hatchId})`;
   const seg = (n: number): Segment => board.segments[n];
   const hatched = (n: number) => seg(n).state === 'closedAll';
   const fill = (n: number, part: 'in' | 'big' | 2 | 3, k: number) => {
-    const ring = part === 2 || part === 3;
-    if (hatched(n)) return 'url(#hb-hatch)';
-    return isLit(board, n, part) ? (ring ? RING : SINGLE)[k % 2] : (ring ? DIM_RING : DIM_SINGLE)[k % 2];
+    if (hatched(n)) return hatch;
+    return (part === 2 || part === 3 ? RING : SINGLE)[k % 2];
   };
+
 
   // The ring that counts: one outline per run of neighbours with the same ring and colour, two circles for the whole ring.
   const oRuns = runs(BOARD_ORDER.map(n => outlineKey(seg(n))));
@@ -117,9 +123,9 @@ export function HeroBoard({ board, darts, label }: {
   const bullBand = bull.state === 'target' || bull.state === 'done' || bull.state === 'danger' || bull.state === 'closedAll';
 
   return (
-    <svg className="target-board" viewBox="-432 -432 864 864" role="img" aria-label={label}>
+    <svg className="target-board" viewBox={`${-VIEW} ${-VIEW} ${2 * VIEW} ${2 * VIEW}`} role="img" aria-label={label}>
       <defs>
-        <pattern id="hb-hatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <pattern id={hatchId} width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <rect width="14" height="14" fill="#1C1C1F" />
           <rect width="5" height="14" fill="#3B3B40" />
         </pattern>
@@ -128,8 +134,9 @@ export function HeroBoard({ board, darts, label }: {
       {BOARD_ORDER.map((n, k) => ([[S[1], S[2], 'in'], [S[2], S[3], 3], [S[3], S[4], 'big'], [S[4], S[5], 2]] as const).map(([r1, r2, part], j) => (
         <path key={`${n}-${j}`} d={arc(r1, r2, start(k), start(k + 1))} fill={fill(n, part, k)} stroke={WIRE} strokeWidth="2" />
       )))}
-      <circle r={S[1]} fill={hatched(BULL) ? 'url(#hb-hatch)' : isLit(board, BULL, 'big') ? RING[1] : DIM_RING[1]} stroke={WIRE} strokeWidth="2" />
-      <circle r={S[0]} fill={hatched(BULL) ? '#1C1C1F' : isLit(board, BULL, 2) ? RING[0] : DIM_RING[0]} stroke={WIRE} strokeWidth="2" />
+      {/* The bull's two rings: green outer bull, red bullseye. */}
+      <circle r={S[1]} fill={hatched(BULL) ? hatch : RING[1]} stroke={WIRE} strokeWidth="2" />
+      <circle r={S[0]} fill={hatched(BULL) ? '#1C1C1F' : RING[0]} stroke={WIRE} strokeWidth="2" />
 
       {board.wholeRing && <><RingOutline r={RING_R[board.wholeRing][0]} /><RingOutline r={RING_R[board.wholeRing][1]} /></>}
       {oRuns.map(({ k, len, key }, i) => {
@@ -185,6 +192,7 @@ export function HeroBoard({ board, darts, label }: {
         const [x, y] = landed ? inputSpot(coords.x, coords.y, S) : dartSpot(dart, i, S);
         return <circle key={`d${i}`} cx={x} cy={y} r={DOT} fill={good ? GREEN : RED} stroke="#FFFFFF" strokeWidth="3" />;
       })}
+      {children}
       {/* The numbers go over the darts: a miss is drawn on their ring and must not hide one. */}
       {BOARD_ORDER.map(n => {
         const token = board.roles?.hare === n || board.roles?.hound === n;
@@ -196,4 +204,11 @@ export function HeroBoard({ board, darts, label }: {
       })}
     </svg>
   );
+}
+
+const PLAIN = boardOf({ state: 'none' });
+
+/** The hero board with no targets: the Heatmap's base and the Test board's, with what they draw over it (SHOWN rings, coordsSpot). */
+export function TargetBoard({ label, children }: { label: string; children?: ReactNode }) {
+  return <HeroBoard board={PLAIN} darts={[]} label={label}>{children}</HeroBoard>;
 }

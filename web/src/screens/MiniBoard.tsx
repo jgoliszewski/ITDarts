@@ -1,8 +1,5 @@
 // Scoreboard parts for the minigames: hero, player list, game widgets, record screen and end screen.
-import type { ReactNode } from 'react';
 import { useLayoutEffect, useRef } from 'react';
-import { usePopupFit } from '../components/popupFit.ts';
-import { LIVES } from '../../../games/121.ts';
 import { GAMES } from '../../../games/index.ts';
 import { KNOCKOUT_LIVES, roundEndText } from '../../../games/knockout.ts';
 import { SECTORS } from '../../../games/race.ts';
@@ -15,12 +12,14 @@ import { gameStats, playerColor } from '../components/Compare.tsx';
 import { DartTile } from '../components/DartTile.tsx';
 import { PlayerRow } from '../components/PlayerRow.tsx';
 import { Button, Icon, act } from '../components/ui.tsx';
+import { Hearts, RouteHint, TurnPanel } from '../components/GameHero.tsx';
+import { RecordPills, RecordsModal } from '../components/RecordPills.tsx';
 import { PbRows, RecordBanner, RecordPodium, ResultCard } from '../components/ResultCard.tsx';
 import { HeroBoard, RoleToken } from '../components/HeroBoard.tsx';
 import { Ladder, Odometer } from '../components/Ladder.tsx';
 import type { MiniMatch } from '../match.ts';
 import { cricketHeaders, dartFace, dartTone, initialsOf, pickProps, playOrder, removedNote, turnPanel, visitScored, winnersOf } from '../match.ts';
-import { ladderMarks, recordPodium, modalRows, ownRecord, recordPills, splitValue } from '../records.ts';
+import { ladderMarks, recordPodium, modalRows, ownRecord, recordPills } from '../records.ts';
 import { shortDate } from '../util.ts';
 
 const TICKS = [0, 30, 60, 90, 120, 150, 180];
@@ -54,28 +53,6 @@ function HolScale({ lo, hi, sum, failed }: { lo: number; hi: number; sum: number
 }
 
 /**
- * 121, Knockout and Higher or Lower lives (3 unless `max` says otherwise): outline hearts, red while left and dim once lost. `losing`
- * shakes the heart a failed attempt is about to take while the visit is still held on screen; hearts a refill gives back pop in (docs/GRY.md#121).
- */
-export function Hearts({ lives, max = LIVES, losing = false }: { lives: number; max?: number; losing?: boolean }) {
-  const prev = useRef(lives);
-  const gained = lives > prev.current ? prev.current : lives;
-  prev.current = lives;
-  return (
-    <div className="hearts" aria-label={`${lives} of ${max} lives`}>
-      {Array.from({ length: max }, (_, i) => {
-        const gain = i >= gained && i < lives;
-        return (
-          <span key={gain ? `${i}-${lives}` : i} className={`${i < lives ? 'on' : ''} ${losing && i === lives - 1 ? 'losing' : ''} ${gain ? 'gain' : ''}`}>
-            {Icon.heart()}
-          </span>
-        );
-      })}
-    </div>
-  );
-}
-
-/**
  * Knockout: the round's lowest visit so far is the hero's big number, green once this visit is past it (bug report
  * 2026-10-30); the visit itself is This turn in the panel, like in every game. Before anyone has thrown: only "First to throw", no number.
  */
@@ -85,28 +62,6 @@ function ToBeat({ lowest, visit }: { lowest: number | null; visit: number }) {
     <div className={`mini-big ${safe ? 'safe' : ''}`}>
       <div className="caps">{lowest === null ? 'First to throw' : safe ? 'Beaten' : 'To beat'}</div>
       {lowest !== null && <div className="num">{lowest}</div>}
-    </div>
-  );
-}
-
-/** Checkout route; when the finish is gone (a miss, a bogey), the last route fades out instead of vanishing. */
-export function RouteHint({ checkout }: { checkout: string | null }) {
-  const last = useRef(checkout);
-  if (checkout) last.current = checkout;
-  const route = last.current;
-  if (!route) return null;
-  return <div className={`hero-checkout ${checkout ? '' : 'gone'} ${route.split('·').length > 2 ? 'long' : ''}`}><div className="caps">Checkout</div><div className="num">{route}</div></div>;
-}
-
-/**
- * The hero's right half (variant D, DECISIONS.md), apart from the score by a line: This turn with the visit total big, grey
- * while it is 0, and under it the route, BUST or the score to beat. Without `total` only the lower part shows.
- */
-export function TurnPanel({ total, children }: { total?: number; children?: ReactNode }) {
-  return (
-    <div className="panel">
-      {total !== undefined && <div className="turn"><div className="caps">This turn</div><div className={`num ${total ? '' : 'zero'}`}>{total}</div></div>}
-      {children}
     </div>
   );
 }
@@ -162,19 +117,8 @@ function heroNote(m: MiniMatch): string {
 /** The best result the player throwing can still reach, when the game tells (docs/GRY.md#rekordy-i-ekran-rekordu). */
 const recordBound = (m: MiniMatch): number | null => GAMES[m.game].record?.bound?.(m.view, m.view.current, m.options) ?? null;
 
-/**
- * Top right of the board card: the office record over the player's PB (co-op: Team best), or one merged pill, greyed and struck
- * through once out of reach. One button for the records modal. Every game with a record has a board but 121, which shows them as ladder flags.
- */
-function RecordPills({ m, onOpen }: { m: MiniMatch; onOpen?: () => void }) {
-  const pills = recordPills(m.record!, m.roster, m.view.current, recordBound(m));
-  const text = pills.map(p => `${p.label} ${p.value ?? 'none'}${p.out ? ' out of reach' : ''}`).join(', ');
-  return (
-    <button className="rpills" aria-label={`Records: ${text}`} onClick={onOpen}>
-      {pills.map(p => <span key={p.kind} className={`rp ${p.kind} ${p.out ? 'out' : ''}`}>{p.label} <b className="num">{p.value ?? '–'}</b></span>)}
-    </button>
-  );
-}
+/** The board card's record pills (docs/GRY.md#rekordy-i-ekran-rekordu): greyed once the player can no longer reach them. */
+const boardPills = (m: MiniMatch, onOpen?: () => void) => <RecordPills pills={recordPills(m.record!, m.roster, m.view.current, recordBound(m))} onOpen={onOpen} />;
 
 /** The three darts of the visit as tiles; the pilot taps one to fix it, or the next empty one to add a dart. */
 function HeroDarts({ m, flash, onDart, canEdit }: { m: MiniMatch; flash: number | null; onDart: (i: number) => void; canEdit: boolean }) {
@@ -211,7 +155,7 @@ function BoardHero({ m, flash, onDart, canEdit, onRecords, overflow }: { m: Boar
     <>
       <section className="hero board-hero">
         <div className="hero-top">
-          {Icon.play()}
+          <span className="active-player-indicator" aria-hidden="true" />
           <div className="hero-name">{m.roster[v.current].name}</div>
         </div>
         {/* Under the name, not next to it: five hearts would push the name out. */}
@@ -246,7 +190,7 @@ function BoardHero({ m, flash, onDart, canEdit, onRecords, overflow }: { m: Boar
       <section className="board-card">
         <RaceBoard m={m} />
         <HeroDarts m={m} flash={flash} onDart={onDart} canEdit={canEdit} />
-        {m.record && <RecordPills m={m} onOpen={onRecords} />}
+        {m.record && boardPills(m, onRecords)}
       </section>
     </>
   );
@@ -260,14 +204,14 @@ export function MiniHero({ m, flash, onDart, canEdit, onRecords, overflow = fals
   return (
     <section className={`hero ${m.game === '121' ? 'with-ladder' : ''} ${split ? 'split' : ''}`}>
       <div className="hero-top">
-        {Icon.play()}
+        <span className="active-player-indicator" aria-hidden="true" />
         <div className="hero-name">{m.roster[v.current].name}</div>
         <div className="spacer" />
         {m.game === '121' && <Hearts lives={m.view.lives} losing={attemptEnd(m) === 'failed'} />}
         {m.game === 'knockout' && <Hearts lives={m.view.lives[v.current]} />}
         {m.game === 'hol' && <Hearts lives={m.view.lives[v.current]} max={m.view.maxLives} losing={m.view.losing} />}
         {m.game === 'catch40' && <Catch40Chips m={m} />}
-        {m.game === 'catch40' && m.record && <RecordPills m={m} onOpen={onRecords} />}
+        {m.game === 'catch40' && m.record && boardPills(m, onRecords)}
       </div>
       {m.game === 'hol' ? <HolScale lo={m.view.lo} hi={m.view.hi} sum={m.view.sum} failed={m.view.failed} /> : <div className="hero-score-row">
         {m.game === 'knockout' ? <ToBeat lowest={m.view.lowest} visit={m.view.visitScore} /> : <div className="mini-big">
@@ -402,12 +346,12 @@ export function CricketGrid({ m, onPick, overflow = false, onOverflow }: { m: Ex
     return () => { alive = false; ro.disconnect(); };
   }, [names, onOverflow]);
   return (
-    <div ref={grid} className={`cricket h-${headers} n${m.roster.length}`} style={{ gridTemplateColumns: `calc(72 * var(--u)) repeat(${m.roster.length}, minmax(0, 1fr))` }}>
+    <div ref={grid} className={`cricket h-${headers} n${m.roster.length}`} style={{ gridTemplateColumns: `var(--cr-label, calc(72 * var(--u))) repeat(${m.roster.length}, minmax(0, 1fr))` }}>
       <span />
       {playOrder(m).map((i, k) => (
         <div key={i} className={`ch ${i === v.current ? 'active' : ''} ${v.removed[i] ? 'out' : ''}`} {...pickProps(onPick, i, m.roster[i].name)}>
           {headers === 'numbers' && <span className="no num">{k + 1}</span>}
-          {headers !== 'names' && <Avatar text={ini[i]} tone={playerColor(i)} name={m.roster[i].name} left={!!v.removed[i]} size={headers === 'numbers' ? 'min(calc(44 * var(--u)), 80cqi)' : 'min(calc(64 * var(--u)), 80cqi)'} />}
+          {headers !== 'names' && <Avatar text={ini[i]} tone={playerColor(i)} name={m.roster[i].name} left={!!v.removed[i]} size={headers === 'numbers' ? 'var(--cr-av-sm, min(calc(44 * var(--u)), 80cqi))' : 'var(--cr-av, min(calc(64 * var(--u)), 80cqi))'} />}
           {headers !== 'numbers' && <span className="n">{m.roster[i].name}</span>}
           {!v.solo && <span className="num">{v.points[i]}</span>}
           {v.removed[i] && <span className="left">Left</span>}
@@ -439,22 +383,11 @@ export function recordIntro(m: MiniMatch) {
   };
 }
 
-export function RecordIntro({ m, isPilot }: { m: MiniMatch; isPilot: boolean }) {
+export function RecordIntro({ m }: { m: MiniMatch }) {
   return (
     <div className="overlay result-overlay turn-surface">
-      <ResultCard {...recordIntro(m)} actions={isPilot && <Button onClick={() => act({ type: 'skipIntro' })}>Skip</Button>} />
-    </div>
-  );
-}
-
-/** A row of the records modal: what it is, who, the number with its unit, and when. */
-function ModalRow({ cls = '', label, who, value, when, now = false }: { cls?: string; label: string; who: string; value: string | null; when: string; now?: boolean }) {
-  const [n, unit] = value ? splitValue(value) : ['–', ''];
-  return (
-    <div className={`mrow ${cls}`}>
-      <div className="lab"><div className="caps">{label}</div><div className="who">{who}{now && <span className="tagnow">Throwing</span>}</div></div>
-      <div className="v"><span className="num">{n}</span>{unit && <span className="u">{unit}</span>}</div>
-      <div className="when">{when}</div>
+      {/* Skip is the pilot's action row under the card (GameActions), so the card has no button of its own. */}
+      <ResultCard {...recordIntro(m)} />
     </div>
   );
 }
@@ -462,55 +395,24 @@ function ModalRow({ cls = '', label, who, value, when, now = false }: { cls?: st
 /**
  * The records of the variant on demand, from the record pills or a 121 ladder flag (docs/UI.md#rekordy-w-trakcie-gry): the office
  * record, the PB of the player (of every player, the one throwing marked) or the co-op Team best, and the office top 5 with
- * the player's or lineup's row marked, its place under a gap when it is lower. X or a tap outside the card closes it.
+ * the player's or lineup's row marked, its place under a gap when it is lower.
  */
 export function RecordModal({ m, onClose }: { m: MiniMatch; onClose: () => void }) {
-  const card = useRef<HTMLDivElement>(null);
-  usePopupFit(card, 'parent');
   const r = m.record!;
   const p = m.view.current;
   const own = ownRecord(r, m.roster, p);
   const merged = own?.res?.place === 1;
   const date = (at: number | null | undefined) => (at ? shortDate(at) : 'First game');
   const many = !r.coop && m.roster.length > 1;
-  const rows = modalRows(r, m.roster, p);
   return (
-    <div className="overlay records" onClick={e => e.target === e.currentTarget && onClose()}>
-      <div ref={card} className="modal" role="dialog" aria-label={`Records · ${r.label}`}>
-        <button className="x" aria-label="Close" onClick={onClose}>{Icon.close()}</button>
-        <div><div className="caps kick">Records</div><h2>{r.label}</h2></div>
-        <div className="cols">
-          <div className="col">
-            <ModalRow cls={`best ${merged ? 'me' : ''}`} label={merged ? `Office best · ${own!.label}` : 'Office best'} who={r.by ?? 'No record yet'} value={r.value} when={r.at ? shortDate(r.at) : ''} />
-            {!many && own && !merged && (
-              <ModalRow label={own.label === 'Team' ? 'Team best' : 'PB'} who={own.res?.by ?? (r.coop ? m.roster.map(x => x.name).join(' & ') : m.roster[p].name)} value={own.res?.value ?? null} when={date(own.res?.at)} />
-            )}
-            {!own && <div className="foot left">{r.coop ? 'Co-op with a guest keeps no Team best.' : 'Guests have no PB.'}</div>}
-            {many && (
-              <>
-                <div className="caps sec">PB · this match</div>
-                {playOrder(m).map(i => {
-                  const guest = m.roster[i].playerId === null, res = r.personal[i];
-                  return <ModalRow key={i} cls={`small ${i === p ? 'me' : ''}`} label="PB" who={m.roster[i].name} value={res?.value ?? null} when={guest ? 'Guest' : date(res?.at)} now={i === p} />;
-                })}
-              </>
-            )}
-          </div>
-          <div className="col">
-            <div className="caps sec">{r.coop ? 'Office top 5 · teams' : 'Office top 5'}</div>
-            <div className="top5">
-              {rows.length === 0 && <div className="trow gap">No results yet</div>}
-              {rows.map(t => (t === 'gap' ? <div key="gap" className="trow gap">⋯</div> : (
-                <div key={t.place} className={`trow ${t.me ? 'me' : ''} ${t.place === 1 ? 'first' : ''}`}>
-                  <span className="rk">{t.place}</span><span className="nm">{t.by}</span><span className="num">{splitValue(t.value)[0]}</span><span className="when">{shortDate(t.at)}</span>
-                </div>
-              )))}
-            </div>
-          </div>
-        </div>
-        <div className="foot">Tap outside to close</div>
-      </div>
-    </div>
+    <RecordsModal title={r.label} coop={r.coop} onClose={onClose} top={modalRows(r, m.roster, p)}
+      best={{ cls: `best ${merged ? 'me' : ''}`, label: merged ? `Office best · ${own!.label}` : 'Office best', who: r.by ?? 'No record yet', value: r.value, when: r.at ? shortDate(r.at) : '' }}
+      own={!many && own && !merged ? { label: own.label === 'Team' ? 'Team best' : 'PB', who: own.res?.by ?? (r.coop ? m.roster.map(x => x.name).join(' & ') : m.roster[p].name), value: own.res?.value ?? null, when: date(own.res?.at) } : null}
+      note={own ? null : r.coop ? 'Co-op with a guest keeps no Team best.' : 'Guests have no PB.'}
+      players={many ? playOrder(m).map(i => {
+        const guest = m.roster[i].playerId === null, res = r.personal[i];
+        return { cls: `small ${i === p ? 'me' : ''}`, label: 'PB', who: m.roster[i].name, value: res?.value ?? null, when: guest ? 'Guest' : date(res?.at), now: i === p };
+      }) : []} />
   );
 }
 

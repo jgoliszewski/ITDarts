@@ -35,7 +35,7 @@ Widok Ekranu wyników, gdy nie trwa mecz: duże „New match” i „Rematch” 
 _Avoid_: ekran startowy, home
 
 **Awatar**:
-Okrągłe koło z inicjałami gracza. Zastępuje imię tam, gdzie się nie mieści (Cricket, Rematch od 4 graczy, „Numbers” w Killerze na telefonie), w Podsumowaniu od 3 graczy stoi nad imieniem, a w Nowym meczu obok imienia i jest neutralne. W meczu ma kolor miejsca w składzie ([UI.md](docs/UI.md#awatary-graczy)).
+Okrągłe koło z inicjałami gracza. Zastępuje imię tam, gdzie się nie mieści (Cricket, Rematch od 4 graczy, „Numbers” w Killerze na telefonie), w Podsumowaniu od 3 graczy stoi nad imieniem, a w Nowym meczu obok imienia i jest neutralne. W meczu ma kolor miejsca w składzie ([UI.md](docs/UI.md#awatary-graczy)). Po wdrożeniu własnych awatarów: inicjały, ikona albo ludzik, zawsze w kolorze gracza, który jest unikalny ([UI.md](docs/UI.md#własne-awatary-do-wdrożenia)).
 _Avoid_: ikona gracza, profilówka
 
 **Panel tarczy**:
@@ -43,7 +43,7 @@ Część Pilota ze statusem połączenia i akcjami na Board Managerze: reset, de
 _Avoid_: ustawienia, settings
 
 **Tarcza w hero**:
-Narysowana tarcza w grach z tarczą na Ekranie wyników: pokazuje, w co trafić, i stan celów gracza, który rzuca. To obraz, nie fizyczna Tarcza. Komponent `HeroBoard`; do wklikiwania lotek (telefon, laptop) służy osobny `Dartboard`, a `TargetBoard` w pełnych kolorach zostaje tylko jako tło Heatmap i Test board.
+Narysowana tarcza w grach z tarczą na Ekranie wyników: pokazuje, w co trafić, i stan celów gracza, który rzuca. To obraz, nie fizyczna Tarcza. Komponent `HeroBoard`; do wklikiwania lotek (telefon, laptop) służy osobny `Dartboard`, a `TargetBoard` (tło Heatmap i Test board) to `HeroBoard` bez celów: te same pola i ten sam pas z numerami.
 _Avoid_: minitarcza, plansza, tarcza celów
 
 **Pierścień numerów**:

@@ -14,7 +14,11 @@
   --tile: #E8E9ED;
   --raised: #E8E9ED;
   --sheet: #FFFFFF;
+  --accent-bg: #FDE6D1;
+  --record-panel: var(--accent-bg);
   --line: #D5D7DD;
+  /* Decoration only (a game tile's icon, a sheet's handle): a light grey, as the dark --faint is on its own background. */
+  --faint: #C9CCD3;
   --control-line: #85858E;
   --text: #17171B;
   --soft: #33343C;

@@ -57,7 +57,7 @@ Backlogu nie ma. Halve-It, Count Up i Bermuda Triangle odrzuciliśmy 2026-10-30 
   - Gracz tego meczu, który stoi na podium, ma obrys swojego stopnia i nie dostaje plakietki. Plakietkę rekordu osobistego dostaje tylko gracz spoza podium: solo „PB 31 Alice 3 Nov” (pierwsza gra w wariancie: „PB – Alice First game”), przy kilku graczach po jednej na gracza bez daty, od 5 plakietek w dwóch kolumnach. Goście nie mają plakietki.
   - W Co-op podium to składy, a skład tego meczu na podium ma obrys. Skład spoza podium dostaje „Team 29 Alice & Bob 5 Nov”, czyli [rekord składu](#rekordy-w-trakcie-gry) (pierwsza gra składu: „Team –”). Skład z gościem nie ma plakietki.
   - Bez rekordu pokazuje „No record yet”, bez plakietek.
-  - Pilot ma „Skip”. Ekran wraca przy każdym Rematch. Bull-off, jeśli jest włączony, idzie po nim, także w Rematch (nowy bull-off ustala kolejność gry).
+  - Pilot ma „Skip” w wierszu akcji (od 2026-12-01 nie powtarza go karta). Ekran wraca przy każdym Rematch. Bull-off, jeśli jest włączony, idzie po nim, także w Rematch (nowy bull-off ustala kolejność gry).
 - **Nowy rekord** (biura albo osobisty) sprawdzamy na końcu gry, a nie w trakcie. Odpala Wyzwalacz „New record” i animację na ekranie wygranej. Remis nie bije rekordu.
   - W Co-op dochodzi „NEW TEAM BEST”, gdy skład pobił swój rekord składu, a nie rekord biura (od 2026-11-23). Wyzwalacz „New record” tego nie odpala, zostaje tylko dla rekordu biura i osobistego.
 - Goście nie mają rekordów.

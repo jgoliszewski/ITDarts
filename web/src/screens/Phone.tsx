@@ -1,6 +1,7 @@
 import { plural } from '../../../games/turns.ts';
 import type { ClientState, LiveMatch } from '../../../server/protocol.ts';
 import type { ReactNode } from 'react';
+import { useState } from 'react';
 import type { Dart } from '../../../games/darts.ts';
 import { BullOffPanel } from '../components/BullOff.tsx';
 import { DartTile } from '../components/DartTile.tsx';
@@ -13,12 +14,12 @@ import type { LobbyRecord } from '../../../server/protocol.ts';
 import { aimHint, controls, dartFace, dartTone, initialsOf, isX01, legTarget, playOrder, removedNote, shortDescription, turnHead, x01Dead } from '../match.ts';
 import { fmtAvg } from '../util.ts';
 import { Records } from './Lobby.tsx';
-import { miniEnd, recordIntro } from './MiniBoard.tsx';
+import { CricketGrid, miniEnd, recordIntro } from './MiniBoard.tsx';
 import { boardPill, legEnd, matchEnd } from './Scoreboard.tsx';
 import { GameActions } from '../components/GameActions.tsx';
 import { RecordBanner, ResultCard } from '../components/ResultCard.tsx';
 
-function PhoneHeader({ s, title, onMenu, onBoard }: { s: ClientState; title: string; onMenu: () => void; onBoard?: () => void }) {
+export function PhoneHeader({ s, title, onMenu, onBoard }: { s: ClientState; title: string; onMenu: () => void; onBoard?: () => void }) {
   const pill = boardPill(s);
   const inner = <><span className={`dot ${pill.dot}`} />{pill.text}</>;
   // Only the pilot opens the board panel; for anyone else the status is plain text, not a button (B#17).
@@ -26,11 +27,17 @@ function PhoneHeader({ s, title, onMenu, onBoard }: { s: ClientState; title: str
     <header className="phone-header">
       <div className="title">{title}</div>
       {onBoard
-        ? <button className="pill" aria-label={`Board: ${pill.text}`} onClick={onBoard}>{inner}</button>
+        ? <button className="pill board-pill" aria-label={`Board panel: ${pill.text}`} onClick={onBoard}>{inner}{Icon.board(18)}</button>
         : <div className="pill">{inner}</div>}
       <button className="icon-btn" aria-label="Menu" onClick={onMenu}>{Icon.menu()}</button>
     </header>
   );
+}
+
+/** Cricket: the marks table of the scoreboard's right column instead of the player rows (docs/UI.md, Telefon). */
+function Roster({ m, onPick }: { m: LiveMatch; onPick?: (i: number) => void }) {
+  const [overflow, setOverflow] = useState(false);
+  return m.game === 'cricket' ? <CricketGrid m={m} onPick={onPick} overflow={overflow} onOverflow={setOverflow} /> : <Players m={m} onPick={onPick} />;
 }
 
 function Players({ m, onPick }: { m: LiveMatch; onPick?: (i: number) => void }) {
@@ -115,7 +122,7 @@ function Turn({ m, editable, onDart, hint }: { m: LiveMatch; editable: boolean; 
 function PhaseCard({ s, m }: { s: ClientState; m: LiveMatch }) {
   const v = m.view;
   if (m.intro && m.record && !isX01(m)) {
-    return <ResultCard layout="pilot" {...recordIntro(m)} actions={<Button className="block" onClick={() => act({ type: 'skipIntro' })}>Skip</Button>} />;
+    return <ResultCard layout="pilot" {...recordIntro(m)} />;
   }
   const b = v.bullOff;
   if (b && (v.phase === 'bulloff' || m.bullTakeout)) {
@@ -157,7 +164,7 @@ export function PhonePilot({ s, onMenu, onBoard, onFix, onEnd, onPlayer }: {
       <PhoneHeader s={s} title={shortDescription(m)} onMenu={onMenu} onBoard={onBoard} />
       {offline && <div className="banner">Board offline · enter darts by hand</div>}
       <div className="phone-body">
-        <Players m={m} onPick={onPlayer} />
+        <Roster m={m} onPick={onPlayer} />
         <PhaseCard s={s} m={m} />
         {!inBull && <Turn m={m} editable onDart={onFix} hint={checkoutHint(m) ?? aimHint(m) ?? c.hint} />}
         {offline && !inBull && v.phase === 'throwing' && v.visit.dartsLeft > 0 && (
@@ -183,7 +190,7 @@ export function PhoneWatch({ s, onMenu }: { s: ClientState; onMenu: () => void }
       <div className="phone-body">
         {m ? (
           <>
-            <Players m={m} />
+            <Roster m={m} />
             {m.view.phase !== 'bulloff' && <Turn m={m} editable={false} onDart={() => undefined} />}
           </>
         ) : (

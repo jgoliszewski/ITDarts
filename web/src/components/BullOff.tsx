@@ -4,9 +4,9 @@ import { standings } from '../../../games/bulloff.ts';
 import { BOARD_ORDER, label } from '../../../games/darts.ts';
 import type { LiveMatch } from '../../../server/protocol.ts';
 import { act } from './ui.tsx';
-import { arc } from './Dartboard.tsx';
+import { BOARD_RING as RING, BOARD_SINGLE as SINGLE, arc } from './Dartboard.tsx';
 
-// Real board sizes in mm, colours as on the Dartboard keypad.
+// Real board sizes in mm, in the full colours every board has (graphite and cream singles, red and green rings).
 const BULL_MM = 6.35, OUTER_MM = 15.9;
 const BANDS: [number, number, boolean][] = [[OUTER_MM, 99, false], [99, 107, true], [107, 162, false], [162, 170, true]];
 const LEAD = '#F58224', TIE = '#F5B83D', OTHER = '#F5F5F5';
@@ -78,7 +78,7 @@ function placeLabels(darts: { x: number; y: number; name: string }[], R: number,
     add(d.x + gap, d.y - fs / 2, 'start');
     add(d.x - gap, d.y - fs / 2, 'end');
     for (let k = 1; k <= 6; k++) add(d.x, d.y - gap - fs * (1 + k * 1.05), 'middle');
-    const inside = (b: Box) => [[b.x0, b.y0], [b.x1, b.y0], [b.x0, b.y1], [b.x1, b.y1]].every(([x, y]) => Math.hypot(x, y) < R * 0.97);
+    const inside = (b: Box) => [b.x0, b.y0, b.x1, b.y1].every(v => Math.abs(v) < R * 0.97);
     const free = (b: Box) => !placed.some(p => hits(p, b)) && !dots.some(p => hits(p, b));
     const pick = tries.find(t => free(t.box) && inside(t.box)) ?? tries.find(t => free(t.box)) ?? tries[0];
     placed.push(pick.box);
@@ -86,7 +86,7 @@ function placeLabels(darts: { x: number; y: number; name: string }[], R: number,
   });
 }
 
-/** The bull close up, cut to a circle: the treble ring just fits, a wild dart zooms out up to the whole board. */
+/** The bull close up, cut to a square: the treble ring just fits, a wild dart zooms out up to the whole board. */
 export function BullZoom({ m, b }: { m: LiveMatch; b: BullOffView }) {
   const clip = useId();
   const { shown, tied, lead } = scene(m, b);
@@ -99,15 +99,15 @@ export function BullZoom({ m, b }: { m: LiveMatch; b: BullOffView }) {
   const labels = placeLabels(darts, R, fs, dot);
   return (
     <svg className="bull-zoom" viewBox={`${-R} ${-R} ${2 * R} ${2 * R}`} role="img" aria-label="Bull-off darts around the bull">
-      <clipPath id={clip}><circle r={R} /></clipPath>
+      <clipPath id={clip}><rect x={-R} y={-R} width={2 * R} height={2 * R} /></clipPath>
       <g clipPath={`url(#${clip})`}>
-        <circle r={R} fill="#141416" />
+        <rect x={-R} y={-R} width={2 * R} height={2 * R} fill="#141416" />
         {BOARD_ORDER.map((n, k) => BANDS.map(([r1, r2, ring]) => (
           <path key={`${n}-${r1}`} d={arc(r1, r2, k * 18 - 9, k * 18 + 9)} stroke="#0A0A0B" strokeWidth={R / 300}
-            fill={ring ? (k % 2 === 0 ? '#B8322F' : '#1F8A52') : k % 2 === 0 ? '#232327' : '#4A4A50'} />
+            fill={(ring ? RING : SINGLE)[k % 2]} />
         )))}
-        <circle r={OUTER_MM} fill="#1F8A52" stroke="#0A0A0B" strokeWidth={R / 300} />
-        <circle r={BULL_MM} fill="#B8322F" stroke="#0A0A0B" strokeWidth={R / 300} />
+        <circle r={OUTER_MM} fill={RING[1]} stroke="#0A0A0B" strokeWidth={R / 300} />
+        <circle r={BULL_MM} fill={RING[0]} stroke="#0A0A0B" strokeWidth={R / 300} />
         {/* Each dart's distance as a ring: the next dart has to land inside the leader's ring to win. */}
         {shown.filter(t => t.mm !== null).map(t => (
           <circle key={`ring${t.player}`} r={t.mm!} fill="none" stroke={color(t.player)} strokeOpacity={strong(t.player) ? 1 : 0.5}

@@ -71,16 +71,33 @@ function connect() {
   };
 }
 
-connect();
+/** Set by the component catalog: a fixed state, commands go to it and nothing connects. */
+let offline: ((cmd: Command) => void) | null = null;
+
+/** Connects on first use, not on import, so a page that only imports components never opens the socket. */
+function start() {
+  if (!ws && !offline) connect();
+}
+
+/** The catalog's Screens: shows `state` as if the server sent it; commands go to `onCmd` and succeed. */
+export function showState(state: ClientState, onCmd: (cmd: Command) => void) {
+  offline = onCmd;
+  set({ state, connected: true });
+}
 
 export function useSnapshot(): Snapshot {
   return useSyncExternalStore(
-    l => (listeners.add(l), () => listeners.delete(l)),
+    l => (start(), listeners.add(l), () => listeners.delete(l)),
     () => snapshot,
   );
 }
 
 export function send(cmd: Command): Promise<Result> {
+  if (offline) {
+    offline(cmd);
+    return Promise.resolve({ ok: true });
+  }
+  start();
   return new Promise(resolve => {
     if (!ws || ws.readyState !== WebSocket.OPEN) return resolve({ ok: false, error: 'Not connected to ITDarts' });
     const id = nextId++;

@@ -11,9 +11,9 @@ import { tryLed } from './api.ts';
 import type { Section } from './groups.ts';
 import { presetSections } from './groups.ts';
 
-export function Switch({ on, label, onChange }: { on: boolean; label: string; onChange: (on: boolean) => void }) {
+export function Switch({ on, label, onChange, disabled }: { on: boolean; label: string; onChange: (on: boolean) => void; disabled?: boolean }) {
   return (
-    <button role="switch" aria-checked={on} aria-label={label} className={`switch ${on ? 'on' : ''}`} onClick={e => { e.stopPropagation(); onChange(!on); }}>
+    <button role="switch" aria-checked={on} aria-label={label} className={`switch ${on ? 'on' : ''}`} disabled={disabled} onClick={e => { e.stopPropagation(); onChange(!on); }}>
       <span />
     </button>
   );

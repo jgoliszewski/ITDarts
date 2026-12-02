@@ -1,12 +1,13 @@
 import type { PointerEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import type { PlayerHeat } from '../../../games/report.ts';
-import { SHOWN, TargetBoard, coordsSpot } from './Dartboard.tsx';
+import { SHOWN, coordsSpot } from './Dartboard.tsx';
+import { TargetBoard, VIEW } from './HeroBoard.tsx';
 import { sidewaysDrag } from './interaction.ts';
 import { Dropdown } from './ui.tsx';
 
 // The same board as everywhere else (TargetBoard); heat is painted on a canvas laid over it.
-const W = 600, C = W / 2, K = W / 760; // canvas pixels per unit of the board drawing (viewBox -380..380)
+const W = 600, C = W / 2, K = W / (2 * VIEW); // canvas pixels per unit of the board drawing
 
 // Heat: a lone dart peaks green with a blue fringe; overlapping darts go yellow, then red.
 const SPOT = 0.042;

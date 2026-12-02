@@ -4,7 +4,7 @@ import type { GameId } from '../../../games/index.ts';
 import { GAMES } from '../../../games/index.ts';
 import type { OptionDef } from '../../../games/turns.ts';
 import type { ClientState } from '../../../server/protocol.ts';
-import { Icon, act } from './ui.tsx';
+import { Icon, Presence, act } from './ui.tsx';
 import { usePopupFit } from './popupFit.ts';
 
 export function HowToButton({ onClick, compact }: { onClick: () => void; compact?: boolean }) {
@@ -65,18 +65,21 @@ export function HowToScreen({ game, options, onClose }: { game: GameId; options:
   );
 }
 
-/** On the scoreboard or lobby while the pilot shows it there. The pilot or the first dart closes it. */
+/** On the scoreboard or lobby while the pilot shows it there. The pilot or the first dart closes it; it fades in and out. */
 export function HowToOverlay({ s }: { s: ClientState }) {
-  const h = s.howTo;
+  return <Presence>{s.howTo && <HowToShown h={s.howTo} pilot={s.you.isPilot} />}</Presence>;
+}
+
+function HowToShown({ h, pilot }: { h: NonNullable<ClientState['howTo']>; pilot: boolean }) {
   const card = useRef<HTMLDivElement>(null);
-  usePopupFit(card, 'parent', !!h);
-  if (!h) return null;
+  usePopupFit(card, 'parent');
   return (
-    <div className="overlay howto-overlay">
+    // A tap outside the card closes it too, for the pilot (the one who can close it).
+    <div className="overlay howto-overlay" onClick={e => { if (pilot && e.target === e.currentTarget) void act({ type: 'showHowTo', game: null }); }}>
       <div ref={card} className="howto-card">
         <div className="option-row">
           <div className="kicker">HOW TO PLAY · {GAMES[h.game].name.toUpperCase()}</div>
-          {s.you.isPilot && <button className="btn primary" onClick={() => act({ type: 'showHowTo', game: null })}>Close</button>}
+          {pilot && <button className="btn primary" onClick={() => act({ type: 'showHowTo', game: null })}>Close</button>}
         </div>
         <HowToBody game={h.game} options={h.options} />
       </div>

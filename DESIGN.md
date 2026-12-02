@@ -474,7 +474,20 @@ Ikony liniowe, siatka 24, kreska 2 w kolorze tekstu (jedna na grę w `GameIcon.t
 
 ## Components
 
-Katalog deweloperski jest dostępny pod `/components.html` w Vite (`npx vite --open /components.html`). Zawiera kontrolki, statusy tarczy, dialog, toasty i klawiaturę Poprawki. Sekcja „501 match components” pozwala przełączyć układ wiersza gracza, zmienić aktywnego gracza i sprawdzić stany Karty Tury. Pod nią są oba układy kafelków lotek. Sekcja „Game end and records” pokazuje kartę wyniku (popupy dla Ekranu wyników, podgląd na szerokości telefonu dla Pilota), wiersz akcji w każdym stanie meczu i kafelki rekordów. Współdzielone kontrolki są w `web/src/components/controls.tsx` i `web/src/components/primitives.tsx`.
+Katalog deweloperski jest dostępny pod `/components.html` w Vite (`npx vite --open /components.html`). Ma zakładki, a wybrana zakładka jest w adresie (`#match`):
+
+- **Basics:** przyciski, pola, statusy tarczy, dialog, toasty, awatary, kropki legów i ikony gier.
+- **Darts:** kafelki lotek i okno dodawania lub poprawki lotki.
+- **Board:** tarcza w pełnych kolorach w hero gier z tarczą (na stanach gier), pod Test board i pod Heatmap.
+- **Match:** hero X01, wiersze graczy, Karta Tury, wiersz akcji, pigułki rekordów i serca.
+- **Game end:** karta wyniku, pasek nowego rekordu i Ekran rekordu.
+- **Records:** kafelki rekordów i okno rekordów.
+- **New match:** kroki, kafelki gier i graczy, „Who throws first” i stepper.
+- **Stats:** liczby z trendem, kafelki statystyk, wykres, Compare i pusty stan.
+- **Popups:** to, co otwiera się nad ekranami: bull-off (TV i Pilot), Record attempt, menu w czterech wariantach, End match z tekstami Random Checkouts, Catch 40 i Bob's 27, Close the app, Report a bug, usuwanie gracza, How to play (TV i Pilot), panel tarczy (popup na TV, ekran na Pilocie, Test board), paski, ekran ładowania i toasty aplikacji. To prawdziwe komponenty (`Menu`, `EndMatchDialog`, `CloseAppDialog` i `BugDialog` z `App.tsx`, `AttemptDialog` z `Lobby.tsx`) na stanach z nagrania. Komendy pokazują toast „Sends …”; Close w How to play i przełącznik Test board działają jak w aplikacji. Paski, ekran ładowania i toasty to kopie znaczników z ekranów, więc przy zmianie tekstu trzeba poprawić też katalog.
+- **Screens:** całe ekrany: aplikacja (`App.tsx`) w ramce 1920×1080 obok ramki telefonu 390×844, na stanach z prawdziwych meczów (lobby, X01 dla 2 i 5 graczy, koniec legu i meczu, Podsumowanie, bull-off w pięciu chwilach, Ekran rekordu, ATC, Cricket, 121, Catch 40, Shanghai). Ramka to strona `?screen=<id>&theme=<motyw>`, więc „Open full size” otwiera ekran w rozmiarze okna. Stuknięcia nie zmieniają stanu, tylko mówią, jaką komendę by wysłały; ekrany Pilota bez serwera (Nowy mecz) są dostępne przez klikanie. Stany robi `npm run catalog:screens`: rozgrywa mecze na prawdziwym hubie z tymczasową bazą i zapisuje `web/src/catalog/screens/states.ts`. Gdy zmieni się `ClientState` albo widok gry, typecheck pokaże niezgodny stan i trzeba uruchomić skrypt ponownie.
+
+Elementy Ekranu wyników pokazuje w zmniejszonej skali `u`. Popupy otwierają się przyciskami. Pliki zakładek są w `web/src/catalog/`, a komponenty w `web/src/components/`: kontrolki w `controls.tsx` i `primitives.tsx`, hero w `GameHero.tsx`, rekordy w grze w `RecordPills.tsx`, części Nowego meczu w `SetupParts.tsx`.
 
 Jasny Grafit korzysta z tła `#F3F4F6`, kart `#FFFFFF` i tekstu `#17171B`. Pomarańcz przycisków ma w obu motywach `#F58224` i tekst `#111111`. Pomarańczowy tekst, obrys przycisku głównego i obrys fokusu w jasnej wersji używają jednego odcienia `#DD6400` (od 2026-12-01, wcześniej brązowawy `#9C4100` i osobny `#E56800` na karcie Tury). Ma 3,6:1 na białym i 3,2:1 na najjaśniejszej szarości. To wystarcza dla dużego i pogrubionego tekstu (liczby, imiona, kickery Ekranu wyników). Drobne pomarańczowe etykiety (kicker Ekranu rekordu na telefonie, „Read as” w Poprawce, etykieta „Best”) mają w jasnym motywie mniej niż 4,5:1 i czekają na decyzję przy przebudowie ekranów. Wartości są w `web/src/theme.css`.
 
@@ -534,6 +547,15 @@ Przycisk i lista mają promień 14 px, a pozycje listy 10 px. Wartość jest w `
 
 ### Pola
 Wysokość 52 px, poziomy odstęp 16 px, promień 14 px i obrys `line`. Fokus używa `focus`, a tekst zastępczy `muted-2`.
+
+### Hero X01
+`X01Hero` (w `GameHero.tsx`) to pomarańczowa pionowa belka przy imieniu (gracz, który rzuca, jak jego wiersz na liście; od 2026-12-02 zamiast trójkąta, także w hero minigierek), imię z kropkami legów, wynik `tv-mega`, po prawej „This turn” z trasą checkoutu albo BUST i trzy kafelki lotek. Pigułka w rogu mówi „Checked out” albo „Needs a double to start”. Te same pliki trzymają `TurnPanel`, `RouteHint` i `Hearts` dla minigierek.
+
+### Rekordy w grze
+`RecordPills` to pigułki w rogu karty tarczy: Best nad PB (Co-op: Team), jedna scalona, gdy gracz trzyma rekord, szare i przekreślone poza zasięgiem. Stuknięcie otwiera `RecordsModal`: rekord biura, PB (albo PB każdego gracza meczu) i top 5 biura z zaznaczonym wierszem gracza. Okno ma promień Soft 28 px, obrys i `shadow-float`, jak karta wyniku.
+
+### Nowy mecz
+`Steps`, `GameTile`, `PlayerTile`, `ThrowFirst` i `StepperRow` są w `SetupParts.tsx`. Stepper ma promień Soft: ramka 18 px, przyciski 14 px, a przycisk na końcu zakresu jest wyłączony. Gość ma podpis „Guest” pod imieniem, więc długie imię nie traci szerokości. Kroki to same nazwy (bez wybranej gry i graczy obok): bieżący ma pomarańczowe kółko z numerem, zrobione zielone kółko z grubym checkiem (`Icon.check`, kreska 3,5), a następne szare. Ten sam check ma wybrany kafelek gracza. Zaznaczenie białym tłem (kafelek gracza, „Who throws first”) ma w jasnym motywie ciemne tło i jasny tekst (`--on-text`).
 
 ### EmptyState (nowy)
 Dla pustych danych (`/stats` bez meczów, brak rekordów, brak ostatniego meczu w Lobby, gracz bez meczów). Wyśrodkowany: tytuł `ui-lg` w `text`, jedno zdanie `ui-md` w `muted`, **jedna** akcja (np. „New match”), padding 40/24, bez ramki i bez ilustracji. Nie pokazuje braku danych jako zera.

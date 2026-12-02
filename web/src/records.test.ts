@@ -120,6 +120,7 @@ describe('record screen podium', () => {
   it('gives pills only to players off the podium, without dates, guests left out, two columns from 5', () => {
     const p = recordPodium(info({ top, personal: [res(35, 4), res(27, 2), null] }), [ann, bob, guest]);
     expect(p.pills.map(x => [x.who, x.num, x.place, x.when])).toEqual([['Ann', '35', 4, null]]);
+    expect(recordPodium(info({ top, personal: [null, null] }), [ann, bob]).pills.map(x => x.when)).toEqual(['first', 'first']);
     const five = [1, 2, 3, 4, 5].map(i => ({ playerId: i, name: `P${i}` }));
     expect(recordPodium(info({ top }), five).two).toBe(true);
     expect(recordPodium(info({ top }), five.slice(0, 4)).two).toBe(false);

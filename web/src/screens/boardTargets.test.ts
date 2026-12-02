@@ -132,7 +132,7 @@ describe('Football on the board', () => {
     const b = board(match('football', dbl, football.view([d('25')], 2, dbl)));
     expect(b.wholeRing).toBe(2);
     expect(Object.values(b.segments).every(s => s.state === 'none')).toBe(true);
-    // The ball holder scores on doubles 1–20 only: the bullseye stays dimmed like the rest of the bull.
+    // The ball holder scores on doubles 1–20 only: the bullseye is not lit, like the rest of the bull.
     expect([isLit(b, 25, 2), isLit(b, 25, 'big')]).toEqual([false, false]);
     expect([isLit(b, 20, 2), isLit(b, 20, 3)]).toEqual([true, false]);
   });

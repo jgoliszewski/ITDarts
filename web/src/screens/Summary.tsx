@@ -4,9 +4,11 @@ import type { Row } from '../components/Compare.tsx';
 import { CompareTable, fmtDistance, gameRows, playerColor, x01Rows } from '../components/Compare.tsx';
 import { Heatmap } from '../components/Heatmap.tsx';
 import { DeltaTag } from '../components/StatParts.tsx';
-import { Logo, act } from '../components/ui.tsx';
+import { Button, act } from '../components/ui.tsx';
 import { versusAverage } from '../stats.ts';
 import { useJson } from '../useJson.ts';
+import { PhoneHeader } from './Phone.tsx';
+import { BigHeader } from './Scoreboard.tsx';
 
 const figureRows = (r: MatchReport): Row[] => (r.x01 ? x01Rows(r.x01) : r.totals ? gameRows(r.game, r.totals) : []);
 
@@ -71,34 +73,45 @@ export function Summary({ s, wide, onNew, onMenu }: { s: ClientState; wide: bool
   const r = s.summary!;
   const pilot = s.you.isPilot;
   const solo = r.names.length === 1;
-  return (
-    <div className={`summary ${wide ? 'wide' : ''} ${solo ? 'solo' : ''} ${r.names.length > 2 ? 'many' : ''}`}>
-      <header className="summary-head">
-        <Logo />
-        <span className="muted">{r.description}</span>
-        <button className="btn ghost" onClick={onMenu}>Menu</button>
-      </header>
-      <section className="summary-title">
-        <div className="kicker">{r.kicker}</div>
-        <h1>{r.title}</h1>
-        {/* Solo X01: the line is the legs won, a bare “1” that says nothing on its own. */}
-        {r.line && !(solo && r.x01) && <div className="line">{r.line}</div>}
-        {solo && <VersusAverage r={r} />}
-      </section>
-      <main className="summary-body">
-        <div className="summary-left">
-          {solo ? <SoloTiles r={r} /> : <CompareTable names={r.names} rows={compareRows(r)} left={r.left} />}
-          {r.checkouts && <Checkouts r={r} />}
-        </div>
-        <Heatmap players={r.names.map((name, i) => ({ name, color: playerColor(i), heat: r.heat[i] }))} />
+  const won = r.kicker === 'WINNER' || r.kicker === 'SHARED WIN';
+  const title = (
+    <section className={`summary-title ${won ? 'won' : ''}`}>
+      <div className="kicker">{r.kicker}</div>
+      <h1>{r.title}</h1>
+      {/* Solo X01: the line is the legs won, a bare “1” that says nothing on its own. */}
+      {r.line && !(solo && r.x01) && <div className="line">{r.line}</div>}
+      {solo && <VersusAverage r={r} />}
+    </section>
+  );
+  const figures = <>
+    {solo ? <SoloTiles r={r} /> : <CompareTable names={r.names} rows={compareRows(r)} left={r.left} />}
+    {r.checkouts && <Checkouts r={r} />}
+  </>;
+  const heat = <Heatmap players={r.names.map((name, i) => ({ name, color: playerColor(i), heat: r.heat[i] }))} />;
+  const rematch = <Button variant="primary" onClick={() => act({ type: 'rematch' })}>Rematch</Button>;
+  const next = <Button onClick={onNew}>New match</Button>;
+  const lobby = <Button onClick={() => act({ type: 'closeSummary' })}>Back to lobby</Button>;
+  const watcher = <div className="summary-note muted">Rematch, new match or lobby: choose on the pilot.</div>;
+  const cls = `summary ${solo ? 'solo' : ''} ${r.names.length > 2 ? 'many' : ''}`;
+
+  // The TV: the scoreboard's header and cards, the actions at the foot of the right column as in a match.
+  if (wide) return (
+    <div className={`big wide ${cls}`}>
+      <BigHeader s={s} sub={r.description} game={r.game} onMenu={onMenu} />
+      <main className="board-main">
+        <div className="card summary-card">{title}{figures}</div>
+        <aside className="side">
+          <div className="card heat-card">{heat}</div>
+          {pilot ? <div className="side-actions"><div className="third">{lobby}</div>{next}{rematch}</div> : watcher}
+        </aside>
       </main>
-      {pilot ? (
-        <footer className="summary-actions">
-          <button className="btn primary" onClick={() => act({ type: 'rematch' })}>Rematch</button>
-          <button className="btn" onClick={onNew}>New match</button>
-          <button className="btn" onClick={() => act({ type: 'closeSummary' })}>Back to lobby</button>
-        </footer>
-      ) : <footer className="summary-actions muted">Rematch, new match or lobby: choose on the pilot.</footer>}
+    </div>
+  );
+  return (
+    <div className={`phone ${cls}`}>
+      <PhoneHeader s={s} title={r.description} onMenu={onMenu} />
+      <div className="phone-body">{title}{figures}{heat}</div>
+      {pilot ? <div className="p-actions summary-actions">{rematch}{next}{lobby}</div> : watcher}
     </div>
   );
 }

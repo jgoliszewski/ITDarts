@@ -68,13 +68,13 @@ Postanowienia z grillingu z 2026-10-30, żeby gry dało się szybciej rozpoznać
 Od 2026-11-18, z przeróbki UI ([DESIGN.md](../DESIGN.md#ruch) ma tokeny, czasy i krzywe). Ruch jest subtelny (150–250 ms, ease-out) i służy do potwierdzenia dotyku albo pokazania, skąd coś przyszło. Nie opóźnia odczytu wyniku.
 
 - **Animujemy zmiany stanu:**
-  - dialogi (w tym menu Pilota): wejście przez przezroczystość i lekkie powiększenie, wyjście krótsze;
-  - sheety i panele od krawędzi: arkusz Poprawki na telefonie od dołu, Panel tarczy od prawej;
+  - dialogi i nakładki z kartą (menu Pilota, Panel tarczy, Record attempt, How to play na TV, bull-off, okno rekordów, QR): wejście przez przezroczystość i powiększenie karty z 96 %, wyjście krótsze (karta maleje do 98 %);
+  - sheety od krawędzi: arkusz Poprawki na telefonie od dołu;
   - zakładki, segmenty, chipy, przełączniki i listy rozwijane;
   - toasty: na Ekranie wyników z góry, na telefonie z dołu;
   - przejścia ekranów: krótki crossfade około 200 ms wszędzie (decyzja użytkownika), też między `/stats` i `/effects`;
   - stan wciśnięcia przycisków i wierszy.
-- **Wyjścia są krótsze niż wejścia** i animują się przy oknach zarządzanych przez aplikację (menu, „End match”, „Close app”, „Report a bug”, Poprawka, wycofanie gracza, Panel tarczy, dialogi w Players). Potwierdzenie w panelu tarczy i dialogi na `/effects` zamykają się od razu.
+- **Wyjścia są krótsze niż wejścia** i animują się przy każdym oknie i nakładce (od 2026-12-02 także How to play na TV, bull-off, okno rekordów, QR na dużym ekranie i edytor reguły na `/effects`; przez `Presence`, który trzyma okno do końca wyjścia). Potwierdzenie w panelu tarczy zamyka się od razu.
 - **Czego nie animujemy:** liczb wyniku (wynik, średnie, suma Tury), kafelków lotek, wejścia karty Tury, zmiany aktywnego gracza, hoverów, list na `/stats`, Players i w podsumowaniu, rozwijania grup, banerów ostrzegawczych ani zmiany Okna na `/stats`. Wyjątek to drabinka i odometr w 121 ([GRY.md](GRY.md#121)).
 - **Klawiatura i fokus:** każde okno zaczyna fokus na pierwszej bezpiecznej akcji (menu na „How to play”, wycofanie gracza na „Cancel”), Esc zamyka najwyższe okno i oddaje fokus przyciskowi, który je otworzył. Lista rozwijana (np. wybór gracza w Compare) i zakładki Poprawki obsługują strzałki, Home i End.
 - **Ustawienie systemowe.** Od 2026-12-01 animacje interfejsu i [Momenty](EFEKTY.md#animacje-na-ekranie-wyników) działają także przy `prefers-reduced-motion: reduce`.
@@ -117,7 +117,7 @@ Od 2026-11-18, z przeróbki UI ([DESIGN.md](../DESIGN.md#ruch) ma tokeny, czasy 
 
 ### Tarcza w hero
 
-Od 2026-11-26 (gałąź `feat/board-targets`, plan, decyzje i makiety w `.scratch/cricket-board-vis/`). Model segmentów jest w `web/src/components/targets.ts`, rysunek w `HeroBoard.tsx`, a mapowanie gier na segmenty w `web/src/screens/boardTargets.ts`. Tarcza do wklikiwania lotek (telefon, laptop) to osobny `Dartboard`, a Heatmap i Test board używają `TargetBoard` w pełnych kolorach; tej zmiany nie dotyczą.
+Od 2026-11-26 (gałąź `feat/board-targets`, plan, decyzje i makiety w `.scratch/cricket-board-vis/`). Model segmentów jest w `web/src/components/targets.ts`, rysunek w `HeroBoard.tsx`, a mapowanie gier na segmenty w `web/src/screens/boardTargets.ts`. Tarcza do wklikiwania lotek (telefon, laptop) to osobny `Dartboard`, a Heatmap i Test board używają `TargetBoard`, czyli tej samej tarczy bez celów (od 2026-12-02): pola w pełnych kolorach i szary pas z jasnymi numerami.
 
 - **Pierścień numerów:** wokół tarczy biegnie pas z numerami 1–20, jeden **segment** na sektor. Cele i ich stan widać w pasie, a sama tarcza pokazuje tylko, w którą jej część trzeba trafić.
 - **Anatomia segmentu:** numer pośrodku pasa i do 3 kresek stanu na jego wewnętrznej krawędzi (w Killer do 5, krótszych). Kreska pełna znaczy „jest”, pusta „jeszcze nie”: znacznik Cricketa, życie w Killer, S, D albo T sektora rundy w Shanghai trafione w tej Turze. Kreski idą łukiem wzdłuż pasa i obracają się razem z numerem.
@@ -128,26 +128,27 @@ Od 2026-11-26 (gałąź `feat/board-targets`, plan, decyzje i makiety w `.scratc
   - **szary:** poza grą;
   - **szary z ciemniejszym numerem:** zamknięty u wszystkich graczy (Cricket), a na tarczy jego klin jest zakreskowany;
   - **szary z jasnym numerem:** gra bez celu w sektorze (Free throw, Football z piłką w Doubles, gdzie celem jest cały ring double).
-- **Ring celu tylko na tarczy:** gdy liczy się tylko część sektora (treble, double, duży single albo bullseye), ta część jest w pełnych kolorach tarczy i ma pomarańczowy obrys (czerwony dla własnego double killera), a reszta klina jest przygaszona. Gdy liczy się cały sektor, klin jest w pełnych kolorach bez obrysu. Pas z numerami ringu nie powtarza.
-- **Wygaszenie:** przygaszony klin jest ciemny, ale na tyle jasny, że tarcza dalej wygląda jak tarcza. Klin zamknięty u wszystkich jest zakreskowany, a jego segment szary, więc „zamknięte u wszystkich” różni się od „poza grą”.
+- **Ring celu tylko na tarczy:** gdy liczy się tylko część sektora (treble, double, duży single albo bullseye), ta część ma pomarańczowy obrys (czerwony dla własnego double killera). Gdy liczy się cały sektor, klin nie ma obrysu. Pas z numerami ringu nie powtarza.
+- **Kolory pól** (od 2026-12-02): każda tarcza tylko do odczytu (hero, Test board, Heatmap) ma pełne kolory prawdziwej tarczy, jak tarcza do wklikiwania: grafit i krem w singlach, czerwień i zieleń w ringach (`BOARD_SINGLE`, `BOARD_RING` w `Dartboard.tsx`). Żadne pole nie jest przygaszone, także poza grą. O tym, co się liczy, mówią obrys ringu i pas z numerami. Numery w pasie mają 40 (35 przy znaczniku roli).
+- **Poza grą:** klin zamknięty u wszystkich jest zakreskowany, a jego segment szary, więc „zamknięte u wszystkich” różni się od „poza grą”.
 - **Bull:** pierścień wokół zewnętrznego bulla w kolorze stanu i z kreskami jak segment. Obrys stoi na bullseye, gdy liczy się tylko on (ATC w Doubles i Trebles, Football z Bull only), a w pozostałych przypadkach na zewnętrznym bullu.
 - **Ciągi:** sąsiednie segmenty (kolejność jak na tarczy, 5 sąsiaduje z 20) w tym samym kolorze łączą się w jeden pas z cienkimi przegrodami, zaokrąglony tylko na końcach ciągu. Sąsiednie cele z tym samym ringiem i kolorem mają jeden ciągły obrys. W różnych kolorach się nie łączą: pas ma wtedy szerszą przerwę, a obrysy kończą się przed granicą (np. czerwony 10 obok pomarańczowego 9 w Killer). Cały pierścień w jednym stanie to jeden okrąg pasa, a obrys całego ringu to dwa okręgi (Football z piłką w Doubles).
 - **Orientacja numerów:** każdy numer jest obrócony promieniście, górą cyfr na zewnątrz, jak na prawdziwej tarczy. Numery w dolnej części (od 11 i 6 w dół: 8, 16, 7, 19, 3, 17, 2, 15, 10) są obrócone o 180°, żeby dało się je czytać od dołu.
 - **Kropki lotek** z bieżącej Tury: zielone przy trafieniu, czerwone przy pudle, w białej obwódce, w miejscu wbicia (bez coords na środku swojego pola). Numery leżą nad kropkami, żeby pudło na pierścieniu numerów żadnego nie zasłoniło. Tarcza nie ma animacji.
 - **Stan na tarczy to stan gracza, który rzuca**, więc zmienia się z Turą: w Cricket zamknięte sektory i kreski, w Killer cele i życia, w ATC i Full Board zaliczone cele.
-- **Znaczniki ról** (Hare and Hounds, od 2026-11-27, makieta `.scratch/hh-catch40/`): sektor, na którym stoi zając, ma pas w kolorze `--hare` (turkus gracza 2, `#16B2C9`), a sektor ogara w `--hound` (fiolet `#A78BFA`); oba z ciemnym numerem, klin przygaszony. Na wewnętrznej krawędzi pasa stoi **znacznik**: ciemne kółko z rysunkiem zająca albo ogara w kolorze roli, obrócone jak numer, a numer tego sektora odsuwa się na zewnątrz i maleje (32 zamiast 36). Cel rzucającego (pomarańczowy) wygrywa z kolorem roli, gdy ogar celuje w sektor zająca. Po złapaniu oba znaczniki stoją obok siebie na jednym sektorze, a celu nie ma. Ten sam znacznik (`RoleToken` w `HeroBoard.tsx`) stoi w lewej kolumnie przed nazwą roli i w wierszach listy. Model: stany `hare` i `hound` oraz pole `roles` w `BoardTargets` (`targets.ts`).
+- **Znaczniki ról** (Hare and Hounds, od 2026-11-27, makieta `.scratch/hh-catch40/`): sektor, na którym stoi zając, ma pas w kolorze `--hare` (turkus gracza 2, `#16B2C9`), a sektor ogara w `--hound` (fiolet `#A78BFA`); oba z ciemnym numerem. Na wewnętrznej krawędzi pasa stoi **znacznik**: ciemne kółko z rysunkiem zająca albo ogara w kolorze roli, obrócone jak numer, a numer tego sektora odsuwa się na zewnątrz i maleje (35 zamiast 40). Cel rzucającego (pomarańczowy) wygrywa z kolorem roli, gdy ogar celuje w sektor zająca. Po złapaniu oba znaczniki stoją obok siebie na jednym sektorze, a celu nie ma. Ten sam znacznik (`RoleToken` w `HeroBoard.tsx`) stoi w lewej kolumnie przed nazwą roli i w wierszach listy. Model: stany `hare` i `hound` oraz pole `roles` w `BoardTargets` (`targets.ts`).
 
 | Stan | Segment | Tarcza | Gry |
 |---|---|---|---|
-| Cel, dowolny ring | pomarańczowy | klin w pełnych kolorach, reszta przygaszona | ATC i Full Board w Any, Shanghai (sektor rundy), Bullseye i Football bez piłki (bull), Cricket (sektory w grze) |
-| Cel, jeden ring | pomarańczowy | tylko ten ring w pełnych kolorach z pomarańczowym obrysem, reszta klina przygaszona | ATC i Full Board w Doubles lub Trebles, Football Big singles, Killer (double), Bob's 27 (double sektora rundy, w rundzie bull sam bullseye) |
+| Cel, dowolny ring | pomarańczowy | klin bez obrysu | ATC i Full Board w Any, Shanghai (sektor rundy), Bullseye i Football bez piłki (bull), Cricket (sektory w grze) |
+| Cel, jeden ring | pomarańczowy | ten ring z pomarańczowym obrysem | ATC i Full Board w Doubles lub Trebles, Football Big singles, Killer (double), Bob's 27 (double sektora rundy, w rundzie bull sam bullseye) |
 | Cel z kreskami | pomarańczowy z kreskami | jak wyżej | Cricket (znaczniki 0–2), Shanghai (S, D, T w tej Turze), Killer (życia rywala) |
-| Zaliczony albo zamknięty przez ciebie | zielony | ATC i Full Board: klin przygaszony. Cricket: klin w pełnych kolorach, bo sektor dalej punktuje | ATC, Full Board, Cricket (3 znaczniki) |
-| Własny double killera | czerwony, z kreskami własnych żyć | double w pełnych kolorach z czerwonym obrysem | Killer, po statusie killera |
-| Poza grą | szary | klin przygaszony | każda gra: sektory bez celu, wyeliminowani w Killer |
+| Zaliczony albo zamknięty przez ciebie | zielony | bez obrysu | ATC, Full Board, Cricket (3 znaczniki) |
+| Własny double killera | czerwony, z kreskami własnych żyć | double z czerwonym obrysem | Killer, po statusie killera |
+| Poza grą | szary | bez obrysu | każda gra: sektory bez celu, wyeliminowani w Killer |
 | Zamknięty u wszystkich | szary z ciemniejszym numerem | klin zakreskowany | Cricket |
-| Bez celu w sektorze | szary z jasnym numerem | Free throw: cała tarcza w pełnych kolorach. Football z piłką w Doubles: pierścień double w pełnych kolorach, obrysowany dwoma okręgami | Free throw, Football |
-| Tu stoi zając / ogar | turkusowy / fioletowy, ze znacznikiem roli | klin przygaszony | Hare and Hounds |
+| Bez celu w sektorze | szary z jasnym numerem | Free throw: bez obrysu. Football z piłką w Doubles: pierścień double obrysowany dwoma okręgami | Free throw, Football |
+| Tu stoi zając / ogar | turkusowy / fioletowy, ze znacznikiem roli | bez obrysu | Hare and Hounds |
 
 ### Ekran wyników dla gier z tarczą
 
@@ -197,6 +198,7 @@ Od 2026-11-23, zasady w [GRY.md](GRY.md#rekordy-w-trakcie-gry), makieta w `.scra
 - **Przyciski:** na Ekranie wyników ostatni wiersz prawej kolumny, „Undo” (węższy) i główny przycisk, bez wskazówki. Trzeci przycisk („Reroll numbers” w Killer przed pierwszą lotką, „End match” po legu bez match mode) jest w wierszu nad nimi. Na telefonie pasek ze wskazówką, „Undo” (węższe, w proporcji 1 : 1,5 do głównego przycisku) i głównym przyciskiem; pasek jest przypięty do dołu z uwzględnieniem safe area. Główny przycisk to „Next player”, w czasie takeoutu „Takeout done”, a po legu bez match mode „Next leg”.
 - **Telefon-Pilot** (od 2026-11-18, spójnie z Ekranem wyników):
   - sekcja Tury stoi tuż nad paskiem przycisków, a lista graczy u góry;
+  - w Cricket zamiast listy graczy jest tabela znaczników z prawej kolumny Ekranu wyników (`CricketGrid`): kolumny graczy z punktami, sektory i znaczniki, rozciągnięta do sekcji Tury (od 2026-12-02, także u widza);
   - nagłówek Tury liczy się jak karta Tury na kiosku (`turnHead` w `web/src/match.ts`): suma w pomarańczu, czerwone „BUST”, werdykt Tury w jego kolorze (np. „LIFE LOST”), w grach liczonych trafieniami „1 hit” i „2 hits”, w Cricket marki, w Bullseye punkty ze znakiem. W 121 jest to suma Tury, a ile zostało do celu, widać w wierszu gracza;
   - kafelki lotek mają kolory z [Stylu](#styl) (D1);
   - wspólny wiersz gracza (`PlayerRow`) ma kropki legów i pomarańczowy stan aktywny jak na Ekranie wyników. Wycofany ma przygaszony tekst („Left”);
@@ -256,10 +258,11 @@ Z grillingu 2026-11-04. Pojęcia: Wycofanie z meczu i Wycofanie z legu ([GLOSSAR
 
 Postanowienia z grillingu z 2026-10-28 (zgłoszenia: heatmapa, porównanie graczy, distance walked).
 
+- **Wygląd** (od 2026-12-02): na dużym ekranie nagłówek, karty i kolumny jak na Ekranie wyników. Lewa karta to wynik i porównanie (tabela na całą szerokość karty), prawa kolumna to karta z heatmapą, a pod nią przyciski Pilota jak w meczu: „Back to lobby” w wierszu nad „New match” i „Rematch”. Telefon ma nagłówek Pilota (gra, status tarczy, menu). Kicker „WINNER” jest zielony, a zwycięzca pomarańczowy, jak na karcie końca meczu; „MATCH ENDED” i „GAME OVER” są szare z białym tytułem.
 - **Skala na TV** (od 2026-11-18): na dużym ekranie podsumowanie jest w jednostkach `u` jak Ekran wyników (wartości 44 u, etykiety 24 u, imiona 28 u), więc czyta się je z oche i mieści się bez przewijania od 1280×720 do 1920×1080 (pomiar przy 2 i 4 graczach i w Free throw solo). Przy 3 i więcej graczach etykieta statystyki stoi w wierszu, a kolumny graczy obok niej.
 - Pełny ekran zamiast lobby na dużym ekranie i w telefonach, aż Pilot wybierze „Rematch” (z bull-offem w opcjach zaczyna się od nowego bull-offu z wylosowaną kolejnością rzutów, bez bull-offu zaczyna następny w kolejności z setupu), „New match” albo „Back to lobby”. Bez kontroli widać podsumowanie bez przycisków. Serwer trzyma je w pamięci, restart wraca do lobby.
 - Od góry:
-  - nagłówek: „MATCH WON” i zwycięzca z wynikiem w legach albo setach, w minigrach wynik gry, a po przerwaniu „MATCH ENDED”;
+  - nagłówek: „WINNER” i zwycięzca z wynikiem w legach albo setach, w minigrach wynik gry, a po przerwaniu „MATCH ENDED”;
   - porównanie w stylu Autodarts: przy dwóch graczach nazwa statystyki pośrodku, wartości po bokach, a pod nimi paski od środka na zewnątrz w kolorach graczy, długie według udziału w sumie (przy „lower” według odwrotności). Najlepsza wartość jest w pigułce koloru gracza. Przy 3–4 graczach każdy ma kolumnę z wartością i paskiem. Pasek rysuje się tylko wtedy, gdy są co najmniej dwie wartości do porównania. Szerokość jest ograniczona (560 px przy dwóch), żeby liczby były blisko siebie. X01: średnia, pierwsze 9, checkout %, Bust rate, najwyższa Tura, najwyższy checkout, najkrótszy leg, 60+, 80+, 100+ (liczby, nie %), lotki. Minigry: liczby z tego meczu (profil na `/stats` pokazuje częstości na mecz). Ostatni wiersz to „Distance walked” w metrach;
   - w Random Checkouts sekcja „Checkouts” pod porównaniem: lista wylosowanych liczb ([GRY.md](GRY.md#random-checkouts)), imię zamykającego w jego kolorze. Na szerokim ekranie to lewa kolumna, która przewija się sama, więc długa lista nie wypycha heatmapy ani przycisków;
   - [heatmapa](#heatmapa) graczy z tego meczu.
@@ -290,11 +293,15 @@ Postanowienia z grillingu z 2026-10-28 (zgłoszenia: heatmapa, porównanie gracz
   - **Auto-rotacja** co 10 s tym samym ruchem sprężyny, z ostatniej strony na pierwszą jednym przejściem (za ostatnią stoi kopia pierwszej, po dojechaniu pasek wraca na prawdziwą niepostrzeżenie). Stoi w trakcie przeciągania i przy otwartym „Record attempt”, a po każdej zmianie strony liczy 10 s od nowa. Lista odświeża się po zmianie ostatniego meczu; gdy bieżąca strona zniknie, widać ostatnią.
   - Gest, dokończenie ruchu po puszczeniu, pęd i auto-rotacja jadą sprężyną. Ruch jest poziomy, krótki i bez przestrzelenia.
 - **Bez rekordów** jest jeden kafelek „No records yet · Play a minigame to set one” na całą stronę.
-- **Stuknięcie w kafelek** (zmiana względem D6, tylko kiosk) nie otwiera Setupu, tylko okno **„Record attempt”**: nazwa wariantu, „Record to beat” z wartością i rekordzistą, chipy graczy (bez Gościa, bo gość nie ma PB i nie wchodzi do rekordów), podpowiedź „Pick 1 player” albo „Pick 2 or more players” z licznikiem, „Cancel” i „Start”.
-  - **Solo** (ATC, Full Board, 121, Cricket, Shanghai bez co-op): dokładnie 1 gracz; stuknięcie innego zamienia wybór. **Co-op:** co najmniej 2, najwyżej tylu, ile pozwala gra (8); przy pełnym składzie pozostałe chipy są wyszarzone. Reguła jest w `web/src/records.ts` (`attemptReady`, `togglePick`).
+- **Stuknięcie w kafelek** (zmiana względem D6, tylko kiosk) nie otwiera Setupu, tylko okno **„Record attempt”** (wygląd od 2026-12-02, prototyp wariant F):
+  - **Lewa strona** to panel rekordu (`--record-panel`: w ciemnym motywie grafit `--card2`, bo ciemnopomarańczowy był za ciężki; w jasnym jasnopomarańczowy `--accent-bg`): ikona i nazwa gry, opcje jako pigułki, podium biura (1.–3. miejsce, `RecordPodium` z Ekranu rekordu, mniejsze) i karta „Your team” (solo: „Challenger”). Karta zapełnia się awatarami w kolejności stuknięć, a obok jest jedna linia imion: do trzech „Ola, Ewa & Kuba”, od czterech „Ola, Ewa, Kuba +3” (`teamLine`). Karta ma stałą wysokość, więc wybieranie graczy nie przesuwa podium. Gdy skład się zgadza, karta dostaje pomarańczowy obrys.
+  - **Prawa strona:** „Record attempt”, „Who's throwing?” i X, podpowiedź „Pick 1 player” albo „Pick 2 or more players” z licznikiem (zielona, gdy można startować), gracze jako kafelki z awatarem i imieniem (bez Gościa, bo gość nie ma PB i nie wchodzi do rekordów), „Cancel” i „Start attempt” przy dolnej krawędzi, z takim samym marginesem jak z boku. Napis na Start jest stały.
+  - **Liczba graczy** (`attemptColumns`): do 8 graczy po 4 w rzędzie (mniej graczy to mniej rzędów, wolne miejsce zostaje nad przyciskami), 9–10 po 5, od 11 po 6 z mniejszymi kafelkami; okno ma wtedy tę samą wysokość. Od 19 graczy przybywa rzędów, a gdy okno się nie mieści, skaluje się całe.
+  - **Ruch:** zaznaczony kafelek dostaje obrys i kolor awatara płynnie, a znaczek ✓ wskakuje ze skali 0,6. Nowy awatar w karcie drużyny wjeżdża z lewej. Szary Start przechodzi w pomarańczowy w 200 ms, jak każdy przycisk (`.btn` ma przejście tła i koloru).
+  - **Solo** (ATC, Full Board, 121, Cricket, Shanghai bez co-op): dokładnie 1 gracz; stuknięcie innego zamienia wybór. **Co-op:** co najmniej 2, najwyżej tylu, ile pozwala gra (8); przy pełnym składzie pozostałe kafelki są przygaszone. Reguła jest w `web/src/records.ts` (`attemptReady`, `togglePick`).
   - Nikt nie jest zaznaczony na starcie, a „Start” jest nieaktywny, dopóki liczba się nie zgadza. Kolejność stuknięć to kolejność rzutów.
   - „Start” uruchamia mecz istniejącą akcją `startMatch` z opcjami meczu rekordu (`options` z `GET /api/lobby/records`, z Order w ATC; rekord co-op ma opcję co-op) i wybranymi graczami, bez Setupu i bez furtki do niego. Inną konfigurację daje „New match”.
-  - Okno jest zwykłym `Dialog`: fokus wchodzi do środka, Esc, „Cancel” i stuknięcie w tło zamykają je ([Klawiatura i fokus](#klawiatura-i-fokus)). Stuknięcie w kafelek po cichu odbiera Pilota, jak „New match”.
+  - Okno jest modalne jak `Dialog`: fokus wchodzi do środka, Esc, X, „Cancel” i stuknięcie w tło zamykają je ([Klawiatura i fokus](#klawiatura-i-fokus)). Stuknięcie w kafelek po cichu odbiera Pilota, jak „New match”.
 - Dane z `GET /api/lobby/records?top=1` (`Stats.lobbyTop()` w `server/stats.ts`; pola `title` (nazwa gry), `sub` (opcje bez nazwy gry), `chase`, `coop`, `minPlayers`, `maxPlayers` w `LobbyRecord`; `label` zostaje dla okna „Record attempt” i aria), pobierane przy wejściu do lobby i po zmianie ostatniego meczu, a nie ze stanu huba. Bez parametru endpoint oddaje pełną listę w kolejności grup gier (`lobbyRecords()`), z której korzysta telefon. Rekordy X01 nie ma tu: X01 nie ma Ekranu rekordu ([STATYSTYKI.md](STATYSTYKI.md#rekordy-biura-x01)).
 - „New match”, „Rematch”, Players i kafelki rekordów po cichu odbierają Pilota, gdyby miał go telefon.
 - **Telefon-Pilot** ma ekran startu (PhoneHome) z tymi samymi słowami co lobby („Ready for the next one” albo „No match yet”, „Game on?”, „Rematch …”), z tym samym ostatnim meczem (solo jako wygrana) i z kafelkami rekordów pod nim (pełna lista w kolejności grup gier, od 2026-11-26 z nagłówkiem gry nad każdą grupą i etykietą kafelka bez nazwy gry, bez stron). Stuknięcie w rekord otwiera „New match” z grą i opcjami rekordu (Setup), a nie okno „Record attempt”. Długa lista rekordów spycha „Game on?” w dół, ale przyciski są przyklejone do dołu.
@@ -303,28 +310,75 @@ Postanowienia z grillingu z 2026-10-28 (zgłoszenia: heatmapa, porównanie gracz
 
 ## Menu Pilota
 
-Menu jest oknem dialogowym (`role="dialog"`, od 2026-11-18): fokus startuje na „How to play”, Esc je zamyka i oddaje fokus przyciskowi „Menu”, a Tab krąży po jego pozycjach. Ma tylko to, czego nie ma pod osobnym przyciskiem. Board panel otwiera ikona tarczy w nagłówku (na telefonie: status tarczy w nagłówku). New match to przycisk na ekranie głównym, a Players, Stats i Effects są rzędem przycisków na ekranie głównym (kiosk: na dole prawej kolumny, pod linią ostatniego meczu; telefon Pilota: pod nagłówkiem).
+Menu jest oknem dialogowym (`role="dialog"`, od 2026-11-18): fokus wchodzi do środka, Esc, X i stuknięcie w tło je zamykają i oddają fokus przyciskowi „Menu”, a Tab krąży po jego pozycjach. Ma tylko to, czego nie ma pod osobnym przyciskiem. Board panel otwiera status tarczy w nagłówku (od 2026-12-02 na kiosku też: pigułka statusu z ikoną tarczy na końcu, bez osobnej ikony obok).
+
+**Układ** (od 2026-12-02, prototyp wariant D): każdy rodzaj pozycji wygląda inaczej, żeby się nie zlewały. Okno ma 440 px szerokości na kiosku i na telefonie.
+- **Sound and light** (tylko Pilot): Sounds, Caller i LEDs jako kafelki-przełączniki (włączony pomarańczowy, z napisem On/Off), pod nimi pasek głośności (Mute, suwak, wartość) i wiersz „All effects and LED rules ›” do `/effects`.
+- **This match** (Pilot w meczu: How to play z opisem meczu, na telefonie też Show QR), **Big screen** (Pilot na telefonie bez meczu: Show QR) albo **This device** (bez kontroli: Take control na pomarańczowo i Stats, pod nimi wiersz „Effects ›”): kafelki z obrysem i linią, co robią.
+- **Stopka:** Report a bug jako cichy link z ikoną po lewej, End match albo Close app jako czerwony przycisk po prawej. New match to przycisk na ekranie głównym, a Players, Stats i Effects są rzędem przycisków na ekranie głównym (kiosk: na dole prawej kolumny, pod linią ostatniego meczu; telefon Pilota: pod nagłówkiem).
 
 - **W trakcie meczu:** How to play i End match, z potwierdzeniem. W trakcie legu End match pyta też, czy zapisać mecz do statystyk („Save” albo „Discard”).
 - **Bez meczu:** Close app, czyli wyjście z kiosku, z potwierdzeniem. Tylko na laptopie przy tarczy.
 - **Na telefonie-Pilocie** dochodzi Show QR, które pokazuje nakładkę QR na Ekranie wyników. Telefon bez kontroli go nie ma.
 - **Bez kontroli:** Take control i Stats.
 - **Report a bug:** w każdym menu, także bez kontroli ([Zgłaszanie błędów](#zgłaszanie-błędów)).
-- **Efekty:** w menu meczu i ogólnym (laptop i telefon-Pilot) są nad przełącznikami suwak „Volume” z przyciskiem „Mute”/„Unmute” i przełączniki Sounds, Caller i LEDs ([EFEKTY.md](EFEKTY.md#dźwięk)); tylko u Pilota. Szczegóły Volume i Mute (od 2026-11-18):
-  - **Volume** to master 0–100% (krok 5%), mnożnik nad wszystkim, co gra kiosk. Nad suwakiem stoi wartość w procentach, przy wyciszeniu „Muted · 90%”. Suwak ma 44 px wysokości i zapisuje się po puszczeniu (pointer, klawisz albo utrata fokusu).
-  - **Mute** wycisza wszystko bez zmiany Sounds i Caller. Gdy jest włączony, przycisk ma czerwone tło i napis „Unmute”, a suwak jest wygaszony.
+- **Efekty:** w menu meczu i ogólnym (laptop i telefon-Pilot) są przełączniki Sounds, Caller i LEDs i pasek głośności z przyciskiem Mute ([EFEKTY.md](EFEKTY.md#dźwięk)); tylko u Pilota. Szczegóły Volume i Mute (od 2026-11-18):
+  - **Volume** to master 0–100% (krok 5%), mnożnik nad wszystkim, co gra kiosk. Na prawo od suwaka stoi wartość w procentach, przy wyciszeniu „Muted”. Suwak ma 44 px wysokości i zapisuje się po puszczeniu (pointer, klawisz albo utrata fokusu).
+  - **Mute** (ikona głośnika na lewo od suwaka) wycisza wszystko bez zmiany Sounds i Caller. Gdy jest włączony, przycisk ma czerwone tło i przekreślony głośnik, a suwak jest wygaszony.
   - **Podgląd:** po puszczeniu suwaka kiosk gra krótki dźwięk zmiany gracza na nowym poziomie, bez względu na to, który Pilot ruszył suwak (podgląd wysyła serwer). Bez podglądu przy Mute, przy Sounds off i przy samym Mute/Unmute albo przełącznikach.
   - Ustawienia są lokalne dla laptopa i przetrwają restart ([EFEKTY.md](EFEKTY.md#dźwięk)). W każdym menu, także bez kontroli, jest wejście „Effects” na stronę `/effects` ([EFEKTY.md](EFEKTY.md)). Układ strony z zakładkami opisuje [EFEKTY.md](EFEKTY.md#układ-strony), a makiety to A1–A4 i C.
 
 ## Players
 
+**Players i Stats jako jedna strona (do wdrożenia).** Postanowienia z prototypu z 2026-12-02 (runda 5, `?prototype=stats`), wdrażane razem z nowymi statystykami i własnymi awatarami. Zastępują opis niżej i decyzję D7.
+
+- **Jedna strona „Players”** zamiast osobnego ekranu Players i `/stats`. Lista graczy to karty S3 z `/stats` ([STATYSTYKI.md](STATYSTYKI.md#prezentacja)); stuknięcie w kartę otwiera profil gracza. Obok kart zostają „This month” i podia rekordów.
+- **Nowy gracz:** ostatnia karta to przerywana „+ New player”, która po stuknięciu zamienia się w pole z „Create” i „Cancel” (jak „+ Guest” w Nowym meczu).
+- **Archiwalni:** pod kartami „Show archived (N)” rozwija szare wiersze z „Archived · last played …”. Stuknięcie otwiera profil, gdzie jest „Restore”.
+- **Manage na profilu:** przycisk „Manage” w rogu nagłówka gracza otwiera okno „Manage Ania” ze zmianą imienia, „Merge…”, „Archive” i „Delete…” oraz „Done”. „Merge…” i „Delete…” otwierają dzisiejsze potwierdzenia, „Archive” dzisiejszy toast z „Undo”. Manage widzi tylko Pilot, bo serwer przyjmuje komendy graczy tylko od niego.
+- **Awatar:** ołówek na awatarze w nagłówku profilu otwiera konfigurator ([Własne awatary](#własne-awatary-do-wdrożenia)). W oknie Manage nie ma przycisku awatara.
+- **Jedno wejście:** jeden przycisk „Players” zamiast „Players” i „Stats” w lobby na TV i na telefonie Pilota, a u widza „Stats” zmienia nazwę na „Players”. Miejsca znajduje grep po `onPlayers` i `href="/stats"` w `web/src/screens/`.
+
+Dziś:
+
 - Lista graczy z polem „New player name”. Archiwalni są pod „Show archived”.
 - **Archive** (od 2026-11-18) nie pyta o potwierdzenie, tylko pokazuje komunikat „Anna archived” z przyciskiem „Undo” (przy przywracaniu „Anna restored”). Anonimizacja („Delete …?”) i scalanie („Merge … into…”) pytają jak dotąd.
-- Wejście w gracza pokazuje u góry „Manage” (D7, od 2026-11-18): zwiniętą sekcję ze zmianą imienia, scalaniem, archiwizacją i anonimizacją, a pod nią jego statystyki, te same co `/stats/:id` (wybór gry i okresu). Imię stoi raz, w nagłówku ekranu, a przycisk „This is me” jest w każdej grze.
+- Wejście w gracza pokazuje u góry „Manage” (D7, od 2026-11-18): zwiniętą sekcję ze zmianą imienia, scalaniem, archiwizacją i anonimizacją, a pod nią jego statystyki, te same co `/stats/:id` (wybór gry i okresu). Imię stoi raz, w nagłówku ekranu, a przycisk „This is me” jest w każdej grze. Z nowym wyglądem statystyk „This is me” znika, a ekran łączy się z `/stats` (wyżej).
 
 ## Awatary graczy
 
 Postanowienia z grillingu z 2026-11-27 (bez issue), wdrożone 2026-11-27. Makieta wariantów: `.scratch/avatars/mockup.html`. Powód: w Cricket przy 3 graczach z tarczą w hero kolumna ma ok. 120 u, więc „Aleksandra” się ucina.
+
+### Własne awatary (do wdrożenia)
+
+Postanowienia z prototypu z 2026-12-02, jeszcze niewdrożone. Prototyp: `web/src/catalog/prototype/`, w katalogu `?prototype=stats` (konfigurator i `/stats`) i `?prototype=avatars` (prawdziwe ekrany z nowymi awatarami). Wdrażamy je razem z nowymi `/stats`, profilem i Compare ([STATYSTYKI.md](STATYSTYKI.md#prezentacja)), a prototyp wtedy usuwamy. Po wdrożeniu zastępują punkty „Kolor”, „Wygląd w meczu” i „Bez awatarów” niżej.
+
+- **Rodzaje:** inicjały, ikona albo ludzik, zawsze na kole we własnym kolorze gracza. Domyślnie inicjały. Bez własnych zdjęć.
+- **Kolor gracza:** jeden z 18 kolorów bez pomarańczu akcentu, każdy na tyle jasny, że litery i ikony są czarne. Dwóch graczy nie może mieć tego samego koloru: w wyborze zajęte kolory są zaznaczone i zablokowane. Kolor wybiera się przy zakładaniu gracza i zmienia w konfiguratorze.
+- **Gość** dostaje losowy kolor, którego nie ma nikt w tym meczu. Zostaje przy inicjałach.
+- **Ikona:** 26 ikon rysowanych czarną kreską.
+- **Ludzik:** głowa bez twarzy unosi się nad ramionami, kolory płaskie, głowa pośrodku między wcześniejszymi wariantami Flat i Big head. Części:
+  - 15 fryzur, 14 kolorów włosów (zarost ma ten sam kolor) i 8 odcieni skóry;
+  - 6 rodzajów zarostu i 4 rodzaje okularów;
+  - 7 nakryć głowy (w tym chusta zakrywająca włosy), 5 krojów góry i 11 kolorów góry (domyślnie ciemny odcień koloru gracza).
+
+  „Random” losuje postać.
+- **Konfigurator (wariant K2):** otwiera się ołówkiem na awatarze w nagłówku profilu gracza ([Players](#players)), a każdy może zmienić awatar każdego gracza. Po lewej duży podgląd i „Where it shows” (karta z `/stats`, wiersz, pas z Compare). Po prawej Character / Icon / Initials, przy ludziku grupy Hair / Face / Outfit, kolor tła oraz Cancel i Save. Przełączniki to `SegmentedControl` z przesuwanym wskaźnikiem.
+- **Kolor w meczu:** awatar zawsze ma własny kolor gracza. Paski, heatmapa, kolumny i imiona w Podsumowaniu zostają w kolorze miejsca (D2). Wyjątek to popup Leg won / Match won: awatar zwycięzcy ma tam obwódkę w kolorze miejsca.
+- **Wycofany gracz:** awatar szarzeje cały, także ludzik i ikona.
+- **Gdzie:**
+  - wszystkie dzisiejsze miejsca (Cricket, gdy imię się nie mieści, Podsumowanie od 3 graczy, Nowy mecz, Record attempt, Numbers w Killerze, Rematch), we własnym kolorze;
+  - lista Players i kafle Nowego meczu: własne awatary zamiast szarych inicjałów;
+  - gry poza X01: tylko kafle graczy po prawej na Ekranie wyników i wiersze graczy na telefonie Pilota, a w Cricket nagłówki kolumn także wtedy, gdy imię się mieści;
+  - popup Leg won / Match won: awatar zwycięzcy z obwódką;
+  - Podsumowanie przy 2 graczach: duże awatary nad większymi imionami w nagłówku porównania;
+  - Ekran rekordu: awatary na podium nad imionami (pierwsze miejsce największe) i większe przy imionach w wierszach Personal best;
+  - `/stats`, profil i Compare ([STATYSTYKI.md](STATYSTYKI.md#prezentacja)).
+- **Bez awatarów:** X01 w trakcie gry (hero i wiersze), hero we wszystkich grach, bull-off i rekordy w lobby.
+- **Otwarte:**
+  - co robić, gdy wszystkie 18 kolorów jest zajętych;
+  - jakie kolory dostaną gracze założeni przed wdrożeniem;
+  - zmiana awatara przez każdego: komendy graczy przyjmuje dziś tylko Pilot, więc awatar potrzebuje komendy bez tego wymogu (propozycja: tylko awatar, reszta Manage zostaje dla Pilota).
 
 - **Rola:** okrągły awatar z inicjałami zastępuje imię tylko tam, gdzie imię się nie mieści. Obok imienia stoi w Nowym meczu (kafle Players, chipy Options), w Podsumowaniu od 3 graczy i w legendzie Cricketa.
 - **Kolor:** w meczu i po meczu kolor miejsca w meczu (D2, [Podsumowanie meczu](#podsumowanie-meczu)), więc awatar zgadza się z paskami i heatmapą. W Nowym meczu miejsca jeszcze nie ma (Random tasuje przy starcie), więc awatar jest neutralny: szare koło z jasnymi literami, po wybraniu kafla ciemne. Dawny kolor `id % 4` na kaflach zniknął.
@@ -354,7 +408,7 @@ Gdy opcja bull-off to „Closest to bull” albo PDC, mecz zaczyna się od rzut�
 - **Kolejność rzutów w bull-offie jest losowana** (od 2026-11-20): serwer przetasowuje graczy z lobby przy starcie meczu, a zapisany skład ma już tę kolejność, więc log i odtwarzanie są stałe. Rematch z bull-offem losuje od nowa. Bez bull-offu kolejność z lobby zostaje, także rotacja w Rematch. „Kolejność z setupu” w remisach i w „X starts” znaczy więc wylosowaną kolejność.
 - Przy jednym graczu bull-offu nie ma, nawet gdy opcja jest włączona. Serwer zapisuje wtedy mecz z bull-offem „Off”.
 - Undo zdejmuje ostatnią lotkę bull-offu. Przyciski „X starts” na Pilocie zostają jako ręczne nadpisanie: X zaczyna, a reszta idzie po kolejności z setupu.
-- **Ekran** (kiosk): karta o stałej wysokości. U góry kicker „BULL-OFF”, w dogrywce „BULL-OFF · ROUND 2”. Z lewej tarcza 740 px przycięta do koła, z zoomem `R = clamp(1,1 × najdalsza lotka, 112, 185)` mm: ring trebli prawie na styk, a lotka za treblem oddala widok aż do całej tarczy. Kropki lotek z imionami (imiona nie nachodzą na siebie) i przerywany okrąg dla każdej lotki. Lider na pomarańczowo, remisujący na żółto.
+- **Ekran** (kiosk): karta o stałej wysokości. U góry kicker „BULL-OFF”, w dogrywce „BULL-OFF · ROUND 2”. Z lewej tarcza 740 px przycięta do kwadratu (zaokrąglone rogi, od 2026-12-02), w pełnych kolorach jak każda tarcza (od 2026-12-02, wcześniej szare sektory), z zoomem `R = clamp(1,1 × najdalsza lotka, 112, 185)` mm: ring trebli prawie na styk, a lotka za treblem oddala widok aż do całej tarczy. Kropki lotek z imionami (imiona nie nachodzą na siebie) i przerywany okrąg dla każdej lotki. Lider na pomarańczowo, remisujący na żółto.
 - Z prawej status o stałej wysokości (2 linie nagłówka i podpis; długi tekst się zmniejsza, ale nie rozpycha karty): „X, throw at the bull”, „Take out the dart” z „X next”, „Too close: 3.0 mm” na żółto z „Ola and Ania throw again · take out the dart” (PDC: „Tie in the Bull”), w dogrywce podpis „Rethrow: Ania vs Ola were 3.0 mm apart”, po rozstrzygnięciu „X starts” na zielono z „Take out the dart”.
 - Pod statusem lista rundy, zawsze od tej samej wysokości: miejsce, imię, pole i mm, od najbliższej. Ci, co jeszcze nie rzucali, mają „–” na dole, a rzucający ▶ i obwódkę (oprócz czasu takeoutu). W dogrywce odpadli z wcześniejszych rund są przygaszeni na dole z podpisem „round 1”. Po rozstrzygnięciu lista staje się kolejnością gry („PLAYING ORDER”, 1., 2., …). Pod listą przyciski „X starts” dla Pilota.
 - Telefon: te same części jedna pod drugą (status, tarcza, lista, przyciski).
@@ -364,20 +418,24 @@ Gdy opcja bull-off to „Closest to bull” albo PDC, mecz zaczyna się od rzut�
 
 ## Panel tarczy
 
-- Na telefonie jest osobnym ekranem, a na laptopie szufladą nad wynikiem. Zawartość jest ta sama.
-- Status połączenia: adres, wersja Board Managera, czy trwa detekcja, ostatnie zdarzenie.
-- Akcje:
+- Na laptopie jest popupem na środku ekranu (od 2026-12-02, prototyp wariant D, zamiast szuflady z prawej), a na telefonie osobnym ekranem z tymi samymi częściami jedna pod drugą. Otwiera go status tarczy w nagłówku.
+- **Lewa strona: tarcza** (`TargetBoard`) z lotkami, które widzą kamery: bez testu lotki od ostatniego takeoutu albo resetu, w Test board wszystkie lotki od początku testu (`boardDarts`); ostatnia lotka pomarańczowa. Nad tarczą, w jednym wierszu, etykieta „Live · darts on the board” albo żółta „Test · darts here do not count” i po prawej przełącznik Test board (od 2026-12-02; wcześniej był osobnym wierszem pod tarczą i ją pomniejszał).
+- **Prawa strona:** „Board” i X, duży status (Connected, Detection off, Calibrating · 20 s, Offline; tło żółte przy pracy i bez detekcji, czerwone offline), fakty (adres, wersja Board Managera, ostatnie zdarzenie, ostatnia ramka), kafelki akcji po 3 w rzędzie, notka o Board Managerze z linkiem i zwijane „Events” (ostatnie 30 zdarzeń z godziną i coords, w środku zwijane „Raw” z ostatnią ramką JSON).
+- Kafelki akcji:
   - Reset;
   - Start/stop detekcji;
   - Calibrate, z potwierdzeniem i informacją o około 60 s;
-  - Restart Board Managera, z potwierdzeniem.
-- Przycisk „LEDs to white”: ustawia oba ringi WLED na ciepłą biel (`WARM`) bez względu na przełącznik LEDs, gdy ledy utkną w innym kolorze. Bez adresu WLED serwer odpowiada „Set the WLED address first”. Kolejny stan bazowy albo Moment normalnie go nadpisze.
-- Przełącznik „Fake board”: serwer uruchamia symulator Board Managera na `:3180` i łączy się z nim zamiast z prawdziwą tarczą, a przycisk „Open fake board” otwiera stronę do klikania lotek. Wyłączenie wraca do adresu z `config.json`. Wybór nie przetrwa restartu serwera.
-- Ustawienia kamer i detekcji zostają w Board Managerze (`:3180`). Przycisk „Open Board Manager” otwiera jego stronę (`http://<adres tarczy>/`, od wersji 2.1.0) w nowej karcie. Przy Fake board go nie ma. Kiosk na laptopie nie pokazuje tego przycisku ani „Open fake board”, bo w trybie kiosku nie ma kart ani powrotu; otwiera się je z telefonu.
-- **Test board** (od 2026-10-28): przycisk w panelu otwiera widok testu: na laptopie na cały ekran (tarcza po lewej, stan i zdarzenia po prawej, bez przewijania strony), na telefonie zamiast panelu. Widać w nim stan (połączenie, detekcja, takeout, czas od ostatniej ramki z Board Managera), te same przyciski co w panelu (Reset, Start/Stop detection, Calibrate, Restart, z tymi samymi potwierdzeniami), tarczę z kropkami lotek rzuconych w teście, listę ostatnich 30 zdarzeń z godziną i coords oraz zwijane „Raw” z ostatnią ramką JSON.
+  - LEDs to white;
+  - Restart Board Managera, z potwierdzeniem (czerwony);
+  - Fake board (włączony ma pomarańczowy obrys).
+  Offline i w trakcie kalibracji albo restartu wszystkie poza LEDs to white i Fake board są wyłączone.
+- „LEDs to white” ustawia oba ringi WLED na ciepłą biel (`WARM`) bez względu na przełącznik LEDs, gdy ledy utkną w innym kolorze. Bez adresu WLED serwer odpowiada „Set the WLED address first”. Kolejny stan bazowy albo Moment normalnie go nadpisze.
+- „Fake board”: serwer uruchamia symulator Board Managera na `:3180` i łączy się z nim zamiast z prawdziwą tarczą, a link „Open fake board” w notce otwiera stronę do klikania lotek. Wyłączenie wraca do adresu z `config.json`. Wybór nie przetrwa restartu serwera.
+- Ustawienia kamer i detekcji zostają w Board Managerze (`:3180`). Link „Open Board Manager” w notce otwiera jego stronę (`http://<adres tarczy>/`, od wersji 2.1.0) w nowej karcie. Przy Fake board go nie ma. Kiosk na laptopie nie pokazuje tego linku ani „Open fake board”, bo w trybie kiosku nie ma kart ani powrotu; otwiera się je z telefonu.
+- **Test board** (od 2026-10-28; od 2026-12-02 przełącznik nad tarczą w panelu, bez osobnego widoku na cały ekran): tarcza pokazuje lotki rzucone w teście, a reszta panelu zostaje, jak była. Offline przełącznika nie da się włączyć.
   - W trakcie testu lotki i takeouty nie trafiają do meczu. Koniec testu nie resetuje tarczy, a lotki wyciągnięte w teście się nie liczą.
-  - Test kończy się przyciskiem „Done”, zamknięciem panelu albo sam po 10 minutach, żeby zapomniany test nie połykał lotek w meczu.
-  - Serwer zawsze trzyma ostatnie 30 zdarzeń, więc po otwarciu testu widać też, co działo się przed chwilą. Błędy akcji (np. kalibracji) też trafiają do listy.
+  - Test kończy się wyłączeniem przełącznika, zamknięciem panelu albo sam po 10 minutach, żeby zapomniany test nie połykał lotek w meczu.
+  - Serwer zawsze trzyma ostatnie 30 zdarzeń, więc w „Events” widać też, co działo się przed testem. Błędy akcji (np. kalibracji) też trafiają do listy.
 
 ## Stany awaryjne
 

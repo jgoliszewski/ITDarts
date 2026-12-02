@@ -62,7 +62,7 @@ export interface PbRow {
 
 function pbRow(label: PbRow['label'], who: string, res: RecordResult | null | undefined, dated: boolean): PbRow {
   const [num, unit] = res ? splitValue(res.value) : [null, ''];
-  return { label, who, num, unit, place: res?.place ?? null, when: dated ? res?.at ?? 'first' : null };
+  return { label, who, num, unit, place: res?.place ?? null, when: !res ? 'first' : dated ? res.at : null };
 }
 
 /** A step of the record screen's podium: the office top 3, with the players of this match on it marked. */

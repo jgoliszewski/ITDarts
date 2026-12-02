@@ -1,5 +1,5 @@
 // The Effects page (docs/EFEKTY.md, Układ strony): tabs on top on the phone, on the side on the laptop.
-import { Dialog, Icon, Logo } from '../../components/ui.tsx';
+import { Dialog, Icon, Logo, Presence } from '../../components/ui.tsx';
 import { useMedia } from '../../util.ts';
 import type { EffectsData, Tab } from './api.ts';
 import { TABS, discardAnswer, go, parseRoute, useEffectsData, useNav } from './api.ts';
@@ -36,7 +36,7 @@ function Content({ d, tab, rule, wide }: { d: EffectsData; tab: Tab; rule: strin
   return (
     <>
       <RuleList d={d} wide={wide} />
-      {(rule === 'new' || found) && <RuleModal key={found?.id ?? 'new'} d={d} rule={found} wide={wide} />}
+      <Presence>{(rule === 'new' || found) && <RuleModal key={found?.id ?? 'new'} d={d} rule={found} wide={wide} />}</Presence>
     </>
   );
 }

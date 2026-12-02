@@ -13,13 +13,14 @@ import { Pips, PlayerRow } from '../components/PlayerRow.tsx';
 import { usePopupFit } from '../components/popupFit.ts';
 import { TurnCard } from '../components/TurnCard.tsx';
 import { GameActions } from '../components/GameActions.tsx';
+import { X01Hero } from '../components/GameHero.tsx';
 import { ResultCard } from '../components/ResultCard.tsx';
 import { Button, Icon, Logo, Presence, Qr, act, pilotUrl } from '../components/ui.tsx';
 import type { X01Match } from '../match.ts';
 import { controls, dartFace, dartTone, heroCorner, isX01, legTarget, playOrder, removedNote, visitScored, x01Dead } from '../match.ts';
 import { FxLayer, useAnim } from '../components/FxLayer.tsx';
 import { fmtAvg, useNow } from '../util.ts';
-import { CricketGrid, MiniEnd, MiniHero, MiniList, MiniSide, RecordIntro, RecordModal, RouteHint, TurnPanel, hasBoard } from './MiniBoard.tsx';
+import { CricketGrid, MiniEnd, MiniHero, MiniList, MiniSide, RecordIntro, RecordModal, hasBoard } from './MiniBoard.tsx';
 
 const STUCK_AFTER_MS = 15_000;
 
@@ -42,8 +43,10 @@ export function BigHeader({ s, sub, game, onBoard, onMenu }: { s: ClientState; s
       <Logo />
       {sub && <><span className="sep" />{game && <GameIcon game={game} className="sub-icon" />}<div className="sub">{sub}</div></>}
       <div className="spacer" />
-      <div className="pill"><span className={`dot ${pill.dot}`} />{pill.text}</div>
-      {onBoard && <button className="icon-btn" aria-label="Board panel" onClick={onBoard}>{Icon.board()}</button>}
+      {/* The status is the Board panel's button: one place for the board, not a pill and an icon beside it. */}
+      {onBoard
+        ? <button className="pill board-pill" aria-label={`Board panel: ${pill.text}`} onClick={onBoard}><span className={`dot ${pill.dot}`} />{pill.text}{Icon.board()}</button>
+        : <div className="pill"><span className={`dot ${pill.dot}`} />{pill.text}</div>}
       <button className="icon-btn" aria-label="Menu" onClick={onMenu}>{Icon.menu()}</button>
     </header>
   );
@@ -59,36 +62,21 @@ function Hero({ m, flash, onDart, canEdit }: { m: X01Match; flash: number | null
   const p = v.current;
   const target = legTarget(m);
   const visit = v.visit;
-  const corner = heroCorner(m);
   const dead = x01Dead(m);
   return (
-    <section className="hero split">
-      <div className="hero-top">
-        <span className="active-player-indicator" aria-hidden="true" />
-        <div className="hero-name">{m.roster[p].name}</div>
-        {target ? <Pips won={v.legs[p]} of={target} /> : null}
-        <div className="spacer" />
-        {corner && <div className={`status ${corner.tone}`}>{corner.text}</div>}
-      </div>
-      <div className="hero-score-row">
-        <div className="hero-score num">{v.scores[p]}</div>
-      </div>
-      <TurnPanel total={visitScored(m) ?? 0}>
-        {visit.bust ? <div className="hero-bust num">BUST</div> : <RouteHint checkout={v.checkout} />}
-      </TurnPanel>
-      <div className="hero-darts">
-        {[0, 1, 2].map(i => {
-          const d = visit.darts[i];
-          if (!d) {
-            const addable = canEdit && i === visit.darts.length && visit.dartsLeft > 0 && v.phase === 'throwing' && !visit.bust;
-            return <DartTile key={i} onClick={addable ? () => onDart(i) : undefined} />;
-          }
-          const face = dartFace(m, d);
-          return <DartTile key={`${i}-${flash}`} face={face} tone={dead[i] ? 'dead' : ''} corrected={flash === i}
-            onClick={canEdit ? () => onDart(i) : undefined} actionLabel={`Fix dart ${i + 1}: ${face.field}`} />;
-        })}
-      </div>
-    </section>
+    <X01Hero name={m.roster[p].name} legs={target ? { won: v.legs[p], of: target } : null} corner={heroCorner(m)}
+      score={v.scores[p]} turn={visitScored(m) ?? 0} bust={visit.bust} checkout={v.checkout}>
+      {[0, 1, 2].map(i => {
+        const d = visit.darts[i];
+        if (!d) {
+          const addable = canEdit && i === visit.darts.length && visit.dartsLeft > 0 && v.phase === 'throwing' && !visit.bust;
+          return <DartTile key={i} onClick={addable ? () => onDart(i) : undefined} />;
+        }
+        const face = dartFace(m, d);
+        return <DartTile key={`${i}-${flash}`} face={face} tone={dead[i] ? 'dead' : ''} corrected={flash === i}
+          onClick={canEdit ? () => onDart(i) : undefined} actionLabel={`Fix dart ${i + 1}: ${face.field}`} />;
+      })}
+    </X01Hero>
   );
 }
 
@@ -237,7 +225,7 @@ function BullOff({ m, isPilot }: { m: LiveMatch; isPilot: boolean }) {
   const b = m.view.bullOff;
   if (!b) return null;
   return (
-    <div className="overlay">
+    <div className="overlay bulloff-overlay">
       <div className="bulloff-card"><BullOffPanel m={m} b={b} picks={isPilot} /></div>
     </div>
   );
@@ -327,14 +315,14 @@ export function Scoreboard({ s, onMenu, onBoard, onFix, onEnd, onPlayer, overlay
           <MiniMain m={m} flash={flash} onFix={onFix} isPilot={isPilot} onRecords={() => setRecords(m.key)} onPlayer={onPlayer} actions={actions} />
         )}
       </main>
-      {m.intro && !isX01(m) ? <RecordIntro m={m} isPilot={isPilot} />
-        : (v.phase === 'bulloff' || m.bullTakeout) && <BullOff m={m} isPilot={isPilot} />}
+      {m.intro && !isX01(m) ? <RecordIntro m={m} />
+        : <Presence>{(v.phase === 'bulloff' || m.bullTakeout) && <BullOff m={m} isPilot={isPilot} />}</Presence>}
       <Presence>{showTurn && !turnDismissed && (
         <TurnOverlay s={s} m={m} onDart={onFix} canEdit={isPilot} onDismiss={() => setTurnDismissed(true)} />
       )}</Presence>
       {isX01(m) && m.view.phase === 'legWon' && <LegEnd m={m} />}
       {v.phase === 'matchWon' && (isX01(m) ? <MatchEnd m={m} isPilot={isPilot} /> : <MiniEnd m={m} isPilot={isPilot} />)}
-      {records === m.key && !isX01(m) && m.record && <RecordModal m={m} onClose={() => setRecords(null)} />}
+      <Presence>{records === m.key && !isX01(m) && m.record && <RecordModal m={m} onClose={() => setRecords(null)} />}</Presence>
       <HowToOverlay s={s} />
       {/* The 140+ badge shows the visit total in X01, Free throw and Gotcha (docs/EFEKTY.md). */}
       <FxLayer total={isX01(m) ? m.view.visit.total : m.game === 'freethrow' ? m.view.visitTotal : m.game === 'gotcha' ? m.view.visitScore : null} />

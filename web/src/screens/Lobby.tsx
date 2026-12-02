@@ -1,10 +1,14 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ClientState, LobbyRecord, PlayerInfo } from '../../../server/protocol.ts';
 import { GameIcon } from '../components/GameIcon.tsx';
 import { HowToOverlay } from '../components/HowTo.tsx';
-import { Dialog, Presence, act } from '../components/ui.tsx';
-import { RematchLabel } from '../components/Avatar.tsx';
+import { Icon, Presence, act, useModal } from '../components/ui.tsx';
+import { Avatar, RematchLabel } from '../components/Avatar.tsx';
+import { playerColor } from '../components/Compare.tsx';
+import { usePopupFit } from '../components/popupFit.ts';
+import { RecordPodium } from '../components/ResultCard.tsx';
+import { initialsOf } from '../match.ts';
 import { NoRecords, RecordTile } from '../components/RecordTile.tsx';
 import type { RecordPage } from '../records.ts';
 import type { Gesture, GestureResult, PointerStep } from '../records.ts';
@@ -231,12 +235,30 @@ function RecordGrid({ lastId, paused, onPick }: { lastId: number | undefined; pa
  * “Record attempt”: the record's game and options are fixed, only the players are chosen. Solo takes exactly one, co-op
  * two or more; nobody is picked at first, and there is no Guest (a guest keeps no record).
  */
-function AttemptDialog({ record: r, players, onStart, onClose }: { record: LobbyRecord; players: PlayerInfo[]; onStart: (cmd: NonNullable<ReturnType<typeof attemptCommand>>) => Promise<boolean>; onClose: () => void }) {
+/** Player tiles a row in Record attempt: 4 up to 8 players, then 5 up to 10, then 6 (more rows only past 18). */
+export const attemptColumns = (n: number) => (n <= 8 ? 4 : n <= 10 ? 5 : 6);
+
+/** "Ola & Ewa", "Ola, Ewa & Kuba"; from four on the first three and how many more, so the line stays one line. */
+export function teamLine(names: string[]) {
+  if (names.length > 3) return `${names.slice(0, 3).join(', ')} +${names.length - 3}`;
+  return names.length > 1 ? `${names.slice(0, -1).join(', ')} & ${names.at(-1)}` : names.join('');
+}
+
+/**
+ * Record attempt (docs/UI.md): on the left the record on its orange panel, the podium and the team as it fills in;
+ * on the right the players as tiles and Start. Kiosk only: the phone opens New match with the record's options.
+ */
+export function AttemptDialog({ record: r, players, onStart, onClose }: { record: LobbyRecord; players: PlayerInfo[]; onStart: (cmd: NonNullable<ReturnType<typeof attemptCommand>>) => Promise<boolean>; onClose: () => void }) {
   const [picked, setPicked] = useState<number[]>([]);
   const [busy, setBusy] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useModal(box, onClose);
+  usePopupFit(box);
+  const initials = useMemo(() => initialsOf(players.map(p => p.name)), [players]);
   // Someone archived meanwhile (from a phone) leaves the choice.
   const shown = picked.filter(id => players.some(p => p.id === id));
   const ready = attemptReady(r, shown.length);
+  const team = shown.map(id => players.findIndex(p => p.id === id));
   const start = async () => {
     const cmd = attemptCommand(r, shown, players);
     if (!cmd || busy) return;
@@ -247,33 +269,55 @@ function AttemptDialog({ record: r, players, onStart, onClose }: { record: Lobby
       setBusy(false);
     }
   };
+  const split = (v: string) => { const [num, ...unit] = v.split(' '); return { num, unit: unit.join(' ') }; };
+  const steps = [{ who: r.who, value: r.value }, ...r.chase].map((c, i) => ({ place: i + 1, ...split(c.value), by: c.who, mine: false }));
   return (
-    <Dialog title="Record attempt" className="attempt" onClose={onClose} actions={<>
-      <button className="btn" onClick={onClose}>Cancel</button>
-      <button className="btn primary" disabled={!ready || busy} onClick={() => void start()}>Start</button>
-    </>}>
-      <div className="attempt-what">{r.label}</div>
-      <div className="attempt-beat">
-        <span className="t">Record to beat</span>
-        <span className="num">{r.value}</span>
-        <span className="w" title={r.who}>{r.who}</span>
+    <>
+      <div className="scrim" onClick={onClose} />
+      <div ref={box} tabIndex={-1} className="dialog attempt" role="dialog" aria-modal="true" aria-label="Record attempt">
+        <section className="attempt-rec">
+          <div className="attempt-game"><GameIcon game={r.game} /><span>{r.title}</span></div>
+          <div className="attempt-pills">{r.sub.split(' · ').map(x => <span key={x}>{x}</span>)}</div>
+          <RecordPodium steps={steps} />
+          <div className={`attempt-team ${ready ? 'ok' : ''}`}>
+            <div className="caps">{r.coop ? 'Your team' : 'Challenger'}</div>
+            {team.length
+              ? <div className="attempt-who">
+                  <span className="attempt-avs">{team.map((i, k) => <Avatar key={players[i].id} text={initials[i]} tone={playerColor(k)} name={players[i].name} decorative />)}</span>
+                  <b>{teamLine(team.map(i => players[i].name))}</b>
+                </div>
+              : <div className="attempt-who empty">{attemptHint(r)}</div>}
+          </div>
+        </section>
+        <section className="attempt-pick">
+          <header>
+            <div><div className="caps">Record attempt</div><h2>Who's throwing?</h2></div>
+            <button className="icon-btn" aria-label="Close" onClick={onClose}>{Icon.close(22)}</button>
+          </header>
+          <div className={`attempt-hint ${ready ? 'ok' : ''}`}>
+            <span>{attemptHint(r)}</span>
+            <span className="num">{r.coop ? `${shown.length} of max ${r.maxPlayers}` : `${shown.length} of 1`}</span>
+          </div>
+          <div className={`attempt-tiles ${players.length > 8 ? 'many' : ''}`} style={{ '--cols': attemptColumns(players.length) } as CSSProperties}>
+            {players.map((p, i) => {
+              const on = shown.includes(p.id);
+              return (
+                <button key={p.id} className={`attempt-player ${on ? 'on' : ''}`} aria-pressed={on} disabled={!on && r.maxPlayers > 1 && shown.length >= r.maxPlayers}
+                  onClick={() => setPicked(cur => togglePick(r, cur.filter(id => players.some(x => x.id === id)), p.id))}>
+                  <Avatar text={initials[i]} tone={on ? playerColor(shown.indexOf(p.id)) : null} name={p.name} decorative />
+                  <span className="n" title={p.name}>{p.name}</span>
+                  {on && <span className="ck">{Icon.check(16)}</span>}
+                </button>
+              );
+            })}
+          </div>
+          <div className="actions">
+            <button className="btn" onClick={onClose}>Cancel</button>
+            <button className="btn primary" disabled={!ready || busy} onClick={() => void start()}>Start attempt</button>
+          </div>
+        </section>
       </div>
-      <div className={`attempt-hint ${ready ? 'ok' : ''}`}>
-        <span>{attemptHint(r)}</span>
-        <span className="muted">{r.coop ? `${shown.length} of max ${r.maxPlayers}` : `${shown.length} of 1`}</span>
-      </div>
-      <div className="chip-row attempt-chips">
-        {players.map(p => {
-          const on = shown.includes(p.id);
-          return (
-            <button key={p.id} className={`chip ${on ? 'on' : ''}`} aria-pressed={on} disabled={!on && r.maxPlayers > 1 && shown.length >= r.maxPlayers}
-              onClick={() => setPicked(cur => togglePick(r, cur.filter(id => players.some(x => x.id === id)), p.id))} title={p.name}>
-              <span>{p.name}</span>
-            </button>
-          );
-        })}
-      </div>
-    </Dialog>
+    </>
   );
 }
 

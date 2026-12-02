@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Coords, Dart } from '../../games/darts.ts';
 import type { ClientState } from '../../server/protocol.ts';
@@ -5,7 +6,8 @@ import type { FixTarget } from './components/FixSheet.tsx';
 import { FixSheet } from './components/FixSheet.tsx';
 import { RemoveDialog } from './components/RemoveDialog.tsx';
 import { HowToScreen } from './components/HowTo.tsx';
-import { Dialog, Logo, Presence, Toasts, act, toast } from './components/ui.tsx';
+import { Dialog, Icon, Logo, Presence, Toasts, act, toast, useModal } from './components/ui.tsx';
+import { usePopupFit } from './components/popupFit.ts';
 import type { LobbyRecord } from '../../server/protocol.ts';
 import { endsNormally, isX01, presetFor } from './match.ts';
 import { onFx, useSnapshot } from './net.ts';
@@ -47,9 +49,9 @@ function useScreenFade(key: string) {
 }
 
 /**
- * Master volume over everything the kiosk plays, and Mute (docs/EFEKTY.md, Dźwięk). The slider saves when let go and the
- * server then plays a short Next player sound on the kiosk at the new level, from any Pilot. Mute leaves Sounds and
- * Caller as they are and greys the slider out.
+ * Master volume over everything the kiosk plays, and Mute (docs/EFEKTY.md, Dźwięk), as one bar: Mute, the slider, the
+ * level. The slider saves when let go and the server then plays a short Next player sound on the kiosk at the new level,
+ * from any Pilot. Mute leaves Sounds and Caller as they are and greys the slider out.
  */
 function MasterVolume({ s }: { s: ClientState }) {
   const [moving, setMoving] = useState<number | null>(null);
@@ -61,55 +63,71 @@ function MasterVolume({ s }: { s: ClientState }) {
     setMoving(null);
   };
   return (
-    <div className="master-volume">
-      <div className="master-head"><b>Volume</b><span className="num">{muted ? `Muted · ${level}%` : `${level}%`}</span></div>
-      <div className="master-controls">
-        <input type="range" min={0} max={100} step={5} value={level} disabled={muted} aria-label="Volume" aria-valuetext={`${level} percent`}
-          onChange={e => setMoving(Number(e.target.value))} onPointerUp={() => void commit()} onKeyUp={() => void commit()} onBlur={() => void commit()} />
-        <button className="btn" aria-pressed={muted} onClick={() => void act({ type: 'effects', muted: !muted })}>{muted ? 'Unmute' : 'Mute'}</button>
-      </div>
+    <div className={`menu-volume ${muted ? 'muted' : ''}`}>
+      <button aria-pressed={muted} aria-label={muted ? 'Unmute' : 'Mute'} onClick={() => void act({ type: 'effects', muted: !muted })}>{muted ? Icon.mute(24) : Icon.sound(24)}</button>
+      <input type="range" min={0} max={100} step={5} value={level} disabled={muted} aria-label="Volume" aria-valuetext={`${level} percent`}
+        onChange={e => setMoving(Number(e.target.value))} onPointerUp={() => void commit()} onKeyUp={() => void commit()} onBlur={() => void commit()} />
+      <b className="num">{muted ? 'Muted' : `${level}%`}</b>
     </div>
   );
 }
 
-function Menu({ s, wide, onClose, open }: { s: ClientState; wide: boolean; onClose: () => void; open: (what: 'new' | 'end' | Screen | 'qr' | 'bug' | 'close') => void }) {
+/**
+ * Menu (docs/UI.md, Menu): each kind of thing looks its own way. Sound and light as switch tiles with the volume and a
+ * link to Effects; what this match needs as outlined tiles; Report a bug a quiet link, End match (Close app) red beside it.
+ * New match, Players and Stats are buttons on the main screen; Board panel is the status pill in the header.
+ */
+export function Menu({ s, wide, onClose, open }: { s: ClientState; wide: boolean; onClose: () => void; open: (what: 'new' | 'end' | Screen | 'qr' | 'bug' | 'close') => void }) {
   const pilot = s.you.isPilot;
-  const item = (label: string, run: () => void, danger = false) => (
-    <button key={label} className={`btn block menu-item ${danger ? 'danger' : ''}`} onClick={() => { onClose(); run(); }}>{label}</button>
+  const go = (run: () => void) => () => { onClose(); run(); };
+  const effects = go(() => (location.href = '/effects'));
+  const tile = (label: string, sub: string, icon: ReactNode, run: () => void, primary = false) => (
+    <button key={label} className={`menu-tile ${primary ? 'primary' : ''}`} onClick={go(run)}>{icon}<b>{label}</b><small>{sub}</small></button>
   );
-  // The one destructive item goes last, apart from the rest (A#14).
-  const end = pilot && (s.match ? item('End match', () => open('end'), true) : s.you.isLocal && item('Close app', () => open('close'), true));
+  const sw = (key: 'sounds' | 'caller' | 'leds', label: string, icon: ReactNode) => (
+    <button className={`menu-switch ${s.effects[key] ? 'on' : ''}`} aria-pressed={s.effects[key]} onClick={() => void act({ type: 'effects', [key]: !s.effects[key] })}>
+      {icon}<span>{label}</span><small>{s.effects[key] ? 'On' : 'Off'}</small>
+    </button>
+  );
+  const tiles = pilot
+    ? [s.match && tile('How to play', s.match.description, Icon.help(26), () => open('howto')), !wide && tile('Show QR', 'On the big screen', Icon.qr(26), () => open('qr'))].filter(Boolean)
+    : [tile('Take control', 'Become the pilot', Icon.phone(26), () => void act({ type: 'takeControl' }), true), tile('Stats', 'Players and records', Icon.stats(26), () => (location.href = '/stats'))];
+  // The one destructive item, apart from the rest (A#14).
+  const end = pilot && (s.match ? { label: 'End match', run: () => open('end') } : s.you.isLocal ? { label: 'Close app', run: () => open('close') } : null);
+  const box = useRef<HTMLDivElement>(null);
+  useModal(box, onClose);
+  usePopupFit(box);
   return (
-    <Dialog title="Menu" className="menu" onClose={onClose} actions={<button className="btn ghost block" onClick={onClose}>Close</button>}>
-      {/* In a match only what the match needs. New match, Players and Stats are buttons on the main screen; Board panel is in the header. */}
-      {!pilot ? (
-        <>
-          {item('Take control', () => void act({ type: 'takeControl' }))}
-          {item('Stats', () => (location.href = '/stats'))}
-          {item('Effects', () => (location.href = '/effects'))}
-        </>
-      ) : (
-        <>
-          {s.match && item('How to play', () => open('howto'))}
-          {!wide && item('Show QR', () => open('qr'))}
-          {item('Effects', () => (location.href = '/effects'))}
-        </>
-      )}
-      {item('Report a bug', () => open('bug'))}
-      {/* Pilot switches; the server keeps them, so they survive a restart. */}
-      {pilot && (
-        <div className="menu-group"><MasterVolume s={s} /><div className="seg">
-          <button aria-pressed={s.effects.sounds} onClick={() => void act({ type: 'effects', sounds: !s.effects.sounds })}>Sounds {s.effects.sounds ? 'on' : 'off'}</button>
-          <button aria-pressed={s.effects.caller} onClick={() => void act({ type: 'effects', caller: !s.effects.caller })}>Caller {s.effects.caller ? 'on' : 'off'}</button>
-          <button aria-pressed={s.effects.leds} onClick={() => void act({ type: 'effects', leds: !s.effects.leds })}>LEDs {s.effects.leds ? 'on' : 'off'}</button>
-        </div></div>
-      )}
-      {end && <div className="menu-group">{end}</div>}
-    </Dialog>
+    <>
+      <div className="scrim" onClick={onClose} />
+      <div ref={box} tabIndex={-1} className="dialog menu" role="dialog" aria-modal="true" aria-label="Menu">
+        <header><h2>Menu</h2><button className="icon-btn" aria-label="Close" onClick={onClose}>{Icon.close(22)}</button></header>
+        {/* Pilot switches; the server keeps them, so they survive a restart. */}
+        {pilot && (
+          <section className="menu-sec">
+            <div className="caps">Sound and light</div>
+            <div className="menu-switches">{sw('sounds', 'Sounds', Icon.star(26))}{sw('caller', 'Caller', Icon.caller(26))}{sw('leds', 'LEDs', Icon.bulb(26))}</div>
+            <MasterVolume s={s} />
+            <button className="menu-link" onClick={effects}>{Icon.sliders(20)}<span>All effects and LED rules</span>{Icon.right(18)}</button>
+          </section>
+        )}
+        {(tiles.length > 0 || !pilot) && (
+          <section className="menu-sec">
+            <div className="caps">{pilot ? (s.match ? 'This match' : 'Big screen') : 'This device'}</div>
+            <div className={`menu-tiles ${tiles.length === 1 ? 'one' : ''}`}>{tiles}</div>
+            {!pilot && <button className="menu-link" onClick={effects}>{Icon.sliders(20)}<span>Effects</span>{Icon.right(18)}</button>}
+          </section>
+        )}
+        <div className="menu-foot">
+          <button className="menu-quiet" onClick={go(() => open('bug'))}>{Icon.bug(18)}<span>Report a bug</span></button>
+          {end && <button className="btn danger" onClick={go(end.run)}>{Icon.power(20)}{end.label}</button>}
+        </div>
+      </div>
+    </>
   );
 }
 
-function BugDialog({ where, onClose }: { where: string; onClose: () => void }) {
+export function BugDialog({ where, onClose }: { where: string; onClose: () => void }) {
   const [text, setText] = useState('');
   const send = async () => {
     const r = await act({ type: 'report', text, where, userAgent: navigator.userAgent });
@@ -126,6 +144,36 @@ function BugDialog({ where, onClose }: { where: string; onClose: () => void }) {
       <p>What went wrong? The match so far is saved with the report.</p>
       <textarea className="field" autoFocus rows={5} maxLength={4000} value={text} onChange={e => setText(e.target.value)} aria-label="Bug description"
         style={{ height: 'auto', padding: '12px 16px', resize: 'vertical' }} />
+    </Dialog>
+  );
+}
+
+/** End match on an unfinished match: save to stats or discard (docs/UI.md, Start i koniec meczu). */
+export function EndMatchDialog({ m, onClose, onEnd }: { m: ClientState['match']; onClose: () => void; onEnd: (save: boolean) => void }) {
+  return (
+    <Dialog title="End this match?" onClose={onClose} actions={<>
+      <button className="btn" onClick={onClose}>Keep playing</button>
+      <button className="btn danger" onClick={() => onEnd(false)}>Discard</button>
+      <button className="btn primary" onClick={() => onEnd(true)}>Save to stats</button>
+    </>}>
+      <p>{m?.game === 'randomco' && m.view.phase === 'throwing'
+        ? "Save ends the game: the most checkouts wins, and the darts go into everyone's stats. Discard removes the match completely."
+        : m?.game === 'catch40' && m.view.phase === 'throwing'
+        ? "Save ends the game: the most points wins, and the darts go into everyone's stats, but not into the records. Discard removes the match completely."
+        : m?.game === 'bobs27' && m.view.phase === 'throwing'
+        ? "Save ends the game: the best score of those still in wins, and the darts go into everyone's stats, but not into the records. Discard removes the match completely."
+        : "The match isn't finished. Save keeps the darts in everyone's stats without a win or loss. Discard removes the match completely."}</p>
+    </Dialog>
+  );
+}
+
+export function CloseAppDialog({ onClose }: { onClose: () => void }) {
+  return (
+    <Dialog title="Close the app?" onClose={onClose} actions={<>
+      <button className="btn" onClick={onClose}>Cancel</button>
+      <button className="btn danger" onClick={() => void act({ type: 'closeApp' })}>Close app</button>
+    </>}>
+      <p>This closes the kiosk and stops the server. Start it again with start.bat.</p>
     </Dialog>
   );
 }
@@ -219,29 +267,8 @@ function Main({ s }: { s: ClientState }) {
   const dialogs = (
     <>
       <Presence>{menu && <Menu s={s} wide={wide} onClose={() => setMenu(false)} open={openFromMenu} />}</Presence>
-      <Presence>{endAsk && (
-        <Dialog title="End this match?" onClose={() => setEndAsk(null)} actions={<>
-          <button className="btn" onClick={() => setEndAsk(null)}>Keep playing</button>
-          <button className="btn danger" onClick={() => doEnd(false)}>Discard</button>
-          <button className="btn primary" onClick={() => doEnd(true)}>Save to stats</button>
-        </>}>
-          <p>{m?.game === 'randomco' && m.view.phase === 'throwing'
-            ? "Save ends the game: the most checkouts wins, and the darts go into everyone's stats. Discard removes the match completely."
-            : m?.game === 'catch40' && m.view.phase === 'throwing'
-            ? "Save ends the game: the most points wins, and the darts go into everyone's stats, but not into the records. Discard removes the match completely."
-            : m?.game === 'bobs27' && m.view.phase === 'throwing'
-            ? "Save ends the game: the best score of those still in wins, and the darts go into everyone's stats, but not into the records. Discard removes the match completely."
-            : "The match isn't finished. Save keeps the darts in everyone's stats without a win or loss. Discard removes the match completely."}</p>
-        </Dialog>
-      )}</Presence>
-      <Presence>{closeAsk && (
-        <Dialog title="Close the app?" onClose={() => setCloseAsk(false)} actions={<>
-          <button className="btn" onClick={() => setCloseAsk(false)}>Cancel</button>
-          <button className="btn danger" onClick={() => void act({ type: 'closeApp' })}>Close app</button>
-        </>}>
-          <p>This closes the kiosk and stops the server. Start it again with start.bat.</p>
-        </Dialog>
-      )}</Presence>
+      <Presence>{endAsk && <EndMatchDialog m={m} onClose={() => setEndAsk(null)} onEnd={doEnd} />}</Presence>
+      <Presence>{closeAsk && <CloseAppDialog onClose={() => setCloseAsk(false)} />}</Presence>
       <Presence>{bug && <BugDialog where={`${location.pathname} ${s.you.isPilot ? 'pilot' : 'watch'} ${wide ? 'wide' : 'phone'} screen=${pilotOnly}`} onClose={() => setBug(false)} />}</Presence>
       <Presence>{sheet}</Presence>
       <Presence>{removeOf !== null && m && <RemoveDialog m={m} player={removeOf} onClose={() => setRemoveOf(null)} onEndMatch={() => askEnd('end')} />}</Presence>
@@ -269,7 +296,7 @@ function Main({ s }: { s: ClientState }) {
   if (wide) {
     const overlay = (
       <>
-        {s.showQr && <QrOverlay s={s} onClose={() => { if (s.you.isPilot) void act({ type: 'showQr', show: false }); }} />}
+        <Presence>{s.showQr && <QrOverlay s={s} onClose={() => { if (s.you.isPilot) void act({ type: 'showQr', show: false }); }} />}</Presence>
         <Presence>{pilotOnly === 'board' && <BoardPanel s={s} wide onClose={() => setScreen('main')} onShowQr={() => act({ type: 'showQr', show: true })} />}</Presence>
         {dialogs}
       </>

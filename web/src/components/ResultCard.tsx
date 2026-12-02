@@ -6,6 +6,9 @@ import { shortDate } from '../util.ts';
 import { usePopupFit } from './popupFit.ts';
 import { Icon } from './primitives.tsx';
 
+/** A winner's name longer than this gets a smaller size, so it stays on two lines at most. */
+const LONG_TITLE = 16;
+
 export interface ResultTile { label: string; value: ReactNode }
 
 interface ResultCardProps {
@@ -41,7 +44,7 @@ export function ResultCard({ layout = 'scoreboard', kicker, icon, tone = 'win', 
     <section ref={card} className={`${pilot ? 'box p-result' : 'result-card'} ${tone} ${banner ? 'has-band' : ''}`} aria-label={kicker}>
       {banner}
       <div className="kicker">{icon}{kicker}</div>
-      {title !== undefined && <div className={numeric ? 'winner num' : 'winner'}>{title}</div>}
+      {title !== undefined && <div className={`winner ${numeric ? 'num' : ''} ${typeof title === 'string' && title.length > LONG_TITLE ? 'long' : ''}`}>{title}</div>}
       {note && <div className="so-far">{note}</div>}
       {grid}
       {badge}

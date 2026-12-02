@@ -35,8 +35,8 @@ describe('the hero board', () => {
   });
 
   it('hatches a wedge closed by everyone', () => {
-    expect(svgOf(boardOf(OFF, [[20, { state: 'closedAll' }]])).match(/fill="url\(#hb-hatch\)"/g)).toHaveLength(4);
-    expect(svgOf(boardOf(OFF))).not.toContain('fill="url(#hb-hatch)"');
+    expect(svgOf(boardOf(OFF, [[20, { state: 'closedAll' }]])).match(/fill="url\(#hb-hatch[\w-]*\)"/g)).toHaveLength(4);
+    expect(svgOf(boardOf(OFF))).not.toMatch(/fill="url\(#hb-hatch/);
   });
 
   it('draws one tick per entry, up to five', () => {
@@ -69,7 +69,7 @@ describe('the hero board', () => {
     const svg = svgOf({ ...boardOf(OFF, [[1, { state: 'hare' }], [9, { state: 'hound' }]]), roles: { hare: 1, hound: 9 } });
     expect(svg.match(/class="tok-(hare|hound)"/g)).toEqual(['class="tok-hound"', 'class="tok-hare"']);
     const size = (n: number) => Number(new RegExp(`font-size="(\\d+)"[^>]*>${n}</text>`).exec(svg)![1]);
-    expect([size(1), size(9), size(20)]).toEqual([32, 32, 36]);
+    expect([size(1), size(9), size(20)]).toEqual([35, 35, 40]);
     // The band takes the role colours.
     expect(svg).toContain('fill="#16B2C9"');
     expect(svg).toContain('fill="#A78BFA"');

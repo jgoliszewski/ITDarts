@@ -1,283 +1,100 @@
 import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-500.css';
 import '@fontsource/inter/latin-600.css';
 import '@fontsource/inter/latin-700.css';
 import '@fontsource/inter/latin-800.css';
+import '@fontsource/barlow-condensed/latin-600.css';
 import '@fontsource/barlow-condensed/latin-700.css';
 import '../styles.css';
 import './catalog.css';
-import { useRef, useState } from 'react';
-import type { ComponentProps, ReactNode } from 'react';
+import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import type { Coords, Dart } from '../../../games/darts.ts';
-import { label, value } from '../../../games/darts.ts';
-import { Button, IconButton, SegmentedControl, StatusPill, TextField } from '../components/controls.tsx';
-import { Dialog, Dropdown, Icon, Logo, Presence, Toasts, toast, useModal } from '../components/primitives.tsx';
-import { FixSheet } from '../components/FixSheet.tsx';
-import { useWide } from '../util.ts';
-import { DartTile } from '../components/DartTile.tsx';
-import { Pips, PlayerRow } from '../components/PlayerRow.tsx';
-import { TurnCard } from '../components/TurnCard.tsx';
-import { GameEnd } from './GameEnd.tsx';
+import { SegmentedControl, SegmentedTabs } from '../components/controls.tsx';
+import { Logo, Toasts } from '../components/primitives.tsx';
+import { BasicsTab } from './Basics.tsx';
+import { BoardTab } from './Board.tsx';
+import { DartsTab } from './Darts.tsx';
+import { GameEndTab } from './GameEnd.tsx';
+import { MatchTab } from './Match.tsx';
+import { NewMatchTab } from './NewMatch.tsx';
+import { PopupsTab } from './Popups.tsx';
+import { RecordsTab } from './Records.tsx';
+import { ScreensTab, screenPage } from './Screens.tsx';
+import { StatsTab } from './Stats.tsx';
+import { StatsProto } from './prototype/StatsProto.tsx';
+import { AvatarsInApp, patchAvatars } from './prototype/AvatarsInApp.tsx';
 
 const themes = [{ value: 'dark', label: 'Dark' }, { value: 'light', label: 'Light' }] as const;
-const formats = [{ value: 'legs', label: 'Legs' }, { value: 'sets', label: 'Sets' }] as const;
-const players = [{ value: 'ania', label: 'Ania' }, { value: 'bartek', label: 'Bartek' }, { value: 'kuba', label: 'Kuba' }];
-const tileLayouts = [{ value: 'pilot', label: 'Pilot' }, { value: 'scoreboard', label: 'Scoreboard' }] as const;
-const sampleRows = [
-  { name: 'Ania', left: 241, legs: 1, note: 'avg 58.2' },
-  { name: 'Bartek', left: 316, legs: 0, note: 'avg 46.3' },
-  { name: 'Kuba', left: 371, legs: 0, note: 'Left', out: true },
+
+type Theme = (typeof themes)[number]['value'];
+type Tab = 'basics' | 'darts' | 'board' | 'match' | 'end' | 'records' | 'new' | 'stats' | 'popups' | 'screens';
+const tabs: { value: Tab; label: string; about: string; body: (theme: Theme) => ReactNode }[] = [
+  { value: 'basics', label: 'Basics', about: 'Buttons, fields, statuses, dialogs, toasts, avatars and game icons.', body: () => <BasicsTab /> },
+  { value: 'darts', label: 'Darts', about: 'Dart tiles and the window to add or fix a dart.', body: () => <DartsTab /> },
+  { value: 'board', label: 'Board', about: 'The board in full colour: in the hero of the games with a board, under the test board and under the heatmap.', body: () => <BoardTab /> },
+  { value: 'match', label: 'Match', about: 'The hero, player rows, the turn summary, the action row and the record pills.', body: () => <MatchTab /> },
+  { value: 'end', label: 'Game end', about: 'Leg and match end, a new record and the record screen.', body: () => <GameEndTab /> },
+  { value: 'records', label: 'Records', about: 'The lobby’s record tiles and the records modal.', body: () => <RecordsTab /> },
+  { value: 'new', label: 'New match', about: 'Steps, game and player tiles, who throws first and the stepper.', body: () => <NewMatchTab /> },
+  { value: 'stats', label: 'Stats', about: 'Headline numbers, tiles, the trend, Compare and the empty state.', body: () => <StatsTab /> },
+  { value: 'popups', label: 'Popups', about: 'What opens over the screens: bull-off, record attempt, menu and its dialogs, removing a player, How to play, the board panel, banners, loading and toasts.', body: () => <PopupsTab /> },
+  { value: 'screens', label: 'Screens', about: 'Whole screens on the scoreboard and the phone, for states from real matches.', body: theme => <ScreensTab theme={theme} /> },
 ];
-type TurnExample = {
-  label: string;
-  status: ComponentProps<typeof TurnCard>['status'];
-  result: NonNullable<ComponentProps<typeof TurnCard>['result']>;
-  darts: Pick<ComponentProps<typeof DartTile>, 'face' | 'tone'>[];
-};
-const scoreResult = { player: 'Ania', headline: '100' };
-const scoreDarts = [{ face: { field: 'T20', value: 60 } }, { face: { field: 'D16', value: 32 } }, { face: { field: 'S8', value: 8 } }];
-const turnExamples: TurnExample[] = [
-  { label: '501', status: 'pull', result: scoreResult, darts: scoreDarts },
-  { label: 'Cricket', status: 'pull', result: { player: 'Ania', headline: '4 marks', tone: 'neutral' }, darts: [
-    { face: { field: 'T20', value: 60 }, tone: 'hit' },
-    { face: { field: 'S19', value: 19 }, tone: 'hit' },
-    { face: { field: 'S8', value: 8 }, tone: 'miss' },
-  ] },
-  { label: 'Around the Clock', status: 'pull', result: { player: 'Ania', headline: '2 hits', tone: 'neutral' }, darts: [
-    { face: { field: 'S1', value: 1 }, tone: 'hit' },
-    { face: { field: 'S20', value: 20 }, tone: 'miss' },
-    { face: { field: 'S2', value: 2 }, tone: 'hit' },
-  ] },
-  { label: 'Removing darts', status: 'removing', result: scoreResult, darts: scoreDarts },
-  { label: 'Bust', status: 'pull', result: { player: 'Ania', headline: 'Bust', tone: 'bad' }, darts: [
-    { face: { field: 'T20', value: 60 } }, { face: { field: 'S16', value: 16 } }, {},
-  ] },
-  { label: 'Board stuck', status: 'stuck', result: scoreResult, darts: scoreDarts },
-];
-const tileExamples = [
-  { title: 'Scored', face: { field: 'T20', value: 60 }, tone: '' },
-  { title: 'Hit', face: { field: 'D16', value: 32 }, tone: 'hit' },
-  { title: 'Miss', face: { field: 'Miss', value: 0 }, tone: 'miss' },
-  { title: 'No score', face: { field: 'S17', value: 0 }, tone: 'dead' },
-  { title: 'Empty slot', face: undefined, tone: '' },
-] as const;
 
-function CatalogCard({ title, children, id }: { title: string; children: ReactNode; id?: string }) {
-  return <section className="catalog-card" id={id}><h2>{title}</h2>{children}</section>;
-}
-
-function MatchComponents() {
-  const [layout, setLayout] = useState<'pilot' | 'scoreboard'>('scoreboard');
-  const [thrower, setThrower] = useState(0);
-  return (
-    <section className="catalog-match" aria-labelledby="catalog-match-heading">
-      <h2 id="catalog-match-heading">501 match components</h2>
-      <div className="catalog-match-grid">
-        <CatalogCard title="Player rows">
-          <SegmentedControl label="Player row layout" value={layout} options={tileLayouts} onChange={setLayout} />
-          <div className={`catalog-row-example ${layout === 'pilot' ? 'p-players' : 'plist'}`}>
-            {sampleRows.map(({ name, left, legs, note, out }, i) => <PlayerRow key={name}
-              layout={layout} name={name} score={left} active={i === thrower} out={out}
-              meta={<><Pips won={legs} of={3} /><span>{note}</span></>} />)}
-          </div>
-          <Button onClick={() => setThrower(current => 1 - current)}>Next player</Button>
-        </CatalogCard>
-        <TurnCardDemo />
-      </div>
-    </section>
-  );
-}
-
-function TurnCardDemo() {
-  const [example, setExample] = useState<TurnExample | null>(null);
-  return (
-    <CatalogCard title="Turn summary" id="turn-summary">
-      <div className="catalog-row">
-        {turnExamples.map(sample => (
-          <Button key={sample.label} aria-haspopup="dialog" onClick={() => setExample(sample)}>{sample.label}</Button>
-        ))}
-      </div>
-      <Presence>{example && <TurnCardPreview key={example.label} example={example} onClose={() => setExample(null)} />}</Presence>
-    </CatalogCard>
-  );
-}
-
-function TurnCardPreview({ example, onClose }: { example: TurnExample; onClose: () => void }) {
-  const dialog = useRef<HTMLDivElement>(null);
-  useModal(dialog, onClose);
-  return (
-    <div ref={dialog} className="catalog-popup turn-surface" tabIndex={-1} role="dialog" aria-modal="true"
-      aria-label={`Turn summary preview · ${example.label}`}
-      onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
-      <TurnCard status={example.status} result={example.result}>
-        {example.darts.map((dart, i) => <DartTile key={i} {...dart} />)}
-      </TurnCard>
-    </div>
-  );
-}
-
-function DartTiles() {
-  const canShowWide = useWide();
-  const [layout, setLayout] = useState<'pilot' | 'scoreboard'>('pilot');
-  const [manualDart, setManualDart] = useState<{ dart: Dart; coords?: Coords } | null>(null);
-  const [entryOpen, setEntryOpen] = useState(false);
-  const manualFace = manualDart ? { field: label(manualDart.dart), value: value(manualDart.dart) } : undefined;
-  const closeEntry = () => setEntryOpen(false);
-
-  return (
-    <CatalogCard title="Dart tiles">
-      <div className="catalog-tile-layout">
-        <SegmentedControl label="Dart tile layout" value={layout} options={tileLayouts} onChange={setLayout} />
-      </div>
-      <div className="catalog-game-tiles">
-        {tileExamples.map(({ title, face, tone }) => (
-          <div className="catalog-tile-example" key={title}>
-            <span>{title}</span>
-            <DartTile layout={layout} face={face} tone={tone} />
-          </div>
-        ))}
-        <div className="catalog-tile-example">
-          <span>Manual entry</span>
-          <DartTile layout={layout} face={manualFace} onClick={() => setEntryOpen(true)}
-            actionLabel={manualFace ? `Fix dart: ${manualFace.field}` : 'Add dart'} />
-        </div>
-      </div>
-      {manualDart && <Button className="catalog-clear-dart" variant="ghost" onClick={() => setManualDart(null)}>Clear dart</Button>}
-      <Presence>
-        {entryOpen && <FixSheet key={canShowWide ? layout : 'pilot'} target={{ index: 0, dart: manualDart?.dart ?? null }} visit={manualDart ? [manualDart] : []}
-          wide={canShowWide && layout === 'scoreboard'} who="Ania" onClose={closeEntry} onPick={(dart, coords) => { setManualDart({ dart, coords }); closeEntry(); }} />}
-      </Presence>
-    </CatalogCard>
-  );
-}
-
-const exampleVisit: { dart: Dart; coords?: Coords }[] = [{ dart: { n: 16, m: 1 } }, { dart: { n: 16, m: 2 } }];
-
-function DartInput() {
-  const canShowWide = useWide();
-  const [layout, setLayout] = useState<'pilot' | 'scoreboard'>(() => canShowWide ? 'scoreboard' : 'pilot');
-  const [visit, setVisit] = useState(exampleVisit);
-  const [editing, setEditing] = useState<number | null>(() =>
-    new URLSearchParams(location.search).get('dart-editor') === 'fix' ? 1 : null);
-  const wide = canShowWide && layout === 'scoreboard';
-  const close = () => setEditing(null);
-
-  return (
-    <CatalogCard title="Add and fix darts" id="dart-editor">
-      <div className="catalog-tile-layout">
-        <SegmentedControl label="Dart editor layout" value={layout} options={tileLayouts} onChange={setLayout} />
-      </div>
-      <div className="catalog-editor-tiles">
-        {[0, 1, 2].map(index => {
-          const dart = visit[index]?.dart;
-          const face = dart ? { field: label(dart), value: value(dart) } : undefined;
-          return <DartTile key={index} layout={wide ? 'scoreboard' : 'pilot'} face={face}
-            actionLabel={face ? `Fix dart ${index + 1}: ${face.field}` : `Add dart ${index + 1}`}
-            onClick={() => setEditing(index)} />;
-        })}
-      </div>
-      {visit !== exampleVisit && <Button className="catalog-clear-dart" variant="ghost" onClick={() => setVisit(exampleVisit)}>Reset visit</Button>}
-      <Presence>
-        {editing !== null && <FixSheet key={`${editing}-${wide}`} target={{ index: editing, dart: visit[editing]?.dart ?? null }}
-          visit={visit} wide={wide} who="Ania" onClose={close} onPick={(dart, coords) => {
-            const next = [...visit];
-            next[editing] = { dart, coords };
-            setVisit(next);
-            close();
-          }} />}
-      </Presence>
-    </CatalogCard>
-  );
+/** The tab from the address: `#match`; the dart editor link opens Darts. */
+function startTab(): Tab {
+  const hash = location.hash.slice(1);
+  if (tabs.some(t => t.value === hash)) return hash as Tab;
+  return new URLSearchParams(location.search).has('dart-editor') ? 'darts' : 'basics';
 }
 
 function Catalog() {
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
-  const [format, setFormat] = useState<'legs' | 'sets'>('legs');
-  const [player, setPlayer] = useState('ania');
-  const [guest, setGuest] = useState('');
-  const [dialog, setDialog] = useState<'end' | 'board' | null>(null);
-  const closeDialog = () => setDialog(null);
+  const [theme, setTheme] = useState<Theme>('dark');
+  const [tab, setTab] = useState<Tab>(startTab);
   const changeTheme = (next: typeof theme) => {
     document.documentElement.dataset.theme = next;
     setTheme(next);
   };
-  const showSuccess = (text: string) => toast({ text });
-  const showError = () => toast({ text: 'Board offline. You can still enter darts by hand.', kind: 'error' });
+  useEffect(() => {
+    const onHash = () => setTab(startTab());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+  const changeTab = (next: Tab) => {
+    history.replaceState(null, '', `#${next}`);
+    setTab(next);
+  };
+  const current = tabs.find(t => t.value === tab)!;
 
   return (
-    <div className="catalog">
+    <div className={tab === 'screens' || tab === 'board' ? 'catalog full' : 'catalog'}>
       <header className="catalog-header">
         <Logo />
-        <SegmentedControl label="Theme" value={theme} options={themes} onChange={changeTheme} />
       </header>
-      <main>
-        <div className="catalog-title">
-          <h1>Components</h1>
-          <p>Graphite · Soft</p>
-        </div>
-        <DartInput />
-        <MatchComponents />
-        <GameEnd />
-        <div className="catalog-grid">
-          <CatalogCard title="Actions">
-            <div className="catalog-row">
-              <Button variant="primary" onClick={() => showSuccess('Match started.')}>Start match</Button>
-              <Button onClick={() => showSuccess('Last dart undone.')}>{Icon.undo()}Undo</Button>
-              <IconButton label="Board panel" onClick={() => setDialog('board')}>{Icon.board()}</IconButton>
-            </div>
-            <div className="catalog-row">
-              <Button variant="ghost" onClick={() => showSuccess('Changes cancelled.')}>Cancel</Button>
-              <Button variant="danger" onClick={() => setDialog('end')}>End match</Button>
-              <Button disabled>Next leg</Button>
-            </div>
-          </CatalogCard>
-          <CatalogCard title="Board status">
-            <div className="catalog-row">
-              <StatusPill tone="ready">Ready</StatusPill>
-              <StatusPill tone="takeout">Removing darts</StatusPill>
-              <StatusPill tone="offline">Board offline</StatusPill>
-            </div>
-          </CatalogCard>
-          <CatalogCard title="Fields and selection">
-            <div className="catalog-fields">
-              <div className="catalog-choice">
-                <span>Match format</span>
-                <SegmentedControl label="Match format" value={format} options={formats} onChange={setFormat} />
-              </div>
-              <div className="catalog-choice">
-                <span>Player</span>
-                <Dropdown label="Player" value={player} options={players} color="var(--accent)" onChange={setPlayer} />
-              </div>
-              <TextField label="Guest name" value={guest} placeholder="Enter a name"
-                error={guest.trim() ? undefined : 'Enter a player name.'} onChange={event => setGuest(event.target.value)} />
-            </div>
-          </CatalogCard>
-          <CatalogCard title="Feedback">
-            <div className="catalog-row">
-              <Button onClick={() => setDialog('end')}>Open dialog</Button>
-              <Button onClick={() => showSuccess('Dart corrected.')}>Show toast</Button>
-              <Button variant="ghost" onClick={showError}>Show error</Button>
-            </div>
-          </CatalogCard>
-          <DartTiles />
-        </div>
+      {/* Floats in the bottom right corner, so the theme can change wherever the page is scrolled to. */}
+      <div className="catalog-theme"><SegmentedControl label="Theme" value={theme} options={themes} onChange={changeTheme} /></div>
+      <div className="catalog-title">
+        <h1>Components</h1>
+        <p>Graphite · Soft</p>
+      </div>
+      <div className="catalog-tabs">
+        <SegmentedTabs id="catalog" label="Component groups" value={tab} options={tabs} onChange={changeTab} />
+      </div>
+      <main id={`catalog-panel-${tab}`} role="tabpanel" aria-labelledby={`catalog-tab-${tab}`} className="catalog-panel">
+        <p className="catalog-about">{current.about}</p>
+        {current.body(theme)}
       </main>
-      <Presence>
-        {dialog === 'end' && <Dialog title="End match?" onClose={closeDialog}
-          actions={<>
-            <Button onClick={closeDialog}>Cancel</Button>
-            <Button variant="danger" onClick={() => { closeDialog(); showSuccess('Match ended.'); }}>End match</Button>
-          </>}>
-          <p>This will end the current match.</p>
-        </Dialog>}
-        {dialog === 'board' && <Dialog title="Board panel" onClose={closeDialog}
-          actions={<Button onClick={closeDialog}>Close</Button>}>
-          <div className="catalog-row"><StatusPill tone="ready">Ready</StatusPill></div>
-        </Dialog>}
-      </Presence>
       <Toasts />
     </div>
   );
 }
 
-createRoot(document.getElementById('root')!).render(<Catalog />);
+// `?screen=` is one frame of the Screens tab: the app itself, not the catalog.
+const params = new URLSearchParams(location.search);
+const screen = params.get('screen');
+// PROTOTYPE, throwaway: `?prototype=stats` and `?prototype=avatars` (catalog/prototype/).
+const proto = params.get('prototype');
+createRoot(document.getElementById('root')!).render(proto === 'stats' ? <StatsProto /> : proto === 'avatars' ? <AvatarsInApp /> : screen ? screenPage(screen, params.get('theme') ?? 'dark') : <Catalog />);
+// The decided avatars (docs/UI.md, Własne awatary) are not built yet: the catalog and its screens show them by patching.
+if (!proto) patchAvatars(params);
