@@ -2,17 +2,33 @@
 // the TV (1920×1080 in px, as the New match prototype) and on the phone. Open `components.html?prototype=home`.
 // Data is made up; nothing opens. Built on the decisions so far: Players and Stats are one "Players" page, avatars in
 // player colours, "This month" tiles from the stats prototype, records of the minigames stay on the main screen.
-import { useState } from 'react';
-import type { CSSProperties } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { GameId } from '../../../../games/index.ts';
 import { SegmentedControl } from '../../components/controls.tsx';
 import { GameIcon } from '../../components/GameIcon.tsx';
 import { Icon } from '../../components/primitives.tsx';
 import { Avatar } from './AvatarProto.tsx';
 import { specOf } from './AvatarsInApp.tsx';
-import { Frame } from './NewMatchProto.tsx';
 import './newmatch-proto.css';
 import './home-proto.css';
+
+/** A fixed-size screen, scaled down to the page's width. */
+function Frame({ w, h, kind, children }: { w: number; h: number; kind: string; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [s, setS] = useState(1);
+  useLayoutEffect(() => {
+    const el = box.current!;
+    const ro = new ResizeObserver(() => setS(Math.min(1, el.clientWidth / w)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [w]);
+  return (
+    <div ref={box} className="nm-box" style={{ maxWidth: w, height: h * s }}>
+      <div className={`nm-frame nm-${kind}`} style={{ width: w, height: h, transform: `scale(${s})` }}>{children}</div>
+    </div>
+  );
+}
 
 // ---------- made-up data ----------
 

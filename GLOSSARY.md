@@ -96,6 +96,10 @@ _Avoid_: finisz
 Podpowiadane lotki, gdy w tej turze nie da się zrobić Checkoutu: ustawiają wynik pod Checkout w następnej turze.
 _Avoid_: ustawka, leave
 
+**Skład**:
+Gracze wybrani w Nowym meczu, w kolejności wybierania. W UI „Lineup”: tyle miejsc, ilu graczy bierze gra, z licznikiem „2 / 8” ([UI.md](docs/UI.md#start-i-koniec-meczu)). Kolejność rzutów ustala dopiero „Who throws first”.
+_Avoid_: roster (w UI), drużyna
+
 **Match mode**:
 Ustawienie X01: mecz do N wygranych legów albo setów. Wyłączony oznacza, że po każdym legu gracze decydują, czy grać dalej.
 _Avoid_: tryb meczu (w UI)

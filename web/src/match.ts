@@ -263,6 +263,27 @@ export const fits = (g: Pick<GameModule, 'minPlayers' | 'maxPlayers'>, n: number
 /** The reason inside the disabled Next button of the Players step. */
 export const lineupBlock = (g: Pick<GameModule, 'minPlayers' | 'maxPlayers'>, n: number) => (n === 0 ? 'Pick players' : fits(g, n) ? null : whyNot(g));
 
+/** How many players the game takes. */
+export const maxOf = (g: Pick<GameModule, 'maxPlayers'>) => g.maxPlayers ?? MAX_PLAYERS;
+
+/**
+ * A tap on a player tile in New match: a picked one comes out, a 1-player game swaps, a full lineup takes nobody more
+ * (its other tiles are locked), otherwise the player joins at the end.
+ */
+export function tapPlayer<T>(roster: T[], r: T, max: number, same: (a: T, b: T) => boolean): T[] {
+  if (roster.some(x => same(x, r))) return roster.filter(x => !same(x, r));
+  if (max === 1) return [r];
+  return roster.length >= max ? roster : [...roster, r];
+}
+
+/** The line over the lineup slots: what is still needed, or what a tap does now. */
+export function lineupHint(g: Pick<GameModule, 'minPlayers' | 'maxPlayers'>, n: number): string {
+  const max = maxOf(g);
+  if (max === 1) return 'Solo · tap another player to swap';
+  if (n >= max) return 'Full · tap a slot to free it';
+  return n < g.minPlayers ? `${g.minPlayers - n} more needed` : `Up to ${max - n} more`;
+}
+
 /** The roster as sent to startMatch: Random (bull-off 'off') with 2+ players draws the throwing order here; Closest and PDC keep it, the server draws the bull-off order. */
 export const throwOrder = <T,>(roster: T[], bullOff: 'off' | 'closest' | 'pdc', rnd: () => number = Math.random): T[] =>
   bullOff === 'off' && roster.length >= 2 ? shuffled(roster, rnd) : roster;

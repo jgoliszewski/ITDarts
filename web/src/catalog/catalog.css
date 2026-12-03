@@ -127,9 +127,6 @@
 
 /* New match */
 .catalog-steps { overflow-x: auto; }
-.catalog-games { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--sp-3); }
-.catalog-ptiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--sp-2); }
-.catalog-throw { display: grid; gap: var(--sp-2); }
 .catalog-option-rows { display: grid; gap: var(--sp-2); }
 
 /* Stats */

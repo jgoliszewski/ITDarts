@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseDart } from '../../games/darts.ts';
 import type { MiniMatch, X01Match } from './match.ts';
-import { lineupBlock, shuffled, throwOrder, aimHint, controls, dartTone, heroCorner, initialsOf, facesOf, cricketHeaders, presetFor, rematchLabel, removeIntro, turnHead, startLabel, turnPanel, visitScored, x01Dead } from './match.ts';
+import { lineupBlock, lineupHint, tapPlayer, shuffled, throwOrder, aimHint, controls, dartTone, heroCorner, initialsOf, facesOf, cricketHeaders, presetFor, rematchLabel, removeIntro, turnHead, startLabel, turnPanel, visitScored, x01Dead } from './match.ts';
 import type { ClientState, LiveMatch } from '../../server/protocol.ts';
 import { SWATCHES } from '../../server/avatar.ts';
 
@@ -295,6 +295,21 @@ describe('New match: lineup and Random order', () => {
     expect(lineupBlock(two, 3)).toBe('2 players');
     expect(lineupBlock(solo, 2)).toBe('Solo only');
     expect(lineupBlock(many, 1)).toBe('2+ players');
+  });
+  it('taps: out when picked, swap in a 1-player game, nobody more when full', () => {
+    const eq = (a: string, b: string) => a === b;
+    expect(tapPlayer(['a', 'b'], 'a', 8, eq)).toEqual(['b']);
+    expect(tapPlayer(['a'], 'b', 1, eq)).toEqual(['b']);
+    expect(tapPlayer(['a', 'b'], 'c', 2, eq)).toEqual(['a', 'b']);
+    expect(tapPlayer(['a'], 'b', 2, eq)).toEqual(['a', 'b']);
+    expect(tapPlayer(['a', 'b'], 'b', 2, eq)).toEqual(['a']);
+  });
+  it('says over the lineup what is needed or what a tap does', () => {
+    expect(lineupHint(many, 1)).toBe('1 more needed');
+    expect(lineupHint(many, 2)).toBe('Up to 6 more');
+    expect(lineupHint(many, 8)).toBe('Full · tap a slot to free it');
+    expect(lineupHint(two, 0)).toBe('2 more needed');
+    expect(lineupHint(solo, 0)).toBe('Solo · tap another player to swap');
   });
   it('lets a fitting lineup through', () => {
     expect(lineupBlock(two, 2)).toBeNull();

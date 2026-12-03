@@ -282,7 +282,7 @@ Brak otwartych. Ostatnie cztery poprawione 2026-10-30 (wyżej, w „Gotowe”).
 
 1. Sprawdzić przy tarczy, co zostało w „Do sprawdzenia przy efektach”, i odzyskanie lotek po rozłączeniu z Board Managerem.
 2. Zagrać w minigierki na prawdziwej tarczy i poprawić teksty „How to play” po pierwszych grach.
-3. Wdrożyć nowy wygląd Nowego meczu i ekranu głównego ([UI.md](UI.md#start-i-koniec-meczu), [UI.md](UI.md#lobby-i-qr)), potem usunąć ich prototypy.
+3. Wdrożyć nowy wygląd ekranu głównego ([UI.md](UI.md#lobby-i-qr)), potem usunąć jego prototyp razem z `newmatch-proto.css`.
 4. Wdrożyć nowy układ strony Effects ([EFEKTY.md](EFEKTY.md#układ-strony), wariant R3 z `?prototype=effects`), potem usunąć prototyp. Z [MAPA.md](MAPA.md#do-zrobienia) zostaje podgląd ringu z symulatora.
 5. Otwarte issues (backlog minigierek z #7 zamknięty 2026-10-30):
    - [#6](https://github.com/jgoliszewski/ITDarts/issues/6): ranking.

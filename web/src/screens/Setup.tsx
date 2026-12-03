@@ -1,20 +1,18 @@
-import type { CSSProperties } from 'react';
+import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
-import type { GameId, GameModule } from '../../../games/index.ts';
-import { GAMES, GAME_GROUPS, MAX_PLAYERS } from '../../../games/index.ts';
+import type { GameId } from '../../../games/index.ts';
+import { GAMES, GAME_GROUPS } from '../../../games/index.ts';
 import { hasBullOff, slotLabel, withBullOff } from '../../../games/quick.ts';
 import type { RcOptions } from '../../../games/randomco.ts';
 import { RANGE_PRESETS, highestNumber, lowestNumber } from '../../../games/randomco.ts';
 import type { OptionDef } from '../../../games/turns.ts';
-import { plural } from '../../../games/turns.ts';
 import { X01_OPTIONS } from '../../../games/x01/index.ts';
 import type { BullOff, X01Options } from '../../../games/x01/rules.ts';
 import type { ClientState, RosterEntry } from '../../../server/protocol.ts';
-import { Avatar } from '../components/Avatar.tsx';
 import { GameIcon } from '../components/GameIcon.tsx';
-import { GameTile, PlayerTile, StepperRow, Steps, THROW_FIRST, ThrowFirst } from '../components/SetupParts.tsx';
+import { GamePill, LineupHead, LineupSlots, PlayerCard, StepperRow, Steps, THROW_FIRST, ThrowFirst, ThrowFirstHead } from '../components/SetupParts.tsx';
 import { HowToButton, HowToScreen } from '../components/HowTo.tsx';
-import { facesOf, fits, lineupBlock, startLabel, throwOrder } from '../match.ts';
+import { facesOf, fits, lineupBlock, lineupHint, maxOf, startLabel, tapPlayer, throwOrder } from '../match.ts';
 import { Icon, SegmentedControl, act, toast } from '../components/ui.tsx';
 import { store } from '../util.ts';
 
@@ -43,52 +41,58 @@ function loadBullOff(): BullOff {
   return b === 'closest' || b === 'pdc' ? b : 'off';
 }
 
-const blockText = (g: GameModule) => (g.maxPlayers === 1 ? `${g.name} is for 1 player` : g.maxPlayers === g.minPlayers ? `${g.name} is for ${g.minPlayers} players` : `${g.name} needs ${g.minPlayers} or more players`);
+const blockText = (g: { name: string; minPlayers: number; maxPlayers?: number }) => (g.maxPlayers === 1 ? `${g.name} is for 1 player` : g.maxPlayers === g.minPlayers ? `${g.name} is for ${g.minPlayers} players` : `${g.name} needs ${g.minPlayers} or more players`);
 const namesShort = (r: RosterEntry[]) => (r.length <= 3 ? r.map(p => p.name).join(', ') : `${r[0].name}, ${r[1].name} +${r.length - 2}`);
 const andList = (l: string[]) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}` : l[0]);
+const playersText = (g: GameId) => {
+  const lo = GAMES[g].minPlayers, hi = maxOf(GAMES[g]);
+  return lo === hi ? `${lo} ${lo === 1 ? 'player' : 'players'}` : `${lo}–${hi} players`;
+};
+const groupTitle = (g: GameId) => GAME_GROUPS.find(x => x.ids.includes(g))!.title;
 
+/** An option: its name, the module's sentence about it, and its control. */
+function Opt({ label, info, full, children }: { label: string; info?: string; full?: boolean; children: ReactNode }) {
+  return <div className={`ns-opt ${full ? 'full' : ''}`}><div className="ns-opt-l"><b>{label}</b>{info && <span>{info}</span>}</div>{children}</div>;
+}
 
-function Seg<T extends string | number | boolean>({ value, options, onChange }: { value: T; options: [T, string][]; onChange: (v: T) => void }) {
+/** A module's option as a SegmentedControl; the choices' values may be numbers or strings, so it picks by index. */
+function OptSeg<O>({ def, value, onChange }: { def: OptionDef<O>; value: unknown; onChange: (v: unknown) => void }) {
   return (
-    <div className="seg">
-      {options.map(([v, l]) => <button key={String(v)} aria-pressed={v === value} onClick={() => onChange(v)}>{l}</button>)}
-    </div>
+    <Opt label={def.label} info={def.info}>
+      <SegmentedControl label={def.label} value={def.choices.findIndex(([v]) => v === value)} options={def.choices.map(([, l], k) => ({ value: k, label: l }))}
+        onChange={k => onChange(def.choices[k][0])} />
+    </Opt>
   );
 }
 
-function Label({ def, text }: { def?: OptionDef<any>; text: string }) {
-  return <div className="opt-label"><b>{text}</b>{def && <div className="opt-desc">{def.info}</div>}</div>;
-}
+const x01Def = (key: string) => X01_OPTIONS.find(d => d.key === key || d.label === key)!;
 
-const x01Def = (key: string) => X01_OPTIONS.find(d => d.key === key || d.label === key);
-
-/** In the two-column grid: Start score | Match mode, Check-out | First to, Check-in | Legs per set. The bull-off is on the Players step. */
+/** X01 in two columns: Start score | Match mode, Check-out | Check-in. Match mode keeps First to (and Legs per set) in its own box. */
 function X01Section({ options, setOptions }: { options: X01Options; setOptions: (o: X01Options) => void }) {
   const mm = options.matchMode;
+  const set = (k: keyof X01Options) => (v: unknown) => setOptions({ ...options, [k]: v });
   return (
     <>
-      <div className="section"><Label def={x01Def('startScore')} text="Start score" />
-        <Seg value={options.startScore} options={[[201, '201'], [301, '301'], [501, '501']]} onChange={v => setOptions({ ...options, startScore: v })} />
-      </div>
-      <div className="section"><Label def={x01Def('Match mode')} text="Match mode" />
-        <SegmentedControl label="Match mode" value={mm.kind}
-          options={[{ value: 'off', label: 'Off' }, { value: 'legs', label: 'Legs' }, { value: 'sets', label: 'Sets' }]}
-          onChange={k => setOptions({ ...options, matchMode: k === 'off' ? { kind: 'off' } : k === 'legs' ? { kind: 'legs', firstTo: 3 } : { kind: 'sets', firstTo: 2, legsPerSet: 3 } })} />
-      </div>
-      <div className="section"><Label def={x01Def('checkOut')} text="Check-out" />
-        <Seg value={options.checkOut} options={[['single', 'Single'], ['double', 'Double'], ['master', 'Master']]} onChange={v => setOptions({ ...options, checkOut: v })} />
-      </div>
-      {mm.kind === 'off'
-        ? <div className="muted opt-note">After each leg you choose: next leg or end the match.</div>
-        : <StepperRow title="First to" sub={mm.kind === 'legs' ? 'legs to win the match' : 'sets to win the match'} label={mm.kind} value={mm.firstTo} min={1}
-          max={mm.kind === 'legs' ? 21 : 11} onChange={v => setOptions({ ...options, matchMode: { ...mm, firstTo: v } })} />}
-      <div className="section"><Label def={x01Def('checkIn')} text="Check-in" />
-        <Seg value={options.checkIn} options={[['straight', 'Straight'], ['double', 'Double']]} onChange={v => setOptions({ ...options, checkIn: v })} />
-      </div>
-      {mm.kind === 'sets' && (
-        <StepperRow title="Legs per set" sub="legs to win a set" label="legs per set" value={mm.legsPerSet} min={1} max={7}
-          onChange={v => setOptions({ ...options, matchMode: { ...mm, legsPerSet: v } })} />
-      )}
+      <OptSeg def={x01Def('startScore')} value={options.startScore} onChange={set('startScore')} />
+      <Opt label="Match mode" info={x01Def('Match mode').info}>
+        <div className="ns-mm">
+          <SegmentedControl label="Match mode" value={mm.kind}
+            options={[{ value: 'off', label: 'Off' }, { value: 'legs', label: 'Legs' }, { value: 'sets', label: 'Sets' }]}
+            onChange={k => setOptions({ ...options, matchMode: k === 'off' ? { kind: 'off' } : k === 'legs' ? { kind: 'legs', firstTo: 3 } : { kind: 'sets', firstTo: 2, legsPerSet: 3 } })} />
+          {mm.kind === 'off'
+            ? <div className="ns-step-row"><span className="muted">After each leg you choose: next leg or end the match.</span></div>
+            : <StepperRow label={mm.kind} value={mm.firstTo} min={1} max={mm.kind === 'legs' ? 21 : 11} onChange={v => setOptions({ ...options, matchMode: { ...mm, firstTo: v } })}>
+              {mm.kind === 'legs' ? 'Legs' : 'Sets'} to win the match
+            </StepperRow>}
+          {mm.kind === 'sets' && (
+            <StepperRow label="legs per set" value={mm.legsPerSet} min={1} max={7} onChange={v => setOptions({ ...options, matchMode: { ...mm, legsPerSet: v } })}>
+              Legs to win a set
+            </StepperRow>
+          )}
+        </div>
+      </Opt>
+      <OptSeg def={x01Def('checkOut')} value={options.checkOut} onChange={set('checkOut')} />
+      <OptSeg def={x01Def('checkIn')} value={options.checkIn} onChange={set('checkIn')} />
     </>
   );
 }
@@ -116,17 +120,13 @@ function RangeField({ label, value, onChange }: { label: string; value: number; 
 /** Random Checkouts: Min and Max with presets; the game keeps them within the check-out rule. */
 function RangeSection({ options, setOptions }: { options: RcOptions; setOptions: (o: RcOptions) => void }) {
   const presets = RANGE_PRESETS.map(([l, min, max]) => [l, Math.max(min, lowestNumber(options.checkOut)), Math.min(max, highestNumber(options.checkOut))] as const);
-  const on = presets.find(([, min, max]) => min === options.min && max === options.max)?.[0] ?? '';
+  const at = presets.findIndex(([, min, max]) => min === options.min && max === options.max);
   const field = (k: 'min' | 'max', label: string) => <RangeField label={label} value={options[k]} onChange={n => setOptions({ ...options, [k]: n })} />;
   return (
-    <div className="section opt-full">
-      <Label def={GAMES.randomco.options.find(d => d.label === 'Range')} text="Range" />
-      <Seg value={on} options={presets.map(([l]) => [l, l])} onChange={l => {
-        const [, min, max] = presets.find(p => p[0] === l)!;
-        setOptions({ ...options, min, max });
-      }} />
+    <Opt label="Range" info={GAMES.randomco.options.find(d => d.label === 'Range')?.info} full>
+      <SegmentedControl label="Range" value={at} options={presets.map(([l], k) => ({ value: k, label: l }))} onChange={k => setOptions({ ...options, min: presets[k][1], max: presets[k][2] })} />
       <div className="range-row">{field('min', 'Min')}{field('max', 'Max')}</div>
-    </div>
+    </Opt>
   );
 }
 
@@ -140,15 +140,10 @@ function MiniSection({ game, options, players, setOptions: save }: { game: GameI
   return (
     <>
       {game === 'randomco' && <RangeSection options={options as unknown as RcOptions} setOptions={o => setOptions(o as unknown as Record<string, unknown>)} />}
-      {defs.map(d => (
-        <div key={d.key} className="section">
-          <Label def={d} text={d.label} />
-          <Seg value={options[d.key!] as string} options={d.choices as [string, string][]} onChange={v => setOptions({ ...options, [d.key!]: v })} />
-        </div>
-      ))}
-      {later.length > 0 && <div className="opt-note opt-full"><b>Solo:</b> {andList(later)} {later.length > 1 ? 'appear' : 'appears'} with 2 or more players.</div>}
-      {game === '121' && players > 1 && <div className="opt-note opt-full">With 2 or more players 121 is played in Co-op: one shared target.</div>}
-      {game === 'killer' && <div className="opt-note opt-full">Numbers are drawn at the start. Reroll them before the first dart.</div>}
+      {defs.map(d => <OptSeg key={d.key} def={d} value={options[d.key!]} onChange={v => setOptions({ ...options, [d.key!]: v })} />)}
+      {later.length > 0 && <div className="opt-note full"><b>Solo:</b> {andList(later)} {later.length > 1 ? 'appear' : 'appears'} with 2 or more players.</div>}
+      {game === '121' && players > 1 && <div className="opt-note full">With 2 or more players 121 is played in Co-op: one shared target.</div>}
+      {game === 'killer' && <div className="opt-note full">Numbers are drawn at the start. Reroll them before the first dart.</div>}
     </>
   );
 }
@@ -176,10 +171,11 @@ export function Setup({ s, preset, start, onClose }: {
   const [howTo, setHowTo] = useState(false);
 
   // The chosen game is in sight when the Game step opens, also deep in the list on the phone.
-  useEffect(() => { if (step === 'game') document.querySelector('.game-tile.on')?.scrollIntoView({ block: 'nearest' }); }, [step]);
+  useEffect(() => { if (step === 'game') document.querySelector('.ns-pill.on')?.scrollIntoView({ block: 'nearest' }); }, [step]);
 
   const n = roster.length;
   const g = GAMES[game];
+  const max = maxOf(g);
   const options = allOptions[game] ?? loadOptions(game);
   const setOptions = (o: Record<string, unknown>) => {
     setAllOptions({ ...allOptions, [game]: o });
@@ -190,23 +186,16 @@ export function Setup({ s, preset, start, onClose }: {
     store.set(BULL_OFF_KEY, b);
   };
 
-  const add = (r: RosterEntry) => {
-    if (n >= MAX_PLAYERS) return toast({ text: `At most ${MAX_PLAYERS} players`, kind: 'error' });
-    setRoster([...roster, r]);
-  };
   // A registered player is told apart by id (a rename elsewhere keeps the tile), a guest by name.
   const same = (a: RosterEntry, b: RosterEntry) => (a.playerId === null || b.playerId === null ? a.playerId === b.playerId && a.name === b.name : a.playerId === b.playerId);
-  // Player tiles switch: a second tap takes the player out (Q6).
-  const toggle = (r: RosterEntry) => {
-    if (roster.some(x => same(x, r))) setRoster(roster.filter(x => !same(x, r)));
-    else add(r);
-  };
+  // A tap takes a picked player out, swaps in a 1-player game, and adds nobody to a full lineup.
+  const toggle = (r: RosterEntry) => setRoster(x => tapPlayer(x, r, max, same));
 
   const submitGuest = () => {
     const nm = name.trim();
     if (!nm) return;
     if (roster.some(r => r.name.toLowerCase() === nm.toLowerCase())) return toast({ text: `${nm} is already in`, kind: 'error' });
-    add({ playerId: null, name: nm });
+    toggle({ playerId: null, name: nm });
     setName('');
     setAdding(false);
   };
@@ -227,9 +216,10 @@ export function Setup({ s, preset, start, onClose }: {
     }
   };
 
+  // A game for fewer players keeps the first ones picked.
   const pickGame = (id: GameId) => {
     setGame(id);
-    setStep('players');
+    setRoster(x => x.slice(0, maxOf(GAMES[id])));
   };
 
   const back = () => {
@@ -240,42 +230,55 @@ export function Setup({ s, preset, start, onClose }: {
 
   if (howTo) return <HowToScreen game={game} options={options} onClose={() => setHowTo(false)} />;
 
-  const steps = ORDER.map(st => ({ label: st[0].toUpperCase() + st.slice(1) }));
-
   const header = (
-    <header className="phone-header setup-head">
-      <button className="icon-btn" style={{ background: 'transparent' }} aria-label="Back" onClick={back}>{Icon.back(22)}</button>
+    <header className="ns-head">
+      <button className="ns-back" aria-label={step === 'game' ? 'Close' : 'Back'} onClick={back}>{Icon.back(22)}</button>
       <h1>New match</h1>
-      <Steps steps={steps} at={ORDER.indexOf(step)} onGo={i => setStep(ORDER[i])} />
+      <Steps steps={ORDER.map(st => ({ label: st[0].toUpperCase() + st.slice(1) }))} at={ORDER.indexOf(step)} onGo={i => setStep(ORDER[i])} />
     </header>
+  );
+
+  // Every registered player, recent ones first; a picked player who lost the tile (archived elsewhere) and guests keep one.
+  const active = s.players.filter(p => !p.archived);
+  const recent = s.recentPlayerIds.map(id => active.find(p => p.id === id)).filter(p => !!p).slice(0, 3);
+  const tiles: RosterEntry[] = [...recent, ...active.filter(p => !recent.includes(p))].map(p => ({ playerId: p.id, name: p.name }));
+  const all = [...tiles, ...roster.filter(r => !tiles.some(t => same(t, r)))];
+  const faces = facesOf(all, s.players);
+  const key = (r: RosterEntry) => `${r.playerId ?? 'g'}-${r.name}`;
+  const lineup = (
+    <div className="ns-lineup">
+      <LineupHead n={n} max={max} hint={lineupHint(g, n)} need={n < g.minPlayers} />
+      <LineupSlots max={max} min={g.minPlayers} onTake={i => toggle(roster[i])}
+        players={roster.map(r => ({ key: key(r), name: r.name, face: faces[all.findIndex(t => same(t, r))] }))} />
+    </div>
   );
 
   // ---------- Game ----------
   if (step === 'game') {
-    const group = (i: number) => {
-      const { group: grp, title, ids } = GAME_GROUPS[i];
-      return (
-        <section key={grp} className={`game-group g-${grp}`}>
-          <h3 className="caps game-group-title">{title}</h3>
-          <div className="game-grid">
-            {ids.map(id => {
-              const t = GAMES[id];
-              return <GameTile key={id} game={id} name={t.name} blurb={t.blurb} on={id === game} onPick={() => pickGame(id)} />;
-            })}
-          </div>
-        </section>
-      );
-    };
     return (
-      <div className="phone match-setup step-game">
+      <div className="phone ns s-game">
         {header}
-        <div className="setup-main setup-games">
-          <div className="games-col">{group(0)}{group(1)}</div>
-          <div className="games-col">{group(2)}</div>
-        </div>
-        <div className="setup-foot">
-          <button className="btn ghost" onClick={back}>Close</button>
-          <span className="sum">Tap a game</span>
+        <div className="ns-body">
+          <div className="ns-games">
+            {GAME_GROUPS.map(({ group, title, ids }) => (
+              <section key={group} className="ns-grp">
+                <h3 className="caps">{title}</h3>
+                <div className="ns-pills">{ids.map(id => <GamePill key={id} game={id} name={GAMES[id].name} on={id === game} onPick={() => pickGame(id)} />)}</div>
+              </section>
+            ))}
+          </div>
+          <article className="ns-preview" key={game}>
+            <div className="ns-pv-top">
+              <span className="ns-pv-ic"><GameIcon game={game} stroke={1.5} /></span>
+              <div><h2>{g.name}</h2><div className="ns-facts"><span>{playersText(game)}</span><span>{groupTitle(game)}</span></div></div>
+            </div>
+            <p className="ns-blurb">{g.blurb}</p>
+            <dl className="ns-how"><dt>Goal</dt><dd>{g.howTo.goal}</dd><dt>Win</dt><dd>{g.howTo.win}</dd></dl>
+            <div className="ns-pv-foot">
+              <HowToButton onClick={() => setHowTo(true)} />
+              <button className="btn primary ns-next" onClick={() => setStep('players')}>Next · Players</button>
+            </div>
+          </article>
         </div>
       </div>
     );
@@ -283,26 +286,19 @@ export function Setup({ s, preset, start, onClose }: {
 
   // ---------- Players ----------
   if (step === 'players') {
-    const active = s.players.filter(p => !p.archived);
-    // Recent players first, then everyone else in the list's order.
-    const recent = s.recentPlayerIds.map(id => active.find(p => p.id === id)).filter(p => !!p).slice(0, 3);
-    const tiles: RosterEntry[] = [...recent, ...active.filter(p => !recent.includes(p))].map(p => ({ playerId: p.id, name: p.name }));
-    // A selected player who lost the tile (archived on another device) keeps one, so they can be taken out.
-    const all = [...tiles, ...roster.filter(r => !tiles.some(t => same(t, r)))];
     const block = lineupBlock(g, n);
-    const tileFaces = facesOf(all, s.players);
+    const full = max > 1 && n >= max;
     return (
-      <div className="phone match-setup step-players">
+      <div className="phone ns s-players">
         {header}
-        <div className="setup-main">
-          <div className="setup-pick">
-            <h2 className="setup-title">Who's playing?</h2>
-            <div className="ptiles" style={{ '--rows': Math.ceil((all.length + (adding ? 0 : 1)) / 3) } as CSSProperties}>
+        <div className="ns-body">
+          <div className="ns-pick">
+            <div className="ns-people">
               {all.map((r, k) => {
                 const on = roster.some(x => same(x, r));
-                return <PlayerTile key={`${r.playerId ?? 'g'}-${r.name}`} name={r.name} face={tileFaces[k]} guest={r.playerId === null} on={on} onToggle={() => toggle(r)} />;
+                return <PlayerCard key={key(r)} name={r.name} face={faces[k]} guest={r.playerId === null} on={on} locked={!on && full} onToggle={() => toggle(r)} />;
               })}
-              {!adding && <button className="ptile dash" onClick={startGuest}>+ Guest</button>}
+              {!adding && <button className={`ns-card dash ${full ? 'locked' : ''}`} aria-disabled={full || undefined} onClick={() => !full && startGuest()}>+ Guest</button>}
             </div>
             {adding && <>
               <form className="option-row guest-form" onSubmit={e => { e.preventDefault(); submitGuest(); }}>
@@ -313,52 +309,42 @@ export function Setup({ s, preset, start, onClose }: {
               <div className="muted guest-note">Guests play this match only. No stats or records are kept for them.</div>
             </>}
           </div>
-          <div className="throw-col">
-            {hasBullOff(game) && <>
-              <div className="caps" id="tf-label">Who throws first</div>
-              <ThrowFirst value={bullOff} options={THROW_FIRST} disabled={n < 2} onChange={setBullOff} />
-            </>}
-            <div className="tf-sum muted">{n ? <><b>{plural(n, 'player')}:</b> {roster.map(r => r.name).join(', ')}</> : 'Tap players to add them.'}</div>
-            <div className="setup-foot">
-              <button className="btn primary" disabled={!!block} onClick={() => setStep('options')}>{block ?? 'Next · Options'}</button>
-            </div>
-          </div>
+          <aside className="ns-side">
+            {lineup}
+            {hasBullOff(game) && <div className="ns-throw"><ThrowFirstHead off={n < 2} /><ThrowFirst value={bullOff} options={THROW_FIRST} disabled={n < 2} onChange={setBullOff} /></div>}
+            <button className="btn primary ns-next" disabled={!!block} onClick={() => setStep('options')}>{block ?? 'Next · Options'}</button>
+          </aside>
         </div>
       </div>
     );
   }
 
   // ---------- Options ----------
-  const chipFaces = facesOf(roster, s.players);
   const blocked = s.match ? 'A match is in progress' : !fits(g, n) ? blockText(g) : null;
   return (
-    <div className="phone match-setup step-options">
+    <div className="phone ns s-options">
       {header}
-      <div className="setup-main">
-        <aside className="gameinfo">
-          <div className="gamecard">
-            <GameIcon game={game} className="tile-icon" stroke={1.25} />
-            <h2 className="setup-game-name">{g.name}</h2>
-            <p className="setup-blurb">{g.blurb}</p>
+      <div className="ns-body">
+        <aside className="ns-info">
+          <div className="ns-gamecard">
+            <GameIcon game={game} className="ns-gamecard-ic" stroke={1.2} />
+            <h2>{g.name}</h2>
+            <p>{g.blurb}</p>
             <HowToButton onClick={() => setHowTo(true)} />
           </div>
-          <div className="who-card">
-            <div className="caps">{plural(n, 'player')}</div>
-            <div className="pchips">{roster.map((r, k) => <span key={`${r.playerId ?? 'g'}-${r.name}`} className="pchip"><Avatar a={chipFaces[k]} name={r.name} decorative />{r.name}</span>)}</div>
-            {n >= 2 && hasBullOff(game) && <div className="muted">Throws first: <b>{THROW_FIRST.find(t => t.value === bullOff)!.label}</b></div>}
-          </div>
+          {lineup}
         </aside>
-        <div className="setup-opts">
+        <div className="ns-opts">
           {game === 'x01'
             ? <X01Section options={options as unknown as X01Options} setOptions={o => setOptions(o as unknown as Record<string, unknown>)} />
             : <MiniSection game={game} options={options} players={n} setOptions={setOptions} />}
         </div>
       </div>
-      <div className="setup-foot">
-        <button className="btn ghost" onClick={back}>Back</button>
-        <span className="sum"><b>{namesShort(roster)}</b> · <b>{g.name}</b> · {slotLabel(game, options, n)}</span>
-        <button className="btn primary" disabled={!!blocked || busy} onClick={() => void startMatch()}>{blocked ?? startLabel(g.name, n)}</button>
-      </div>
+      <footer className="ns-foot">
+        <button className="btn" onClick={back}>Back</button>
+        <span className="ns-sum"><b>{namesShort(roster)}</b> · <b>{g.name}</b> · {slotLabel(game, options, n)}{n >= 2 && hasBullOff(game) ? ` · ${THROW_FIRST.find(t => t.value === bullOff)!.label} throws first` : ''}</span>
+        <button className="btn primary ns-next" disabled={!!blocked || busy} onClick={() => void startMatch()}>{blocked ?? startLabel(g.name, n)}</button>
+      </footer>
     </div>
   );
 }
