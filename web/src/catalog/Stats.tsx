@@ -4,7 +4,6 @@ import type { Row } from '../components/Compare.tsx';
 import { Button } from '../components/controls.tsx';
 import { EmptyState } from '../components/primitives.tsx';
 import { Stat, TrendChart } from '../components/StatParts.tsx';
-import { DecidedStats } from './prototype/StatsProto.tsx';
 import { CatalogCard, DAY, say } from './shared.tsx';
 
 function Headline() {
@@ -55,7 +54,7 @@ const rows3: Row[] = rows.map((r, i) => ({ ...r, values: [...r.values, ['51.0', 
 
 function Compare() {
   return (
-    <CatalogCard title="Compare" wide note="The match summary's comparison, in place colours: the better value gets its player's colour, the bars compare. The new Compare on /stats is in the card above.">
+    <CatalogCard title="Compare" wide note="The match summary's comparison, in place colours: the better value gets its player's colour, the bars compare.">
       <div className="catalog-compare">
         <CompareTable names={['Ania', 'Bartek']} rows={rows} />
         <CompareTable names={['Ania', 'Bartek', 'Kuba']} rows={rows3} left={[false, false, true]} />
@@ -72,19 +71,9 @@ function Empty() {
   );
 }
 
-// PROTOTYPE until built: the decided look (docs/STATYSTYKI.md, Nowy wygląd), from catalog/prototype/StatsProto.tsx.
-function Decided() {
-  return (
-    <CatalogCard title="New stats, profile, Compare and avatar" wide note="Decided, not built yet: /stats with player cards, This month and record podiums; the profile with the colour fade; Compare with bars on a real scale; the avatar configurator. Fake data.">
-      <DecidedStats />
-    </CatalogCard>
-  );
-}
-
 export function StatsTab() {
   return (
     <div className="catalog-grid">
-      <Decided />
       <Headline />
       <Tiles />
       <Trend />

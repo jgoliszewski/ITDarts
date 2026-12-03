@@ -5,6 +5,11 @@ import type { PbRow as PbRowData, PodiumStep } from '../records.ts';
 import { shortDate } from '../util.ts';
 import { usePopupFit } from './popupFit.ts';
 import { Icon } from './primitives.tsx';
+import type { RosterEntry } from '../../../server/protocol.ts';
+import { facesOf } from '../match.ts';
+import { useSnapshot } from '../net.ts';
+import { Avatar, useFaces } from './Avatar.tsx';
+import { playerColor } from './Compare.tsx';
 
 /** A winner's name longer than this gets a smaller size, so it stays on two lines at most. */
 const LONG_TITLE = 16;
@@ -28,10 +33,26 @@ interface ResultCardProps {
   /** Under the tiles: the record screen's podium and PB pills. */
   badge?: ReactNode;
   actions?: ReactNode;
+  /** Leg won / Match won: the winners' avatars over the name, each ringed in its place colour (docs/UI.md, Własne awatary). */
+  who?: { roster: RosterEntry[]; winners: number[] };
+}
+
+function WinnerAvatars({ roster, winners }: { roster: RosterEntry[]; winners: number[] }) {
+  const faces = useFaces(roster);
+  if (!winners.length) return null;
+  return <div className="winner-avs">{winners.map(i => <Avatar key={i} a={faces[i]} name={roster[i].name} ring={playerColor(i)} decorative />)}</div>;
+}
+
+/** Record holders by name ("Ania & Bartek" for a team): their avatars, looked up among the players. */
+export function HolderAvatars({ who }: { who: string }) {
+  const players = useSnapshot().state?.players ?? [];
+  const entries = who.split(' & ').map(name => ({ playerId: players.find(p => p.name === name)?.id ?? null, name }));
+  const faces = facesOf(entries, players);
+  return <span className="holder-avs">{entries.map((e, i) => <Avatar key={i} a={faces[i]} name={e.name} decorative />)}</span>;
 }
 
 /** Leg end, match end and the record screen: one card on the scoreboard and on the pilot (DESIGN.md, Nakładki Ekranu wyników). */
-export function ResultCard({ layout = 'scoreboard', kicker, icon, tone = 'win', title, numeric, note, tiles = [], banner, badge, actions }: ResultCardProps) {
+export function ResultCard({ layout = 'scoreboard', kicker, icon, tone = 'win', title, numeric, note, tiles = [], banner, badge, actions, who }: ResultCardProps) {
   const card = useRef<HTMLElement>(null);
   const pilot = layout === 'pilot';
   usePopupFit(card, 'parent', !pilot);
@@ -44,6 +65,7 @@ export function ResultCard({ layout = 'scoreboard', kicker, icon, tone = 'win', 
     <section ref={card} className={`${pilot ? 'box p-result' : 'result-card'} ${tone} ${banner ? 'has-band' : ''}`} aria-label={kicker}>
       {banner}
       <div className="kicker">{icon}{kicker}</div>
+      {who && <WinnerAvatars {...who} />}
       {title !== undefined && <div className={`winner ${numeric ? 'num' : ''} ${typeof title === 'string' && title.length > LONG_TITLE ? 'long' : ''}`}>{title}</div>}
       {note && <div className="so-far">{note}</div>}
       {grid}
@@ -78,6 +100,7 @@ export function RecordPodium({ steps }: { steps: PodiumStep[] }) {
         return (
           <div key={place} className={`podium-step p${place} ${s.mine ? 'mine' : ''}`}>
             <span className="pl">{place}</span>
+            <HolderAvatars who={s.by} />
             <span className="podium-val"><span className="num">{s.num}</span>{place === 1 && s.unit && <span className="u">{s.unit}</span>}</span>
             <b>{s.by}</b>
           </div>
@@ -100,7 +123,7 @@ export function PbRows({ rows, two }: { rows: PbRowData[]; two: boolean }) {
           <div key={r.who} className="pb-row">
             <span className="l">{r.label === 'Team' ? 'Team best' : 'Personal best'}</span>
             <span className="l end">{meta}</span>
-            <b className="who">{r.who}</b>
+            <b className="who"><HolderAvatars who={r.who} />{r.who}</b>
             <span className="v end"><span className="num">{r.num ?? '–'}</span>{r.num !== null && r.unit && <span className="u">{r.unit}</span>}</span>
           </div>
         );

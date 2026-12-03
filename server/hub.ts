@@ -569,7 +569,8 @@ export class Hub {
 
   private player(c: PlayerCommand): { playerId?: number } {
     switch (c.action) {
-      case 'create': return { playerId: this.db.createPlayer(c.name) };
+      case 'create': return { playerId: this.db.createPlayer(c.name, c.color ?? null) };
+      case 'avatar': this.db.setAvatar(c.id, c.avatar); return {};
       case 'rename': this.db.renamePlayer(c.id, c.name); return {};
       case 'merge': this.db.mergePlayers(c.from, c.into); return {};
       case 'archive': this.db.archivePlayer(c.id, c.archived); return {};

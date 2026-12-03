@@ -7,6 +7,8 @@ import { signed } from '../../games/turns.ts';
 import { holValue } from '../../games/hol.ts';
 import type { DartRec } from '../../games/x01/engine.ts';
 import type { ClientState, Command, LiveMatch } from '../../server/protocol.ts';
+import type { AvatarSpec } from '../../server/avatar.ts';
+import { freeColor } from '../../server/avatar.ts';
 
 export type X01Match = Extract<LiveMatch, { game: 'x01' }>;
 export type MiniMatch = Exclude<LiveMatch, { game: 'x01' }>;
@@ -191,6 +193,25 @@ export function initialsOf(names: string[]): string[] {
     }
     used.add(pick);
     return pick;
+  });
+}
+
+/**
+ * The avatars of a lineup (docs/UI.md, Własne awatary): a registered player's own avatar; a guest gets initials in a colour
+ * nobody in the lineup has, picked from the name so it stays put (grey when none is free). Initials are unique in the
+ * lineup unless the player typed their own letters.
+ */
+export function facesOf(entries: { playerId: number | null; name: string }[], players: { id: number; avatar: AvatarSpec }[]): AvatarSpec[] {
+  const own = entries.map(e => (e.playerId === null ? null : players.find(p => p.id === e.playerId)?.avatar ?? null));
+  const ini = initialsOf(entries.map(e => e.name));
+  const taken = own.map(a => a?.color ?? null);
+  return entries.map((e, i): AvatarSpec => {
+    const a = own[i];
+    if (a) return a.kind === 'initials' ? { ...a, text: a.text || ini[i] } : a;
+    // Each guest takes their colour before the next picks, so two guests differ too.
+    const color = e.playerId === null ? freeColor(taken, e.name) : null;
+    taken.push(color);
+    return { kind: 'initials', color, text: ini[i] };
   });
 }
 

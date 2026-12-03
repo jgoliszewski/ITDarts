@@ -190,6 +190,7 @@ export function legEnd(m: X01Match) {
   return {
     kicker: `${m.options.matchMode.kind === 'sets' ? `Set ${v.set} · ` : ''}Leg ${v.legNo} won`,
     title: m.roster[leg.winner].name,
+    who: { roster: m.roster, winners: [leg.winner] },
     tiles: [{ label: 'Checkout', value: label(leg.checkout) }, { label: 'Darts', value: leg.darts }, { label: 'Leg avg', value: fmtAvg(leg.avg) }],
   };
 }
@@ -201,6 +202,7 @@ export function matchEnd(m: X01Match) {
   return {
     kicker: 'Winner',
     title: m.roster[w].name,
+    who: { roster: m.roster, winners: [w] },
     tiles: [
       { label: sets ? 'Sets' : 'Legs', value: [...(sets ? v.sets : v.legs)].sort((a, b) => b - a).join('–') },
       { label: 'Match avg', value: fmtAvg(v.stats[w].matchAvg) },

@@ -32,10 +32,11 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796224825854,
+    "endedAt": 1796297425806,
     "status": "finished",
     "players": [
      {
+      "playerId": 1,
       "name": "Ania",
       "value": "2",
       "avg": 167,
@@ -43,6 +44,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "left": false
      },
      {
+      "playerId": 2,
       "name": "Bartek",
       "value": "0",
       "avg": 30.4,
@@ -57,42 +59,116 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     {
      "id": 1,
      "name": "Ania",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#E0325F",
+      "fig": {
+       "skin": "#EBC2A4",
+       "hair": "long",
+       "hairColor": "#8a4b2a",
+       "beard": "none",
+       "glasses": "none",
+       "hat": "none",
+       "top": "vneck",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 2,
      "name": "Bartek",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#16B2C9",
+      "fig": {
+       "skin": "#EBC2A4",
+       "hair": "quiff",
+       "hairColor": "#3a2a22",
+       "beard": "short",
+       "glasses": "none",
+       "hat": "none",
+       "top": "hoodie",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 6,
      "name": "Ewa",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "initials",
+      "color": null
+     }
     },
     {
      "id": 3,
      "name": "Kuba",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "icon",
+      "color": "#F5D63D",
+      "icon": "crown"
+     }
     },
     {
      "id": 5,
      "name": "Maksymilian Wierzbicki",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#3CCB7F",
+      "fig": {
+       "skin": "#7B4D33",
+       "hair": "afro",
+       "hairColor": "#1b1b1f",
+       "beard": "none",
+       "glasses": "none",
+       "hat": "headphones",
+       "top": "jersey",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 4,
      "name": "Ola",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#4F8CFF",
+      "fig": {
+       "skin": "#F6DCC6",
+       "hair": "bun",
+       "hairColor": "#e0c27a",
+       "beard": "none",
+       "glasses": "round",
+       "hat": "none",
+       "top": "collar",
+       "topColor": "#2B2B33"
+      }
+     }
     },
     {
      "id": 7,
      "name": "Tomek",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "icon",
+      "color": "#FF7A59",
+      "icon": "flame"
+     }
     },
     {
      "id": 8,
      "name": "Zosia",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "initials",
+      "color": "#F472B6"
+     }
     }
    ],
    "recentPlayerIds": [
@@ -106,6 +182,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
+    "http://10.10.199.5:3000/",
     "http://172.20.48.1:3000/"
    ],
    "showQr": false,
@@ -182,7 +259,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "4b3eb7c9-0755-4770-9f9b-0cc43062ead2",
+    "key": "8aec20ff-4632-4489-a174-5be4e74098a3",
     "game": "x01",
     "options": {
      "startScore": 501,
@@ -205,7 +282,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Bartek"
      }
     ],
-    "startedAt": 1796224825667,
+    "startedAt": 1796297425621,
     "view": {
      "phase": "throwing",
      "current": 0,
@@ -239,7 +316,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.044105204060813946,
          "y": 0.6076641419087113
         },
-        "at": 1796224825809
+        "at": 1796297425757
        }
       ],
       "total": 60,
@@ -298,10 +375,11 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 99,
     "game": "atc",
     "description": "ATC · Any · 1–20 · Skips",
-    "endedAt": 1796224825658,
+    "endedAt": 1796297425613,
     "status": "finished",
     "players": [
      {
+      "playerId": 4,
       "name": "Ola",
       "value": "30 darts",
       "avg": null,
@@ -316,42 +394,116 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     {
      "id": 1,
      "name": "Ania",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#E0325F",
+      "fig": {
+       "skin": "#EBC2A4",
+       "hair": "long",
+       "hairColor": "#8a4b2a",
+       "beard": "none",
+       "glasses": "none",
+       "hat": "none",
+       "top": "vneck",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 2,
      "name": "Bartek",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#16B2C9",
+      "fig": {
+       "skin": "#EBC2A4",
+       "hair": "quiff",
+       "hairColor": "#3a2a22",
+       "beard": "short",
+       "glasses": "none",
+       "hat": "none",
+       "top": "hoodie",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 6,
      "name": "Ewa",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "initials",
+      "color": null
+     }
     },
     {
      "id": 3,
      "name": "Kuba",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "icon",
+      "color": "#F5D63D",
+      "icon": "crown"
+     }
     },
     {
      "id": 5,
      "name": "Maksymilian Wierzbicki",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#3CCB7F",
+      "fig": {
+       "skin": "#7B4D33",
+       "hair": "afro",
+       "hairColor": "#1b1b1f",
+       "beard": "none",
+       "glasses": "none",
+       "hat": "headphones",
+       "top": "jersey",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 4,
      "name": "Ola",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#4F8CFF",
+      "fig": {
+       "skin": "#F6DCC6",
+       "hair": "bun",
+       "hairColor": "#e0c27a",
+       "beard": "none",
+       "glasses": "round",
+       "hat": "none",
+       "top": "collar",
+       "topColor": "#2B2B33"
+      }
+     }
     },
     {
      "id": 7,
      "name": "Tomek",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "icon",
+      "color": "#FF7A59",
+      "icon": "flame"
+     }
     },
     {
      "id": 8,
      "name": "Zosia",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "initials",
+      "color": "#F472B6"
+     }
     }
    ],
    "recentPlayerIds": [
@@ -365,6 +517,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
+    "http://10.10.199.5:3000/",
     "http://172.20.48.1:3000/"
    ],
    "showQr": false,
@@ -441,7 +594,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "4b3eb7c9-0755-4770-9f9b-0cc43062ead2",
+    "key": "8aec20ff-4632-4489-a174-5be4e74098a3",
     "game": "x01",
     "options": {
      "startScore": 501,
@@ -464,7 +617,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Bartek"
      }
     ],
-    "startedAt": 1796224825667,
+    "startedAt": 1796297425621,
     "view": {
      "phase": "legWon",
      "current": 0,
@@ -498,7 +651,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.044105204060813946,
          "y": 0.6076641419087113
         },
-        "at": 1796224825809
+        "at": 1796297425757
        },
        {
         "dart": {
@@ -509,7 +662,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.15457654735760865,
          "y": -0.5714463080544473
         },
-        "at": 1796224825810
+        "at": 1796297425758
        },
        {
         "dart": {
@@ -520,7 +673,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.5669535645355025,
          "y": 0.8009429529421029
         },
-        "at": 1796224825811
+        "at": 1796297425760
        }
       ],
       "total": 141,
@@ -588,10 +741,11 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 99,
     "game": "atc",
     "description": "ATC · Any · 1–20 · Skips",
-    "endedAt": 1796224825658,
+    "endedAt": 1796297425613,
     "status": "finished",
     "players": [
      {
+      "playerId": 4,
       "name": "Ola",
       "value": "30 darts",
       "avg": null,
@@ -606,42 +760,116 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     {
      "id": 1,
      "name": "Ania",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#E0325F",
+      "fig": {
+       "skin": "#EBC2A4",
+       "hair": "long",
+       "hairColor": "#8a4b2a",
+       "beard": "none",
+       "glasses": "none",
+       "hat": "none",
+       "top": "vneck",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 2,
      "name": "Bartek",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#16B2C9",
+      "fig": {
+       "skin": "#EBC2A4",
+       "hair": "quiff",
+       "hairColor": "#3a2a22",
+       "beard": "short",
+       "glasses": "none",
+       "hat": "none",
+       "top": "hoodie",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 6,
      "name": "Ewa",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "initials",
+      "color": null
+     }
     },
     {
      "id": 3,
      "name": "Kuba",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "icon",
+      "color": "#F5D63D",
+      "icon": "crown"
+     }
     },
     {
      "id": 5,
      "name": "Maksymilian Wierzbicki",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#3CCB7F",
+      "fig": {
+       "skin": "#7B4D33",
+       "hair": "afro",
+       "hairColor": "#1b1b1f",
+       "beard": "none",
+       "glasses": "none",
+       "hat": "headphones",
+       "top": "jersey",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 4,
      "name": "Ola",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#4F8CFF",
+      "fig": {
+       "skin": "#F6DCC6",
+       "hair": "bun",
+       "hairColor": "#e0c27a",
+       "beard": "none",
+       "glasses": "round",
+       "hat": "none",
+       "top": "collar",
+       "topColor": "#2B2B33"
+      }
+     }
     },
     {
      "id": 7,
      "name": "Tomek",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "icon",
+      "color": "#FF7A59",
+      "icon": "flame"
+     }
     },
     {
      "id": 8,
      "name": "Zosia",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "initials",
+      "color": "#F472B6"
+     }
     }
    ],
    "recentPlayerIds": [
@@ -655,6 +883,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
+    "http://10.10.199.5:3000/",
     "http://172.20.48.1:3000/"
    ],
    "showQr": false,
@@ -731,7 +960,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "4b3eb7c9-0755-4770-9f9b-0cc43062ead2",
+    "key": "8aec20ff-4632-4489-a174-5be4e74098a3",
     "game": "x01",
     "options": {
      "startScore": 501,
@@ -754,7 +983,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Bartek"
      }
     ],
-    "startedAt": 1796224825667,
+    "startedAt": 1796297425621,
     "view": {
      "phase": "matchWon",
      "current": 0,
@@ -788,7 +1017,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": 0.0647569993199308,
          "y": 0.6175577538303301
         },
-        "at": 1796224825848
+        "at": 1796297425800
        },
        {
         "dart": {
@@ -799,7 +1028,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.13215138482790337,
          "y": -0.5864930446159884
         },
-        "at": 1796224825849
+        "at": 1796297425801
        },
        {
         "dart": {
@@ -810,7 +1039,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.5028447423995325,
          "y": 0.8309955781077714
         },
-        "at": 1796224825851
+        "at": 1796297425803
        }
       ],
       "total": 141,
@@ -884,10 +1113,11 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 99,
     "game": "atc",
     "description": "ATC · Any · 1–20 · Skips",
-    "endedAt": 1796224825658,
+    "endedAt": 1796297425613,
     "status": "finished",
     "players": [
      {
+      "playerId": 4,
       "name": "Ola",
       "value": "30 darts",
       "avg": null,
@@ -902,42 +1132,116 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     {
      "id": 1,
      "name": "Ania",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#E0325F",
+      "fig": {
+       "skin": "#EBC2A4",
+       "hair": "long",
+       "hairColor": "#8a4b2a",
+       "beard": "none",
+       "glasses": "none",
+       "hat": "none",
+       "top": "vneck",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 2,
      "name": "Bartek",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#16B2C9",
+      "fig": {
+       "skin": "#EBC2A4",
+       "hair": "quiff",
+       "hairColor": "#3a2a22",
+       "beard": "short",
+       "glasses": "none",
+       "hat": "none",
+       "top": "hoodie",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 6,
      "name": "Ewa",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "initials",
+      "color": null
+     }
     },
     {
      "id": 3,
      "name": "Kuba",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "icon",
+      "color": "#F5D63D",
+      "icon": "crown"
+     }
     },
     {
      "id": 5,
      "name": "Maksymilian Wierzbicki",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#3CCB7F",
+      "fig": {
+       "skin": "#7B4D33",
+       "hair": "afro",
+       "hairColor": "#1b1b1f",
+       "beard": "none",
+       "glasses": "none",
+       "hat": "headphones",
+       "top": "jersey",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 4,
      "name": "Ola",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#4F8CFF",
+      "fig": {
+       "skin": "#F6DCC6",
+       "hair": "bun",
+       "hairColor": "#e0c27a",
+       "beard": "none",
+       "glasses": "round",
+       "hat": "none",
+       "top": "collar",
+       "topColor": "#2B2B33"
+      }
+     }
     },
     {
      "id": 7,
      "name": "Tomek",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "icon",
+      "color": "#FF7A59",
+      "icon": "flame"
+     }
     },
     {
      "id": 8,
      "name": "Zosia",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "initials",
+      "color": "#F472B6"
+     }
     }
    ],
    "recentPlayerIds": [
@@ -951,6 +1255,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
+    "http://10.10.199.5:3000/",
     "http://172.20.48.1:3000/"
    ],
    "showQr": false,
@@ -1031,10 +1336,11 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796224825854,
+    "endedAt": 1796297425806,
     "status": "finished",
     "players": [
      {
+      "playerId": 1,
       "name": "Ania",
       "value": "2",
       "avg": 167,
@@ -1042,6 +1348,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "left": false
      },
      {
+      "playerId": 2,
       "name": "Bartek",
       "value": "0",
       "avg": 30.4,
@@ -1290,42 +1597,116 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     {
      "id": 1,
      "name": "Ania",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#E0325F",
+      "fig": {
+       "skin": "#EBC2A4",
+       "hair": "long",
+       "hairColor": "#8a4b2a",
+       "beard": "none",
+       "glasses": "none",
+       "hat": "none",
+       "top": "vneck",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 2,
      "name": "Bartek",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#16B2C9",
+      "fig": {
+       "skin": "#EBC2A4",
+       "hair": "quiff",
+       "hairColor": "#3a2a22",
+       "beard": "short",
+       "glasses": "none",
+       "hat": "none",
+       "top": "hoodie",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 6,
      "name": "Ewa",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "initials",
+      "color": null
+     }
     },
     {
      "id": 3,
      "name": "Kuba",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "icon",
+      "color": "#F5D63D",
+      "icon": "crown"
+     }
     },
     {
      "id": 5,
      "name": "Maksymilian Wierzbicki",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#3CCB7F",
+      "fig": {
+       "skin": "#7B4D33",
+       "hair": "afro",
+       "hairColor": "#1b1b1f",
+       "beard": "none",
+       "glasses": "none",
+       "hat": "headphones",
+       "top": "jersey",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 4,
      "name": "Ola",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#4F8CFF",
+      "fig": {
+       "skin": "#F6DCC6",
+       "hair": "bun",
+       "hairColor": "#e0c27a",
+       "beard": "none",
+       "glasses": "round",
+       "hat": "none",
+       "top": "collar",
+       "topColor": "#2B2B33"
+      }
+     }
     },
     {
      "id": 7,
      "name": "Tomek",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "icon",
+      "color": "#FF7A59",
+      "icon": "flame"
+     }
     },
     {
      "id": 8,
      "name": "Zosia",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "initials",
+      "color": "#F472B6"
+     }
     }
    ],
    "recentPlayerIds": [
@@ -1339,6 +1720,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
+    "http://10.10.199.5:3000/",
     "http://172.20.48.1:3000/"
    ],
    "showQr": false,
@@ -1415,7 +1797,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "45799769-b00e-483c-858e-2573072089ab",
+    "key": "5e6d3446-1a05-499a-b656-a366efea43b5",
     "game": "x01",
     "options": {
      "startScore": 501,
@@ -1450,7 +1832,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Maksymilian Wierzbicki"
      }
     ],
-    "startedAt": 1796224825864,
+    "startedAt": 1796297425816,
     "view": {
      "phase": "throwing",
      "current": 1,
@@ -1496,7 +1878,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.19336566069926123,
          "y": -0.679984292458441
         },
-        "at": 1796224825889
+        "at": 1796297425849
        },
        {
         "dart": {
@@ -1507,7 +1889,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.2852653285780208,
          "y": -0.847511030235256
         },
-        "at": 1796224825891
+        "at": 1796297425850
        }
       ],
       "total": 38,
@@ -1604,10 +1986,11 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796224825854,
+    "endedAt": 1796297425806,
     "status": "finished",
     "players": [
      {
+      "playerId": 1,
       "name": "Ania",
       "value": "2",
       "avg": 167,
@@ -1615,6 +1998,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "left": false
      },
      {
+      "playerId": 2,
       "name": "Bartek",
       "value": "0",
       "avg": 30.4,
@@ -1629,42 +2013,116 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     {
      "id": 1,
      "name": "Ania",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#E0325F",
+      "fig": {
+       "skin": "#EBC2A4",
+       "hair": "long",
+       "hairColor": "#8a4b2a",
+       "beard": "none",
+       "glasses": "none",
+       "hat": "none",
+       "top": "vneck",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 2,
      "name": "Bartek",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#16B2C9",
+      "fig": {
+       "skin": "#EBC2A4",
+       "hair": "quiff",
+       "hairColor": "#3a2a22",
+       "beard": "short",
+       "glasses": "none",
+       "hat": "none",
+       "top": "hoodie",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 6,
      "name": "Ewa",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "initials",
+      "color": null
+     }
     },
     {
      "id": 3,
      "name": "Kuba",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "icon",
+      "color": "#F5D63D",
+      "icon": "crown"
+     }
     },
     {
      "id": 5,
      "name": "Maksymilian Wierzbicki",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#3CCB7F",
+      "fig": {
+       "skin": "#7B4D33",
+       "hair": "afro",
+       "hairColor": "#1b1b1f",
+       "beard": "none",
+       "glasses": "none",
+       "hat": "headphones",
+       "top": "jersey",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 4,
      "name": "Ola",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#4F8CFF",
+      "fig": {
+       "skin": "#F6DCC6",
+       "hair": "bun",
+       "hairColor": "#e0c27a",
+       "beard": "none",
+       "glasses": "round",
+       "hat": "none",
+       "top": "collar",
+       "topColor": "#2B2B33"
+      }
+     }
     },
     {
      "id": 7,
      "name": "Tomek",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "icon",
+      "color": "#FF7A59",
+      "icon": "flame"
+     }
     },
     {
      "id": 8,
      "name": "Zosia",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "initials",
+      "color": "#F472B6"
+     }
     }
    ],
    "recentPlayerIds": [
@@ -1678,6 +2136,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
+    "http://10.10.199.5:3000/",
     "http://172.20.48.1:3000/"
    ],
    "showQr": false,
@@ -1754,7 +2213,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "e9c409f3-c00a-4973-8261-a2e41b8fd390",
+    "key": "c694653d-9f63-4e4a-a00e-4534fb6ab8cc",
     "game": "x01",
     "options": {
      "startScore": 501,
@@ -1781,7 +2240,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Kuba"
      }
     ],
-    "startedAt": 1796224825893,
+    "startedAt": 1796297425853,
     "view": {
      "phase": "bulloff",
      "current": 0,
@@ -1859,7 +2318,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": 0.04537324303669689,
          "y": -0.05407372539663374
         },
-        "at": 1796224825894,
+        "at": 1796297425854,
         "player": 0,
         "round": 0,
         "mm": 12
@@ -1894,10 +2353,11 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796224825854,
+    "endedAt": 1796297425806,
     "status": "finished",
     "players": [
      {
+      "playerId": 1,
       "name": "Ania",
       "value": "2",
       "avg": 167,
@@ -1905,6 +2365,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "left": false
      },
      {
+      "playerId": 2,
       "name": "Bartek",
       "value": "0",
       "avg": 30.4,
@@ -1919,42 +2380,116 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     {
      "id": 1,
      "name": "Ania",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#E0325F",
+      "fig": {
+       "skin": "#EBC2A4",
+       "hair": "long",
+       "hairColor": "#8a4b2a",
+       "beard": "none",
+       "glasses": "none",
+       "hat": "none",
+       "top": "vneck",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 2,
      "name": "Bartek",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#16B2C9",
+      "fig": {
+       "skin": "#EBC2A4",
+       "hair": "quiff",
+       "hairColor": "#3a2a22",
+       "beard": "short",
+       "glasses": "none",
+       "hat": "none",
+       "top": "hoodie",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 6,
      "name": "Ewa",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "initials",
+      "color": null
+     }
     },
     {
      "id": 3,
      "name": "Kuba",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "icon",
+      "color": "#F5D63D",
+      "icon": "crown"
+     }
     },
     {
      "id": 5,
      "name": "Maksymilian Wierzbicki",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#3CCB7F",
+      "fig": {
+       "skin": "#7B4D33",
+       "hair": "afro",
+       "hairColor": "#1b1b1f",
+       "beard": "none",
+       "glasses": "none",
+       "hat": "headphones",
+       "top": "jersey",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 4,
      "name": "Ola",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#4F8CFF",
+      "fig": {
+       "skin": "#F6DCC6",
+       "hair": "bun",
+       "hairColor": "#e0c27a",
+       "beard": "none",
+       "glasses": "round",
+       "hat": "none",
+       "top": "collar",
+       "topColor": "#2B2B33"
+      }
+     }
     },
     {
      "id": 7,
      "name": "Tomek",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "icon",
+      "color": "#FF7A59",
+      "icon": "flame"
+     }
     },
     {
      "id": 8,
      "name": "Zosia",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "initials",
+      "color": "#F472B6"
+     }
     }
    ],
    "recentPlayerIds": [
@@ -1968,6 +2503,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
+    "http://10.10.199.5:3000/",
     "http://172.20.48.1:3000/"
    ],
    "showQr": false,
@@ -2044,7 +2580,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "e9c409f3-c00a-4973-8261-a2e41b8fd390",
+    "key": "c694653d-9f63-4e4a-a00e-4534fb6ab8cc",
     "game": "x01",
     "options": {
      "startScore": 501,
@@ -2071,7 +2607,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Kuba"
      }
     ],
-    "startedAt": 1796224825893,
+    "startedAt": 1796297425853,
     "view": {
      "phase": "bulloff",
      "current": 0,
@@ -2149,7 +2685,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": 0.04537324303669689,
          "y": -0.05407372539663374
         },
-        "at": 1796224825894,
+        "at": 1796297425854,
         "player": 0,
         "round": 0,
         "mm": 12
@@ -2163,7 +2699,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.062368379077033693,
          "y": 0.17135571320213625
         },
-        "at": 1796224825899,
+        "at": 1796297425859,
         "player": 1,
         "round": 0,
         "mm": 31
@@ -2198,10 +2734,11 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796224825854,
+    "endedAt": 1796297425806,
     "status": "finished",
     "players": [
      {
+      "playerId": 1,
       "name": "Ania",
       "value": "2",
       "avg": 167,
@@ -2209,6 +2746,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "left": false
      },
      {
+      "playerId": 2,
       "name": "Bartek",
       "value": "0",
       "avg": 30.4,
@@ -2223,42 +2761,116 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     {
      "id": 1,
      "name": "Ania",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#E0325F",
+      "fig": {
+       "skin": "#EBC2A4",
+       "hair": "long",
+       "hairColor": "#8a4b2a",
+       "beard": "none",
+       "glasses": "none",
+       "hat": "none",
+       "top": "vneck",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 2,
      "name": "Bartek",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#16B2C9",
+      "fig": {
+       "skin": "#EBC2A4",
+       "hair": "quiff",
+       "hairColor": "#3a2a22",
+       "beard": "short",
+       "glasses": "none",
+       "hat": "none",
+       "top": "hoodie",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 6,
      "name": "Ewa",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "initials",
+      "color": null
+     }
     },
     {
      "id": 3,
      "name": "Kuba",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "icon",
+      "color": "#F5D63D",
+      "icon": "crown"
+     }
     },
     {
      "id": 5,
      "name": "Maksymilian Wierzbicki",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#3CCB7F",
+      "fig": {
+       "skin": "#7B4D33",
+       "hair": "afro",
+       "hairColor": "#1b1b1f",
+       "beard": "none",
+       "glasses": "none",
+       "hat": "headphones",
+       "top": "jersey",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 4,
      "name": "Ola",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#4F8CFF",
+      "fig": {
+       "skin": "#F6DCC6",
+       "hair": "bun",
+       "hairColor": "#e0c27a",
+       "beard": "none",
+       "glasses": "round",
+       "hat": "none",
+       "top": "collar",
+       "topColor": "#2B2B33"
+      }
+     }
     },
     {
      "id": 7,
      "name": "Tomek",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "icon",
+      "color": "#FF7A59",
+      "icon": "flame"
+     }
     },
     {
      "id": 8,
      "name": "Zosia",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "initials",
+      "color": "#F472B6"
+     }
     }
    ],
    "recentPlayerIds": [
@@ -2272,6 +2884,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
+    "http://10.10.199.5:3000/",
     "http://172.20.48.1:3000/"
    ],
    "showQr": false,
@@ -2348,7 +2961,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "e9c409f3-c00a-4973-8261-a2e41b8fd390",
+    "key": "c694653d-9f63-4e4a-a00e-4534fb6ab8cc",
     "game": "x01",
     "options": {
      "startScore": 501,
@@ -2375,7 +2988,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Kuba"
      }
     ],
-    "startedAt": 1796224825893,
+    "startedAt": 1796297425853,
     "view": {
      "phase": "bulloff",
      "current": 0,
@@ -2453,7 +3066,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": 0.04537324303669689,
          "y": -0.05407372539663374
         },
-        "at": 1796224825894,
+        "at": 1796297425854,
         "player": 0,
         "round": 0,
         "mm": 12
@@ -2467,7 +3080,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.062368379077033693,
          "y": 0.17135571320213625
         },
-        "at": 1796224825899,
+        "at": 1796297425859,
         "player": 1,
         "round": 0,
         "mm": 31
@@ -2481,7 +3094,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.07131973913518906,
          "y": -0.0411764705882353
         },
-        "at": 1796224825901,
+        "at": 1796297425861,
         "player": 2,
         "round": 0,
         "mm": 14.000000000000002
@@ -2515,10 +3128,11 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796224825854,
+    "endedAt": 1796297425806,
     "status": "finished",
     "players": [
      {
+      "playerId": 1,
       "name": "Ania",
       "value": "2",
       "avg": 167,
@@ -2526,6 +3140,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "left": false
      },
      {
+      "playerId": 2,
       "name": "Bartek",
       "value": "0",
       "avg": 30.4,
@@ -2540,42 +3155,116 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     {
      "id": 1,
      "name": "Ania",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#E0325F",
+      "fig": {
+       "skin": "#EBC2A4",
+       "hair": "long",
+       "hairColor": "#8a4b2a",
+       "beard": "none",
+       "glasses": "none",
+       "hat": "none",
+       "top": "vneck",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 2,
      "name": "Bartek",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#16B2C9",
+      "fig": {
+       "skin": "#EBC2A4",
+       "hair": "quiff",
+       "hairColor": "#3a2a22",
+       "beard": "short",
+       "glasses": "none",
+       "hat": "none",
+       "top": "hoodie",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 6,
      "name": "Ewa",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "initials",
+      "color": null
+     }
     },
     {
      "id": 3,
      "name": "Kuba",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "icon",
+      "color": "#F5D63D",
+      "icon": "crown"
+     }
     },
     {
      "id": 5,
      "name": "Maksymilian Wierzbicki",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#3CCB7F",
+      "fig": {
+       "skin": "#7B4D33",
+       "hair": "afro",
+       "hairColor": "#1b1b1f",
+       "beard": "none",
+       "glasses": "none",
+       "hat": "headphones",
+       "top": "jersey",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 4,
      "name": "Ola",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#4F8CFF",
+      "fig": {
+       "skin": "#F6DCC6",
+       "hair": "bun",
+       "hairColor": "#e0c27a",
+       "beard": "none",
+       "glasses": "round",
+       "hat": "none",
+       "top": "collar",
+       "topColor": "#2B2B33"
+      }
+     }
     },
     {
      "id": 7,
      "name": "Tomek",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "icon",
+      "color": "#FF7A59",
+      "icon": "flame"
+     }
     },
     {
      "id": 8,
      "name": "Zosia",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "initials",
+      "color": "#F472B6"
+     }
     }
    ],
    "recentPlayerIds": [
@@ -2589,6 +3278,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
+    "http://10.10.199.5:3000/",
     "http://172.20.48.1:3000/"
    ],
    "showQr": false,
@@ -2665,7 +3355,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "e9c409f3-c00a-4973-8261-a2e41b8fd390",
+    "key": "c694653d-9f63-4e4a-a00e-4534fb6ab8cc",
     "game": "x01",
     "options": {
      "startScore": 501,
@@ -2692,7 +3382,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Kuba"
      }
     ],
-    "startedAt": 1796224825893,
+    "startedAt": 1796297425853,
     "view": {
      "phase": "bulloff",
      "current": 0,
@@ -2770,7 +3460,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": 0.04537324303669689,
          "y": -0.05407372539663374
         },
-        "at": 1796224825894,
+        "at": 1796297425854,
         "player": 0,
         "round": 0,
         "mm": 12
@@ -2784,7 +3474,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.062368379077033693,
          "y": 0.17135571320213625
         },
-        "at": 1796224825899,
+        "at": 1796297425859,
         "player": 1,
         "round": 0,
         "mm": 31
@@ -2798,7 +3488,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.07131973913518906,
          "y": -0.0411764705882353
         },
-        "at": 1796224825901,
+        "at": 1796297425861,
         "player": 2,
         "round": 0,
         "mm": 14.000000000000002
@@ -2832,10 +3522,11 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796224825854,
+    "endedAt": 1796297425806,
     "status": "finished",
     "players": [
      {
+      "playerId": 1,
       "name": "Ania",
       "value": "2",
       "avg": 167,
@@ -2843,6 +3534,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "left": false
      },
      {
+      "playerId": 2,
       "name": "Bartek",
       "value": "0",
       "avg": 30.4,
@@ -2857,42 +3549,116 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     {
      "id": 1,
      "name": "Ania",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#E0325F",
+      "fig": {
+       "skin": "#EBC2A4",
+       "hair": "long",
+       "hairColor": "#8a4b2a",
+       "beard": "none",
+       "glasses": "none",
+       "hat": "none",
+       "top": "vneck",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 2,
      "name": "Bartek",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#16B2C9",
+      "fig": {
+       "skin": "#EBC2A4",
+       "hair": "quiff",
+       "hairColor": "#3a2a22",
+       "beard": "short",
+       "glasses": "none",
+       "hat": "none",
+       "top": "hoodie",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 6,
      "name": "Ewa",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "initials",
+      "color": null
+     }
     },
     {
      "id": 3,
      "name": "Kuba",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "icon",
+      "color": "#F5D63D",
+      "icon": "crown"
+     }
     },
     {
      "id": 5,
      "name": "Maksymilian Wierzbicki",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#3CCB7F",
+      "fig": {
+       "skin": "#7B4D33",
+       "hair": "afro",
+       "hairColor": "#1b1b1f",
+       "beard": "none",
+       "glasses": "none",
+       "hat": "headphones",
+       "top": "jersey",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 4,
      "name": "Ola",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#4F8CFF",
+      "fig": {
+       "skin": "#F6DCC6",
+       "hair": "bun",
+       "hairColor": "#e0c27a",
+       "beard": "none",
+       "glasses": "round",
+       "hat": "none",
+       "top": "collar",
+       "topColor": "#2B2B33"
+      }
+     }
     },
     {
      "id": 7,
      "name": "Tomek",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "icon",
+      "color": "#FF7A59",
+      "icon": "flame"
+     }
     },
     {
      "id": 8,
      "name": "Zosia",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "initials",
+      "color": "#F472B6"
+     }
     }
    ],
    "recentPlayerIds": [
@@ -2906,6 +3672,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
+    "http://10.10.199.5:3000/",
     "http://172.20.48.1:3000/"
    ],
    "showQr": false,
@@ -2982,7 +3749,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "e9c409f3-c00a-4973-8261-a2e41b8fd390",
+    "key": "c694653d-9f63-4e4a-a00e-4534fb6ab8cc",
     "game": "x01",
     "options": {
      "startScore": 501,
@@ -3009,7 +3776,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Kuba"
      }
     ],
-    "startedAt": 1796224825893,
+    "startedAt": 1796297425853,
     "view": {
      "phase": "throwing",
      "current": 0,
@@ -3087,7 +3854,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": 0.04537324303669689,
          "y": -0.05407372539663374
         },
-        "at": 1796224825894,
+        "at": 1796297425854,
         "player": 0,
         "round": 0,
         "mm": 12
@@ -3101,7 +3868,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.062368379077033693,
          "y": 0.17135571320213625
         },
-        "at": 1796224825899,
+        "at": 1796297425859,
         "player": 1,
         "round": 0,
         "mm": 31
@@ -3115,7 +3882,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.07131973913518906,
          "y": -0.0411764705882353
         },
-        "at": 1796224825901,
+        "at": 1796297425861,
         "player": 2,
         "round": 0,
         "mm": 14.000000000000002
@@ -3129,7 +3896,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": 0.11207387578386854,
          "y": 0.06470588235294115
         },
-        "at": 1796224825906,
+        "at": 1796297425869,
         "player": 2,
         "round": 1,
         "mm": 22.000000000000004
@@ -3143,7 +3910,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": 0.02037706832433973,
          "y": -0.011764705882352944
         },
-        "at": 1796224825909,
+        "at": 1796297425877,
         "player": 0,
         "round": 1,
         "mm": 4
@@ -3185,10 +3952,11 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796224825854,
+    "endedAt": 1796297425806,
     "status": "finished",
     "players": [
      {
+      "playerId": 1,
       "name": "Ania",
       "value": "2",
       "avg": 167,
@@ -3196,6 +3964,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "left": false
      },
      {
+      "playerId": 2,
       "name": "Bartek",
       "value": "0",
       "avg": 30.4,
@@ -3210,42 +3979,116 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     {
      "id": 1,
      "name": "Ania",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#E0325F",
+      "fig": {
+       "skin": "#EBC2A4",
+       "hair": "long",
+       "hairColor": "#8a4b2a",
+       "beard": "none",
+       "glasses": "none",
+       "hat": "none",
+       "top": "vneck",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 2,
      "name": "Bartek",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#16B2C9",
+      "fig": {
+       "skin": "#EBC2A4",
+       "hair": "quiff",
+       "hairColor": "#3a2a22",
+       "beard": "short",
+       "glasses": "none",
+       "hat": "none",
+       "top": "hoodie",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 6,
      "name": "Ewa",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "initials",
+      "color": null
+     }
     },
     {
      "id": 3,
      "name": "Kuba",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "icon",
+      "color": "#F5D63D",
+      "icon": "crown"
+     }
     },
     {
      "id": 5,
      "name": "Maksymilian Wierzbicki",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#3CCB7F",
+      "fig": {
+       "skin": "#7B4D33",
+       "hair": "afro",
+       "hairColor": "#1b1b1f",
+       "beard": "none",
+       "glasses": "none",
+       "hat": "headphones",
+       "top": "jersey",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 4,
      "name": "Ola",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#4F8CFF",
+      "fig": {
+       "skin": "#F6DCC6",
+       "hair": "bun",
+       "hairColor": "#e0c27a",
+       "beard": "none",
+       "glasses": "round",
+       "hat": "none",
+       "top": "collar",
+       "topColor": "#2B2B33"
+      }
+     }
     },
     {
      "id": 7,
      "name": "Tomek",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "icon",
+      "color": "#FF7A59",
+      "icon": "flame"
+     }
     },
     {
      "id": 8,
      "name": "Zosia",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "initials",
+      "color": "#F472B6"
+     }
     }
    ],
    "recentPlayerIds": [
@@ -3259,6 +4102,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
+    "http://10.10.199.5:3000/",
     "http://172.20.48.1:3000/"
    ],
    "showQr": false,
@@ -3335,7 +4179,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "5b4f18c2-830a-4f92-a92e-dc4eb61bf86f",
+    "key": "ff7a5feb-a5f1-4503-a34b-6943154d7e75",
     "game": "atc",
     "options": {
      "order": "numeric",
@@ -3355,7 +4199,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Ola"
      }
     ],
-    "startedAt": 1796224825916,
+    "startedAt": 1796297425882,
     "view": {
      "removed": [
       null,
@@ -3444,7 +4288,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
      "value": "21 darts",
      "raw": 21,
      "by": "Ania",
-     "at": 1796224825551,
+     "at": 1796297425496,
      "better": "lower",
      "coop": false,
      "personal": [
@@ -3453,7 +4297,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "raw": 30,
        "value": "30 darts",
        "by": "Ola",
-       "at": 1796224825658,
+       "at": 1796297425613,
        "place": 5
       }
      ],
@@ -3463,35 +4307,35 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "raw": 21,
        "value": "21 darts",
        "by": "Ania",
-       "at": 1796224825551,
+       "at": 1796297425496,
        "place": 1
       },
       {
        "raw": 24,
        "value": "24 darts",
        "by": "Ewa",
-       "at": 1793740825493,
+       "at": 1793813425429,
        "place": 2
       },
       {
        "raw": 24,
        "value": "24 darts",
        "by": "Bartek",
-       "at": 1796224825601,
+       "at": 1796297425548,
        "place": 3
       },
       {
        "raw": 27,
        "value": "27 darts",
        "by": "Zosia",
-       "at": 1793762425494,
+       "at": 1793835025429,
        "place": 4
       },
       {
        "raw": 30,
        "value": "30 darts",
        "by": "Ola",
-       "at": 1796224825658,
+       "at": 1796297425613,
        "place": 5
       }
      ]
@@ -3505,10 +4349,11 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796224825854,
+    "endedAt": 1796297425806,
     "status": "finished",
     "players": [
      {
+      "playerId": 1,
       "name": "Ania",
       "value": "2",
       "avg": 167,
@@ -3516,6 +4361,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "left": false
      },
      {
+      "playerId": 2,
       "name": "Bartek",
       "value": "0",
       "avg": 30.4,
@@ -3530,42 +4376,116 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     {
      "id": 1,
      "name": "Ania",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#E0325F",
+      "fig": {
+       "skin": "#EBC2A4",
+       "hair": "long",
+       "hairColor": "#8a4b2a",
+       "beard": "none",
+       "glasses": "none",
+       "hat": "none",
+       "top": "vneck",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 2,
      "name": "Bartek",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#16B2C9",
+      "fig": {
+       "skin": "#EBC2A4",
+       "hair": "quiff",
+       "hairColor": "#3a2a22",
+       "beard": "short",
+       "glasses": "none",
+       "hat": "none",
+       "top": "hoodie",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 6,
      "name": "Ewa",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "initials",
+      "color": null
+     }
     },
     {
      "id": 3,
      "name": "Kuba",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "icon",
+      "color": "#F5D63D",
+      "icon": "crown"
+     }
     },
     {
      "id": 5,
      "name": "Maksymilian Wierzbicki",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#3CCB7F",
+      "fig": {
+       "skin": "#7B4D33",
+       "hair": "afro",
+       "hairColor": "#1b1b1f",
+       "beard": "none",
+       "glasses": "none",
+       "hat": "headphones",
+       "top": "jersey",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 4,
      "name": "Ola",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#4F8CFF",
+      "fig": {
+       "skin": "#F6DCC6",
+       "hair": "bun",
+       "hairColor": "#e0c27a",
+       "beard": "none",
+       "glasses": "round",
+       "hat": "none",
+       "top": "collar",
+       "topColor": "#2B2B33"
+      }
+     }
     },
     {
      "id": 7,
      "name": "Tomek",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "icon",
+      "color": "#FF7A59",
+      "icon": "flame"
+     }
     },
     {
      "id": 8,
      "name": "Zosia",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "initials",
+      "color": "#F472B6"
+     }
     }
    ],
    "recentPlayerIds": [
@@ -3579,6 +4499,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
+    "http://10.10.199.5:3000/",
     "http://172.20.48.1:3000/"
    ],
    "showQr": false,
@@ -3655,7 +4576,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "5b4f18c2-830a-4f92-a92e-dc4eb61bf86f",
+    "key": "ff7a5feb-a5f1-4503-a34b-6943154d7e75",
     "game": "atc",
     "options": {
      "order": "numeric",
@@ -3675,7 +4596,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Ola"
      }
     ],
-    "startedAt": 1796224825916,
+    "startedAt": 1796297425882,
     "view": {
      "removed": [
       null,
@@ -3700,7 +4621,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": 0.7201882823604409,
          "y": -0.03482415486772328
         },
-        "at": 1796224825941
+        "at": 1796297425903
        }
       ],
       "dartsLeft": 2,
@@ -3778,7 +4699,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
      "value": "21 darts",
      "raw": 21,
      "by": "Ania",
-     "at": 1796224825551,
+     "at": 1796297425496,
      "better": "lower",
      "coop": false,
      "personal": [
@@ -3787,7 +4708,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "raw": 30,
        "value": "30 darts",
        "by": "Ola",
-       "at": 1796224825658,
+       "at": 1796297425613,
        "place": 5
       }
      ],
@@ -3797,35 +4718,35 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "raw": 21,
        "value": "21 darts",
        "by": "Ania",
-       "at": 1796224825551,
+       "at": 1796297425496,
        "place": 1
       },
       {
        "raw": 24,
        "value": "24 darts",
        "by": "Ewa",
-       "at": 1793740825493,
+       "at": 1793813425429,
        "place": 2
       },
       {
        "raw": 24,
        "value": "24 darts",
        "by": "Bartek",
-       "at": 1796224825601,
+       "at": 1796297425548,
        "place": 3
       },
       {
        "raw": 27,
        "value": "27 darts",
        "by": "Zosia",
-       "at": 1793762425494,
+       "at": 1793835025429,
        "place": 4
       },
       {
        "raw": 30,
        "value": "30 darts",
        "by": "Ola",
-       "at": 1796224825658,
+       "at": 1796297425613,
        "place": 5
       }
      ]
@@ -3839,10 +4760,11 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796224825854,
+    "endedAt": 1796297425806,
     "status": "finished",
     "players": [
      {
+      "playerId": 1,
       "name": "Ania",
       "value": "2",
       "avg": 167,
@@ -3850,6 +4772,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "left": false
      },
      {
+      "playerId": 2,
       "name": "Bartek",
       "value": "0",
       "avg": 30.4,
@@ -3864,42 +4787,116 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     {
      "id": 1,
      "name": "Ania",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#E0325F",
+      "fig": {
+       "skin": "#EBC2A4",
+       "hair": "long",
+       "hairColor": "#8a4b2a",
+       "beard": "none",
+       "glasses": "none",
+       "hat": "none",
+       "top": "vneck",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 2,
      "name": "Bartek",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#16B2C9",
+      "fig": {
+       "skin": "#EBC2A4",
+       "hair": "quiff",
+       "hairColor": "#3a2a22",
+       "beard": "short",
+       "glasses": "none",
+       "hat": "none",
+       "top": "hoodie",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 6,
      "name": "Ewa",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "initials",
+      "color": null
+     }
     },
     {
      "id": 3,
      "name": "Kuba",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "icon",
+      "color": "#F5D63D",
+      "icon": "crown"
+     }
     },
     {
      "id": 5,
      "name": "Maksymilian Wierzbicki",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#3CCB7F",
+      "fig": {
+       "skin": "#7B4D33",
+       "hair": "afro",
+       "hairColor": "#1b1b1f",
+       "beard": "none",
+       "glasses": "none",
+       "hat": "headphones",
+       "top": "jersey",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 4,
      "name": "Ola",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#4F8CFF",
+      "fig": {
+       "skin": "#F6DCC6",
+       "hair": "bun",
+       "hairColor": "#e0c27a",
+       "beard": "none",
+       "glasses": "round",
+       "hat": "none",
+       "top": "collar",
+       "topColor": "#2B2B33"
+      }
+     }
     },
     {
      "id": 7,
      "name": "Tomek",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "icon",
+      "color": "#FF7A59",
+      "icon": "flame"
+     }
     },
     {
      "id": 8,
      "name": "Zosia",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "initials",
+      "color": "#F472B6"
+     }
     }
    ],
    "recentPlayerIds": [
@@ -3913,6 +4910,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
+    "http://10.10.199.5:3000/",
     "http://172.20.48.1:3000/"
    ],
    "showQr": false,
@@ -3989,7 +4987,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "c0244555-573c-4405-8839-e4bfab30df33",
+    "key": "ea2769c2-9f56-454f-996b-adee75e4ca4a",
     "game": "cricket",
     "options": {
      "mode": "standard",
@@ -4007,7 +5005,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Bartek"
      }
     ],
-    "startedAt": 1796224825943,
+    "startedAt": 1796297425905,
     "view": {
      "removed": [
       null,
@@ -4032,7 +5030,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.7369255997307396,
          "y": -0.42853111451942466
         },
-        "at": 1796224825967
+        "at": 1796297425929
        }
       ],
       "dartsLeft": 2,
@@ -4131,10 +5129,11 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796224825854,
+    "endedAt": 1796297425806,
     "status": "finished",
     "players": [
      {
+      "playerId": 1,
       "name": "Ania",
       "value": "2",
       "avg": 167,
@@ -4142,6 +5141,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "left": false
      },
      {
+      "playerId": 2,
       "name": "Bartek",
       "value": "0",
       "avg": 30.4,
@@ -4156,42 +5156,116 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     {
      "id": 1,
      "name": "Ania",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#E0325F",
+      "fig": {
+       "skin": "#EBC2A4",
+       "hair": "long",
+       "hairColor": "#8a4b2a",
+       "beard": "none",
+       "glasses": "none",
+       "hat": "none",
+       "top": "vneck",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 2,
      "name": "Bartek",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#16B2C9",
+      "fig": {
+       "skin": "#EBC2A4",
+       "hair": "quiff",
+       "hairColor": "#3a2a22",
+       "beard": "short",
+       "glasses": "none",
+       "hat": "none",
+       "top": "hoodie",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 6,
      "name": "Ewa",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "initials",
+      "color": null
+     }
     },
     {
      "id": 3,
      "name": "Kuba",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "icon",
+      "color": "#F5D63D",
+      "icon": "crown"
+     }
     },
     {
      "id": 5,
      "name": "Maksymilian Wierzbicki",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#3CCB7F",
+      "fig": {
+       "skin": "#7B4D33",
+       "hair": "afro",
+       "hairColor": "#1b1b1f",
+       "beard": "none",
+       "glasses": "none",
+       "hat": "headphones",
+       "top": "jersey",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 4,
      "name": "Ola",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#4F8CFF",
+      "fig": {
+       "skin": "#F6DCC6",
+       "hair": "bun",
+       "hairColor": "#e0c27a",
+       "beard": "none",
+       "glasses": "round",
+       "hat": "none",
+       "top": "collar",
+       "topColor": "#2B2B33"
+      }
+     }
     },
     {
      "id": 7,
      "name": "Tomek",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "icon",
+      "color": "#FF7A59",
+      "icon": "flame"
+     }
     },
     {
      "id": 8,
      "name": "Zosia",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "initials",
+      "color": "#F472B6"
+     }
     }
    ],
    "recentPlayerIds": [
@@ -4205,6 +5279,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
+    "http://10.10.199.5:3000/",
     "http://172.20.48.1:3000/"
    ],
    "showQr": false,
@@ -4281,7 +5356,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "b68f9131-266a-4220-a71a-bd8eacc0c53a",
+    "key": "cf3376e1-5fa5-4a1b-9ba3-ec4403be6a16",
     "game": "121",
     "options": {
      "visits": 3,
@@ -4295,7 +5370,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Kuba"
      }
     ],
-    "startedAt": 1796224825969,
+    "startedAt": 1796297425932,
     "view": {
      "removed": [
       null
@@ -4318,7 +5393,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.00984033738886418,
          "y": 0.2878899344810661
         },
-        "at": 1796224825979
+        "at": 1796297425943
        },
        {
         "dart": {
@@ -4329,7 +5404,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.03174504320914805,
          "y": 0.384510098933441
         },
-        "at": 1796224825979
+        "at": 1796297425944
        }
       ],
       "dartsLeft": 1,
@@ -4377,7 +5452,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
      "value": "Target 139",
      "raw": 139,
      "by": "Ewa",
-     "at": 1794648025501,
+     "at": 1794720625436,
      "better": "higher",
      "coop": false,
      "personal": [
@@ -4389,21 +5464,21 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "raw": 139,
        "value": "Target 139",
        "by": "Ewa",
-       "at": 1794648025501,
+       "at": 1794720625436,
        "place": 1
       },
       {
        "raw": 136,
        "value": "Target 136",
        "by": "Zosia",
-       "at": 1794669625501,
+       "at": 1794742225436,
        "place": 2
       },
       {
        "raw": 132,
        "value": "Target 132",
        "by": "Ola",
-       "at": 1794691225501,
+       "at": 1794763825436,
        "place": 3
       }
      ]
@@ -4417,10 +5492,11 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796224825854,
+    "endedAt": 1796297425806,
     "status": "finished",
     "players": [
      {
+      "playerId": 1,
       "name": "Ania",
       "value": "2",
       "avg": 167,
@@ -4428,6 +5504,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "left": false
      },
      {
+      "playerId": 2,
       "name": "Bartek",
       "value": "0",
       "avg": 30.4,
@@ -4442,42 +5519,116 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     {
      "id": 1,
      "name": "Ania",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#E0325F",
+      "fig": {
+       "skin": "#EBC2A4",
+       "hair": "long",
+       "hairColor": "#8a4b2a",
+       "beard": "none",
+       "glasses": "none",
+       "hat": "none",
+       "top": "vneck",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 2,
      "name": "Bartek",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#16B2C9",
+      "fig": {
+       "skin": "#EBC2A4",
+       "hair": "quiff",
+       "hairColor": "#3a2a22",
+       "beard": "short",
+       "glasses": "none",
+       "hat": "none",
+       "top": "hoodie",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 6,
      "name": "Ewa",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "initials",
+      "color": null
+     }
     },
     {
      "id": 3,
      "name": "Kuba",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "icon",
+      "color": "#F5D63D",
+      "icon": "crown"
+     }
     },
     {
      "id": 5,
      "name": "Maksymilian Wierzbicki",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#3CCB7F",
+      "fig": {
+       "skin": "#7B4D33",
+       "hair": "afro",
+       "hairColor": "#1b1b1f",
+       "beard": "none",
+       "glasses": "none",
+       "hat": "headphones",
+       "top": "jersey",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 4,
      "name": "Ola",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#4F8CFF",
+      "fig": {
+       "skin": "#F6DCC6",
+       "hair": "bun",
+       "hairColor": "#e0c27a",
+       "beard": "none",
+       "glasses": "round",
+       "hat": "none",
+       "top": "collar",
+       "topColor": "#2B2B33"
+      }
+     }
     },
     {
      "id": 7,
      "name": "Tomek",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "icon",
+      "color": "#FF7A59",
+      "icon": "flame"
+     }
     },
     {
      "id": 8,
      "name": "Zosia",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "initials",
+      "color": "#F472B6"
+     }
     }
    ],
    "recentPlayerIds": [
@@ -4491,6 +5642,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
+    "http://10.10.199.5:3000/",
     "http://172.20.48.1:3000/"
    ],
    "showQr": false,
@@ -4567,7 +5719,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "ba65f6f6-a1ba-4e3f-b909-e0f07402dee6",
+    "key": "730204a1-a58b-4aff-958a-4dbc84d49038",
     "game": "catch40",
     "options": {
      "bullOff": "off",
@@ -4584,7 +5736,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Bartek"
      }
     ],
-    "startedAt": 1796224825981,
+    "startedAt": 1796297425947,
     "view": {
      "removed": [
       null,
@@ -4609,7 +5761,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.03451144219175564,
          "y": 0.8614816239032386
         },
-        "at": 1796224825994
+        "at": 1796297425963
        }
       ],
       "dartsLeft": 2,
@@ -4677,7 +5829,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
      "value": "88 points",
      "raw": 88,
      "by": "Ewa",
-     "at": 1795360825506,
+     "at": 1795433425441,
      "better": "higher",
      "coop": false,
      "personal": [
@@ -4685,7 +5837,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "raw": 81,
        "value": "81 points",
        "by": "Ola",
-       "at": 1795404025506,
+       "at": 1795476625441,
        "place": 3
       },
       null
@@ -4696,21 +5848,21 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "raw": 88,
        "value": "88 points",
        "by": "Ewa",
-       "at": 1795360825506,
+       "at": 1795433425441,
        "place": 1
       },
       {
        "raw": 85,
        "value": "85 points",
        "by": "Zosia",
-       "at": 1795382425506,
+       "at": 1795455025441,
        "place": 2
       },
       {
        "raw": 81,
        "value": "81 points",
        "by": "Ola",
-       "at": 1795404025506,
+       "at": 1795476625441,
        "place": 3
       }
      ]
@@ -4724,10 +5876,11 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796224825854,
+    "endedAt": 1796297425806,
     "status": "finished",
     "players": [
      {
+      "playerId": 1,
       "name": "Ania",
       "value": "2",
       "avg": 167,
@@ -4735,6 +5888,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "left": false
      },
      {
+      "playerId": 2,
       "name": "Bartek",
       "value": "0",
       "avg": 30.4,
@@ -4749,42 +5903,116 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     {
      "id": 1,
      "name": "Ania",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#E0325F",
+      "fig": {
+       "skin": "#EBC2A4",
+       "hair": "long",
+       "hairColor": "#8a4b2a",
+       "beard": "none",
+       "glasses": "none",
+       "hat": "none",
+       "top": "vneck",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 2,
      "name": "Bartek",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#16B2C9",
+      "fig": {
+       "skin": "#EBC2A4",
+       "hair": "quiff",
+       "hairColor": "#3a2a22",
+       "beard": "short",
+       "glasses": "none",
+       "hat": "none",
+       "top": "hoodie",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 6,
      "name": "Ewa",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "initials",
+      "color": null
+     }
     },
     {
      "id": 3,
      "name": "Kuba",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "icon",
+      "color": "#F5D63D",
+      "icon": "crown"
+     }
     },
     {
      "id": 5,
      "name": "Maksymilian Wierzbicki",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#3CCB7F",
+      "fig": {
+       "skin": "#7B4D33",
+       "hair": "afro",
+       "hairColor": "#1b1b1f",
+       "beard": "none",
+       "glasses": "none",
+       "hat": "headphones",
+       "top": "jersey",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 4,
      "name": "Ola",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#4F8CFF",
+      "fig": {
+       "skin": "#F6DCC6",
+       "hair": "bun",
+       "hairColor": "#e0c27a",
+       "beard": "none",
+       "glasses": "round",
+       "hat": "none",
+       "top": "collar",
+       "topColor": "#2B2B33"
+      }
+     }
     },
     {
      "id": 7,
      "name": "Tomek",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "icon",
+      "color": "#FF7A59",
+      "icon": "flame"
+     }
     },
     {
      "id": 8,
      "name": "Zosia",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "initials",
+      "color": "#F472B6"
+     }
     }
    ],
    "recentPlayerIds": [
@@ -4798,6 +6026,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
+    "http://10.10.199.5:3000/",
     "http://172.20.48.1:3000/"
    ],
    "showQr": false,
@@ -4874,7 +6103,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "c8723eb0-a90c-4698-9159-718fbf6f6c17",
+    "key": "69c96b76-c5da-49b1-b12c-5b8e5067efb7",
     "game": "shanghai",
     "options": {
      "rounds": 7,
@@ -4895,7 +6124,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Ola"
      }
     ],
-    "startedAt": 1796224825996,
+    "startedAt": 1796297425965,
     "view": {
      "removed": [
       null,
@@ -4922,7 +6151,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": 0.41846289532864905,
          "y": -0.6626133392977929
         },
-        "at": 1796224826009
+        "at": 1796297425981
        },
        {
         "dart": {
@@ -4933,7 +6162,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": 0.6576039744441178,
          "y": -0.736425900439092
         },
-        "at": 1796224826010
+        "at": 1796297425982
        }
       ],
       "dartsLeft": 1,
@@ -5012,10 +6241,11 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796224825854,
+    "endedAt": 1796297425806,
     "status": "finished",
     "players": [
      {
+      "playerId": 1,
       "name": "Ania",
       "value": "2",
       "avg": 167,
@@ -5023,6 +6253,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "left": false
      },
      {
+      "playerId": 2,
       "name": "Bartek",
       "value": "0",
       "avg": 30.4,
@@ -5037,42 +6268,116 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     {
      "id": 1,
      "name": "Ania",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#E0325F",
+      "fig": {
+       "skin": "#EBC2A4",
+       "hair": "long",
+       "hairColor": "#8a4b2a",
+       "beard": "none",
+       "glasses": "none",
+       "hat": "none",
+       "top": "vneck",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 2,
      "name": "Bartek",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#16B2C9",
+      "fig": {
+       "skin": "#EBC2A4",
+       "hair": "quiff",
+       "hairColor": "#3a2a22",
+       "beard": "short",
+       "glasses": "none",
+       "hat": "none",
+       "top": "hoodie",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 6,
      "name": "Ewa",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "initials",
+      "color": null
+     }
     },
     {
      "id": 3,
      "name": "Kuba",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "icon",
+      "color": "#F5D63D",
+      "icon": "crown"
+     }
     },
     {
      "id": 5,
      "name": "Maksymilian Wierzbicki",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#3CCB7F",
+      "fig": {
+       "skin": "#7B4D33",
+       "hair": "afro",
+       "hairColor": "#1b1b1f",
+       "beard": "none",
+       "glasses": "none",
+       "hat": "headphones",
+       "top": "jersey",
+       "topColor": "auto"
+      }
+     }
     },
     {
      "id": 4,
      "name": "Ola",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "figure",
+      "color": "#4F8CFF",
+      "fig": {
+       "skin": "#F6DCC6",
+       "hair": "bun",
+       "hairColor": "#e0c27a",
+       "beard": "none",
+       "glasses": "round",
+       "hat": "none",
+       "top": "collar",
+       "topColor": "#2B2B33"
+      }
+     }
     },
     {
      "id": 7,
      "name": "Tomek",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "icon",
+      "color": "#FF7A59",
+      "icon": "flame"
+     }
     },
     {
      "id": 8,
      "name": "Zosia",
-     "archived": false
+     "archived": false,
+     "avatar": {
+      "kind": "initials",
+      "color": "#F472B6"
+     }
     }
    ],
    "recentPlayerIds": [
@@ -5086,6 +6391,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
+    "http://10.10.199.5:3000/",
     "http://172.20.48.1:3000/"
    ],
    "showQr": false,
@@ -5149,7 +6455,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any · No skips · 1–20",
    "value": "34 darts",
    "who": "Ewa",
-   "at": 1793870425495,
+   "at": 1793943025430,
    "options": {
     "order": "numeric",
     "target": "any",
@@ -5179,7 +6485,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any · No skips · Co-op · 1–20",
    "value": "30 darts",
    "who": "Ewa & Tomek",
-   "at": 1793935225495,
+   "at": 1794007825431,
    "options": {
     "order": "numeric",
     "target": "any",
@@ -5209,7 +6515,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any · Skips · 1–20",
    "value": "21 darts",
    "who": "Ania",
-   "at": 1796224825551,
+   "at": 1796297425496,
    "options": {
     "order": "numeric",
     "target": "any",
@@ -5239,7 +6545,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any · Skips · Co-op · 1–20",
    "value": "20 darts",
    "who": "Ewa & Tomek",
-   "at": 1793805625494,
+   "at": 1793878225430,
    "options": {
     "order": "numeric",
     "target": "any",
@@ -5269,7 +6575,7 @@ export const API: Record<string, unknown> = {
    "sub": "Doubles · 1–20",
    "value": "58 darts",
    "who": "Ewa",
-   "at": 1794000025496,
+   "at": 1794072625431,
    "options": {
     "order": "numeric",
     "target": "doubles",
@@ -5299,7 +6605,7 @@ export const API: Record<string, unknown> = {
    "sub": "Doubles · Co-op · 1–20",
    "value": "54 darts",
    "who": "Ewa & Tomek",
-   "at": 1794064825496,
+   "at": 1794137425432,
    "options": {
     "order": "numeric",
     "target": "doubles",
@@ -5329,7 +6635,7 @@ export const API: Record<string, unknown> = {
    "sub": "Trebles · 1–20",
    "value": "66 darts",
    "who": "Ewa",
-   "at": 1794129625497,
+   "at": 1794202225432,
    "options": {
     "order": "numeric",
     "target": "trebles",
@@ -5359,7 +6665,7 @@ export const API: Record<string, unknown> = {
    "sub": "Trebles · Co-op · 1–20",
    "value": "62 darts",
    "who": "Ewa & Tomek",
-   "at": 1794194425498,
+   "at": 1794267025432,
    "options": {
     "order": "numeric",
     "target": "trebles",
@@ -5389,7 +6695,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any",
    "value": "48 darts",
    "who": "Ewa",
-   "at": 1794259225498,
+   "at": 1794331825433,
    "options": {
     "target": "any",
     "coop": false,
@@ -5417,7 +6723,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any · Co-op",
    "value": "42 darts",
    "who": "Ewa & Tomek",
-   "at": 1794324025499,
+   "at": 1794396625434,
    "options": {
     "target": "any",
     "coop": true,
@@ -5445,7 +6751,7 @@ export const API: Record<string, unknown> = {
    "sub": "Doubles",
    "value": "92 darts",
    "who": "Ewa",
-   "at": 1794388825499,
+   "at": 1794461425434,
    "options": {
     "target": "doubles",
     "coop": false,
@@ -5473,7 +6779,7 @@ export const API: Record<string, unknown> = {
    "sub": "Doubles · Co-op",
    "value": "86 darts",
    "who": "Ewa & Tomek",
-   "at": 1794453625500,
+   "at": 1794526225434,
    "options": {
     "target": "doubles",
     "coop": true,
@@ -5501,7 +6807,7 @@ export const API: Record<string, unknown> = {
    "sub": "Trebles",
    "value": "104 darts",
    "who": "Ewa",
-   "at": 1794518425500,
+   "at": 1794591025435,
    "options": {
     "target": "trebles",
     "coop": false,
@@ -5529,7 +6835,7 @@ export const API: Record<string, unknown> = {
    "sub": "Trebles · Co-op",
    "value": "98 darts",
    "who": "Ewa & Tomek",
-   "at": 1794583225500,
+   "at": 1794655825435,
    "options": {
     "target": "trebles",
     "coop": true,
@@ -5557,7 +6863,7 @@ export const API: Record<string, unknown> = {
    "sub": "3 visits · No refill",
    "value": "Target 132",
    "who": "Ewa",
-   "at": 1794777625502,
+   "at": 1794850225437,
    "options": {
     "visits": 3,
     "refill": false,
@@ -5585,7 +6891,7 @@ export const API: Record<string, unknown> = {
    "sub": "3 visits · No refill · Co-op",
    "value": "Target 137",
    "who": "Ewa & Tomek",
-   "at": 1794842425502,
+   "at": 1794915025437,
    "options": {
     "visits": 3,
     "refill": false,
@@ -5613,7 +6919,7 @@ export const API: Record<string, unknown> = {
    "sub": "3 visits · Refill lives",
    "value": "Target 139",
    "who": "Ewa",
-   "at": 1794648025501,
+   "at": 1794720625436,
    "options": {
     "visits": 3,
     "refill": true,
@@ -5641,7 +6947,7 @@ export const API: Record<string, unknown> = {
    "sub": "3 visits · Refill lives · Co-op",
    "value": "Target 144",
    "who": "Ewa & Tomek",
-   "at": 1794712825501,
+   "at": 1794785425436,
    "options": {
     "visits": 3,
     "refill": true,
@@ -5669,7 +6975,7 @@ export const API: Record<string, unknown> = {
    "sub": "4 visits · No refill",
    "value": "Target 139",
    "who": "Ewa",
-   "at": 1795036825503,
+   "at": 1795109425438,
    "options": {
     "visits": 4,
     "refill": false,
@@ -5697,7 +7003,7 @@ export const API: Record<string, unknown> = {
    "sub": "4 visits · No refill · Co-op",
    "value": "Target 144",
    "who": "Ewa & Tomek",
-   "at": 1795101625504,
+   "at": 1795174225439,
    "options": {
     "visits": 4,
     "refill": false,
@@ -5725,7 +7031,7 @@ export const API: Record<string, unknown> = {
    "sub": "4 visits · Refill lives",
    "value": "Target 146",
    "who": "Ewa",
-   "at": 1794907225502,
+   "at": 1794979825438,
    "options": {
     "visits": 4,
     "refill": true,
@@ -5753,7 +7059,7 @@ export const API: Record<string, unknown> = {
    "sub": "4 visits · Refill lives · Co-op",
    "value": "Target 151",
    "who": "Ewa & Tomek",
-   "at": 1794972025503,
+   "at": 1795044625438,
    "options": {
     "visits": 4,
     "refill": true,
@@ -5781,7 +7087,7 @@ export const API: Record<string, unknown> = {
    "sub": "5 targets",
    "value": "11 points",
    "who": "Ewa",
-   "at": 1795166425504,
+   "at": 1795239025439,
    "options": {
     "bullOff": "off",
     "targets": 5
@@ -5808,7 +7114,7 @@ export const API: Record<string, unknown> = {
    "sub": "10 targets",
    "value": "22 points",
    "who": "Ewa",
-   "at": 1795231225505,
+   "at": 1795303825440,
    "options": {
     "bullOff": "off",
     "targets": 10
@@ -5835,7 +7141,7 @@ export const API: Record<string, unknown> = {
    "sub": "20 targets",
    "value": "44 points",
    "who": "Ewa",
-   "at": 1795296025505,
+   "at": 1795368625440,
    "options": {
     "bullOff": "off",
     "targets": 20
@@ -5862,7 +7168,7 @@ export const API: Record<string, unknown> = {
    "sub": "40 targets",
    "value": "88 points",
    "who": "Ewa",
-   "at": 1795360825506,
+   "at": 1795433425441,
    "options": {
     "bullOff": "off",
     "targets": 40
@@ -5889,7 +7195,7 @@ export const API: Record<string, unknown> = {
    "sub": "",
    "value": "186 points",
    "who": "Ewa",
-   "at": 1795425625506,
+   "at": 1795498225441,
    "options": {
     "bullOff": "off",
     "target": "doubles"
@@ -5916,7 +7222,7 @@ export const API: Record<string, unknown> = {
    "sub": "Singles",
    "value": "412 points",
    "who": "Ewa",
-   "at": 1795490425507,
+   "at": 1795563025442,
    "options": {
     "bullOff": "off",
     "target": "singles"
@@ -5943,7 +7249,7 @@ export const API: Record<string, unknown> = {
    "sub": "Solo",
    "value": "38 darts",
    "who": "Ewa",
-   "at": 1795555225507,
+   "at": 1795627825443,
    "options": {
     "mode": "standard",
     "bullOff": "off",
@@ -5971,7 +7277,7 @@ export const API: Record<string, unknown> = {
    "sub": "Solo · Random",
    "value": "44 darts",
    "who": "Ewa",
-   "at": 1795620025507,
+   "at": 1795692625444,
    "options": {
     "mode": "standard",
     "bullOff": "off",
@@ -5999,7 +7305,7 @@ export const API: Record<string, unknown> = {
    "sub": "Solo · 7 rounds",
    "value": "112 points",
    "who": "Ewa",
-   "at": 1795684825508,
+   "at": 1795757425445,
    "options": {
     "rounds": 7,
     "bullOff": "off"
@@ -6026,7 +7332,7 @@ export const API: Record<string, unknown> = {
    "sub": "Solo · 20 rounds",
    "value": "418 points",
    "who": "Ewa",
-   "at": 1795749625508,
+   "at": 1795822225446,
    "options": {
     "rounds": 20,
     "bullOff": "off"
@@ -6055,7 +7361,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any · Skips · 1–20",
    "value": "21 darts",
    "who": "Ania",
-   "at": 1796224825551,
+   "at": 1796297425496,
    "options": {
     "order": "numeric",
     "target": "any",
@@ -6085,7 +7391,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any · No skips · 1–20",
    "value": "34 darts",
    "who": "Ewa",
-   "at": 1793870425495,
+   "at": 1793943025430,
    "options": {
     "order": "numeric",
     "target": "any",
@@ -6115,7 +7421,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any · No skips · Co-op · 1–20",
    "value": "30 darts",
    "who": "Ewa & Tomek",
-   "at": 1793935225495,
+   "at": 1794007825431,
    "options": {
     "order": "numeric",
     "target": "any",
@@ -6145,7 +7451,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any · Skips · Co-op · 1–20",
    "value": "20 darts",
    "who": "Ewa & Tomek",
-   "at": 1793805625494,
+   "at": 1793878225430,
    "options": {
     "order": "numeric",
     "target": "any",
@@ -6175,7 +7481,7 @@ export const API: Record<string, unknown> = {
    "sub": "Doubles · 1–20",
    "value": "58 darts",
    "who": "Ewa",
-   "at": 1794000025496,
+   "at": 1794072625431,
    "options": {
     "order": "numeric",
     "target": "doubles",
@@ -6205,7 +7511,7 @@ export const API: Record<string, unknown> = {
    "sub": "Doubles · Co-op · 1–20",
    "value": "54 darts",
    "who": "Ewa & Tomek",
-   "at": 1794064825496,
+   "at": 1794137425432,
    "options": {
     "order": "numeric",
     "target": "doubles",
@@ -6235,7 +7541,7 @@ export const API: Record<string, unknown> = {
    "sub": "Trebles · 1–20",
    "value": "66 darts",
    "who": "Ewa",
-   "at": 1794129625497,
+   "at": 1794202225432,
    "options": {
     "order": "numeric",
     "target": "trebles",
@@ -6265,7 +7571,7 @@ export const API: Record<string, unknown> = {
    "sub": "Trebles · Co-op · 1–20",
    "value": "62 darts",
    "who": "Ewa & Tomek",
-   "at": 1794194425498,
+   "at": 1794267025432,
    "options": {
     "order": "numeric",
     "target": "trebles",
@@ -6295,7 +7601,7 @@ export const API: Record<string, unknown> = {
    "sub": "3 visits · No refill",
    "value": "Target 132",
    "who": "Ewa",
-   "at": 1794777625502,
+   "at": 1794850225437,
    "options": {
     "visits": 3,
     "refill": false,
@@ -6323,7 +7629,7 @@ export const API: Record<string, unknown> = {
    "sub": "3 visits · No refill · Co-op",
    "value": "Target 137",
    "who": "Ewa & Tomek",
-   "at": 1794842425502,
+   "at": 1794915025437,
    "options": {
     "visits": 3,
     "refill": false,
@@ -6351,7 +7657,7 @@ export const API: Record<string, unknown> = {
    "sub": "3 visits · Refill lives",
    "value": "Target 139",
    "who": "Ewa",
-   "at": 1794648025501,
+   "at": 1794720625436,
    "options": {
     "visits": 3,
     "refill": true,
@@ -6379,7 +7685,7 @@ export const API: Record<string, unknown> = {
    "sub": "3 visits · Refill lives · Co-op",
    "value": "Target 144",
    "who": "Ewa & Tomek",
-   "at": 1794712825501,
+   "at": 1794785425436,
    "options": {
     "visits": 3,
     "refill": true,
@@ -6407,7 +7713,7 @@ export const API: Record<string, unknown> = {
    "sub": "4 visits · No refill",
    "value": "Target 139",
    "who": "Ewa",
-   "at": 1795036825503,
+   "at": 1795109425438,
    "options": {
     "visits": 4,
     "refill": false,
@@ -6435,7 +7741,7 @@ export const API: Record<string, unknown> = {
    "sub": "4 visits · No refill · Co-op",
    "value": "Target 144",
    "who": "Ewa & Tomek",
-   "at": 1795101625504,
+   "at": 1795174225439,
    "options": {
     "visits": 4,
     "refill": false,
@@ -6463,7 +7769,7 @@ export const API: Record<string, unknown> = {
    "sub": "4 visits · Refill lives",
    "value": "Target 146",
    "who": "Ewa",
-   "at": 1794907225502,
+   "at": 1794979825438,
    "options": {
     "visits": 4,
     "refill": true,
@@ -6491,7 +7797,7 @@ export const API: Record<string, unknown> = {
    "sub": "4 visits · Refill lives · Co-op",
    "value": "Target 151",
    "who": "Ewa & Tomek",
-   "at": 1794972025503,
+   "at": 1795044625438,
    "options": {
     "visits": 4,
     "refill": true,
@@ -6519,7 +7825,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any",
    "value": "48 darts",
    "who": "Ewa",
-   "at": 1794259225498,
+   "at": 1794331825433,
    "options": {
     "target": "any",
     "coop": false,
@@ -6547,7 +7853,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any · Co-op",
    "value": "42 darts",
    "who": "Ewa & Tomek",
-   "at": 1794324025499,
+   "at": 1794396625434,
    "options": {
     "target": "any",
     "coop": true,
@@ -6575,7 +7881,7 @@ export const API: Record<string, unknown> = {
    "sub": "Doubles",
    "value": "92 darts",
    "who": "Ewa",
-   "at": 1794388825499,
+   "at": 1794461425434,
    "options": {
     "target": "doubles",
     "coop": false,
@@ -6603,7 +7909,7 @@ export const API: Record<string, unknown> = {
    "sub": "Doubles · Co-op",
    "value": "86 darts",
    "who": "Ewa & Tomek",
-   "at": 1794453625500,
+   "at": 1794526225434,
    "options": {
     "target": "doubles",
     "coop": true,
@@ -6631,7 +7937,7 @@ export const API: Record<string, unknown> = {
    "sub": "Trebles",
    "value": "104 darts",
    "who": "Ewa",
-   "at": 1794518425500,
+   "at": 1794591025435,
    "options": {
     "target": "trebles",
     "coop": false,
@@ -6659,7 +7965,7 @@ export const API: Record<string, unknown> = {
    "sub": "Trebles · Co-op",
    "value": "98 darts",
    "who": "Ewa & Tomek",
-   "at": 1794583225500,
+   "at": 1794655825435,
    "options": {
     "target": "trebles",
     "coop": true,
@@ -6687,7 +7993,7 @@ export const API: Record<string, unknown> = {
    "sub": "5 targets",
    "value": "11 points",
    "who": "Ewa",
-   "at": 1795166425504,
+   "at": 1795239025439,
    "options": {
     "bullOff": "off",
     "targets": 5
@@ -6714,7 +8020,7 @@ export const API: Record<string, unknown> = {
    "sub": "10 targets",
    "value": "22 points",
    "who": "Ewa",
-   "at": 1795231225505,
+   "at": 1795303825440,
    "options": {
     "bullOff": "off",
     "targets": 10
@@ -6741,7 +8047,7 @@ export const API: Record<string, unknown> = {
    "sub": "20 targets",
    "value": "44 points",
    "who": "Ewa",
-   "at": 1795296025505,
+   "at": 1795368625440,
    "options": {
     "bullOff": "off",
     "targets": 20
@@ -6768,7 +8074,7 @@ export const API: Record<string, unknown> = {
    "sub": "40 targets",
    "value": "88 points",
    "who": "Ewa",
-   "at": 1795360825506,
+   "at": 1795433425441,
    "options": {
     "bullOff": "off",
     "targets": 40
@@ -6795,7 +8101,7 @@ export const API: Record<string, unknown> = {
    "sub": "",
    "value": "186 points",
    "who": "Ewa",
-   "at": 1795425625506,
+   "at": 1795498225441,
    "options": {
     "bullOff": "off",
     "target": "doubles"
@@ -6822,7 +8128,7 @@ export const API: Record<string, unknown> = {
    "sub": "Singles",
    "value": "412 points",
    "who": "Ewa",
-   "at": 1795490425507,
+   "at": 1795563025442,
    "options": {
     "bullOff": "off",
     "target": "singles"
@@ -6849,7 +8155,7 @@ export const API: Record<string, unknown> = {
    "sub": "Solo",
    "value": "38 darts",
    "who": "Ewa",
-   "at": 1795555225507,
+   "at": 1795627825443,
    "options": {
     "mode": "standard",
     "bullOff": "off",
@@ -6877,7 +8183,7 @@ export const API: Record<string, unknown> = {
    "sub": "Solo · Random",
    "value": "44 darts",
    "who": "Ewa",
-   "at": 1795620025507,
+   "at": 1795692625444,
    "options": {
     "mode": "standard",
     "bullOff": "off",
@@ -6905,7 +8211,7 @@ export const API: Record<string, unknown> = {
    "sub": "Solo · 7 rounds",
    "value": "112 points",
    "who": "Ewa",
-   "at": 1795684825508,
+   "at": 1795757425445,
    "options": {
     "rounds": 7,
     "bullOff": "off"
@@ -6932,7 +8238,7 @@ export const API: Record<string, unknown> = {
    "sub": "Solo · 20 rounds",
    "value": "418 points",
    "who": "Ewa",
-   "at": 1795749625508,
+   "at": 1795822225446,
    "options": {
     "rounds": 20,
     "bullOff": "off"

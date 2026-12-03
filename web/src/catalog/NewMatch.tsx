@@ -5,7 +5,7 @@ import { GAMES } from '../../../games/index.ts';
 import type { BullOff } from '../../../games/x01/rules.ts';
 import { SegmentedControl } from '../components/controls.tsx';
 import { GameTile, PlayerTile, StepperRow, Steps, THROW_FIRST, ThrowFirst } from '../components/SetupParts.tsx';
-import { initialsOf } from '../match.ts';
+import { sampleFaces } from './faces.ts';
 import { CatalogCard, say } from './shared.tsx';
 
 const stepAt = [{ value: 0, label: 'Game' }, { value: 1, label: 'Players' }, { value: 2, label: 'Options' }] as const;
@@ -39,12 +39,12 @@ const roster = ['Ania Kowalska', 'Bartek', 'Kuba', 'Maksymilian Wierzbicki-Nowak
 function PlayerTiles() {
   const [on, setOn] = useState<string[]>(['Ania Kowalska', 'Kuba']);
   const names = [...roster, 'Guest 1'];
-  const ini = initialsOf(names);
+  const faces = sampleFaces(names);
   const toggle = (n: string) => setOn(list => (list.includes(n) ? list.filter(x => x !== n) : [...list, n]));
   return (
     <CatalogCard title="Player tiles" wide note="A tap adds or takes out a player; guests say so under the name.">
       <div className="catalog-ptiles">
-        {names.map((n, i) => <PlayerTile key={n} name={n} initials={ini[i]} guest={n.startsWith('Guest')} on={on.includes(n)} onToggle={() => toggle(n)} />)}
+        {names.map((n, i) => <PlayerTile key={n} name={n} face={faces[i]} guest={n.startsWith('Guest')} on={on.includes(n)} onToggle={() => toggle(n)} />)}
         <button className="ptile dash" onClick={say('Guest name field opens.')}>+ Guest</button>
       </div>
     </CatalogCard>

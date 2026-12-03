@@ -5,10 +5,9 @@ import { GameIcon } from '../components/GameIcon.tsx';
 import { HowToOverlay } from '../components/HowTo.tsx';
 import { Icon, Presence, act, useModal } from '../components/ui.tsx';
 import { Avatar, RematchLabel } from '../components/Avatar.tsx';
-import { playerColor } from '../components/Compare.tsx';
 import { usePopupFit } from '../components/popupFit.ts';
 import { RecordPodium } from '../components/ResultCard.tsx';
-import { initialsOf } from '../match.ts';
+import { facesOf } from '../match.ts';
 import { NoRecords, RecordTile } from '../components/RecordTile.tsx';
 import type { RecordPage } from '../records.ts';
 import type { Gesture, GestureResult, PointerStep } from '../records.ts';
@@ -254,7 +253,7 @@ export function AttemptDialog({ record: r, players, onStart, onClose }: { record
   const box = useRef<HTMLDivElement>(null);
   useModal(box, onClose);
   usePopupFit(box);
-  const initials = useMemo(() => initialsOf(players.map(p => p.name)), [players]);
+  const faces = useMemo(() => facesOf(players.map(p => ({ playerId: p.id, name: p.name })), players), [players]);
   // Someone archived meanwhile (from a phone) leaves the choice.
   const shown = picked.filter(id => players.some(p => p.id === id));
   const ready = attemptReady(r, shown.length);
@@ -283,7 +282,7 @@ export function AttemptDialog({ record: r, players, onStart, onClose }: { record
             <div className="caps">{r.coop ? 'Your team' : 'Challenger'}</div>
             {team.length
               ? <div className="attempt-who">
-                  <span className="attempt-avs">{team.map((i, k) => <Avatar key={players[i].id} text={initials[i]} tone={playerColor(k)} name={players[i].name} decorative />)}</span>
+                  <span className="attempt-avs">{team.map(i => <Avatar key={players[i].id} a={faces[i]} name={players[i].name} decorative />)}</span>
                   <b>{teamLine(team.map(i => players[i].name))}</b>
                 </div>
               : <div className="attempt-who empty">{attemptHint(r)}</div>}
@@ -304,7 +303,7 @@ export function AttemptDialog({ record: r, players, onStart, onClose }: { record
               return (
                 <button key={p.id} className={`attempt-player ${on ? 'on' : ''}`} aria-pressed={on} disabled={!on && r.maxPlayers > 1 && shown.length >= r.maxPlayers}
                   onClick={() => setPicked(cur => togglePick(r, cur.filter(id => players.some(x => x.id === id)), p.id))}>
-                  <Avatar text={initials[i]} tone={on ? playerColor(shown.indexOf(p.id)) : null} name={p.name} decorative />
+                  <Avatar a={faces[i]} name={p.name} decorative />
                   <span className="n" title={p.name}>{p.name}</span>
                   {on && <span className="ck">{Icon.check(16)}</span>}
                 </button>
@@ -321,8 +320,8 @@ export function AttemptDialog({ record: r, players, onStart, onClose }: { record
   );
 }
 
-export function Lobby({ s, onMenu, onBoard, onNew, onPlayers, overlay }: {
-  s: ClientState; onMenu: () => void; onBoard?: () => void; onNew: () => void; onPlayers: () => void; overlay?: ReactNode }) {
+export function Lobby({ s, onMenu, onBoard, onNew, overlay }: {
+  s: ClientState; onMenu: () => void; onBoard?: () => void; onNew: () => void; overlay?: ReactNode }) {
   const last = s.lastMatch;
   const [attempt, setAttempt] = useState<LobbyRecord | null>(null);
   const takeThen = async (fn: () => void | Promise<unknown>) => {
@@ -358,8 +357,7 @@ export function Lobby({ s, onMenu, onBoard, onNew, onPlayers, overlay }: {
           )}
           {last && <div className="last-line" title={lastLine(last)}>{lastLine(last)}{last.status === 'ended' ? ' · ended early' : ''}</div>}
           <nav className="lobby-nav">
-            <button className="btn" onClick={() => takeThen(onPlayers)}>Players</button>
-            <a className="btn" href="/stats">Stats</a>
+            <a className="btn" href="/stats">Players</a>
             <a className="btn" href="/effects">Effects</a>
           </nav>
         </section>

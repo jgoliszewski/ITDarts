@@ -7,11 +7,10 @@ import { BullOffPanel } from '../components/BullOff.tsx';
 import { DartTile } from '../components/DartTile.tsx';
 import { Keypad } from '../components/FixSheet.tsx';
 import { Pips, PlayerRow } from '../components/PlayerRow.tsx';
-import { AvatarChip, RematchLabel } from '../components/Avatar.tsx';
-import { playerColor } from '../components/Compare.tsx';
+import { Avatar, AvatarChip, RematchLabel, useFaces } from '../components/Avatar.tsx';
 import { Button, Icon, act } from '../components/ui.tsx';
 import type { LobbyRecord } from '../../../server/protocol.ts';
-import { aimHint, controls, dartFace, dartTone, initialsOf, isX01, legTarget, playOrder, removedNote, shortDescription, turnHead, x01Dead } from '../match.ts';
+import { aimHint, controls, dartFace, dartTone, isX01, legTarget, playOrder, removedNote, shortDescription, turnHead, x01Dead } from '../match.ts';
 import { fmtAvg } from '../util.ts';
 import { Records } from './Lobby.tsx';
 import { CricketGrid, miniEnd, recordIntro } from './MiniBoard.tsx';
@@ -40,9 +39,16 @@ function Roster({ m, onPick }: { m: LiveMatch; onPick?: (i: number) => void }) {
   return m.game === 'cricket' ? <CricketGrid m={m} onPick={onPick} overflow={overflow} onOverflow={setOverflow} /> : <Players m={m} onPick={onPick} />;
 }
 
+/** Killer's numbers before the first dart: avatar and number per player. */
+function KillerNumbers({ m }: { m: Extract<LiveMatch, { game: 'killer' }> }) {
+  const faces = useFaces(m.roster);
+  return <div className="av-chips"><span className="muted" style={{ fontSize: 'var(--fs-ui-sm)' }}>Numbers:</span>{m.roster.map((r, i) => <AvatarChip key={i} a={faces[i]} name={r.name} value={m.view.numbers[i]} left={!!removedNote(m, i)} />)}</div>;
+}
+
 function Players({ m, onPick }: { m: LiveMatch; onPick?: (i: number) => void }) {
   const v = m.view;
   const legsWord = (n: number) => `${n} ${n === 1 ? 'leg' : 'legs'}`;
+  const faces = useFaces(m.roster);
   return (
     <div className="p-players">
       {playOrder(m).map(i => {
@@ -70,6 +76,7 @@ function Players({ m, onPick }: { m: LiveMatch; onPick?: (i: number) => void }) 
         const [count, total] = m.game === 'hare' ? big.split(' / ') : [big];
         return (
           <PlayerRow key={i} layout="pilot" name={r.name} meta={meta} active={active} out={out || !!note}
+            avatar={isX01(m) ? undefined : <Avatar a={faces[i]} name={r.name} left={!!note} decorative className="row-av" />}
             score={<>{count}{total && <span className="of"> / {total}</span>}</>}
             onRemove={onPick ? () => onPick(i) : undefined} />
         );
@@ -139,10 +146,9 @@ function PhaseCard({ s, m }: { s: ClientState; m: LiveMatch }) {
     return <div className="banner info" style={{ borderRadius: 16 }}>Removing darts… don't throw yet</div>;
   }
   if (m.game === 'killer' && m.view.canReroll) {
-    const ini = initialsOf(m.roster.map(r => r.name));
     return (
       <div className="box">
-        <div className="av-chips"><span className="muted" style={{ fontSize: 'var(--fs-ui-sm)' }}>Numbers:</span>{m.roster.map((r, i) => <AvatarChip key={i} text={ini[i]} tone={playerColor(i)} name={r.name} value={m.view.numbers[i]} left={!!removedNote(m, i)} />)}</div>
+        <KillerNumbers m={m} />
         <button className="btn block" onClick={() => act({ type: 'reroll' })}>Reroll numbers</button>
       </div>
     );
@@ -202,7 +208,7 @@ export function PhoneWatch({ s, onMenu }: { s: ClientState; onMenu: () => void }
         <div className="p-hint">{s.pilot ? `Pilot: ${s.pilot.deviceName}` : 'Nobody is the pilot yet'}</div>
       </div>
       <div className="p-actions lead">
-        <a className="btn" href="/stats" style={{ textDecoration: 'none' }}>Stats</a>
+        <a className="btn" href="/stats" style={{ textDecoration: 'none' }}>Players</a>
         <button className="btn primary" onClick={() => act({ type: 'takeControl' })}>Take control</button>
       </div>
     </div>
@@ -210,8 +216,8 @@ export function PhoneWatch({ s, onMenu }: { s: ClientState; onMenu: () => void }
 }
 
 /** Pilot phone with no match running. */
-export function PhoneHome({ s, onMenu, onBoard, onNew, onRecord, onPlayers }: {
-  s: ClientState; onMenu: () => void; onBoard: () => void; onNew: () => void; onRecord: (r: LobbyRecord) => void; onPlayers: () => void;
+export function PhoneHome({ s, onMenu, onBoard, onNew, onRecord }: {
+  s: ClientState; onMenu: () => void; onBoard: () => void; onNew: () => void; onRecord: (r: LobbyRecord) => void;
 }) {
   const last = s.lastMatch;
   return (
@@ -219,8 +225,7 @@ export function PhoneHome({ s, onMenu, onBoard, onNew, onRecord, onPlayers }: {
       <PhoneHeader s={s} title="ITDarts" onMenu={onMenu} onBoard={onBoard} />
       <div className="phone-body">
         <nav className="phone-nav">
-          <button className="btn" onClick={onPlayers}>Players</button>
-          <a className="btn" href="/stats">Stats</a>
+          <a className="btn" href="/stats">Players</a>
           <a className="btn" href="/effects">Effects</a>
         </nav>
         {last && (

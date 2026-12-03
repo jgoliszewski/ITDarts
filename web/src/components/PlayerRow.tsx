@@ -18,14 +18,17 @@ interface PlayerRowProps {
   metaClassName?: string;
   details?: ReactNode;
   onRemove?: () => void;
+  /** The player's avatar before the name: games other than X01 (docs/UI.md, Własne awatary). */
+  avatar?: ReactNode;
 }
 
 export function PlayerRow({
-  name, score, meta, layout = 'scoreboard', active = false, out, compact, longScore, metaClassName, details, onRemove,
+  name, score, meta, layout = 'scoreboard', active = false, out, compact, longScore, metaClassName, details, onRemove, avatar,
 }: PlayerRowProps) {
   const pilot = layout === 'pilot';
-  const className = ['player-row', pilot ? 'p-player' : 'prow', active && 'active', out && 'out', compact && 'compact'].filter(Boolean).join(' ');
+  const className = ['player-row', pilot ? 'p-player' : 'prow', active && 'active', out && 'out', compact && 'compact', avatar && 'with-av'].filter(Boolean).join(' ');
   const content = <>
+    {avatar}
     <span className={pilot ? 'who' : 'info'}>
       <span className="name">{name}</span>
       <span className={metaClassName ? `meta ${metaClassName}` : 'meta'}>{meta}</span>

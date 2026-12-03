@@ -7,8 +7,8 @@ import { FIRST_TARGET } from '../../../games/catch40.ts';
 import type { BoardMatch } from './boardTargets.ts';
 import { boardTargets } from './boardTargets.ts';
 import { boardCaption, boardNote, boardProgress, boardStats } from './boardHero.ts';
-import { Avatar } from '../components/Avatar.tsx';
-import { gameStats, playerColor } from '../components/Compare.tsx';
+import { Avatar, useFaces } from '../components/Avatar.tsx';
+import { gameStats } from '../components/Compare.tsx';
 import { DartTile } from '../components/DartTile.tsx';
 import { PlayerRow } from '../components/PlayerRow.tsx';
 import { Button, Icon, act } from '../components/ui.tsx';
@@ -18,7 +18,7 @@ import { PbRows, RecordBanner, RecordPodium, ResultCard } from '../components/Re
 import { HeroBoard, RoleToken } from '../components/HeroBoard.tsx';
 import { Ladder, Odometer } from '../components/Ladder.tsx';
 import type { MiniMatch } from '../match.ts';
-import { cricketHeaders, dartFace, dartTone, initialsOf, pickProps, playOrder, removedNote, turnPanel, visitScored, winnersOf } from '../match.ts';
+import { cricketHeaders, dartFace, dartTone, pickProps, playOrder, removedNote, turnPanel, visitScored, winnersOf } from '../match.ts';
 import { ladderMarks, recordPodium, modalRows, ownRecord, recordPills } from '../records.ts';
 import { shortDate } from '../util.ts';
 
@@ -150,7 +150,7 @@ function BoardHero({ m, flash, onDart, canEdit, onRecords, overflow }: { m: Boar
   // Cricket columns that show avatars (or numbers from 5 players) leave the names to this legend (docs/UI.md, Awatary graczy).
   const headers = cricketHeaders(m.roster.length, overflow);
   const legend = m.game === 'cricket' && headers !== 'names';
-  const ini = legend ? initialsOf(m.roster.map(r => r.name)) : [];
+  const faces = useFaces(m.roster);
   return (
     <>
       <section className="hero board-hero">
@@ -175,7 +175,7 @@ function BoardHero({ m, flash, onDart, canEdit, onRecords, overflow }: { m: Boar
             {playOrder(m).map((i, k) => (
               <div key={i} className={i === v.current ? 'on' : ''}>
                 {headers === 'numbers' && <span className="n num">{k + 1}</span>}
-                <Avatar text={ini[i]} tone={playerColor(i)} name={m.roster[i].name} left={m.game === 'cricket' && !!m.view.removed[i]} size="max(28px, calc(36 * var(--u)))" decorative />
+                <Avatar a={faces[i]} name={m.roster[i].name} left={m.game === 'cricket' && !!m.view.removed[i]} size="max(28px, calc(36 * var(--u)))" decorative />
                 <span className="who">{m.roster[i].name}</span>
               </div>
             ))}
@@ -288,6 +288,7 @@ export function MiniList({ m, onPick }: { m: MiniMatch; onPick?: (i: number) => 
   // Small hearts under the name in the games with lives per player.
   const hearts = m.game === 'knockout' ? { lives: m.view.lives, max: KNOCKOUT_LIVES } : m.game === 'hol' ? { lives: m.view.lives, max: m.view.maxLives }
     : m.game === 'killer' ? { lives: m.view.lives, max: m.options.lives } : null;
+  const faces = useFaces(m.roster);
   return (
     <div className={`plist ${board && m.roster.length <= 3 ? 'few' : ''} ${board && m.roster.length > 5 ? 'many' : ''} ${m.game === 'hare' ? 'roles' : ''}`}>
       {playOrder(m).map(i => {
@@ -302,6 +303,7 @@ export function MiniList({ m, onPick }: { m: MiniMatch; onPick?: (i: number) => 
         const showHearts = !note && hearts && !row.out;
         return (
           <PlayerRow key={i} name={r.name} active={active} compact={compact} out={row.out || !!note}
+            avatar={<Avatar a={faces[i]} name={r.name} left={!!note} decorative className="row-av" />}
             longScore={board && !role && row.value.length > 3} metaClassName={showHearts ? 'list-hearts' : undefined}
             score={<>{count}{total && <span className="of"> / {total}</span>}</>}
             onRemove={onPick ? () => onPick(i) : undefined}
@@ -330,7 +332,7 @@ export function CricketGrid({ m, onPick, overflow = false, onOverflow }: { m: Ex
   const v = m.view;
   const grid = useRef<HTMLDivElement>(null);
   const headers = cricketHeaders(m.roster.length, overflow);
-  const ini = initialsOf(m.roster.map(r => r.name));
+  const faces = useFaces(m.roster);
   const names = m.roster.map(r => r.name).join('\n');
   // Measure the names before paint and again when the grid resizes. The names stay in the DOM (hidden once avatars show),
   // so the measure does not depend on what is shown and cannot flip back and forth.
@@ -351,7 +353,7 @@ export function CricketGrid({ m, onPick, overflow = false, onOverflow }: { m: Ex
       {playOrder(m).map((i, k) => (
         <div key={i} className={`ch ${i === v.current ? 'active' : ''} ${v.removed[i] ? 'out' : ''}`} {...pickProps(onPick, i, m.roster[i].name)}>
           {headers === 'numbers' && <span className="no num">{k + 1}</span>}
-          {headers !== 'names' && <Avatar text={ini[i]} tone={playerColor(i)} name={m.roster[i].name} left={!!v.removed[i]} size={headers === 'numbers' ? 'var(--cr-av-sm, min(calc(44 * var(--u)), 80cqi))' : 'var(--cr-av, min(calc(64 * var(--u)), 80cqi))'} />}
+          <Avatar a={faces[i]} name={m.roster[i].name} left={!!v.removed[i]} size={headers === 'avatars' ? 'var(--cr-av, min(calc(64 * var(--u)), 80cqi))' : 'var(--cr-av-sm, min(calc(44 * var(--u)), 80cqi))'} decorative={headers === 'names'} />
           {headers !== 'numbers' && <span className="n">{m.roster[i].name}</span>}
           {!v.solo && <span className="num">{v.points[i]}</span>}
           {v.removed[i] && <span className="left">Left</span>}
@@ -424,6 +426,7 @@ export function miniEnd(m: MiniMatch) {
   return {
     kicker: v.winners.length > 1 ? 'Shared win' : v.winners.length === 1 ? 'Winner' : 'Game over',
     title: winnersOf(m),
+    who: { roster: m.roster, winners: v.winners },
     note: v.result,
     tiles: who === null ? [] : gameStats(m.game, v.stats[who] ?? {}).map(([label, value]) => ({ label, value })),
   };

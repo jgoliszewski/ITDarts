@@ -3,6 +3,7 @@ import type { MatchReport } from '../../../games/report.ts';
 import type { Row } from '../components/Compare.tsx';
 import { CompareTable, fmtDistance, gameRows, playerColor, x01Rows } from '../components/Compare.tsx';
 import { Heatmap } from '../components/Heatmap.tsx';
+import { useFaces } from '../components/Avatar.tsx';
 import { DeltaTag } from '../components/StatParts.tsx';
 import { Button, act } from '../components/ui.tsx';
 import { versusAverage } from '../stats.ts';
@@ -73,6 +74,7 @@ export function Summary({ s, wide, onNew, onMenu }: { s: ClientState; wide: bool
   const r = s.summary!;
   const pilot = s.you.isPilot;
   const solo = r.names.length === 1;
+  const faces = useFaces(r.ids.map((playerId, i) => ({ playerId, name: r.names[i] })));
   const won = r.kicker === 'WINNER' || r.kicker === 'SHARED WIN';
   const title = (
     <section className={`summary-title ${won ? 'won' : ''}`}>
@@ -84,7 +86,7 @@ export function Summary({ s, wide, onNew, onMenu }: { s: ClientState; wide: bool
     </section>
   );
   const figures = <>
-    {solo ? <SoloTiles r={r} /> : <CompareTable names={r.names} rows={compareRows(r)} left={r.left} />}
+    {solo ? <SoloTiles r={r} /> : <CompareTable names={r.names} rows={compareRows(r)} left={r.left} faces={faces} />}
     {r.checkouts && <Checkouts r={r} />}
   </>;
   const heat = <Heatmap players={r.names.map((name, i) => ({ name, color: playerColor(i), heat: r.heat[i] }))} />;

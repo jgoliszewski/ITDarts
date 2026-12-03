@@ -7,7 +7,7 @@ import { Button, IconButton, SegmentedControl, StatusPill, TextField } from '../
 import { GameIcon } from '../components/GameIcon.tsx';
 import { Pips } from '../components/PlayerRow.tsx';
 import { Dialog, Dropdown, Icon, Presence, toast } from '../components/primitives.tsx';
-import { initialsOf } from '../match.ts';
+import { sampleFaces } from './faces.ts';
 import { CatalogCard } from './shared.tsx';
 
 const formats = [{ value: 'legs', label: 'Legs' }, { value: 'sets', label: 'Sets' }] as const;
@@ -74,16 +74,18 @@ function Feedback({ onDialog }: { onDialog: (d: 'end' | 'board') => void }) {
 const people = ['Ania Kowalska', 'Anna Nowak', 'Bartek', 'Kuba G.', 'Żaneta', 'Ola'];
 
 function SmallParts() {
-  const ini = initialsOf(people);
+  const faces = sampleFaces(people);
   return (
-    <CatalogCard title="Avatars and legs" note="Decided, not built yet: each player's own avatar (initials, an icon or a character) in their own colour, all grey once left. The catalog dresses the app's initials to show it.">
+    <CatalogCard title="Avatars and legs" note="Each player's own avatar (initials, an icon or a character) in their own colour; grey without one, all grey once left. A ring in the place colour on Leg won / Match won.">
       <div className="catalog-row">
-        {people.map((n, i) => <Avatar key={n} text={ini[i]} tone={i < 4 ? playerColor(i) : null} name={n} left={i === 5} />)}
+        {people.map((n, i) => <Avatar key={n} a={faces[i]} name={n} left={i === 5} />)}
+        <Avatar a={{ kind: 'initials', color: null, text: 'EW' }} name="Ewa" />
+        <Avatar a={faces[0]} name={people[0]} ring={playerColor(1)} size="64px" />
       </div>
       <div className="catalog-row">
-        <AvatarChip text={ini[0]} tone={playerColor(0)} name={people[0]} value={17} />
-        <AvatarChip text={ini[2]} tone={playerColor(1)} name={people[2]} value={4} />
-        <AvatarChip text={ini[5]} tone={playerColor(2)} name={people[5]} value={12} left />
+        <AvatarChip a={faces[0]} name={people[0]} value={17} />
+        <AvatarChip a={faces[2]} name={people[2]} value={4} />
+        <AvatarChip a={faces[5]} name={people[5]} value={12} left />
       </div>
       <div className="catalog-row catalog-pips">
         <span>Legs won</span><Pips won={0} of={3} /><Pips won={2} of={3} /><Pips won={4} of={7} />

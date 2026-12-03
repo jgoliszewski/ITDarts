@@ -11,6 +11,8 @@ import { GAMES, GAME_IDS } from '../../../../games/index.ts';
 import { R, pt, spotCoords } from '../../components/Dartboard.tsx';
 import type { Board } from '../../../../server/board.ts';
 import type { Config } from '../../../../server/config.ts';
+import type { AvatarSpec, Fig } from '../../../../server/avatar.ts';
+import { DEFAULT_FIG } from '../../../../server/avatar.ts';
 import { Db } from '../../../../server/db.ts';
 import type { Effects } from '../../../../server/effects/index.ts';
 import { Hub } from '../../../../server/hub.ts';
@@ -89,9 +91,21 @@ const discard = async () => { await cmd({ type: 'endMatch', save: false }); if (
 const screens: { id: string; label: string; state: ClientState }[] = [];
 const keep = (sid: string, label: string) => screens.push({ id: sid, label, state: structuredClone(state!) });
 
+const fig = (p: Partial<Fig>): Fig => ({ ...DEFAULT_FIG, ...p });
+/** Avatars the players picked; Zosia kept her initials, Ewa is from before avatars (grey). */
+const AVATARS: Record<string, AvatarSpec> = {
+  Ania: { kind: 'figure', color: '#E0325F', fig: fig({ skin: '#EBC2A4', hair: 'long', hairColor: '#8a4b2a', top: 'vneck' }) },
+  Bartek: { kind: 'figure', color: '#16B2C9', fig: fig({ hair: 'quiff', hairColor: '#3a2a22', beard: 'short', top: 'hoodie' }) },
+  Kuba: { kind: 'icon', color: '#F5D63D', icon: 'crown' },
+  Ola: { kind: 'figure', color: '#4F8CFF', fig: fig({ skin: '#F6DCC6', hair: 'bun', hairColor: '#e0c27a', glasses: 'round', top: 'collar', topColor: '#2B2B33' }) },
+  'Maksymilian Wierzbicki': { kind: 'figure', color: '#3CCB7F', fig: fig({ skin: '#7B4D33', hair: 'afro', hairColor: '#1b1b1f', hat: 'headphones', top: 'jersey' }) },
+  Zosia: { kind: 'initials', color: '#F472B6' },
+  Tomek: { kind: 'icon', color: '#FF7A59', icon: 'flame' },
+};
 const players: Record<string, RosterEntry> = {};
 for (const name of ['Ania', 'Bartek', 'Kuba', 'Ola', 'Maksymilian Wierzbicki', 'Ewa', 'Tomek', 'Zosia']) {
   const r = await cmd({ type: 'player', cmd: { action: 'create', name } });
+  if (AVATARS[name]) await cmd({ type: 'player', cmd: { action: 'avatar', id: r.playerId!, avatar: AVATARS[name] } });
   players[name] = { playerId: r.playerId!, name };
 }
 const { Ania, Bartek, Kuba, Ola } = players;

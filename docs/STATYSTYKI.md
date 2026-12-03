@@ -117,25 +117,23 @@ Mała sekcja „Fun facts” na dole profilu: **Darts** (liczba rzuconych lotek)
 
 - Widok „Stats” jest tylko do odczytu i otwiera się z dowolnego urządzenia w LAN bez przejmowania Pilota.
 - Zawartość: lista graczy, profil gracza z oknami i progresem, rekordy biura X01, head-to-head.
-- **Układ `/stats`** (od 2026-11-18): na liście najpierw gracze i wejście do Compare, potem rekordy biura. Rekordy leżą w siatce, każda tabela pokazuje 5 najlepszych, a reszta jest pod „Show top 10” (nagłówek „Top 10 ·” tylko, gdy tabela ma 10 wierszy). Chipy gier stoją w jednym przewijanym rzędzie na grupę gier (poniżej 600 px).
+- **Układ `/stats`** (od 2026-12-03): karty graczy, obok „This month” i podia top 3 rekordów wybranej gry (pełne tabele top 10 zniknęły). Chipy gier stoją w jednym przewijanym rzędzie na grupę gier (poniżej 600 px). Szczegóły w „Nowy wygląd” niżej.
 - **Kolory** (D3, od 2026-11-18): dane są bez pomarańczu. Linia i kropki wykresu Average oraz paski w tabeli double mają kolor drugiego poziomu tekstu, a obie liczby head-to-head kolor tekstu. Pomarańcz zostaje na głównej metryce profilu, na #1 w rekordach i na głównym przycisku. Strzałki zmiany są zielone albo czerwone, jak w „Progres”. Kolory graczy (różowy, turkusowy, żółty, zielony) są tylko w Compare i podsumowaniu meczu ([UI.md](UI.md#podsumowanie-meczu)).
-- **Profil** (od 2026-11-18): imię i „This is me” stoją nad wyborem gry. Główna zmiana ma postać pigułki („▲ 2.4 pp” na zielonym albo czerwonym tle). Pod osią wykresu Average są daty pierwszego, środkowego i ostatniego meczu. Double z mniej niż 5 prób są przygaszone. Gracz, który nigdy nie grał, widzi „Dee hasn't played yet. Pick Dee in New match.”, a gracz bez meczów danej gry w Oknie w legach „… hasn't played Football yet”. Puste Okno czasowe pokazuje „Nothing in the last 30 days” i „Show all time”.
-- **Zarchiwizowany gracz** otwarty wprost z `/stats/:id` dostaje imię z odpowiedzi API (`window=all`), bo nie ma go na liście.
-- Telefon pamięta wybór „to ja” i otwiera się od razu na tym profilu. Do usunięcia razem z „This is me” w nowym wyglądzie (niżej).
+- **Profil** (od 2026-11-18): nad wyborem gry stoi nagłówek gracza (wariant A, niżej). Główna zmiana ma postać pigułki („▲ 2.4 pp” na zielonym albo czerwonym tle). Pod osią wykresu Average są daty pierwszego, środkowego i ostatniego meczu. Double z mniej niż 5 prób są przygaszone. Gracz, który nigdy nie grał, widzi „Dee hasn't played yet. Pick Dee in New match.”, a gracz bez meczów danej gry w Oknie w legach „… hasn't played Football yet”. Puste Okno czasowe pokazuje „Nothing in the last 30 days” i „Show all time”.
+- **Zarchiwizowany gracz** jest na liście z `GET /api/stats/players` z flagą `archived`, więc profil ma jego imię i awatar.
 - **Heatmapa w profilu gracza** z wybranej gry i okna ([UI.md](UI.md#heatmapa)), a „Distance walked” w km jest w sekcji ciekawostek na dole profilu.
 - **Porównanie graczy** na `/stats/compare`, wejście przyciskiem „Compare” na liście graczy:
   - dokładnie dwóch zarejestrowanych graczy, wybieranych w dwóch polach „X VS Y” pod oknem czasu (od 2026-10-28; wcześniej chipy 2–4), plus gra i okno;
-  - tabela z kolumną na gracza i wierszami jak w profilu tej gry, z podświetloną najlepszą wartością;
-  - pod nią heatmapa z linią i dystans w km. Od 1100 px tabela i heatmapa stoją obok siebie. Head-to-head zostaje w profilu;
-  - gdy jeden z graczy nie ma danej gry w Oknie, nad tabelą stoi notka „Dee has no Football in this window.”. Imiona są tylko w polach wyboru, tabela nie powtarza ich drugi raz.
+  - pas z awatarami, licznik „N better in M” i wiersze z paskami (wariant V1, „Nowy wygląd” niżej), pod nimi heatmapa w kolorach graczy. Head-to-head zostaje w profilu;
+  - gdy jeden z graczy nie ma danej gry w Oknie, nad wierszami stoi notka „Dee has no Football in this window.”.
 - **Distance walked:** każda Tura to przejście do tarczy i z powrotem, czyli 2 × odległość od linii do tarczy (`ocheMeters` w `config.json`, domyślnie 2,37 m). Bull-off się nie liczy.
 - W trakcie meczu Ekran wyników pokazuje tylko to, co ustala [UI.md](UI.md). Historii tam nie ma.
 - Makiety widoku robimy przy implementacji statystyk.
-- **Nowy wygląd (do wdrożenia).** Postanowienia z prototypu z 2026-12-02 (`web/src/catalog/prototype/StatsProto.tsx`, w katalogu `?prototype=stats`). Wdrażamy je razem z własnymi awatarami ([UI.md](UI.md#własne-awatary-do-wdrożenia)), a prototyp wtedy usuwamy.
+- **Nowy wygląd** (wdrożony 2026-12-03 z prototypu z 2026-12-02, razem z własnymi awatarami, [UI.md](UI.md#własne-awatary)). „This is me” i automatyczne otwieranie profilu na telefonie zniknęły. Dane: `GET /api/stats/players` (każdy gracz poza usuniętymi, z `avatar`, `archived`, `spark`: Average X01 z ostatnich 10 meczów w 30 dniach, od najstarszego, `records`: rekordy, które gracz trzyma, także w drużynie, `fav`: najczęściej grana gra) i `GET /api/stats/month` (`Stats.month()`).
   - **`/stats` (wariant S3), zarazem lista Players** ([UI.md](UI.md#players)):
     - nagłówek „Players” z pomarańczowym „Compare”, a pod nim chipy gier;
     - po lewej karty graczy: awatar, odznaka z liczbą rekordów, Average z 30 dni ze strzałką zmiany, sparkline w kolorze gracza, liczba meczów i ostatni mecz;
-    - po prawej „This month” (Form of the month, Newest record, Most matches, Hot streak), a pod tym „Records · all time” jako podia top 3;
+    - po prawej „This month” (Form of the month, Newest record, Most matches, Hot streak; kafel bez danych znika), a pod tym „Records · all time” wybranej gry jako podia top 3;
     - ostatnia karta „+ New player”, a pod kartami „Show archived (N)”;
     - na telefonie wszystko w jednej kolumnie.
   - **Profil (wariant A):**
@@ -148,13 +146,13 @@ Mała sekcja „Fun facts” na dole profilu: **Darts** (liczba rzuconych lotek)
     - licznik „N better in M”;
     - wiersze w grupach Scoring / Finishing / Results z wartościami po bokach.
 
-    Paski mają prawdziwą skalę: 31% wypełnia 31% paska. Średnie i procenty liczymy do 100, Turę do 180, a najlepszy leg do 30 lotek. Lepsza wartość ma kolor gracza, a wiersz, w którym mniej znaczy lepiej, ma podpis „lower is better”. Heatmapa i dystans pod spodem zostają jak dotąd.
-  - **Kolory graczy** w nowym wyglądzie: karty, sparkline, profil i Compare używają własnego koloru gracza ([UI.md](UI.md#własne-awatary-do-wdrożenia)), a nie kolorów miejsc. Zasada D3, że dane są bez pomarańczu, zostaje.
+    Paski mają prawdziwą skalę: 31% wypełnia 31% paska. Średnie i procenty liczymy do 100, Turę do 180, a najlepszy leg do 30 lotek. Lepsza wartość ma kolor gracza, a wiersz, w którym mniej znaczy lepiej, ma podpis „lower is better”. Heatmapa i dystans pod spodem zostają jak dotąd, dystans jako wiersz bez paska w Results. W minigrach skali nie ma, więc paski idą do większej z dwóch wartości, a wiersze są w jednej grupie „Stats”.
+  - **Kolory graczy** w nowym wyglądzie: karty, sparkline, profil i Compare używają własnego koloru gracza ([UI.md](UI.md#własne-awatary)), a nie kolorów miejsc. Zasada D3, że dane są bez pomarańczu, zostaje.
   - **Kafle „This month”** (rozstrzygnięte 2026-12-03), liczone od 1. dnia bieżącego miesiąca:
     - **Form of the month:** najwyższy Average w tym miesiącu wśród graczy z co najmniej 3 meczami;
     - **Newest record:** najnowszy rekord ustanowiony w tym miesiącu;
     - **Most matches:** gracz z największą liczbą meczów w tym miesiącu;
-    - **Hot streak:** najdłuższa seria wygranych meczów z rzędu w tym miesiącu.
+    - **Hot streak:** najdłuższa seria wygranych meczów z rzędu w tym miesiącu, tylko w meczach z przeciwnikiem, od 2 wygranych.
 
 ## Backup
 

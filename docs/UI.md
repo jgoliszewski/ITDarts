@@ -301,7 +301,7 @@ Postanowienia z grillingu z 2026-10-28 (zgłoszenia: heatmapa, porównanie gracz
 
 - Bez meczu Ekran wyników pokazuje lobby. Rekordy są główną treścią (grilling 2026-11-25, makieta wariant A w `.scratch/lobby-records/mockup.html`):
   - **po lewej** rekordy pogrupowane po grach, na stronach 4×2 (niżej), a pod nimi kropki, nazwy gier ze strony i link „All records →” do `/stats` (tabele wszystkich wariantów);
-  - **po prawej wąska kolumna:** „READY FOR THE NEXT ONE” albo „NO MATCH YET”, „Game on?”, duży „New match”, pod nim „Rematch …” (długie imiona zawijają się do kolejnej linii) (do trzech graczy „Rematch Ann vs Bob”, od czterech „Rematch” i rząd awatarów w kolorach z ostatniego meczu), jedna szara linia ostatniego meczu („Last: 121 · Anna · Target 140”, w X01 przy dwóch graczach obie strony „Anna 3–1 Bob”, przy 3+ sam zwycięzca bez liczby; solo i remis pokazują wszystkich graczy, mecz przerwany dopisuje „ended early”) i na dole Players, Stats, Effects. Karty ostatniego meczu już nie ma.
+  - **po prawej wąska kolumna:** „READY FOR THE NEXT ONE” albo „NO MATCH YET”, „Game on?”, duży „New match”, pod nim „Rematch …” (długie imiona zawijają się do kolejnej linii) (do trzech graczy „Rematch Ann vs Bob”, od czterech „Rematch” i rząd awatarów w kolorach z ostatniego meczu), jedna szara linia ostatniego meczu („Last: 121 · Anna · Target 140”, w X01 przy dwóch graczach obie strony „Anna 3–1 Bob”, przy 3+ sam zwycięzca bez liczby; solo i remis pokazują wszystkich graczy, mecz przerwany dopisuje „ended early”) i na dole Players i Effects (od 2026-12-03 jeden przycisk Players zamiast Players i Stats). Karty ostatniego meczu już nie ma.
 - **Kafelek rekordu:** opcje wariantu **bez nazwy gry**, łamane tylko na separatorze „ · ”, nigdy w środku segmentu jak „1–20” albo „Co-op” (nazwa gry jest w nagłówku grupy: „Any · Skips · Clockwise”, „Co-op”, „Solo · Random”; ATC z Order meczu rekordu), duża wartość z jednostką w pomarańczu, rekordzista (bold, skład co-op „Ewa & Tom”) i **pościg**: 2. i 3. miejsce w dwóch wierszach jaśniejszym szarym, bez dat. Miejsce jest w okrągłej plakietce o stałej szerokości (2. srebrzysta, 3. stonowany brąz, ciemna cyfra o kontraście ponad 4,5:1, bez pomarańczu, który jest tylko dla wartości rekordu), żeby cyfra nie zlewała się z imieniem. Miejsce liczy osoby (co-op: składy), nie wyniki: jedna pozycja na gracza, jak Ekran rekordu (`Db.rankedRecords`), decyzja użytkownika 2026-11-25. Brak wyników na tych miejscach to brak wiersza, a gdy nikt nie goni, jest jeden szary wiersz „Nobody close yet”. Długie imię lub skład w wierszu kończy się wielokropkiem, a pełny tekst jest w `title`.
 - **Które warianty i jak na stronach** (grilling 2026-11-26, makieta wariant H w `.scratch/lobby-groups/mockup.html`): **wszystkie** warianty z rekordem, bez limitu. Gry idą według liczby meczów z ostatnich 30 dni (suma jej wariantów), potem od zawsze, potem nazwy; warianty w grze tak samo, z etykietą na końcu (`Stats.lobbyTop()`). Każda gra ma nagłówek: ikona, nazwa i linia.
   - **Strona** to zawsze ta sama siatka 4×2, więc kafelek ma ten sam rozmiar na każdej stronie, także na stronie z małą grupą (puste miejsca zostają puste). Wyjątek: gdy rekordów jest łącznie 1–4 (jedna strona), kafelki rosną: 1 na całą stronę, 2 obok siebie albo 2×2 (gdy grupy się tak nie ułożą, np. 3 i 1 z dwóch gier, zostaje 4×2). Gra z 5–8 wariantami ma stronę dla siebie, a gra z ponad 8 dzieli się: pierwsze 8 na stronie „ATC”, reszta jako „ATC (cont.)” idzie dalej jak każda grupa: do 4 wariantów dopakowana first-fit, 5–8 na własnej stronie. Gry do 4 wariantów pakują się **first-fit** w rzędy po 4 kafelki (mniejsza grupa dopełnia pierwszy rząd z miejscem, bez dziur), dwa rzędy to strona. Strony dużych grup są pierwsze, kolejność gier jest więc przybliżona. Nic nie jest ucinane, strona nie przewija się nigdy (`recordPages` w `web/src/records.ts`).
@@ -335,7 +335,7 @@ Menu jest oknem dialogowym (`role="dialog"`, od 2026-11-18): fokus wchodzi do ś
 - **Sound and light** (tylko Pilot): Sounds, Caller i LEDs jako kafelki-przełączniki (włączony pomarańczowy, z napisem On/Off), pod nimi pasek głośności (Mute, suwak, wartość) i wiersz „All effects and LED rules ›” do `/effects`.
 - **This match** (Pilot w meczu: How to play z opisem meczu, na telefonie też Show QR), **Big screen** (Pilot na telefonie bez meczu: Show QR) albo **This device** (bez kontroli: Take control na pomarańczowo i Stats, pod nimi wiersz „Effects ›”): kafelki z obrysem i linią, co robią.
 - **Theme** (od 2026-12-03, w każdym menu, także bez kontroli): wiersz z ikoną księżyca i przełącznikiem Dark | Light nad stopką. Wybór dotyczy tylko tej przeglądarki (`itdarts.theme` w localStorage, `theme` w `web/src/util.ts`) i jest ustawiany przed pierwszym renderem. Motyw kiosku zmienia się z menu na kiosku.
-- **Stopka:** Report a bug jako cichy link z ikoną po lewej, End match albo Close app jako czerwony przycisk po prawej. New match to przycisk na ekranie głównym, a Players, Stats i Effects są rzędem przycisków na ekranie głównym (kiosk: na dole prawej kolumny, pod linią ostatniego meczu; telefon Pilota: pod nagłówkiem).
+- **Stopka:** Report a bug jako cichy link z ikoną po lewej, End match albo Close app jako czerwony przycisk po prawej. New match to przycisk na ekranie głównym, a Players i Effects są przyciskami na ekranie głównym (kiosk: na dole prawej kolumny, pod linią ostatniego meczu; telefon Pilota: pod nagłówkiem).
 
 - **W trakcie meczu:** How to play i End match, z potwierdzeniem. W trakcie legu End match pyta też, czy zapisać mecz do statystyk („Save” albo „Discard”).
 - **Bez meczu:** Close app, czyli wyjście z kiosku, z potwierdzeniem. Tylko na laptopie przy tarczy.
@@ -350,28 +350,23 @@ Menu jest oknem dialogowym (`role="dialog"`, od 2026-11-18): fokus wchodzi do ś
 
 ## Players
 
-**Players i Stats jako jedna strona (do wdrożenia).** Postanowienia z prototypu z 2026-12-02 (runda 5, `?prototype=stats`), wdrażane razem z nowymi statystykami i własnymi awatarami. Zastępują opis niżej i decyzję D7.
+Players i Stats to jedna strona „Players” na `/stats` (od 2026-12-03, z prototypu z 2026-12-02, runda 5). Zastępuje osobny ekran Players i decyzję D7. Kod: `web/src/screens/Stats.tsx`.
 
-- **Jedna strona „Players”** zamiast osobnego ekranu Players i `/stats`. Lista graczy to karty S3 z `/stats` ([STATYSTYKI.md](STATYSTYKI.md#prezentacja)); stuknięcie w kartę otwiera profil gracza. Obok kart zostają „This month” i podia rekordów.
-- **Nowy gracz:** ostatnia karta to przerywana „+ New player”, która po stuknięciu zamienia się w pole z „Create” i „Cancel” (jak „+ Guest” w Nowym meczu).
-- **Archiwalni:** pod kartami „Show archived (N)” rozwija szare wiersze z „Archived · last played …”. Stuknięcie otwiera profil, gdzie jest „Restore”.
-- **Manage na profilu:** przycisk „Manage” w rogu nagłówka gracza otwiera okno „Manage Ania” ze zmianą imienia, „Merge…”, „Archive” i „Delete…” oraz „Done”. „Merge…” i „Delete…” otwierają dzisiejsze potwierdzenia, „Archive” dzisiejszy toast z „Undo”. Manage widzi tylko Pilot, bo serwer przyjmuje komendy graczy tylko od niego.
-- **Awatar:** ołówek na awatarze w nagłówku profilu otwiera konfigurator ([Własne awatary](#własne-awatary-do-wdrożenia)). W oknie Manage nie ma przycisku awatara.
-- **Jedno wejście:** jeden przycisk „Players” zamiast „Players” i „Stats” w lobby na TV i na telefonie Pilota, a u widza „Stats” zmienia nazwę na „Players”. Miejsca znajduje grep po `onPlayers` i `href="/stats"` w `web/src/screens/`.
-
-Dziś:
-
-- Lista graczy z polem „New player name”. Archiwalni są pod „Show archived”.
-- **Archive** (od 2026-11-18) nie pyta o potwierdzenie, tylko pokazuje komunikat „Anna archived” z przyciskiem „Undo” (przy przywracaniu „Anna restored”). Anonimizacja („Delete …?”) i scalanie („Merge … into…”) pytają jak dotąd.
-- Wejście w gracza pokazuje u góry „Manage” (D7, od 2026-11-18): zwiniętą sekcję ze zmianą imienia, scalaniem, archiwizacją i anonimizacją, a pod nią jego statystyki, te same co `/stats/:id` (wybór gry i okresu). Imię stoi raz, w nagłówku ekranu, a przycisk „This is me” jest w każdej grze. Z nowym wyglądem statystyk „This is me” znika, a ekran łączy się z `/stats` (wyżej).
+- **Lista:** karty graczy S3 ([STATYSTYKI.md](STATYSTYKI.md#prezentacja)), stuknięcie w kartę otwiera profil `/stats/:id`. Obok kart „This month” i podia rekordów wybranej gry.
+- **Nowy gracz:** ostatnia karta to przerywana „+ New player”. Po stuknięciu zamienia się w pole imienia, kolory i „Create” / „Cancel”. Wolny kolor jest od razu zaznaczony, zajęte są przygaszone i nieklikalne. Widzi ją tylko Pilot.
+- **Archiwalni:** pod kartami „Show archived (N)” rozwija szare wiersze z „Archived · last played …”. Stuknięcie otwiera profil, gdzie Manage ma „Restore”.
+- **Manage na profilu:** przycisk „Manage” w rogu nagłówka gracza otwiera okno „Manage Ania” ze zmianą imienia, „Merge…”, „Archive” (albo „Restore”) i „Delete…” oraz „Done”. „Merge…” i „Delete…” otwierają potwierdzenia, „Archive” toast z „Undo”. Manage widzi tylko Pilot, bo serwer przyjmuje komendy graczy tylko od niego.
+- **Awatar:** ołówek na awatarze w nagłówku profilu otwiera edytor `/stats/:id/avatar` ([Własne awatary](#własne-awatary)). Ołówek widzi tylko Pilot.
+- **Jedno wejście:** przycisk „Players” prowadzi na `/stats` w lobby na TV, na telefonie Pilota i u widza (dawniej „Players” i „Stats”). Kafel w menu widza to „Players · Stats and records”.
+- **Odświeżanie:** lista pobiera się od nowa, gdy w stanie huba zmieni się gracz (nowy, imię, archiwum, awatar). Poprzednia lista zostaje na ekranie, dopóki nie przyjdzie nowa.
 
 ## Awatary graczy
 
 Postanowienia z grillingu z 2026-11-27 (bez issue), wdrożone 2026-11-27. Makieta wariantów: `.scratch/avatars/mockup.html`. Powód: w Cricket przy 3 graczach z tarczą w hero kolumna ma ok. 120 u, więc „Aleksandra” się ucina.
 
-### Własne awatary (do wdrożenia)
+### Własne awatary
 
-Postanowienia z prototypu z 2026-12-02, jeszcze niewdrożone. Prototyp: `web/src/catalog/prototype/`, w katalogu `?prototype=stats` (konfigurator i `/stats`) i `?prototype=avatars` (prawdziwe ekrany z nowymi awatarami). Wdrażamy je razem z nowymi `/stats`, profilem i Compare ([STATYSTYKI.md](STATYSTYKI.md#prezentacja)), a prototyp wtedy usuwamy. Po wdrożeniu zastępują punkty „Kolor”, „Wygląd w meczu” i „Bez awatarów” niżej.
+Wdrożone 2026-12-03 z prototypu z 2026-12-02. Model w `server/avatar.ts` (`AvatarSpec`, `cleanAvatar`, `freeColor`), rysunek w `web/src/components/AvatarArt.tsx`, edytor w `web/src/components/AvatarEditor.tsx`. Awatar jest zapisany jako JSON w kolumnie `players.avatar`, a komenda `{ type: 'player', cmd: { action: 'avatar', id, avatar } }` go zmienia. Kolor przy zakładaniu idzie w `create` (`color`).
 
 - **Rodzaje:** inicjały, ikona albo ludzik, zawsze na kole we własnym kolorze gracza. Domyślnie inicjały. Bez własnych zdjęć.
 - **Kolor gracza:** jeden z 18 kolorów bez pomarańczu akcentu, każdy na tyle jasny, że litery i ikony są czarne. Dwóch graczy nie może mieć tego samego koloru: w wyborze zajęte kolory są zaznaczone i zablokowane. Kolor wybiera się przy zakładaniu gracza i zmienia w konfiguratorze. Gdy wszystkie 18 są zajęte, każdy kolejny gracz jest szary (szary może mieć wielu graczy). Gracze założeni przed wdrożeniem też startują szarzy i wybierają kolor sami.
@@ -383,7 +378,7 @@ Postanowienia z prototypu z 2026-12-02, jeszcze niewdrożone. Prototyp: `web/src
   - 7 nakryć głowy (w tym chusta zakrywająca włosy), 5 krojów góry i 11 kolorów góry (domyślnie ciemny odcień koloru gracza).
 
   „Random” losuje postać.
-- **Konfigurator (wariant K2):** otwiera się ołówkiem na awatarze w nagłówku profilu gracza ([Players](#players)), a zmienić awatar może ten, kto ma Pilota (najczęściej główny ekran, zanim ktoś przejmie kontrolę telefonem), jak resztę Manage. Ołówek widzi tylko Pilot. Po lewej duży podgląd i „Where it shows” (karta z `/stats`, wiersz, pas z Compare). Po prawej Character / Icon / Initials, przy ludziku grupy Hair / Face / Outfit, kolor tła oraz Cancel i Save. Przełączniki to `SegmentedControl` z przesuwanym wskaźnikiem.
+- **Edytor (wariant K2):** `/stats/:id/avatar`, otwiera się ołówkiem na awatarze w nagłówku profilu gracza ([Players](#players)). Zmienić awatar może ten, kto ma Pilota (najczęściej główny ekran, zanim ktoś przejmie kontrolę telefonem), jak resztę Manage. Po lewej duży podgląd i „Where it shows” (karta z `/stats` i wiersz). Litery równe domyślnym inicjałom nie są zapisywane, więc zostają unikalne w składzie; wpisane litery należą do gracza. Po prawej Character / Icon / Initials, przy ludziku grupy Hair / Face / Outfit, kolor tła oraz Cancel i Save. Przełączniki to `SegmentedControl` z przesuwanym wskaźnikiem.
 - **Kolor w meczu:** awatar zawsze ma własny kolor gracza. Paski, heatmapa, kolumny i imiona w Podsumowaniu zostają w kolorze miejsca (D2). Wyjątek to popup Leg won / Match won: awatar zwycięzcy ma tam obwódkę w kolorze miejsca.
 - **Wycofany gracz:** awatar szarzeje cały, także ludzik i ikona.
 - **Gdzie:**
@@ -391,25 +386,25 @@ Postanowienia z prototypu z 2026-12-02, jeszcze niewdrożone. Prototyp: `web/src
   - lista Players i kafle Nowego meczu: własne awatary zamiast szarych inicjałów;
   - gry poza X01: tylko kafle graczy po prawej na Ekranie wyników i wiersze graczy na telefonie Pilota, a w Cricket nagłówki kolumn także wtedy, gdy imię się mieści;
   - popup Leg won / Match won: awatar zwycięzcy z obwódką;
-  - Podsumowanie przy 2 graczach: duże awatary nad większymi imionami w nagłówku porównania;
+  - Podsumowanie przy 2 graczach: duże awatary obok większych imion w nagłówku porównania (obok, nie nad: z awatarem nad imieniem tabela nie mieściła się w karcie TV, 1016 px na 960 px);
   - Ekran rekordu: awatary na podium nad imionami (pierwsze miejsce największe) i większe przy imionach w wierszach Personal best;
   - `/stats`, profil i Compare ([STATYSTYKI.md](STATYSTYKI.md#prezentacja)).
 - **Bez awatarów:** X01 w trakcie gry (hero i wiersze), hero we wszystkich grach, bull-off i rekordy w lobby.
-- **Rozstrzygnięte 2026-12-03:** szary kolor, gdy 18 jest zajętych, i dla graczy sprzed wdrożenia; awatar zmienia Pilot, bez nowej komendy.
+- **Rozstrzygnięte 2026-12-03:** szary kolor, gdy 18 jest zajętych, i dla graczy sprzed wdrożenia; awatar zmienia Pilot.
+
+Z wcześniejszych awatarów z inicjałami (2026-11-27) zostaje:
 
 - **Rola:** okrągły awatar z inicjałami zastępuje imię tylko tam, gdzie imię się nie mieści. Obok imienia stoi w Nowym meczu (kafle Players, chipy Options), w Podsumowaniu od 3 graczy i w legendzie Cricketa.
-- **Kolor:** w meczu i po meczu kolor miejsca w meczu (D2, [Podsumowanie meczu](#podsumowanie-meczu)), więc awatar zgadza się z paskami i heatmapą. W Nowym meczu miejsca jeszcze nie ma (Random tasuje przy starcie), więc awatar jest neutralny: szare koło z jasnymi literami, po wybraniu kafla ciemne. Dawny kolor `id % 4` na kaflach zniknął.
-- **Miejsce w meczu to miejsce w składzie**, nie kolejność rzutów: kolor awatara wynika z pozycji w składzie (jak paski i heatmapa w Podsumowaniu), a numer w kolumnie Cricket od 5 graczy to kolejność rzutów, więc po bull-offie kolumna „1” może mieć kolor `--p3`.
-- **Wygląd w meczu** (wariant A z makiety): pełne koło w kolorze miejsca, czarne litery (D2: tekst na kolorach graczy jest czarny). Aktywnego gracza dalej wskazuje pomarańczowa kolumna albo wiersz; awatar się nie zmienia. Wycofany gracz ma szare koło (`--off`), jak reszta jego kolumny. Pełne imię jest w `title`; `aria-label` (z rolą `img`) dostaje awatar tylko tam, gdzie imienia nie widać (Cricket w trybie awatarów, Rematch, Numbers w Killerze). Gdzie imię stoi obok awatara (Nowy mecz, Podsumowanie, legenda Cricket), awatar jest ozdobny: `aria-hidden` i sam `title`, żeby czytnik nie mówił imienia dwa razy.
+- **Miejsce w meczu to miejsce w składzie**, nie kolejność rzutów: kolor miejsca (obwódka zwycięzcy, paski i heatmapa w Podsumowaniu) wynika z pozycji w składzie, a numer w kolumnie Cricket od 5 graczy to kolejność rzutów.
+- **Wygląd w meczu:** czarne litery i ikony na kolorze gracza (D2: tekst na kolorach graczy jest czarny). Aktywnego gracza dalej wskazuje pomarańczowa kolumna albo wiersz; awatar się nie zmienia. Pełne imię jest w `title`; `aria-label` (z rolą `img`) dostaje awatar tylko tam, gdzie imienia nie widać (Cricket w trybie awatarów, Rematch, Numbers w Killerze). Gdzie imię stoi obok awatara (Nowy mecz, Podsumowanie, legenda Cricket), awatar jest ozdobny: `aria-hidden` i sam `title`, żeby czytnik nie mówił imienia dwa razy.
 - **Inicjały są unikalne w obrębie listy** (`initialsOf(names)` w `web/src/match.ts`) (skład meczu albo wszystkie kafle Players): dwa słowa dają pierwsze litery słów („Kuba G.” → KG), jedno słowo dwie pierwsze litery, a przy kolizji pierwsza litera i kolejna litera imienia, która daje wolną parę (Anna AN, Andrzej AD). Nazwa z cyfrą daje pierwszą literę i cyfry („Guest 2” → G2). Inicjały na kaflu mogą się różnić od tych w meczu, bo lista do porównania jest inna.
-- **Goście** jak gracze: w meczu kolor miejsca i inicjały z nazwy („Ola” → OL). Dopisek „guest” jest tylko w Nowym meczu.
-- **Komponenty:** `Avatar` (`web/src/components/Avatar.tsx`: `text`, `tone` albo `null` dla neutralnego, `left` dla wycofanego, pełne imię w `title` i `aria-label`, z `decorative` bez `aria-label`, gdy imię stoi obok), `RematchLabel` i `AvatarChip` w tym samym pliku. Kolor miejsca to `playerColor(i)` z `Compare.tsx`, `i` to indeks w składzie meczu.
+- **Goście:** inicjały z nazwy („Ola” → OL) w kolorze, którego nikt w składzie nie ma (`facesOf` w `web/src/match.ts`). Dopisek „guest” jest tylko w Nowym meczu.
+- **Komponenty:** `Avatar` (`web/src/components/Avatar.tsx`: `a` to `AvatarSpec`, `left` dla wycofanego, `ring` dla obwódki, pełne imię w `title` i `aria-label`, z `decorative` bez `aria-label`, gdy imię stoi obok), `useFaces` (awatary składu), `RematchLabel` i `AvatarChip` w tym samym pliku; `HolderAvatars` w `ResultCard.tsx` dla posiadaczy rekordów. Kolor miejsca to `playerColor(i)` z `Compare.tsx`, `i` to indeks w składzie meczu.
 - **Gdzie:**
   - **Cricket:** przeglądarka mierzy nagłówki kolumn. Gdy którekolwiek imię się nie mieści, wszystkie kolumny dostają awatar, a w lewej kolumnie pod wynikiem stoi legenda „awatar → imię”. Gdy wszystkie się mieszczą, zostają imiona i nie ma legendy. Od 5 graczy zawsze numer miejsca i awatar, a legenda „numer, awatar → imię”. Pomiar: `CricketGrid` w `useLayoutEffect` (przed malowaniem) sprawdza `scrollWidth > clientWidth` na spanach imion i powtarza go przy zmianie rozmiaru siatki (`ResizeObserver`) i po załadowaniu fontów. Imiona zostają w DOM także przy awatarach (ukryte), więc pomiar nie zależy od tego, co widać, i nie ma pętli. Wynik (`overflow`) trzyma w stanie `MiniMain` w `Scoreboard.tsx`, wspólny rodzic hero i siatki: siatka ustawia go z efektu przed malowaniem, więc hero z legendą i kolumny zmieniają się w tej samej klatce. Decyzja to czysta `cricketHeaders` w `match.ts`.
   - **Podsumowanie od 3 graczy:** nad kolumną awatar, pod nim imię w jednej linii z wielokropkiem, zamiast łamania w środku słowa.
   - **Telefon:** linie „imię liczba” (np. „Numbers: Anna 20 · …” w `web/src/screens/Phone.tsx`) jako chipy awatar + liczba (`AvatarChip`; dziś tylko „Numbers” w Killerze, `roster.map` z `.name` w `Phone.tsx` nie ma innych takich linii). Takie miejsca znajduje grep po `roster.map` z `.name` w widokach telefonu.
   - **Lobby:** „Rematch” od 4 graczy z rzędem awatarów zamiast „· 4 players”, w kolorach i kolejności z ostatniego meczu, pełne imiona w `aria-label` (`RematchLabel`, lobby i telefon; do 3 graczy bez zmian; po starcie Rematchu przy Random kolory mogą się przesunąć).
-- **Bez awatarów:** hero (imię rzucającego), lista graczy na Ekranie wyników, `/stats`, Players. Gdy przyjdzie zgłoszenie o uciętym imieniu z innego ekranu, stosujemy tę samą zasadę.
 
 ## Bull-off z tarczy
 

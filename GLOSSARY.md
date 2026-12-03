@@ -35,7 +35,7 @@ Widok Ekranu wyników, gdy nie trwa mecz: duże „New match” i „Rematch” 
 _Avoid_: ekran startowy, home
 
 **Awatar**:
-Okrągłe koło z inicjałami gracza. Zastępuje imię tam, gdzie się nie mieści (Cricket, Rematch od 4 graczy, „Numbers” w Killerze na telefonie), w Podsumowaniu od 3 graczy stoi nad imieniem, a w Nowym meczu obok imienia i jest neutralne. W meczu ma kolor miejsca w składzie ([UI.md](docs/UI.md#awatary-graczy)). Po wdrożeniu własnych awatarów: inicjały, ikona albo ludzik, zawsze w kolorze gracza, który jest unikalny ([UI.md](docs/UI.md#własne-awatary-do-wdrożenia)).
+Koło we własnym kolorze gracza z inicjałami, ikoną albo ludzikiem; kolor jest unikalny, szary może mieć wielu ([UI.md](docs/UI.md#własne-awatary)). Gość dostaje inicjały w kolorze, którego nikt w składzie nie ma. Zastępuje imię tam, gdzie się nie mieści (Cricket, Rematch od 4 graczy, „Numbers” w Killerze), a w wielu miejscach stoi obok imienia ([UI.md](docs/UI.md#awatary-graczy)).
 _Avoid_: ikona gracza, profilówka
 
 **Panel tarczy**:

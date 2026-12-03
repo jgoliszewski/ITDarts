@@ -9,6 +9,10 @@ import { GAMES } from '../games/index.ts';
 import type { LegRecord } from '../games/x01/index.ts';
 import type { Removed } from '../games/turns.ts';
 import type { MatchSummary, PlayerInfo, RosterEntry } from './protocol.ts';
+import { DEFAULT_AVATAR, cleanAvatar, cleanColor } from './avatar.ts';
+
+type PlayerRow = { id: number; name: string; archived: number; avatar: string | null };
+const playerInfo = (p: PlayerRow): PlayerInfo => ({ id: p.id, name: p.name, archived: !!p.archived, avatar: p.avatar ? cleanAvatar(JSON.parse(p.avatar)) : DEFAULT_AVATAR });
 
 // Each entry moves the schema one version up. Never edit a shipped entry; add a new one.
 const MIGRATIONS = [
@@ -125,6 +129,10 @@ const MIGRATIONS = [
   // Wycofanie z meczu (docs/UI.md#wycofanie-gracza): his darts count, the match does not count as played for him.
   `
   ALTER TABLE match_players ADD COLUMN removed INTEGER NOT NULL DEFAULT 0;
+  `,
+  // Own avatars (docs/UI.md, Własne awatary): the avatar as JSON with the player's colour; NULL is grey initials.
+  `
+  ALTER TABLE players ADD COLUMN avatar TEXT;
   `,
 ];
 
@@ -266,13 +274,26 @@ export class Db {
   // ---------- players ----------
 
   players(): PlayerInfo[] {
-    return (this.sql.prepare('SELECT id, name, archived FROM players ORDER BY name_key').all() as { id: number; name: string; archived: number }[])
-      .map(p => ({ id: p.id, name: p.name, archived: !!p.archived }));
+    return (this.sql.prepare('SELECT id, name, archived, avatar FROM players ORDER BY name_key').all() as PlayerRow[]).map(playerInfo);
   }
 
   player(id: number): PlayerInfo | null {
-    const p = this.sql.prepare('SELECT id, name, archived FROM players WHERE id = ?').get(id) as { id: number; name: string; archived: number } | undefined;
-    return p ? { id: p.id, name: p.name, archived: !!p.archived } : null;
+    const p = this.sql.prepare('SELECT id, name, archived, avatar FROM players WHERE id = ?').get(id) as PlayerRow | undefined;
+    return p ? playerInfo(p) : null;
+  }
+
+  /** No two players share a colour; grey (null) anyone can have. Deleted players keep none. */
+  private assertColorFree(color: string | null, except: number | null = null) {
+    if (color === null) return;
+    const row = this.sql.prepare("SELECT id FROM players WHERE anonymized = 0 AND json_extract(avatar, '$.color') = ? AND id IS NOT ?").get(color, except);
+    if (row) throw new UserError('That colour is taken');
+  }
+
+  /** The configurator's save: avatar and colour together. */
+  setAvatar(id: number, raw: unknown) {
+    const a = cleanAvatar(raw);
+    this.assertColorFree(a.color, id);
+    if (!this.sql.prepare('UPDATE players SET avatar = ? WHERE id = ? AND anonymized = 0').run(JSON.stringify(a), id).changes) throw new UserError('No such player');
   }
 
   private assertFree(name: string, except?: number) {
@@ -280,10 +301,14 @@ export class Db {
     if (row && row.id !== except) throw new UserError(`“${name}” already exists`);
   }
 
-  createPlayer(raw: string): number {
+  /** `color` one of the 18 or null for grey; a taken colour is refused. */
+  createPlayer(raw: string, rawColor: unknown = null): number {
     const name = cleanName(raw);
+    const color = cleanColor(rawColor);
     this.assertFree(name);
-    const r = this.sql.prepare('INSERT INTO players (name, name_key, created_at) VALUES (?, ?, ?)').run(name, nameKey(name), Date.now());
+    this.assertColorFree(color);
+    const avatar = color === null ? null : JSON.stringify({ ...DEFAULT_AVATAR, color });
+    const r = this.sql.prepare('INSERT INTO players (name, name_key, created_at, avatar) VALUES (?, ?, ?, ?)').run(name, nameKey(name), Date.now(), avatar);
     return Number(r.lastInsertRowid);
   }
 
@@ -299,7 +324,7 @@ export class Db {
 
   /** Keeps the matches, drops the name. */
   anonymizePlayer(id: number) {
-    this.sql.prepare("UPDATE players SET name = 'Deleted player', name_key = 'deleted#' || id, anonymized = 1, archived = 1 WHERE id = ?").run(id);
+    this.sql.prepare("UPDATE players SET name = 'Deleted player', name_key = 'deleted#' || id, anonymized = 1, archived = 1, avatar = NULL WHERE id = ?").run(id);
   }
 
   /** Moves all history of `from` to `into` and removes `from`. */
@@ -406,11 +431,11 @@ export class Db {
     if (!m || !(m.game in GAMES)) return null;
     const game = GAMES[m.game];
     const players = this.sql.prepare(`
-      SELECT mp.position, COALESCE(p.name, mp.guest_name) AS name, mp.won, mp.legs_won, mp.sets_won, mp.score, mp.removed, mp.stats,
+      SELECT mp.position, mp.player_id AS playerId, COALESCE(p.name, mp.guest_name) AS name, mp.won, mp.legs_won, mp.sets_won, mp.score, mp.removed, mp.stats,
         (SELECT SUM(v.scored) * 3.0 / NULLIF(SUM(v.darts_count), 0) FROM visits v JOIN legs l ON l.id = v.leg_id
           WHERE l.match_id = mp.match_id AND v.player_id = mp.player_id) AS avg
       FROM match_players mp LEFT JOIN players p ON p.id = mp.player_id
-      WHERE mp.match_id = ? ORDER BY mp.position`).all(m.id) as { position: number; name: string; won: number; legs_won: number; sets_won: number; score: number | null; removed: number; stats: string | null; avg: number | null }[];
+      WHERE mp.match_id = ? ORDER BY mp.position`).all(m.id) as { position: number; playerId: number | null; name: string; won: number; legs_won: number; sets_won: number; score: number | null; removed: number; stats: string | null; avg: number | null }[];
     const options = game.normalizeOptions(JSON.parse(m.options));
     const x01 = m.game === 'x01';
     const sets = players.some(p => p.sets_won > 0);
@@ -425,6 +450,7 @@ export class Db {
       endedAt: m.ended_at,
       status: m.status,
       players: players.map(p => ({
+        playerId: p.playerId,
         name: p.name,
         value: value(p),
         avg: !x01 || p.avg === null ? null : Math.round(p.avg * 100) / 100,

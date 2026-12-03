@@ -9,7 +9,9 @@ Stan na 2026-12-01. Aktualizuj przy każdym większym kroku.
 
 ## Gotowe
 
-- **Prototyp statystyk i własnych awatarów** (2026-12-02, decyzje w [UI.md](UI.md#własne-awatary-do-wdrożenia) i [STATYSTYKI.md](STATYSTYKI.md#prezentacja)). Wybrane warianty:
+- **Własne awatary i strona Players** (wdrożone 2026-12-03, [UI.md](UI.md#własne-awatary), [UI.md](UI.md#players), [STATYSTYKI.md](STATYSTYKI.md#prezentacja)): awatary z kolorem gracza na wszystkich ekranach, `/stats` jako jedna strona Players (karty S3, „+ New player” z kolorem, archiwalni, This month, podia), profil A z Manage i ołówkiem, edytor K2 `/stats/:id/avatar`, Compare V1. Ekran Players i prototyp `StatsProto` usunięte. `AvatarProto`, `AvatarsInApp` i `stats-proto.css` zostają, dopóki używają ich prototypy Nowego meczu, ekranu głównego i Effects.
+  - **Sprawdzone:** `npm test`, `npm run typecheck`, testy serwera (`list`, `month`, kolory, `cleanAvatar`) i klienta (`facesOf`, render awatarów, `winner`, `toSpec`); na wyciszonym `dev:shot` z danymi testowymi: lista, nowy gracz, archiwalni, profil, Manage, edytor z zapisem, Compare, laptop 1440 i telefon 390, oba motywy.
+- **Prototyp statystyk i własnych awatarów** (2026-12-02). Wybrane warianty:
   - `/stats` S3, profil A i Compare V1 z paskami w prawdziwej skali, bez „This is me”;
   - awatar: inicjały, ikona albo ludzik bez twarzy, z unikalnym kolorem gracza;
   - Players i Stats jako jedna strona „Players” z kartami S3, „+ New player” i archiwalnymi; „Manage” w oknie z nagłówka profilu (runda 5);
@@ -280,7 +282,7 @@ Brak otwartych. Ostatnie cztery poprawione 2026-10-30 (wyżej, w „Gotowe”).
 
 1. Sprawdzić przy tarczy, co zostało w „Do sprawdzenia przy efektach”, i odzyskanie lotek po rozłączeniu z Board Managerem.
 2. Zagrać w minigierki na prawdziwej tarczy i poprawić teksty „How to play” po pierwszych grach.
-3. Wdrożyć nowe statystyki i własne awatary, wszystko naraz (prototyp i decyzje we wpisie „Prototyp statystyk i własnych awatarów”). Otwarte punkty rozstrzygnięte 2026-12-03: kolory i awatary w [UI.md](UI.md#własne-awatary-do-wdrożenia), kafle „This month” w [STATYSTYKI.md](STATYSTYKI.md#prezentacja).
+3. Wdrożyć nowy wygląd Nowego meczu i ekranu głównego ([UI.md](UI.md#start-i-koniec-meczu), [UI.md](UI.md#lobby-i-qr)), potem usunąć ich prototypy.
 4. Wdrożyć nowy układ strony Effects ([EFEKTY.md](EFEKTY.md#układ-strony), wariant R3 z `?prototype=effects`), potem usunąć prototyp. Z [MAPA.md](MAPA.md#do-zrobienia) zostaje podgląd ringu z symulatora.
 5. Otwarte issues (backlog minigierek z #7 zamknięty 2026-10-30):
    - [#6](https://github.com/jgoliszewski/ITDarts/issues/6): ranking.

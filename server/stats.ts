@@ -6,7 +6,7 @@ import type { X01Options, X01Stats } from '../games/x01/index.ts';
 import { x01Stats } from '../games/x01/index.ts';
 import type { Db } from './db.ts';
 import { walked } from '../games/report.ts';
-import type { GameStatsResponse, H2HResponse, HeatResponse, LobbyRecord, PlayerListItem, PlayerStatsResponse, RecentMatch, RecordTable, StatsWindow } from './protocol.ts';
+import type { GameStatsResponse, H2HResponse, HeatResponse, LobbyRecord, MonthHighlights, PlayerListItem, PlayerStatsResponse, RecentMatch, RecordTable, StatsWindow } from './protocol.ts';
 import { resultValue } from './db.ts';
 
 export const WINDOWS: StatsWindow[] = ['7d', '30d', '90d', '365d', 'all', 'l10', 'l100'];
@@ -433,6 +433,41 @@ export class Stats {
     return (m && g.record?.variant(g.normalizeOptions(JSON.parse(m.options)), m.players)?.label) ?? key;
   }
 
+  /** Every office record's holder now (place 1): X01's tables and each minigame variant, as a pill label. */
+  private holders(): { who: string; label: string; value: string; at: number }[] {
+    const x01 = this.x01Records().map(t => ({ who: t.rows[0].who, label: t.label, value: t.rows[0].value, at: t.rows[0].at }));
+    const games = this.lobbyRecords().map(r => ({ who: r.who, label: r.title, value: r.value, at: r.at }));
+    return [...x01, ...games];
+  }
+
+  /** “This month” on Players: form, newest record, most matches and hot streak since the 1st of this month. */
+  month(): MonthHighlights {
+    const d = new Date(this.now());
+    const from = new Date(d.getFullYear(), d.getMonth(), 1).getTime();
+    const form = this.db.sql.prepare(`
+      SELECT v.player_id AS id, SUM(v.scored) * 3.0 / NULLIF(SUM(v.darts_count), 0) AS avg, COUNT(DISTINCT m.id) AS n
+      FROM visits v JOIN legs l ON l.id = v.leg_id JOIN matches m ON m.id = l.match_id JOIN players p ON p.id = v.player_id
+      WHERE m.game = 'x01' AND m.ended_at >= ? AND p.anonymized = 0
+      GROUP BY v.player_id HAVING n >= 3 AND avg IS NOT NULL ORDER BY avg DESC, v.player_id LIMIT 1`).get(from) as { id: number; avg: number } | undefined;
+    const most = this.db.sql.prepare(`
+      SELECT mp.player_id AS id, COUNT(*) AS matches FROM match_players mp JOIN matches m ON m.id = mp.match_id JOIN players p ON p.id = mp.player_id
+      WHERE m.ended_at >= ? AND mp.removed = 0 AND p.anonymized = 0
+      GROUP BY mp.player_id ORDER BY matches DESC, MAX(m.ended_at) DESC LIMIT 1`).get(from) as { id: number; matches: number } | undefined;
+    // Matches against someone: a solo game has no one to beat.
+    const played = this.db.sql.prepare(`
+      SELECT mp.player_id AS id, mp.won FROM match_players mp JOIN matches m ON m.id = mp.match_id JOIN players p ON p.id = mp.player_id
+      WHERE m.ended_at >= ? AND mp.removed = 0 AND p.anonymized = 0 AND (SELECT COUNT(*) FROM match_players o WHERE o.match_id = m.id) > 1
+      ORDER BY m.ended_at, m.id`).all(from) as { id: number; won: number }[];
+    const streak = longestStreak(played);
+    const record = this.holders().filter(h => h.at >= from).sort((a, b) => b.at - a.at)[0] ?? null;
+    return {
+      form: form ? { id: form.id, avg: Math.round(form.avg * 100) / 100 } : null,
+      record,
+      most: most ? { id: most.id, matches: most.matches } : null,
+      streak: streak && streak.wins >= 2 ? streak : null,
+    };
+  }
+
   list(): PlayerListItem[] {
     const from = this.now() - 30 * DAY, before = from - 30 * DAY;
     // X01 visits in [lo, hi): their Average, and the legs behind it to tell whether the period is worth showing.
@@ -441,12 +476,40 @@ export class Stats {
     const avgIn = inPeriod('SUM(v.scored) * 3.0 / NULLIF(SUM(v.darts_count), 0)');
     const legsIn = inPeriod('COUNT(DISTINCT v.leg_id)');
     const round = (a: number | null) => (a === null ? null : Math.round(a * 100) / 100);
-    return (this.db.sql.prepare(`
+    const rows = (this.db.sql.prepare(`
       SELECT p.id, p.name, ${avgIn} AS avg, ${avgIn} AS avgPrev, ${legsIn} AS legsPrev,
         (SELECT COUNT(*) FROM match_players mp JOIN matches m ON m.id = mp.match_id
           WHERE mp.player_id = p.id AND mp.removed = 0 AND m.ended_at >= ?) AS matches,
         (SELECT MAX(m.ended_at) FROM match_players mp JOIN matches m ON m.id = mp.match_id WHERE mp.player_id = p.id) AS lastPlayed
-      FROM players p WHERE p.archived = 0 ORDER BY p.name_key`).all(from, Number.MAX_SAFE_INTEGER, before, from, before, from, from) as unknown as (PlayerListItem & { legsPrev: number })[])
+      FROM players p WHERE p.anonymized = 0 ORDER BY p.name_key`).all(from, Number.MAX_SAFE_INTEGER, before, from, before, from, from) as unknown as (PlayerListItem & { legsPrev: number })[])
       .map(({ legsPrev, ...p }) => ({ ...p, avg: round(p.avg), avgPrev: legsPrev < MIN_PREVIOUS ? null : round(p.avgPrev) }));
+    const spark = this.db.sql.prepare(`
+      SELECT SUM(v.scored) * 3.0 / NULLIF(SUM(v.darts_count), 0) AS avg FROM visits v JOIN legs l ON l.id = v.leg_id JOIN matches m ON m.id = l.match_id
+      WHERE v.player_id = ? AND m.game = 'x01' AND m.ended_at >= ? GROUP BY m.id HAVING avg IS NOT NULL ORDER BY m.ended_at DESC, m.id DESC LIMIT 10`);
+    const fav = this.db.sql.prepare(`
+      SELECT m.game FROM match_players mp JOIN matches m ON m.id = mp.match_id WHERE mp.player_id = ? AND mp.removed = 0
+      GROUP BY m.game ORDER BY COUNT(*) DESC, MAX(m.ended_at) DESC LIMIT 1`);
+    const holders = this.holders();
+    const info = new Map(this.db.players().map(p => [p.id, p]));
+    return rows.map(p => ({
+      ...p,
+      avatar: info.get(p.id)!.avatar,
+      archived: info.get(p.id)!.archived,
+      spark: (spark.all(p.id, from) as { avg: number }[]).map(r => Math.round(r.avg * 100) / 100).reverse(),
+      records: holders.filter(h => h.who.split(' & ').includes(p.name)).map(h => `${h.label} · ${h.value}`),
+      fav: ((fav.get(p.id) as { game: GameId } | undefined)?.game) ?? null,
+    }));
   }
+}
+
+/** The longest run of won matches in a row per player, in the order given; the best player and their run. */
+export function longestStreak(matches: { id: number; won: number }[]): { id: number; wins: number } | null {
+  const run = new Map<number, number>();
+  let best: { id: number; wins: number } | null = null;
+  for (const m of matches) {
+    const n = m.won ? (run.get(m.id) ?? 0) + 1 : 0;
+    run.set(m.id, n);
+    if (n > (best?.wins ?? 0)) best = { id: m.id, wins: n };
+  }
+  return best;
 }

@@ -9,6 +9,7 @@ import { bobs27 } from '../games/bobs27.ts';
 import { catch40 } from '../games/catch40.ts';
 import { atc } from '../games/race.ts';
 import { x01 } from '../games/x01/index.ts';
+import { DEFAULT_FIG } from './avatar.ts';
 import { Db } from './db.ts';
 import { rematchSetup } from './hub.ts';
 import type { RosterEntry } from './protocol.ts';
@@ -37,6 +38,43 @@ function save(roster: RosterEntry[], events: X01Event[], status: 'finished' | 'e
     winners: v.matchWinner === null ? [] : [v.matchWinner], sets: v.sets, legs: x01.compact(events, roster.length, OPTS),
   });
 }
+
+describe('player avatars', () => {
+  it('starts grey without a colour and takes one picked when the player is made', () => {
+    expect(db.player(db.createPlayer('Anna'))!.avatar).toEqual({ kind: 'initials', color: null });
+    expect(db.player(db.createPlayer('Bob', '#16B2C9'))!.avatar).toEqual({ kind: 'initials', color: '#16B2C9' });
+  });
+
+  it('refuses a colour another player has, for a new player and in the configurator', () => {
+    const a = db.createPlayer('Anna', '#E0325F'), b = db.createPlayer('Bob');
+    expect(() => db.createPlayer('Cy', '#E0325F')).toThrow(/taken/);
+    expect(() => db.setAvatar(b, { kind: 'initials', color: '#E0325F' })).toThrow(/taken/);
+    db.setAvatar(a, { kind: 'icon', color: '#E0325F', icon: 'crown' });
+    expect(db.player(a)!.avatar).toEqual({ kind: 'icon', color: '#E0325F', icon: 'crown' });
+  });
+
+  it('lets any number of players be grey', () => {
+    const a = db.createPlayer('Anna'), b = db.createPlayer('Bob');
+    db.setAvatar(a, { kind: 'initials', color: null });
+    db.setAvatar(b, { kind: 'icon', color: null, icon: 'star' });
+    expect(db.player(b)!.avatar.color).toBeNull();
+  });
+
+  it('keeps only known parts: an unknown colour is grey, unknown parts the defaults, letters 3 at most', () => {
+    const a = db.createPlayer('Anna');
+    db.setAvatar(a, { kind: 'figure', color: '#123456', fig: { hair: 'wig', skin: '#F6DCC6', hat: 'crown', extra: 1 } });
+    expect(db.player(a)!.avatar).toEqual({ kind: 'figure', color: null, fig: { ...DEFAULT_FIG, skin: '#F6DCC6', hat: 'crown' } });
+    db.setAvatar(a, { kind: 'initials', color: null, text: ' abcd ' });
+    expect(db.player(a)!.avatar).toEqual({ kind: 'initials', color: null, text: 'ABC' });
+  });
+
+  it('frees the colour of a deleted player', () => {
+    const a = db.createPlayer('Anna', '#E0325F');
+    db.anonymizePlayer(a);
+    expect(db.player(a)!.avatar.color).toBeNull();
+    expect(() => db.createPlayer('Cy', '#E0325F')).not.toThrow();
+  });
+});
 
 describe('players', () => {
   it('keeps names unique regardless of case', () => {

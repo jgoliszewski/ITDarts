@@ -20,6 +20,7 @@ import type { ShanghaiOptions, ShanghaiView } from '../games/shanghai.ts';
 import type { QuickGames, QuickSet } from '../games/quick.ts';
 import type { GameId } from '../games/turns.ts';
 import type { X01Options, X01View } from '../games/x01/index.ts';
+import type { AvatarSpec } from './avatar.ts';
 
 /** A seat in a match: a registered player or a guest for this match only. */
 export interface RosterEntry {
@@ -31,6 +32,7 @@ export interface PlayerInfo {
   id: number;
   name: string;
   archived: boolean;
+  avatar: AvatarSpec;
 }
 
 export type BoardAction = 'reset' | 'start' | 'stop' | 'calibrate' | 'restart';
@@ -132,7 +134,7 @@ export interface MatchSummary {
   endedAt: number;
   status: 'finished' | 'ended';
   /** `value` is what the lobby shows big: legs or sets in X01, the result in minigames. `left`: removed from the match. */
-  players: { name: string; value: string; avg: number | null; winner: boolean; left: boolean }[];
+  players: { playerId: number | null; name: string; value: string; avg: number | null; winner: boolean; left: boolean }[];
   checkout: string | null;
 }
 
@@ -161,7 +163,10 @@ export interface ClientState {
 }
 
 export type PlayerCommand =
-  | { action: 'create'; name: string }
+  /** `color` one of the 18 or null for grey. */
+  | { action: 'create'; name: string; color?: string | null }
+  /** The avatar and colour, from the configurator (docs/UI.md, Własne awatary). */
+  | { action: 'avatar'; id: number; avatar: AvatarSpec }
   | { action: 'rename'; id: number; name: string }
   | { action: 'merge'; from: number; into: number }
   | { action: 'archive'; id: number; archived: boolean }
@@ -299,6 +304,9 @@ export interface RecordTable {
 export interface PlayerListItem {
   id: number;
   name: string;
+  avatar: AvatarSpec;
+  /** Shown under the cards (Show archived), not as a card. */
+  archived: boolean;
   /** X01 Average of the last 30 days. */
   avg: number | null;
   /** The same for the 30 days before; null with fewer than 3 legs then. */
@@ -306,4 +314,21 @@ export interface PlayerListItem {
   /** Matches of the last 30 days, all games, without those the player left. */
   matches: number;
   lastPlayed: number | null;
+  /** X01 Average of each match in the last 30 days, oldest first, the last 10: the card's sparkline. */
+  spark: number[];
+  /** Office records the player holds now, alone or in a team, as “Highest checkout · 121”. */
+  records: string[];
+  /** The game played most, all time; null before the first match. */
+  fav: GameId | null;
+}
+
+/** “This month” on Players (docs/STATYSTYKI.md, Kafle „This month”), counted from the 1st of the month; null when nobody qualifies. */
+export interface MonthHighlights {
+  /** The highest X01 Average this month among players with 3 or more X01 matches. */
+  form: { id: number; avg: number } | null;
+  /** The newest office record set this month; `who` is a name, or a team as “Ania & Bartek”. */
+  record: { who: string; label: string; value: string; at: number } | null;
+  most: { id: number; matches: number } | null;
+  /** The longest run of matches won in a row this month, 2 or more. */
+  streak: { id: number; wins: number } | null;
 }

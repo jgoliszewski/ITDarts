@@ -70,6 +70,7 @@ app.get('/ws', { websocket: true }, (socket, req) => {
 });
 
 app.get('/api/stats/players', async () => stats.list());
+app.get('/api/stats/month', async () => stats.month());
 
 // The kiosk asks for the record pages (?top=1: every variant with a record, games by popularity); the phone keeps the full list.
 app.get<{ Querystring: { top?: string } }>('/api/lobby/records', async req => (req.query.top ? stats.lobbyTop() : stats.lobbyRecords()));

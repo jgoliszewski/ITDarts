@@ -3,6 +3,7 @@ import { Fragment } from 'react';
 import type { ReactNode } from 'react';
 import type { GameId } from '../../../games/index.ts';
 import type { BullOff } from '../../../games/x01/rules.ts';
+import type { AvatarSpec } from '../../../server/avatar.ts';
 import { Avatar } from './Avatar.tsx';
 import { GameIcon } from './GameIcon.tsx';
 import { Icon } from './primitives.tsx';
@@ -58,10 +59,10 @@ export function GameTile({ game, name, blurb, on, onPick }: { game: GameId; name
 }
 
 /** A player on the Players step: avatar, name, “guest” and a tick once picked. */
-export function PlayerTile({ name, initials, guest, on, onToggle }: { name: string; initials: string; guest: boolean; on: boolean; onToggle: () => void }) {
+export function PlayerTile({ name, face, guest, on, onToggle }: { name: string; face: AvatarSpec; guest: boolean; on: boolean; onToggle: () => void }) {
   return (
     <button className={`ptile ${on ? 'on' : ''}`} aria-pressed={on} onClick={onToggle}>
-      <Avatar text={initials} tone={null} name={name} decorative /><span className="nm"><span>{name}</span>{guest && <small>Guest</small>}</span><span className="mark">{on && Icon.check(16)}</span>
+      <Avatar a={face} name={name} decorative /><span className="nm"><span>{name}</span>{guest && <small>Guest</small>}</span><span className="mark">{on && Icon.check(16)}</span>
     </button>
   );
 }

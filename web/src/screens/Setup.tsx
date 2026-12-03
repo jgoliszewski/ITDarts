@@ -14,7 +14,7 @@ import { Avatar } from '../components/Avatar.tsx';
 import { GameIcon } from '../components/GameIcon.tsx';
 import { GameTile, PlayerTile, StepperRow, Steps, THROW_FIRST, ThrowFirst } from '../components/SetupParts.tsx';
 import { HowToButton, HowToScreen } from '../components/HowTo.tsx';
-import { fits, initialsOf, lineupBlock, startLabel, throwOrder } from '../match.ts';
+import { facesOf, fits, lineupBlock, startLabel, throwOrder } from '../match.ts';
 import { Icon, SegmentedControl, act, toast } from '../components/ui.tsx';
 import { store } from '../util.ts';
 
@@ -290,7 +290,7 @@ export function Setup({ s, preset, start, onClose }: {
     // A selected player who lost the tile (archived on another device) keeps one, so they can be taken out.
     const all = [...tiles, ...roster.filter(r => !tiles.some(t => same(t, r)))];
     const block = lineupBlock(g, n);
-    const tileInitials = initialsOf(all.map(r => r.name));
+    const tileFaces = facesOf(all, s.players);
     return (
       <div className="phone match-setup step-players">
         {header}
@@ -300,7 +300,7 @@ export function Setup({ s, preset, start, onClose }: {
             <div className="ptiles" style={{ '--rows': Math.ceil((all.length + (adding ? 0 : 1)) / 3) } as CSSProperties}>
               {all.map((r, k) => {
                 const on = roster.some(x => same(x, r));
-                return <PlayerTile key={`${r.playerId ?? 'g'}-${r.name}`} name={r.name} initials={tileInitials[k]} guest={r.playerId === null} on={on} onToggle={() => toggle(r)} />;
+                return <PlayerTile key={`${r.playerId ?? 'g'}-${r.name}`} name={r.name} face={tileFaces[k]} guest={r.playerId === null} on={on} onToggle={() => toggle(r)} />;
               })}
               {!adding && <button className="ptile dash" onClick={startGuest}>+ Guest</button>}
             </div>
@@ -329,7 +329,7 @@ export function Setup({ s, preset, start, onClose }: {
   }
 
   // ---------- Options ----------
-  const chipInitials = initialsOf(roster.map(r => r.name));
+  const chipFaces = facesOf(roster, s.players);
   const blocked = s.match ? 'A match is in progress' : !fits(g, n) ? blockText(g) : null;
   return (
     <div className="phone match-setup step-options">
@@ -344,7 +344,7 @@ export function Setup({ s, preset, start, onClose }: {
           </div>
           <div className="who-card">
             <div className="caps">{plural(n, 'player')}</div>
-            <div className="pchips">{roster.map((r, k) => <span key={`${r.playerId ?? 'g'}-${r.name}`} className="pchip"><Avatar text={chipInitials[k]} tone={null} name={r.name} decorative />{r.name}</span>)}</div>
+            <div className="pchips">{roster.map((r, k) => <span key={`${r.playerId ?? 'g'}-${r.name}`} className="pchip"><Avatar a={chipFaces[k]} name={r.name} decorative />{r.name}</span>)}</div>
             {n >= 2 && hasBullOff(game) && <div className="muted">Throws first: <b>{THROW_FIRST.find(t => t.value === bullOff)!.label}</b></div>}
           </div>
         </aside>

@@ -232,7 +232,7 @@ describe('record attempt command', () => {
 });
 
 describe('last match line', () => {
-  const p = (name: string, value: string, o: { winner?: boolean; left?: boolean } = {}) => ({ name, value, avg: null, winner: !!o.winner, left: !!o.left });
+  const p = (name: string, value: string, o: { winner?: boolean; left?: boolean } = {}) => ({ playerId: null, name, value, avg: null, winner: !!o.winner, left: !!o.left });
   const m = (game: MatchSummary['game'], description: string, players: MatchSummary['players']): MatchSummary =>
     ({ id: 1, game, description, endedAt: 0, status: 'finished', players, checkout: null });
 

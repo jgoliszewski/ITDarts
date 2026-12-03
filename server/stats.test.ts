@@ -377,6 +377,79 @@ describe('player list', () => {
     expect(row(bob).matches).toBe(1);
     expect(row(cy).matches).toBe(0);
   });
+
+  it('keeps archived players, flagged, with their avatar', () => {
+    db.setAvatar(bob, { kind: 'icon', color: '#4F8CFF', icon: 'crown' });
+    db.archivePlayer(cy, true);
+    expect(row(bob)).toMatchObject({ archived: false, avatar: { kind: 'icon', color: '#4F8CFF', icon: 'crown' } });
+    expect(row(cy).archived).toBe(true);
+  });
+
+  it('draws the sparkline from the X01 average of each match in 30 days, oldest first', () => {
+    saveX01([A(), B()], quickLeg(40), 40); // too old
+    saveX01([A(), B()], quickLeg(9), 9);
+    saveX01([A(), B()], sixty(2), 2, OPTS, 'ended');
+    expect(row(anna).spark).toEqual([101, 60]);
+    expect(row(bob).spark).toEqual([]);
+  });
+
+  it('lists the records the player holds, alone or in a team', () => {
+    saveX01([A()], quickLeg(3), 3);
+    const atc = (roster: RosterEntry[], darts: number) => db.saveMatch({
+      game: 'atc', options: { coop: roster.length > 1 }, variant: roster.length > 1 ? 'atc:coop' : 'atc', roster, startedAt: 1, endedAt: NOW - DAY,
+      status: 'finished', winners: [], sets: [], legs: [], stats: roster.map(() => ({})), scores: roster.map(() => darts),
+    } as SaveMatch);
+    atc([A(), B()], 40);
+    expect(row(anna).records).toEqual(expect.arrayContaining(['Highest visit · 101', 'Highest checkout · 101', 'Best leg · 101 · 3 darts']));
+    expect(row(bob).records.length).toBe(stats.lobbyRecords().length);
+    expect(row(cy).records).toEqual([]);
+  });
+
+  it('names the game played most', () => {
+    saveX01([A(), B()], quickLeg(3), 3);
+    for (const d of [1, 2]) db.saveMatch({ game: 'atc', options: {}, roster: [B()], startedAt: 1, endedAt: NOW - d * DAY, status: 'finished', winners: [], sets: [], legs: [], stats: [{}] });
+    expect(row(anna).fav).toBe('x01');
+    expect(row(bob).fav).toBe('atc');
+    expect(row(cy).fav).toBeNull();
+  });
+});
+
+describe('this month', () => {
+  // NOW is day 1000 after 1970: 1972-09-27, so the month began 26 days ago.
+  const duel = (daysAgo: number, winner: 0 | 1) => db.saveMatch({
+    game: 'atc', options: {}, roster: [A(), B()], startedAt: 1, endedAt: NOW - daysAgo * DAY, status: 'finished', winners: [winner], sets: [], legs: [], stats: [{}, {}],
+  });
+
+  it('is empty without matches', () => {
+    expect(stats.month()).toEqual({ form: null, record: null, most: null, streak: null });
+  });
+
+  it('picks the best X01 average from 3 matches this month', () => {
+    for (const d of [1, 2]) saveX01([B(), A()], sixty(d), d, OPTS, 'ended');
+    for (const d of [3, 4, 5]) saveX01([A(), B()], sixty(d), d, OPTS, 'ended');
+    saveX01([A(), B()], quickLeg(30), 30); // last month: no part in it
+    expect(stats.month().form).toEqual({ id: anna, avg: 60 });
+  });
+
+  it('gives the most matches and the longest run of wins against someone', () => {
+    duel(5, 0); duel(4, 1); duel(3, 1); duel(2, 1); duel(1, 0);
+    db.saveMatch({ game: 'atc', options: {}, roster: [A()], startedAt: 1, endedAt: NOW - DAY, status: 'finished', winners: [0], sets: [], legs: [], stats: [{}] });
+    const m = stats.month();
+    expect(m.most).toEqual({ id: anna, matches: 6 });
+    expect(m.streak).toEqual({ id: bob, wins: 3 });
+  });
+
+  it('needs at least 2 wins in a row for a streak', () => {
+    duel(2, 0); duel(1, 1);
+    expect(stats.month().streak).toBeNull();
+  });
+
+  it('shows the newest record set this month', () => {
+    saveX01([A()], quickLeg(30), 30);
+    expect(stats.month().record).toBeNull();
+    saveX01([B()], throws(NOW - DAY, 'T20', 'T20', 'T20'), 1, { ...OPTS, startScore: 301 }, 'ended');
+    expect(stats.month().record).toMatchObject({ who: 'Bob', label: 'Highest visit', value: '180' });
+  });
 });
 
 // D6 (ui-overhaul DECISIONS.md): the lobby shows the office record of every minigame variant played, with the options

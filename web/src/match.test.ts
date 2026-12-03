@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { parseDart } from '../../games/darts.ts';
 import type { MiniMatch, X01Match } from './match.ts';
-import { lineupBlock, shuffled, throwOrder, aimHint, controls, dartTone, heroCorner, initialsOf, cricketHeaders, presetFor, rematchLabel, removeIntro, turnHead, startLabel, turnPanel, visitScored, x01Dead } from './match.ts';
+import { lineupBlock, shuffled, throwOrder, aimHint, controls, dartTone, heroCorner, initialsOf, facesOf, cricketHeaders, presetFor, rematchLabel, removeIntro, turnHead, startLabel, turnPanel, visitScored, x01Dead } from './match.ts';
 import type { ClientState, LiveMatch } from '../../server/protocol.ts';
+import { SWATCHES } from '../../server/avatar.ts';
 
 // Bug reports: ATC and Cricket darts on the main screen were orange, the summary showed green and red.
 describe('minigame dart tile colour', () => {
@@ -97,6 +98,33 @@ describe('Hare and Hounds aim on the phone', () => {
   it('says nothing once the game is over, nor in other games', () => {
     expect(aimHint(hare('any', 'matchWon'))).toBeNull();
     expect(aimHint({ ...hare('any'), game: 'atc' } as unknown as LiveMatch)).toBeNull();
+  });
+});
+
+describe('Avatars of a lineup', () => {
+  const players = [
+    { id: 1, avatar: { kind: 'initials', color: '#E0325F' } as const },
+    { id: 2, avatar: { kind: 'initials', color: '#16B2C9', text: 'BX' } as const },
+    { id: 3, avatar: { kind: 'icon', color: null, icon: 'dart' } as const },
+  ];
+  it('gives registered players their own avatar, initials unique in the lineup unless they typed their own', () => {
+    expect(facesOf([{ playerId: 1, name: 'Anna' }, { playerId: 2, name: 'Andrzej' }, { playerId: 3, name: 'Cy' }], players)).toEqual([
+      { kind: 'initials', color: '#E0325F', text: 'AN' }, { kind: 'initials', color: '#16B2C9', text: 'BX' }, players[2].avatar,
+    ]);
+  });
+  it('gives each guest a colour nobody else in the lineup has, the same every time', () => {
+    const lineup = [{ playerId: 1, name: 'Anna' }, { playerId: null, name: 'Ola' }, { playerId: null, name: 'Ewa' }];
+    const [, ola, ewa] = facesOf(lineup, players);
+    expect(ola.color).not.toBeNull();
+    expect(new Set([ola.color, ewa.color, '#E0325F']).size).toBe(3);
+    expect(facesOf(lineup, players)).toEqual(facesOf(lineup, players));
+  });
+  it('makes a guest grey once all 18 colours are taken', () => {
+    const many = SWATCHES.map((color, i) => ({ id: i + 10, avatar: { kind: 'initials', color } as const }));
+    expect(facesOf([...many.map(p => ({ playerId: p.id, name: `P${p.id}` })), { playerId: null, name: 'Guest' }], many).at(-1)!.color).toBeNull();
+  });
+  it('treats a player missing from the list as grey initials', () => {
+    expect(facesOf([{ playerId: 9, name: 'Zed' }], players)).toEqual([{ kind: 'initials', color: null, text: 'ZE' }]);
   });
 });
 
