@@ -320,7 +320,11 @@ export function Scoreboard({ s, onMenu, onBoard, onFix, onEnd, onPlayer, overlay
       {m.intro && !isX01(m) ? <RecordIntro m={m} />
         : <Presence>{(v.phase === 'bulloff' || m.bullTakeout) && <BullOff m={m} isPilot={isPilot} />}</Presence>}
       <Presence>{showTurn && !turnDismissed && (
-        <TurnOverlay s={s} m={m} onDart={onFix} canEdit={isPilot} onDismiss={() => setTurnDismissed(true)} />
+        <TurnOverlay s={s} m={m} onDart={onFix} canEdit={isPilot} onDismiss={() => {
+          setTurnDismissed(true);
+          // No dart yet: a hand at the board started the takeout, so a tap beside the card ends it and the player throws.
+          if (takeout && isPilot && v.visit.darts.length === 0) void act({ type: 'endTakeout' });
+        }} />
       )}</Presence>
       {isX01(m) && m.view.phase === 'legWon' && <LegEnd m={m} />}
       {v.phase === 'matchWon' && (isX01(m) ? <MatchEnd m={m} isPilot={isPilot} /> : <MiniEnd m={m} isPilot={isPilot} />)}

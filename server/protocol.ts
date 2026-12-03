@@ -186,6 +186,8 @@ export type Command =
   | { type: 'fix'; index: number; dart: Dart; coords?: Coords }
   | { type: 'undo' }
   | { type: 'next' }
+  /** Ends the takeout without passing the turn: a hand at the board after the darts were out started a takeout. */
+  | { type: 'endTakeout' }
   | { type: 'nextLeg' }
   | { type: 'remove'; player: number; scope: 'match' | 'leg' }
   | { type: 'endMatch'; save: boolean }

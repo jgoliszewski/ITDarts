@@ -845,3 +845,46 @@ describe('quick games (GLOSSARY: Szybka gra)', () => {
       { game: 'x01', options: { startScore: 501, checkIn: 'straight', checkOut: 'master', matchMode: { kind: 'legs', firstTo: 3 } } });
   });
 });
+
+describe('a takeout started by a hand at the board (docs/UI.md, Tura i takeout)', () => {
+  const passes = () => db.loadLive()!.events.filter(e => e.t === 'next').length;
+  const takeout = (active: boolean) => {
+    (board as unknown as { status: { takeout: { active: boolean; since: number | null } } }).status.takeout = { active, since: active ? Date.now() : null };
+  };
+  const done = () => {
+    const spy = vi.fn(async () => takeout(false));
+    Object.assign(board, { takeoutDone: spy });
+    return spy;
+  };
+
+  it('ends on endTakeout and the player keeps the turn', async () => {
+    const pilot = client(true);
+    await pilot({ type: 'startMatch', game: 'atc', options: { bullOff: 'off' }, roster: roster(2) });
+    const spy = done();
+    takeout(true);
+    expect((await pilot({ type: 'endTakeout' })).ok).toBe(true);
+    expect(spy).toHaveBeenCalledOnce();
+    expect(passes()).toBe(0);
+  });
+
+  it('ends on Takeout done without passing the turn when nobody has thrown yet', async () => {
+    const pilot = client(true);
+    await pilot({ type: 'startMatch', game: 'atc', options: { bullOff: 'off' }, roster: roster(2) });
+    const spy = done();
+    takeout(true);
+    await pilot({ type: 'next' });
+    expect(spy).toHaveBeenCalledOnce();
+    expect(passes()).toBe(0);
+  });
+
+  it('still passes the turn on Takeout done after darts were thrown', async () => {
+    const pilot = client(true);
+    await pilot({ type: 'startMatch', game: 'atc', options: { bullOff: 'off' }, roster: roster(2) });
+    await pilot(dart('S1'));
+    const spy = done();
+    takeout(true);
+    await pilot({ type: 'next' });
+    expect(spy).toHaveBeenCalledOnce();
+    expect(passes()).toBe(1);
+  });
+});

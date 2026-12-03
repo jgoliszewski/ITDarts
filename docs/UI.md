@@ -191,6 +191,7 @@ Od 2026-11-23, zasady w [GRY.md](GRY.md#rekordy-w-trakcie-gry), makieta w `.scra
 - W czasie takeoutu ekran jest przyszarzony. U dołu karty jest bursztynowy pasek „Removing darts” ze spinnerem i ostrzeżeniem, że rzuty przed „Ready” się nie liczą. Po przekroczeniu czasu oczekiwania pod nim pojawia się czerwony pasek z podpowiedzią „Board stuck? Tap Takeout done.”
 - **Koniec takeoutu** (sam albo przez „Takeout done”) gra krótki dźwięk zmiany gracza (arpeggio marimby) i dopiero wtedy przełącza na następnego gracza. Dźwięk opisuje [EFEKTY.md](EFEKTY.md#wbudowane-dźwięki).
 - **Zacięty takeout:** Board Manager czasem nie zgłasza końca takeoutu i wtedy nie widzi nowych rzutów. Pilot ma w czasie takeoutu główny przycisk „Takeout done”. Wywołuje on Reset na Board Managerze i przechodzi do następnej tury. Po około 15 s ekran podpowiada „Board stuck? Tap Takeout done.”
+- **Przypadkowy takeout** (od 2026-12-03): ktoś po wyjęciu lotek znowu macha ręką przy tarczy, a system już przeszedł do następnego gracza. Gdy w Turze nie ma jeszcze lotek, stuknięcie obok karty na Ekranie wyników (Pilot) kończy takeout (`endTakeout`: Reset na Board Managerze), a ten sam gracz rzuca dalej. „Takeout done” w takiej Turze też nie przechodzi do następnego gracza. Z lotkami w Turze stuknięcie obok karty tylko ją chowa, jak dotąd.
 - Lotki rzucone przed „Takeout done” nie istnieją dla systemu. Gracz dopisuje je przez „Add dart” albo rzuca jeszcze raz.
 
 ## Pilot w trakcie meczu

@@ -580,6 +580,12 @@ export class Hub {
 
   // ---------- commands ----------
 
+  /** Ends a takeout by hand (Board Manager reset); Board Manager sends no takeoutFinished then, so the effect fires here. */
+  private async endTakeout() {
+    await this.board.takeoutDone();
+    this.hubFx({ kind: 'takeoutEnd' });
+  }
+
   private async run(client: Client, cmd: Command): Promise<{ playerId?: number }> {
     if (cmd.type === 'takeControl') {
       this.pilot = { ...client };
@@ -636,11 +642,16 @@ export class Hub {
         if (v?.phase === 'bulloff') this.bullOut = false;
         this.apply({ t: 'undo' });
         return {};
+      case 'endTakeout':
+        if (this.board.status.takeout.active) await this.endTakeout();
+        return {};
       case 'next':
-        if (this.board.status.takeout.active || this.bullOut) {
-          await this.board.takeoutDone();
-          this.hubFx({ kind: 'takeoutEnd' });
+        // Nobody has thrown yet: the takeout is a stray one (a hand at the board), and the player keeps the turn.
+        if (this.board.status.takeout.active && !this.bullOut && v?.phase === 'throwing' && v.visit.darts.length === 0) {
+          await this.endTakeout();
+          return {};
         }
+        if (this.board.status.takeout.active || this.bullOut) await this.endTakeout();
         if (this.bullOut) {
           this.bullOut = false;
           return {};
