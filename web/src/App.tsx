@@ -21,7 +21,9 @@ import { QrOverlay, Scoreboard } from './screens/Scoreboard.tsx';
 import { Setup } from './screens/Setup.tsx';
 import { StatsPage } from './screens/Stats.tsx';
 import { Summary } from './screens/Summary.tsx';
-import { useWide } from './util.ts';
+import { SegmentedControl } from './components/controls.tsx';
+import type { Theme } from './util.ts';
+import { theme, useWide } from './util.ts';
 
 type Screen = 'main' | 'setup' | 'players' | 'board' | 'howto';
 
@@ -94,6 +96,7 @@ export function Menu({ s, wide, onClose, open }: { s: ClientState; wide: boolean
     : [tile('Take control', 'Become the pilot', Icon.phone(26), () => void act({ type: 'takeControl' }), true), tile('Stats', 'Players and records', Icon.stats(26), () => (location.href = '/stats'))];
   // The one destructive item, apart from the rest (A#14).
   const end = pilot && (s.match ? { label: 'End match', run: () => open('end') } : s.you.isLocal ? { label: 'Close app', run: () => open('close') } : null);
+  const [look, setLook] = useState<Theme>(theme.get);
   const box = useRef<HTMLDivElement>(null);
   useModal(box, onClose);
   usePopupFit(box);
@@ -118,6 +121,11 @@ export function Menu({ s, wide, onClose, open }: { s: ClientState; wide: boolean
             {!pilot && <button className="menu-link" onClick={effects}>{Icon.sliders(20)}<span>Effects</span>{Icon.right(18)}</button>}
           </section>
         )}
+        {/* Every device picks its own; the kiosk's is set from the kiosk. */}
+        <div className="menu-theme">
+          {Icon.moon(20)}<span>Theme</span>
+          <SegmentedControl label="Theme" value={look} options={[{ value: 'dark', label: 'Dark' }, { value: 'light', label: 'Light' }]} onChange={t => { theme.set(t); setLook(t); }} />
+        </div>
         <div className="menu-foot">
           <button className="menu-quiet" onClick={go(() => open('bug'))}>{Icon.bug(18)}<span>Report a bug</span></button>
           {end && <button className="btn danger" onClick={go(end.run)}>{Icon.power(20)}{end.label}</button>}

@@ -1679,6 +1679,10 @@ input[type='range'] { accent-color: var(--accent); width: 100%; }
 .menu-tile.primary { background: var(--accent); box-shadow: none; color: var(--on-accent); }
 .menu-tile.primary :is(svg, small) { color: var(--off-on-accent); }
 :is(.menu-switch, .menu-volume button, .menu-link, .menu-tile, .menu-quiet):active { transform: scale(0.97); }
+.menu-theme { display: flex; align-items: center; gap: 12px; padding-top: 14px; border-top: 1px solid var(--line); font-size: var(--fs-ui-md); font-weight: 700; }
+.menu-theme > svg { flex: none; color: var(--accent-text); }
+.menu-theme > span { flex: 1; }
+.menu-theme .ui-segments { width: 200px; background: var(--card2); }
 .menu-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .menu-foot .btn { padding: 0 20px; }
 .menu-quiet { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 6px; color: var(--muted); font-size: var(--fs-ui-sm); font-weight: 700; transition: transform var(--dur-press) var(--ease-out); }

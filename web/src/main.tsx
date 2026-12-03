@@ -9,6 +9,10 @@ import './styles.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
+import { theme } from './util.ts';
+
+// Before the first render, so a light-theme device never flashes dark.
+document.documentElement.dataset.theme = theme.get();
 
 // The kiosk (on localhost) keeps the screen on like a fullscreen video. The browser drops the lock when the page is
 // hidden, so it is taken again on return.

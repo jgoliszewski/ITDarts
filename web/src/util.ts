@@ -49,6 +49,18 @@ export function shortDate(at: number): string {
   return new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
 
+export type Theme = 'dark' | 'light';
+const THEME_KEY = 'itdarts.theme';
+
+/** Dark or light Grafit for this browser only (docs/UI.md, Menu Pilota); dark until changed. */
+export const theme = {
+  get: (): Theme => (store.get(THEME_KEY) === 'light' ? 'light' : 'dark'),
+  set(t: Theme) {
+    store.set(THEME_KEY, t);
+    document.documentElement.dataset.theme = t;
+  },
+};
+
 export const store = {
   get(key: string): string | null {
     try {
