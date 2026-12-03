@@ -12,8 +12,8 @@ const players = [
 vi.mock('../net.ts', () => ({ onFx: () => () => {}, send: async () => ({ ok: true }), useSnapshot: () => ({ state: { players } }) }));
 import { cricket } from '../../../games/cricket.ts';
 import { CompareTable } from '../components/Compare.tsx';
-import { LastMatchCard, RematchButton } from '../components/Home.tsx';
-import { ResultCard } from '../components/ResultCard.tsx';
+import { LastMatchCard, RematchButton, effectsLine } from '../components/Home.tsx';
+import { HolderAvatars, ResultCard } from '../components/ResultCard.tsx';
 import { MiniHero } from './MiniBoard.tsx';
 
 const tones = (html: string) => [...html.matchAll(/--tone:([^;"]+)/g)].map(x => x[1]);
@@ -42,6 +42,34 @@ describe('Rematch and the last match on the main screen', () => {
     expect([...html.matchAll(/<b>([^<]+)<\/b>/g)].map(x => x[1])).toEqual(['Cy', 'Bob', 'Dee', 'Eve', 'Anna']);
     expect(html).toContain('5 players');
     expect(html).toMatch(/home-last-r  left"><span class="avatar initials left/);
+  });
+});
+
+describe('Record holders', () => {
+  const render = (who: string, max?: number) => renderToStaticMarkup(createElement(HolderAvatars, { who, max }));
+
+  it('shows the whole team up to the limit', () => {
+    expect(tones(render('Anna & Bob & Cy', 3))).toEqual(['#E0325F', '#16B2C9', '#F5D63D']);
+  });
+
+  it('keeps a bigger team to the limit, the last circle counting the rest', () => {
+    const html = render('Anna & Bob & Cy & Dee', 3);
+    expect(tones(html)).toHaveLength(2);
+    expect(html).toContain('class="avatar more" aria-hidden="true">+2<');
+    expect(tones(render('Anna & Bob & Cy & Dee'))).toHaveLength(4);
+  });
+});
+
+describe('Effects tile line', () => {
+  const fx = (sounds: boolean, caller: boolean, leds: boolean, muted = false) => effectsLine({ sounds, caller, leds, muted });
+
+  it('says what is on in one short line, keeping LEDs in capitals', () => {
+    expect(fx(true, true, true)).toBe('All on');
+    expect(fx(false, false, false)).toBe('All off');
+    expect(fx(true, true, false)).toBe('Sounds and caller on');
+    expect(fx(false, true, true)).toBe('Caller and LEDs on');
+    expect(fx(false, false, true)).toBe('LEDs on');
+    expect(fx(true, true, true, true)).toBe('Muted');
   });
 });
 

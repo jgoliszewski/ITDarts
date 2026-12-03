@@ -12,7 +12,7 @@ import { facesOf } from '../match.ts';
 import { NoRecords, RecordTile } from '../components/RecordTile.tsx';
 import type { RecordPage } from '../records.ts';
 import type { Gesture, GestureResult, PointerStep } from '../records.ts';
-import { ROTATE_RESPONSE, SWIPE_RESPONSE, attemptCommand, attemptHint, attemptReady, dotWeight, gestureClick, gestureDown, gestureEnd, gestureMove, groupByGame, groupSpan, groupTitle, idleGesture, nextPage, recordPages, springStep, togglePick } from '../records.ts';
+import { ROTATE_RESPONSE, SWIPE_RESPONSE, attemptCommand, attemptHint, attemptReady, dotWeight, gestureClick, gestureDown, gestureEnd, gestureMove, groupByGame, groupSpan, groupTitle, idleGesture, nextPage, recordPages, splitValue, springStep, togglePick } from '../records.ts';
 import { BigHeader } from './Scoreboard.tsx';
 
 /**
@@ -257,8 +257,8 @@ export function AttemptDialog({ record: r, players, onStart, onClose }: { record
       setBusy(false);
     }
   };
-  const split = (v: string) => { const [num, ...unit] = v.split(' '); return { num, unit: unit.join(' ') }; };
-  const steps = [{ who: r.who, value: r.value }, ...r.chase].map((c, i) => ({ place: i + 1, ...split(c.value), by: c.who, mine: false }));
+  // “Target 121” is 121 with no unit, as on the tiles (`splitValue`).
+  const steps = [{ who: r.who, value: r.value }, ...r.chase].map((c, i) => { const [num, unit] = splitValue(c.value); return { place: i + 1, num, unit, by: c.who, mine: false }; });
   return (
     <>
       <div className="scrim" onClick={onClose} />

@@ -527,7 +527,7 @@ button.player-row.active:focus-visible { outline-color: var(--on-accent); }
 .all-link .arrow { color: var(--accent-text); }
 /* ---------- main screen (docs/UI.md, Lobby i QR): New match, Rematch, last match, Players and Effects ----------
    Phone sizes in px; the kiosk (.big) scales the same parts in u. --av is the avatar size of a part. */
-.lobby-col { display: flex; flex-direction: column; gap: calc(18 * var(--u)); min-width: 0; min-height: 0; }
+.lobby-col { display: flex; flex-direction: column; gap: calc(14 * var(--u)); min-width: 0; min-height: 0; }
 .lobby-col .lobby-text { gap: calc(8 * var(--u)); margin-bottom: calc(8 * var(--u)); }
 .lobby-col .lobby-text .kicker { font-size: max(16px, calc(24 * var(--u))); }
 .lobby-col .lobby-text h1 { font-size: calc(96 * var(--u)); }
@@ -568,6 +568,7 @@ button.player-row.active:focus-visible { outline-color: var(--on-accent); }
 .home-last-r:not(.win) .home-score { color: var(--muted); }
 .home-last-r.left b, .home-last-r.left .home-score { color: var(--off); }
 .home-last.empty p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.35; }
+.home-tile small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .home-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .home-fx { display: flex; gap: 6px; }
 .home-fx > span { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--raised); color: var(--muted); }
@@ -584,17 +585,19 @@ button.player-row.active:focus-visible { outline-color: var(--on-accent); }
 .big .home-gi { width: calc(40 * var(--u)); height: calc(40 * var(--u)); border-radius: calc(12 * var(--u)); }
 .big .home-last-g { gap: calc(14 * var(--u)); font-size: max(16px, calc(26 * var(--u))); }
 .big .home-last-r { gap: calc(20 * var(--u)); flex: none; }
-.big .home-last-r b { font-size: calc(34 * var(--u)); }
-.big .home-last-r small { font-size: max(16px, calc(24 * var(--u))); }
-.big .home-score { font-size: calc(60 * var(--u)); }
+.big .home-last-r b { font-size: calc(32 * var(--u)); line-height: 1.15; }
+.big .home-last-r small { font-size: max(16px, calc(24 * var(--u))); line-height: 1.15; }
+.big .home-score { font-size: calc(52 * var(--u)); }
 .big .home-last.empty p { font-size: max(16px, calc(28 * var(--u))); }
 /* A short TV leaves out the rows that do not fit, whole: they wrap into a second column, which is clipped. */
 .big .home-last { flex-shrink: 1; min-height: 0; }
-.big .home-last-rows { flex: 1 1 auto; min-height: 0; flex-wrap: wrap; align-content: flex-start; overflow: hidden; row-gap: calc(14 * var(--u)); column-gap: calc(40 * var(--u)); }
+.big .home-last { --av: calc(52 * var(--u)); }
+.big .home-last-rows { flex: 1 1 auto; min-height: 0; flex-wrap: wrap; align-content: flex-start; overflow: hidden; row-gap: calc(10 * var(--u)); column-gap: calc(40 * var(--u)); }
 .big .home-last-rows > * { width: 100%; }
 .big .home-tiles { gap: calc(20 * var(--u)); margin-top: auto; }
+.big .home-tile { --av: calc(52 * var(--u)); }
 .big .home-fx { gap: calc(12 * var(--u)); }
-.big .home-fx > span { width: calc(64 * var(--u)); height: calc(64 * var(--u)); }
+.big .home-fx > span { width: calc(52 * var(--u)); height: calc(52 * var(--u)); }
 /* Record attempt popup: sized in u like the rest of the kiosk, never narrower than a touch target. */
 /* Record attempt (docs/UI.md): the record on the orange panel with the podium and the team, the players as tiles beside it. */
 .dialog.attempt { width: min(calc(1500 * var(--u)), calc(100vw - 32px)); padding: 0; gap: 0; display: grid; grid-template-columns: calc(640 * var(--u)) minmax(0, 1fr); overflow: hidden; border-radius: calc(36 * var(--u)); }
@@ -1551,6 +1554,13 @@ input[type='range'] { accent-color: var(--accent); width: 100%; }
 .record-podium .p1 .holder-avs .avatar { --sz: calc(96 * var(--u)); }
 .p-result .record-podium .holder-avs .avatar { --sz: 36px; }
 .p-result .record-podium .p1 .holder-avs .avatar { --sz: 48px; }
+/* A co-op team of three or more on a podium step: smaller and closer, at most three circles (the last “+N”), so it keeps to the step. */
+.holder-avs .avatar.more { --tone: var(--raised); color: var(--soft); font-size: calc(var(--sz) * 0.36); }
+.record-podium .holder-avs:has(> :nth-child(3)) .avatar { --sz: calc(52 * var(--u)); }
+.record-podium .p1 .holder-avs:has(> :nth-child(3)) .avatar { --sz: calc(64 * var(--u)); }
+.record-podium .holder-avs:has(> :nth-child(3)) .avatar + .avatar { margin-left: calc(var(--sz) * -0.3); }
+.p-result .record-podium .holder-avs:has(> :nth-child(3)) .avatar { --sz: 30px; }
+.p-result .record-podium .p1 .holder-avs:has(> :nth-child(3)) .avatar { --sz: 36px; }
 .pb-row .who { display: flex; align-items: center; gap: 0.35em; }
 .pb-row .who .holder-avs .avatar { --sz: 1.6em; font-size: 0.6em; }
 /* Rows of games other than X01: the avatar before the name. */
@@ -1704,6 +1714,7 @@ button.ns-slot:active { transform: scale(0.94); }
 .ns-opt-l { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ns-opt-l b { font-size: 17px; }
 .ns-opt-l span { color: var(--muted); font-size: 14px; line-height: 1.3; }
+.ns-opt-c { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .ns .ui-segments span { min-height: 48px; font-size: 16px; }
 .ns-mm { display: flex; flex-direction: column; gap: 8px; }
 .ns-step-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 0 8px 0 14px; border-radius: 14px; background: var(--card); font-size: 15px; }
@@ -1793,7 +1804,10 @@ button.ns-slot:active { transform: scale(0.94); }
   .ns-gamecard-ic { right: calc(-30 * var(--u)); top: calc(-30 * var(--u)); width: calc(200 * var(--u)); height: calc(200 * var(--u)); }
   .ns-gamecard .howto-btn { margin-top: calc(12 * var(--u)); }
   .ns-opts { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(56 * var(--u)); }
-  .ns-opt { gap: calc(18 * var(--u)); }
+  /* Each option spans two rows of the grid (label, control), so the controls of a row line up however long the labels are. */
+  .ns-opts { grid-auto-rows: auto; }
+  .ns-opt { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: calc(18 * var(--u)); }
+  .ns-opt-c { gap: calc(14 * var(--u)); }
   .ns-opt-l { gap: calc(6 * var(--u)); }
   .ns-opt-l b { font-size: calc(32 * var(--u)); }
   .ns-opt-l span { font-size: calc(24 * var(--u)); }

@@ -59,6 +59,8 @@ const RECORDS = API['/api/lobby/records'] as LobbyRecord[];
 const ATTEMPTS = [
   { label: 'Solo record', record: RECORDS.find(r => !r.coop)! },
   { label: 'Co-op record', record: RECORDS.find(r => r.coop)! },
+  // A big team on the podium and a value with its label first (“Target 121”).
+  { label: 'Co-op 121, teams of 3 and 5', record: { ...RECORDS.find(r => r.coop)!, game: '121' as const, title: '121', value: 'Target 121', who: 'Ania & Bartek & Ewa', chase: [{ who: 'Kuba & Ola & Zosia & Ewa & Bartek', value: 'Target 101' }] } },
 ];
 
 function AttemptCard() {

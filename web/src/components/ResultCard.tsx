@@ -44,11 +44,18 @@ function WinnerAvatars({ roster, winners }: { roster: RosterEntry[]; winners: nu
 }
 
 /** Record holders by name ("Ania & Bartek" for a team): their avatars, looked up among the players. */
-export function HolderAvatars({ who }: { who: string }) {
+export function HolderAvatars({ who, max = Infinity }: { who: string; max?: number }) {
   const players = useSnapshot().state?.players ?? [];
   const entries = who.split(' & ').map(name => ({ playerId: players.find(p => p.name === name)?.id ?? null, name }));
   const faces = facesOf(entries, players);
-  return <span className="holder-avs">{entries.map((e, i) => <Avatar key={i} a={faces[i]} name={e.name} decorative />)}</span>;
+  // A big co-op team: the first `max` and how many more, so the stack keeps to its column.
+  const shown = entries.length > max ? max - 1 : entries.length;
+  return (
+    <span className="holder-avs">
+      {entries.slice(0, shown).map((e, i) => <Avatar key={i} a={faces[i]} name={e.name} decorative />)}
+      {shown < entries.length && <span className="avatar more" aria-hidden="true">+{entries.length - shown}</span>}
+    </span>
+  );
 }
 
 /** Leg end, match end and the record screen: one card on the scoreboard and on the pilot (DESIGN.md, Nakładki Ekranu wyników). */
@@ -100,7 +107,7 @@ export function RecordPodium({ steps }: { steps: PodiumStep[] }) {
         return (
           <div key={place} className={`podium-step p${place} ${s.mine ? 'mine' : ''}`}>
             <span className="pl">{place}</span>
-            <HolderAvatars who={s.by} />
+            <HolderAvatars who={s.by} max={3} />
             <span className="podium-val"><span className="num">{s.num}</span>{place === 1 && s.unit && <span className="u">{s.unit}</span>}</span>
             <b>{s.by}</b>
           </div>

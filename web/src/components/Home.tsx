@@ -78,18 +78,24 @@ export function PlayersTile({ players }: { players: ClientState['players'] }) {
   );
 }
 
-const andList = (l: string[]) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}` : l[0]);
+/** “Sounds and caller on”, “LEDs on”; all three on is “All on”, so the tile keeps one line. */
+export function effectsLine(fx: Pick<ClientState['effects'], 'muted' | 'sounds' | 'caller' | 'leds'>): string {
+  if (fx.muted) return 'Muted';
+  const on = ([['Sounds', fx.sounds], ['caller', fx.caller], ['LEDs', fx.leds]] as const).filter(p => p[1]).map(p => p[0]);
+  if (on.length === 3) return 'All on';
+  if (!on.length) return 'All off';
+  const first = on[0] === 'caller' ? 'Caller' : on[0];
+  return `${[first, ...on.slice(1)].join(' and ')} on`;
+}
 
 /** The way into Effects, with what is on: Sounds, Caller and LEDs as icons, lit when on. */
 export function EffectsTile({ fx }: { fx: ClientState['effects'] }) {
   const parts = [['Sounds', fx.sounds, Icon.sound()], ['Caller', fx.caller, Icon.caller()], ['LEDs', fx.leds, Icon.bulb()]] as const;
-  const on = parts.filter(p => p[1]).map(p => p[0]);
-  const line = fx.muted ? 'Muted' : on.length ? `${andList(on.map((x, i) => (i ? x.toLowerCase() : x)))} on` : 'All off';
   return (
     <a className="home-card home-tile" href="/effects">
       <span className="home-card-h"><span className="caps">Effects</span>{Icon.right()}</span>
       <span className="home-fx">{parts.map(([l, v, ic]) => <span key={l} className={v && !fx.muted ? 'on' : ''} title={`${l} ${v ? 'on' : 'off'}`}>{ic}</span>)}</span>
-      <small className="muted">{line}</small>
+      <small className="muted">{effectsLine(fx)}</small>
     </a>
   );
 }

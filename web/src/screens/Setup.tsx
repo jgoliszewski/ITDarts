@@ -52,7 +52,7 @@ const groupTitle = (g: GameId) => GAME_GROUPS.find(x => x.ids.includes(g))!.titl
 
 /** An option: its name, the module's sentence about it, and its control. */
 function Opt({ label, info, full, children }: { label: string; info?: string; full?: boolean; children: ReactNode }) {
-  return <div className={`ns-opt ${full ? 'full' : ''}`}><div className="ns-opt-l"><b>{label}</b>{info && <span>{info}</span>}</div>{children}</div>;
+  return <div className={`ns-opt ${full ? 'full' : ''}`}><div className="ns-opt-l"><b>{label}</b>{info && <span>{info}</span>}</div><div className="ns-opt-c">{children}</div></div>;
 }
 
 /** A module's option as a SegmentedControl; the choices' values may be numbers or strings, so it picks by index. */
