@@ -1,8 +1,8 @@
-// Rules tab: the list grouped by trigger, and the When → Then editor (docs/EFEKTY.md, Układ strony).
+// Rules tab: the table grouped by trigger, and the When → Then editor (docs/EFEKTY.md, Układ strony).
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { GameEvent, Trigger, TriggerKind } from '../../../../games/effects.ts';
-import { FX_GROUPS, GAME_EVENT_LABELS, MAX_LEFT, SIMPLE_LABELS, groupOfTrigger, priority, triggerLabel } from '../../../../games/effects.ts';
+import { FX_GROUPS, GAME_EVENT_LABELS, MAX_LEFT, SIMPLE_LABELS, groupOfTrigger, triggerLabel } from '../../../../games/effects.ts';
 import type { Rule, RuleInput } from '../../../../server/effects/store.ts';
 import { Dialog, Icon } from '../../components/ui.tsx';
 import { usePopupFit } from '../../components/popupFit.ts';
@@ -10,21 +10,9 @@ import { playSound } from '../../sound.ts';
 import type { EffectsData } from './api.ts';
 import { call, go, presetName, presetOf, setDirtyCheck, tryLed } from './api.ts';
 import type { Section } from './groups.ts';
+import { ruleSections } from './groups.ts';
 import { Chevron, CondPicker, Dot, GroupList, PatternPicker, PresetPicker, SearchField, Seg, Sheet, Stepper, Switch, matchesQuery } from './parts.tsx';
 import { SoundGroups } from './Sounds.tsx';
-
-// ---------- groups ----------
-
-/** A rule's most important trigger decides its group and its place in it. */
-const best = (r: Rule) => r.triggers.reduce((a, b) => (priority(b) < priority(a) ? b : a));
-
-function groupRules(rules: Rule[]): Section<Rule>[] {
-  // A stable sort: equal priorities keep the file's order, oldest first.
-  const sorted = [...rules].sort((a, b) => priority(best(a)) - priority(best(b)));
-  return FX_GROUPS
-    .map(([id, title]) => ({ id: id as string, title, items: sorted.filter(r => groupOfTrigger(best(r)) === id) }))
-    .filter(g => g.items.length > 0);
-}
 
 const whenText = (r: { triggers: Trigger[] }) => r.triggers.map(triggerLabel).join(' · ');
 
@@ -42,15 +30,16 @@ const testRule = (r: RuleInput) =>
 
 // ---------- list ----------
 
-/** All rules as tiles over the whole width; a tap opens the rule over the whole screen. */
-export function RuleList({ d, wide }: { d: EffectsData; wide: boolean }) {
+/** The rules as a table in groups, `group` only or all of them; a tap opens the rule in a window over it. */
+export function RuleList({ d, wide, group }: { d: EffectsData; wide: boolean; group: string }) {
   const [q, setQ] = useState('');
   // Search by name, triggers and sounds, so “bust” or “papiez” finds the rule.
-  const groups = groupRules(d.rules.filter(r => matchesQuery(q, r.name, whenText(r), ...r.sounds.map(id => d.sounds.find(s => s.id === id)?.name ?? id))));
+  const groups = ruleSections(d.rules.filter(r => matchesQuery(q, r.name, whenText(r), ...r.sounds.map(id => d.sounds.find(s => s.id === id)?.name ?? id))), group);
+  const title = group === 'all' ? 'All rules' : FX_GROUPS.find(([id]) => id === group)?.[1];
   return (
     <div className="fx-rules">
       <div className="fx-rules-head">
-        {wide && <h2 className="fx-h">Rules</h2>}
+        {wide && <h2 className="fx-h">{title}</h2>}
         {d.rules.length > 0 && <SearchField value={q} onChange={setQ} placeholder="Search rules" />}
         {wide && <button className="btn primary" onClick={() => go('/effects/rules/new')}>{Icon.plus()}New rule</button>}
       </div>
@@ -62,25 +51,27 @@ export function RuleList({ d, wide }: { d: EffectsData; wide: boolean }) {
         </div>
       )}
       <GroupList sections={groups} noun={['rule', 'rules']} storeKey="itdarts.fx.groups.rules" searching={!!q} shutByDefault={() => false} render={items => (
-        <div className="fx-rule-grid">
+        <div className="fx-table">
           {items.map(r => {
             const sound = soundsText(d, r.sounds);
-            const preset = r.led && presetOf(d, r.led.preset);
+            const color = r.led && presetOf(d, r.led.preset)?.color;
+            const name = r.name || whenText(r);
             return (
-              <div key={r.id} className={`fx-rule ${r.enabled ? '' : 'off'}`}>
-                <button className="fx-rule-main" onClick={() => go(`/effects/rules/${r.id}`)}>
-                  <b>{r.name || whenText(r)}</b>
-                  {r.name && <span className="muted">{whenText(r)}</span>}
-                  <span className="fx-what">
-                    {sound && <span>♪ {sound}</span>}
-                    {r.led && <span><Dot color={preset?.color} size={10} />{presetName(d, r.led.preset)} · {r.led.seconds} s</span>}
-                    {!sound && !r.led && <span className="fx-todo">No sound yet</span>}
-                  </span>
+              <div key={r.id} className={`fx-row ${r.enabled ? '' : 'off'}`}>
+                <button className="fx-row-main" onClick={() => go(`/effects/rules/${r.id}`)}>
+                  <span className="fx-row-name"><Dot color={color} size={12} /><b>{name}</b>{r.name && <span className="muted">{whenText(r)}</span>}</span>
+                  {wide ? <>
+                    <span className={`fx-cell ${sound ? '' : 'todo'}`}>{sound ? <>♪ {sound}</> : 'No sound'}</span>
+                    <span className="fx-cell">{r.led ? <><Dot color={color} size={10} />{presetName(d, r.led.preset)} · {r.led.seconds} s</> : <span className="muted">No LEDs</span>}</span>
+                  </> : (
+                    <span className="fx-row-meta">
+                      {sound ? <span>♪ {sound}</span> : <span className="todo">No sound</span>}
+                      {r.led && <span><Dot color={color} size={9} />{r.led.seconds} s</span>}
+                    </span>
+                  )}
                 </button>
-                <div className="fx-rule-side">
-                  <Switch on={r.enabled} label={`${r.name || whenText(r)} on`} onChange={() => call('PUT', `/api/effects/rules/${r.id}`, toggled(r)).then(d.reload)} />
-                  <button className="icon-btn" aria-label={`Test ${r.name || whenText(r)}`} disabled={!sound && !r.led} onClick={() => testRule(r)}>{Icon.play(16)}</button>
-                </div>
+                <Switch on={r.enabled} label={`${name} on`} onChange={() => call('PUT', `/api/effects/rules/${r.id}`, toggled(r)).then(d.reload)} />
+                <button className="icon-btn fx-play" aria-label={`Test ${name}`} disabled={!sound && !r.led} onClick={() => testRule(r)}>{Icon.play(16)}</button>
               </div>
             );
           })}
@@ -277,14 +268,17 @@ export function RuleEditor({ d, rule, wide }: { d: EffectsData; rule: Rule | nul
   return (
     <div className={`fx-editor ${wide ? 'wide' : ''}`}>
       <header className="fx-editor-head">
-        <button className="btn ghost" onClick={() => go(list)}>Cancel</button>
-        <b>{rule ? (rule.base ? 'Built-in rule' : 'Edit rule') : 'New rule'}</b>
-        <button className="btn primary" onClick={save} disabled={!isDirty && !!rule}>Save</button>
+        <span className="caps">{rule ? (rule.base ? 'Built-in rule' : 'Rule') : 'New rule'}</span>
+        <input className="fx-editor-name" aria-label="Rule name" placeholder="Name (optional), e.g. Big Fish" value={r.name} maxLength={40} onChange={e => set({ name: e.target.value })} />
+        <span className="fx-editor-on">
+          <span><b>{r.enabled ? 'Rule on' : 'Rule off'}</b><small className="muted">{r.enabled ? 'Plays in a match' : 'Does not play in a match'}</small></span>
+          <Switch on={r.enabled} label="Rule on" onChange={enabled => set({ enabled })} />
+        </span>
+        <span className="fx-editor-btns">
+          <button className="btn ghost" onClick={() => go(list)}>Cancel</button>
+          <button className="btn primary" onClick={save} disabled={!isDirty && !!rule}>Save</button>
+        </span>
       </header>
-      <div className="fx-name">
-        <input className="field" aria-label="Rule name" placeholder="Name (optional), e.g. Big Fish" value={r.name} maxLength={40} onChange={e => set({ name: e.target.value })} />
-        <Switch on={r.enabled} label="Rule on" onChange={enabled => set({ enabled })} />
-      </div>
 
       <section className="fx-card">
         <div className="fx-card-head"><span className="fx-tag">WHEN</span><span className="muted">any of these happens</span></div>
@@ -342,13 +336,12 @@ export function RuleEditor({ d, rule, wide }: { d: EffectsData; rule: Rule | nul
         </div>
       </section>
 
-      <div className="fx-actions">
+      <footer className="fx-editor-foot">
+        {base && <button className="btn" disabled={!changed} onClick={() => { set({ name: base.name, enabled: true, triggers: base.triggers, sounds: base.sounds, led: base.led }); setChip(0); }}>{Icon.reset(16)}Reset to default</button>}
         {rule && !base && <button className="btn danger" onClick={() => setAskDelete(true)}>Delete</button>}
-        {changed && <button className="btn" onClick={() => { set({ name: base.name, enabled: true, triggers: base.triggers, sounds: base.sounds, led: base.led }); setChip(0); }}>Reset to default</button>}
-        <span className="spacer" />
+        <span className="muted fx-editor-note">Test plays the sound on this device and the LEDs on the controller{off.length > 0 ? `, although ${off.join(' and ')} ${off.length > 1 ? 'are' : 'is'} off in the menu` : ''}.</span>
         <button className="btn" disabled={!canTest} onClick={() => testRule(r)}>{Icon.play(16)}Test whole rule</button>
-      </div>
-      <p className="muted" style={{ margin: 0, fontSize: 13 }}>Test plays the sound on this device and the LEDs on the controller{off.length > 0 ? `, although ${off.join(' and ')} ${off.length > 1 ? 'are' : 'is'} off in the menu` : ''}.</p>
+      </footer>
 
       {createPortal(<>
         {sheet === 'trigger' && <TriggerPicker wide={wide} onClose={() => setSheet(null)} onPick={t => { set({ triggers: [...r.triggers, t] }); setChip(r.triggers.length); }} />}
@@ -370,7 +363,10 @@ export function RuleEditor({ d, rule, wide }: { d: EffectsData; rule: Rule | nul
   );
 }
 
-/** The editor over the whole screen. Escape closes it, unless a picker or dialog is open on top. */
+/**
+ * The editor in a large window over the table on the laptop, over the whole screen on the phone. Escape and a tap beside
+ * the window close it, unless a picker or dialog is open on top.
+ */
 export function RuleModal({ d, rule, wide }: { d: EffectsData; rule: Rule | null; wide: boolean }) {
   const content = useRef<HTMLDivElement>(null);
   usePopupFit(content, 'parent');
@@ -380,7 +376,8 @@ export function RuleModal({ d, rule, wide }: { d: EffectsData; rule: Rule | null
     return () => removeEventListener('keydown', k);
   }, []);
   return (
-    <div className="fx-modal" role="dialog" aria-modal="true" aria-label={rule ? rule.name || whenText(rule) : 'New rule'}>
+    <div className="fx-modal" role="dialog" aria-modal="true" aria-label={rule ? rule.name || whenText(rule) : 'New rule'}
+      onClick={e => e.target === e.currentTarget && go('/effects/rules')}>
       <div ref={content} className="fx-modal-body"><RuleEditor d={d} rule={rule} wide={wide} /></div>
     </div>
   );

@@ -1,11 +1,12 @@
-// LEDs tab: the WLED connection, the Stany bazowe and the controller's presets.
+// LEDs tab: the WLED connection bar, the Stany bazowe as tiles and the controller's presets as pills.
 import { useEffect, useState } from 'react';
+import type { CSSProperties } from 'react';
 import type { BaseState } from '../../../../server/effects/store.ts';
 import type { EffectsData } from './api.ts';
 import { call, presetName, presetOf, tryLed } from './api.ts';
 import type { WledPreset } from '../../../../server/effects/wled.ts';
 import { presetSections } from './groups.ts';
-import { Chevron, Dot, GroupList, PresetPicker } from './parts.tsx';
+import { Dot, GroupList, PresetPicker } from './parts.tsx';
 
 const BASE_LABELS: [BaseState, string][] = [['lobby', 'Lobby'], ['match', 'Match in progress'], ['takeout', 'Takeout'], ['offline', 'Board offline']];
 
@@ -40,26 +41,20 @@ function Connection({ d }: { d: EffectsData }) {
     );
   }
   const ok = !!d.presets.list;
+  const facts = [address, info && `${info.name} · WLED ${info.version}`, ok && `${d.presets.list!.length} presets`].filter(Boolean).join(' · ');
   return (
-    <section className="box">
-      <div className="option-row">
-        <span className={`dot ${ok ? 'green' : d.presets.error ? 'red' : 'amber'}`} />
-        <b style={{ flex: 1, fontSize: 18 }}>{ok ? 'Connected' : d.presets.error ? 'Not answering' : 'Connecting…'}</b>
-        <button className="btn" style={{ height: 36 }} onClick={() => setEditing(true)}>Change</button>
-      </div>
-      <div className="fx-facts">
-        <span className="muted">Address</span><span>{address}</span>
-        {info && <><span className="muted">Controller</span><span>{info.name} · WLED {info.version}</span></>}
-        {ok && <><span className="muted">Presets</span><span>{d.presets.list!.length} on the controller</span></>}
-        {d.presets.error && <><span className="muted">Error</span><span style={{ color: 'var(--red)' }}>{d.presets.error}</span></>}
-      </div>
+    <section className="fx-conn">
+      <span className={`dot ${ok ? 'green' : d.presets.error ? 'red' : 'amber'}`} />
+      <b>{ok ? 'Connected' : d.presets.error ? 'Not answering' : 'Connecting…'}</b>
+      <span className="muted grow">{facts}{d.presets.error && <span style={{ color: 'var(--red)' }}>{d.presets.error}</span>}</span>
+      <button className="btn" onClick={() => setEditing(true)}>Change</button>
     </section>
   );
 }
 
-const PresetTile = ({ p }: { p: WledPreset }) => (
-  <button className="fx-preset" onClick={() => tryLed(p.id, 3, p.name)}>
-    <Dot color={p.color} size={14} /><span className="grow">{p.name}</span><span className="muted">#{p.id}</span>
+const PresetPill = ({ p }: { p: WledPreset }) => (
+  <button className="fx-preset" title={`#${p.id}`} onClick={() => tryLed(p.id, 3, p.name)}>
+    <Dot color={p.color} size={12} />{p.name}
   </button>
 );
 
@@ -72,12 +67,12 @@ function PresetList({ list }: { list: WledPreset[] }) {
       {mine.length > 0 && (
         <section className="section">
           <span className="caps">Your presets</span>
-          <div className="fx-presets">{mine.map(p => <PresetTile key={p.id} p={p} />)}</div>
+          <div className="fx-presets">{mine.map(p => <PresetPill key={p.id} p={p} />)}</div>
         </section>
       )}
       {itdarts.length > 0 && <span className="caps">ITDarts presets</span>}
       <GroupList sections={itdarts} noun={['preset', 'presets']} storeKey="itdarts.fx.groups.leds" searching={false} shutByDefault={() => true}
-        render={items => <div className="fx-presets">{items.map(p => <PresetTile key={p.id} p={p} />)}</div>} />
+        render={items => <div className="fx-presets">{items.map(p => <PresetPill key={p.id} p={p} />)}</div>} />
       <span className="muted" style={{ fontSize: 13 }}>Design the presets in the WLED app. Rules pick them by name.</span>
     </>
   );
@@ -96,18 +91,22 @@ export function LedsTab({ d, wide }: { d: EffectsData; wide: boolean }) {
         <>
           <section className="section">
             <span className="caps">Base states · lit between effects</span>
-            {BASE_LABELS.map(([b, label]) => {
-              const id = base[b];
-              return (
-                <div key={b} className="fx-base">
-                  <button className="fx-base-main" onClick={() => setPicking(b)}>
-                    <span className="grow"><b>{label}</b><span className="muted"><Dot color={presetOf(d, id)?.color} size={10} />{id === null ? 'Leave as is' : presetName(d, id)}</span></span>
-                    <Chevron />
-                  </button>
-                  <button className="btn" disabled={id === null} onClick={() => id !== null && tryLed(id, 3, presetName(d, id))}>Try</button>
-                </div>
-              );
-            })}
+            <div className="fx-bases">
+              {BASE_LABELS.map(([b, label]) => {
+                const id = base[b];
+                return (
+                  <div key={b} className="fx-base" style={{ '--led': presetOf(d, id)?.color ?? 'var(--raised)' } as CSSProperties}>
+                    <span className="fx-swatch" />
+                    <b>{label}</b>
+                    <span className="muted">{id === null ? 'Leave as is' : presetName(d, id)}</span>
+                    <div className="fx-base-btns">
+                      <button className="btn" onClick={() => setPicking(b)}>Change</button>
+                      <button className="btn" disabled={id === null} onClick={() => id !== null && tryLed(id, 3, presetName(d, id))}>Try</button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </section>
           {d.presets.list && d.presets.list.length > 0 && <PresetList list={d.presets.list} />}
         </>

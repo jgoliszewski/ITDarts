@@ -263,7 +263,7 @@ Głos sędziego, zaszyty w kodzie. Ustalony w grillingu [#5](https://github.com/
 - Bez imion graczy, pojedynczych lotek, bull-offa i zapowiedzi legów.
 - **Sterowanie:** przełącznik Caller na Pilocie, niezależny od Sounds, domyślnie włączony, trzymany per laptop w SQLite. Suwak głośności callera jest na stronie efektów, a jego wartość leży w repo obok głośności efektów. Gra tylko w kiosku, jak reszta dźwięków.
 - **Głos:** do wyboru na stronie efektów (2026-10-27), bo Ash po pierwszych meczach okazał się słaby, a prawdziwych sędziów z kompletem zdań nie ma: paczki z autodarts.x10.mx (Russ Bray, George Noble, Paul Hinks, Shorty) mają tylko wyniki 0–180 i „gameshot”, bez „game on”, „you require” i numeru legu. Wyjątek to paczka Huwa Ware’a z tego hosta (`hw`): ma `require_1`–`require_180`, czyli całe „you require N”, , `game_on` i `gameshot_and_the_match`. Głosy, po jednym folderze w `assets/caller/<głos>/`: `huw` (prawdziwy sędzia PDC), `kirk` (Kirk Bevins, sędzia PDC, z tego hosta `kirk`, od 2026-11-24; „you require” sklejone z jego `yourequire` i wyniku), `brian` i `arthur` (Amazon Polly, EN-GB), `stephen` (Amazon Polly, EN-US), `ballad` (OpenAI, EN-GB). Ash (OpenAI, EN-GB, pierwotny wybór z około 90 głosów) wyleciał tego samego dnia.
-  - Wybrany głos to `callerVoice` w `effects/effects.json`, obok głośności, domyślnie `brian`; w Playback to przełącznik segmentowy z folderów w `assets/caller/` i przycisk odsłuchu („game on”, 180, „you require 40”) tym głosem. Serwer podaje nagrania pod `/caller/<głos>/<plik>`. Wyciągnięte jednorazowo, 1:1, bez obróbki. W repo nie ma skryptu ani uploadu.
+  - Wybrany głos to `callerVoice` w `effects/effects.json`, obok głośności, domyślnie `brian`; na stronie Caller to karty głosów z folderów w `assets/caller/`, każda z próbkami („180”, „You require 40”, „Game shot”) tym głosem ([Strona „Effects”](#układ-strony)). Serwer podaje nagrania pod `/caller/<głos>/<plik>`. Wyciągnięte jednorazowo, 1:1, bez obróbki. W repo nie ma skryptu ani uploadu.
   - Paczki Amazon Polly i Huw nie mają numeru legu, więc u nich każdy `gameshot_lN_n` to to samo „Game shot!” (u Huwa także `matchshot`). Warianty `!`–`!!!!!` w paczce Briana brzmią tak samo, zostaje `!`.
   - „You require N” to jeden plik `require_N.mp3`, jak u Huwa. Głosom TTS i Kirkowi (`require_1`–`require_170`, bo dalej nie ma checkoutu) te pliki powstały ze sklejenia ramek MP3 „You require” i wyniku (bez ffmpeg), opis w ich `SOURCE.md`.
   - Nazwy plików w konwencji darts-caller: `1.mp3`–`180.mp3` (bez wyników niemożliwych trzema lotkami: 163, 166, 169, 172, 173, 175, 176, 178, 179), `gameon.mp3`, `busted.mp3` (z nagraniem „no score”), `gameshot_l1_n.mp3`–`gameshot_l20_n.mp3`, `matchshot.mp3`, a poza konwencją `require_1.mp3`–`require_180.mp3`.
@@ -282,49 +282,38 @@ Głos sędziego, zaszyty w kodzie. Ustalony w grillingu [#5](https://github.com/
   - caller: przełącznik i głośność.
 - Na start nie ma żadnych reguł. Animacje działają od razu, bo są w kodzie.
 - Ledy da się wypróbować bez reguły i bez rzucania: przycisk „Try” przy presecie w edytorze reguły i przy każdym stanie bazowym, a do tego lista presetów z kontrolera. Podgląd gra preset przez zadany czas (w liście 3 s) i wraca do stanu bazowego, także przy wyłączonym przełączniku LEDs. Wtedy po podglądzie ledy znowu gasną (2026-10-26).
-- Z implementacji (2026-10-26): strona ma też sekcję „Playback” z przełącznikami Sounds i LEDs, wbudowanym swooshem i głośnością efektów. Od #5 jest w niej też caller.
+- Z implementacji (2026-10-26): przełączniki Sounds i LEDs oraz głośność efektów, od #5 także caller. Do 2026-12-03 były w zakładce „Playback”, od układu R3 są w pulpicie strony (niżej). Swoosh to reguła bazowa `b-next-player` w Rules.
 
 ### Układ strony
 
-**Nowy układ (do wdrożenia).** Prototyp z 2026-12-03 (`components.html?prototype=effects`, wariant R3, połączenie E1 i E5 z pierwszej rundy). Zastępuje opis niżej tam, gdzie się z nim nie zgadza; grupy, wyszukiwarki, pickery, zapis tylko przez Save i reguły bazowe zostają jak dziś.
+**Układ R3** od 2026-12-03 z prototypu `components.html?prototype=effects` (usunięty po wdrożeniu), połączenie E1 i E5 z pierwszej rundy. Wcześniej (grilling 2026-10-26, makiety A1–A4 i C w [ITDarts UI mockups](https://claude.ai/artifact/Bt8RmLqWv9733tb2nLkPQK)) były zakładki Rules, Sounds, LEDs i Playback, pigułka statusu i reguły jako kafelki. Kod w `web/src/screens/effects/`.
 
-- **Laptop (od 1100 px):** pasek boczny z lewej. Na jego górze panel z przełącznikami Sounds, Caller i LEDs oraz suwakami głośności Effects i Caller, zawsze widoczny. Zakładka Playback i pigułka statusu znikają. Pod panelem „Rules”: „All rules” i grupy z mapy, każda z licznikiem, a wybrana grupa filtruje tabelę. Niżej „Library”: Sounds, LEDs i Caller.
-- **Telefon (poniżej 1100 px):** bez paska. W nagłówku klawisze Sounds, Caller i LEDs (świecą na pomarańczowo, gdy są włączone) i klawisz głośności, który otwiera okienko z suwakami Effects i Caller oraz skrótem do strony Caller. Pod nagłówkiem zakładki Rules, Sounds, LEDs i Caller, a na dole „New rule”.
-- **Rules:** tabela w grupach zamiast kafelków. Wiersz ma kropkę w kolorze presetu ledów, nazwę z wyzwalaczami, dźwięk („No sound” na pomarańczowo), preset z czasem („No LEDs”), przełącznik reguły i ▶, które działa jak „Test whole rule”. Wyłączona reguła jest wyszarzona. Na telefonie dźwięk i czas ledów są w drugiej linii. Nad tabelą wyszukiwarka i „New rule”.
-- **Edytor reguły:** duże okno na środku nad tabelą, na telefonie na cały ekran. W nagłówku rodzaj reguły („Built-in rule”), nazwa jako duże pole, przełącznik z podpisem „Rule on” albo „Rule off” i podpowiedzią, że wyłączona reguła nie gra w meczu, oraz Cancel i Save. Pod spodem When i Then obok siebie, jak dziś. W stopce „Reset to default” (reguła bazowa) albo „Delete”, zdanie o tym, gdzie gra test, i „Test whole rule”.
-- **Sounds:** tabela z ▶, nazwą i długością albo opisem dźwięku wbudowanego, liczbą reguł, suwakiem głośności z procentem i „⋯”. Nad nią wyszukiwarka i „Upload”. „Your sounds” rozwinięte, „Built-in” zwinięte.
-- **LEDs:** pasek połączenia (stan, adres, kontroler, „Change”), stany bazowe jako cztery kafle z pasem w kolorze presetu, nazwą, „Change” i „Try”, a pod nimi presety jako pigułki w grupach (stuknięcie gra 3 s).
-- **Caller (nowa strona):** przełącznik callera i jego głośność, a pod nimi głosy jako karty. Wybrany głos ma obwódkę i „In use”, a każda karta ma próbki „180”, „You require 40” i „Game shot”.
-- **Adresy:** `/effects/playback` znika, dochodzi `/effects/caller`.
-
-Dziś:
-
-Grilling z 2026-10-26, po pierwszych testach: jedna długa strona była nieczytelna. Makiety A1–A4 (telefon) i C (laptop) są w [ITDarts UI mockups](https://claude.ai/artifact/Bt8RmLqWv9733tb2nLkPQK).
-
-- **Zakładki:** Rules, Sounds, LEDs i Playback, każda z własnym adresem (`/effects/rules`, `/effects/sounds`, `/effects/leds`, `/effects/playback`). `/effects` otwiera Rules.
-- **Telefon (poniżej 1100 px):** zakładki na górze, a w nagłówku pigułka statusu. Kropka jest zielona, gdy Sounds i LEDs są włączone, a bursztynowa, gdy któryś jest wyłączony albo WLED nie odpowiada. Stuknięcie w pigułkę otwiera Playback.
-- **Laptop (od 1100 px):** zakładki z boku, a pod nimi ten sam status. Rules zajmuje całą szerokość, a edytor otwiera się nad listą (od 2026-10-28; wcześniej stał na stałe obok listy, która przy 35 regułach wymagała długiego scrolla). Sounds, LEDs i Playback to jedna kolumna do 720 px.
+- **Adresy:** `/effects/rules` (też `/effects`), `/effects/sounds`, `/effects/leds`, `/effects/caller`; reguła `/effects/rules/12` i `/effects/rules/new` (`parseRoute` w `route.ts`). Stary `/effects/playback` otwiera Rules.
+- **Laptop (od 1100 px):** pasek boczny z lewej. Na jego górze pulpit (`Desk`): przełączniki Sounds, Caller i LEDs oraz suwaki głośności Effects i Caller, zawsze widoczne. Pod nim „Rules”: „All rules” i grupy z mapy, każda z licznikiem; wybrana grupa filtruje tabelę (`ruleSections` w `groups.ts`), a gdy straci ostatnią regułę, wraca „All rules”. Niżej „Library”: Sounds (liczba plików), LEDs (liczba presetów) i Caller (wybrany głos).
+- **Telefon (poniżej 1100 px):** bez paska. W nagłówku klawisze Sounds, Caller i LEDs (pomarańczowe, gdy włączone) i klawisz głośności z procentem, który otwiera arkusz z suwakami Effects i Caller, skrótem „Caller voice: …” do strony Caller i zdaniem, że ogólną głośność ustawia Windows. Pod nagłówkiem zakładki Rules, Sounds, LEDs i Caller, a na dole Rules „New rule”.
+- **Zapis przełączników i suwaków:** to samo ustawienie co menu Pilota; suwak zapisuje po puszczeniu.
 
 **Rules**
 - Reguły są w grupach z Mapy momentów (od 2026-11-02): **Match, Darts, Visits, Leg end, Minigames, Board**, te same w Rules, Sounds, LEDs i w pickerach. Reguła trafia do grupy swojego najważniejszego wyzwalacza: lotka i „Left on” to Darts; suma, przedział i kombinacja (bez „Checkout”) oraz bust i no score to Visits; checkout, set i mecz oraz suma, przedział i kombinacja z warunkiem „Checkout” (Madhouse, High finish, Big Fish) to Leg end; „Hit”, „Miss” i zdarzenia minigier to Minigames; start meczu i legu oraz zmiana gracza to Match; takeout i stan tarczy to Board. Definicja grup i przypisanie wyzwalacza są w `games/effects.ts` (`FX_GROUPS`, `groupOfTrigger`). Arkusz „Add trigger” ma te same grupy.
 - Grupy się zwijają stuknięciem w nagłówek (2026-10-27, gdy reguł zrobiło się dużo). Zwinięte grupy pamięta przeglądarka (osobno w każdej zakładce). Na start wszystkie są rozwinięte.
 - **Wyszukiwarka** nad listą reguł (2026-10-27) szuka po nazwie, wyzwalaczach i nazwach dźwięków, tak jak w Sounds. Przy wpisanym zapytaniu trafienia widać też w zwiniętych grupach.
 - W grupie kolejność idzie według priorytetu, a przy remisie od najstarszej.
-- **Kafelki** (2026-10-28): reguły są kafelkami w siatce na całą szerokość, na laptopie ok. 190 px na kafelek, na telefonie dwa w rzędzie. Na 1920×1080 cała lista mieści się bez scrolla. Kafelek pokazuje nazwę (bez nazwy: wyzwalacze), wyzwalacze, dźwięk, kolor i nazwę presetu ledów, a z boku przełącznik i przycisk odtwarzania, który działa jak „Test whole rule”. Stuknięcie w kafelek otwiera edytor. Usuwanie jest tylko w edytorze.
+- **Tabela** (od 2026-12-03; wcześniej kafelki): w każdej grupie wiersz na regułę. Wiersz ma kropkę w kolorze presetu ledów (w jasnym motywie z cienkim obrysem, żeby biały preset było widać; bez presetu pusty okrąg), nazwę (bez nazwy: wyzwalacze) z wyzwalaczami, dźwięk („No sound” na pomarańczowo), preset z czasem („No LEDs”), przełącznik reguły i ▶, które działa jak „Test whole rule”. Wyłączona reguła jest wyszarzona. Na telefonie dźwięk i czas ledów są w drugiej linii. Nad tabelą wyszukiwarka i „New rule”. Stuknięcie w wiersz otwiera edytor. Usuwanie jest tylko w edytorze.
 - Pusta lista: „No rules yet. Scoreboard animations work without them.” i „New rule”. Bez szablonów.
 
 **Edytor reguły**
-- Otwiera się na cały ekran nad kafelkami, na telefonie i na laptopie, i ma własny adres (`/effects/rules/12`, `/effects/rules/new`). Na górze są „Cancel” i „Save”. Wstecz i Escape działają jak „Cancel”. Po zapisie i po usunięciu wraca do kafelków.
+- Na laptopie duże okno na środku nad tabelą, na telefonie na cały ekran; okno się nie przewija, tylko zmniejsza, gdy się nie mieści. Ma własny adres (`/effects/rules/12`, `/effects/rules/new`). W nagłówku rodzaj („Built-in rule”, „Rule” albo „New rule”), nazwa jako duże pole, przełącznik „Rule on” / „Rule off” z podpowiedzią („Plays in a match” / „Does not play in a match”) oraz „Cancel” i „Save”; na telefonie to trzy rzędy. Wstecz, Escape i stuknięcie obok okna działają jak „Cancel”. Po zapisie i po usunięciu wraca do tabeli.
+- W stopce „Reset to default” (reguła bazowa, wygaszony, gdy nic nie różni się od definicji) albo „Delete”, zdanie o tym, gdzie gra test, i „Test whole rule”.
 - Na laptopie „When” i „Then” stoją obok siebie, żeby reguła mieściła się bez scrolla.
-- Nazwa jest opcjonalna. Obok niej jest przełącznik reguły.
+- Nazwa jest opcjonalna.
 - Blok „When”: wyzwalacze jako chipy, a parametry zaznaczonego chipu pod nimi. „+ Add trigger” otwiera arkusz z wyzwalaczami w grupach, z krótkim opisem.
 - Blok „Then”: warianty dźwięku z odsłuchem i „+ Add a variant from the library” oraz preset ledów z czasem i „Try”.
 - Zapis tylko przez „Save”, bo reguła w połowie edycji mogłaby zagrać w trakcie meczu. Wyjście albo przejście do innej reguły z niezapisanymi zmianami pyta „Discard changes?”.
 - „Test whole rule” gra to, co widać w edytorze, także bez zapisu. Dźwięk gra na urządzeniu, na którym kliknięto (od 2026-10-27; wcześniej szedł do kiosku, który mógł być zamknięty, i wtedy była cisza), ledy na kontrolerze. Gra też przy wyłączonych przełącznikach, a pod przyciskiem jest o tym krótka informacja.
-- „Delete” jest tylko w edytorze, z potwierdzeniem. Reguła bazowa go nie ma: nagłówek mówi „Built-in rule”, a obok „Test whole rule” pojawia się „Reset to default”, gdy coś różni się od definicji (2026-10-27).
+- „Delete” jest tylko w edytorze, z potwierdzeniem. Reguła bazowa go nie ma: nagłówek mówi „Built-in rule”, a w stopce stoi „Reset to default” (2026-10-27; od 2026-12-03 zawsze, wygaszony bez zmian).
 
 **Sounds**
-- Na górze upload. Przy każdym dźwięku są odsłuch, długość, liczba reguł, które go używają, i suwak głośności.
+- **Tabela** (od 2026-12-03): wiersz ma ▶, nazwę z długością (wbudowany: opis), liczbę reguł, które go używają (na telefonie w podpisie), suwak głośności z procentem i „⋯”. Nad nią wyszukiwarka i „Upload”.
 - **Wyszukiwarka** nad listą i w arkuszu „Add a sound” w edytorze reguły (2026-10-26, gdy dźwięków zrobiło się kilkadziesiąt). Szuka po nazwie i pliku, bez względu na wielkość liter i polskie znaki, a słowa mogą być w dowolnej kolejności.
 - **Nazwa nowego dźwięku** (2026-10-26): po wybraniu pliku, a przed wysłaniem, okno „Name the new sound” z odsłuchem i polem nazwy. Pole ma zaznaczoną nazwę wziętą z pliku, więc wpisywanie ją zastępuje. Pod spodem widać nazwę pliku w repo, bo powstaje z tej nazwy i późniejsza zmiana nazwy jej nie rusza.
 - Zmiana nazwy i usuwanie są w menu „⋯”. Przy użytym dźwięku „Delete” jest wyłączone i wymienia te reguły.
@@ -333,15 +322,14 @@ Grilling z 2026-10-26, po pierwszych testach: jedna długa strona była nieczyte
 - **Built-in** (2026-10-27; od 2026-11-02 w grupach z mapy, pole `group` przy każdym wpisie `BUILTIN_SOUNDS`): sekcja z dźwiękami wbudowanymi. Wiersz jak przy pliku (odsłuch, opis zamiast długości, liczba reguł, głośność), bez menu „⋯”. Wyszukiwarka szuka też w niej, po nazwie i opisie, i wtedy ją rozwija. Licznik przy zakładce liczy tylko pliki.
 
 **LEDs**
-- Status połączenia z adresem i wersją WLED. „Change” zmienia adres, a bez adresu od razu widać pole adresu.
-- Stany bazowe z kolorem i nazwą presetu oraz „Try”. Preset wybiera się w arkuszu z kolorami, a w nim każdy preset ma też „Try”. Ten sam wybór jest w edytorze reguły.
+- Pasek połączenia: stan, adres, kontroler z wersją WLED, liczba presetów i „Change”, który zmienia adres; bez adresu od razu widać pole adresu.
+- Stany bazowe jako cztery kafle (na telefonie dwa w rzędzie) z pasem w kolorze presetu, nazwą, „Change” i „Try”. Preset wybiera się w arkuszu z kolorami, a w nim każdy preset ma też „Try”. Ten sam wybór jest w edytorze reguły.
 - **Pickery w edytorze reguły** (2026-11-02): arkusze „Add a sound” i „Pick a preset” mają wyszukiwarkę i te same grupy co zakładki. W pickerze presetu otwarta jest grupa z wybranym presetem, reszta zwinięta; w pickerze dźwięku (nic nie jest wybrane) grupy startują zwinięte, a wyszukiwarka je otwiera.
-- Presety z kontrolera (od 2026-11-02 w grupach): „Your presets” (numery poza 100–149) płasko na górze, a pod nimi „ITDarts presets” (100–149) w grupach z mapy, zwinięte domyślnie. Grupa presetu pochodzi z pola `group` w `LEDS` po numerze presetu, a preset z zakresu spoza `LEDS` trafia do „Other”. Stuknięcie w preset gra go przez 3 s.
+- Presety z kontrolera jako pigułki z pełną nazwą (od 2026-11-02 w grupach): „Your presets” (numery poza 100–149) płasko na górze, a pod nimi „ITDarts presets” (100–149) w grupach z mapy, zwinięte domyślnie. Grupa presetu pochodzi z pola `group` w `LEDS` po numerze presetu, a preset z zakresu spoza `LEDS` trafia do „Other”. Stuknięcie w preset gra go przez 3 s.
 - Kolor kropki to pierwszy kolor pierwszego segmentu z `presets.json`. Bez niego kropka jest pustym szarym okręgiem.
 
-**Playback**
-- Sounds, LEDs, swoosh i głośność efektów jak dotąd.
-- Caller: przełącznik z odsłuchem przykładowego wywołania i suwak „Caller volume”.
+**Caller** (od 2026-12-03, zamiast części Playback)
+- Przełącznik callera i jego głośność, a pod nimi głosy jako karty (lista `callerVoices` z ustawień, jeden folder na głos w `assets/caller`). Wybrany głos ma obwódkę i „In use”; stuknięcie w kartę go wybiera. Każda karta ma próbki „180”, „You require 40” i „Game shot”, grane tym głosem na tym urządzeniu.
 
 ## Pilot
 

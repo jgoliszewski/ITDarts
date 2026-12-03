@@ -1,7 +1,8 @@
-// Groups of the Effects page: the sounds and presets in the groups of the map (games/effects.ts, FX_GROUPS), and
+// Groups of the Effects page: the rules, sounds and presets in the groups of the map (games/effects.ts, FX_GROUPS), and
 // the files in groups their owner typed (docs/EFEKTY.md, Układ strony).
-import { FX_GROUPS } from '../../../../games/effects.ts';
+import { FX_GROUPS, groupOfTrigger, priority } from '../../../../games/effects.ts';
 import { LEDS, PRESET_RANGE } from '../../../../server/effects/leds.ts';
+import type { Rule } from '../../../../server/effects/store.ts';
 import type { WledPreset } from '../../../../server/effects/wled.ts';
 
 export interface Section<T> {
@@ -17,6 +18,16 @@ function byMapGroup<T>(items: T[], groupOf: (i: T) => string | undefined): Secti
   const known = FX_GROUPS.map(([id, title]) => ({ id: id as string, title, items: items.filter(i => groupOf(i) === id) }));
   const rest = items.filter(i => !FX_GROUPS.some(([id]) => id === groupOf(i)));
   return [...known, { id: 'other', title: OTHER, items: rest }].filter(s => s.items.length > 0);
+}
+
+/** A rule's most important trigger decides its group and its place in it. */
+const best = (r: Rule) => r.triggers.reduce((a, b) => (priority(b) < priority(a) ? b : a));
+
+/** Rules in the groups of the map, priority first and the file's order on a tie; `only` keeps one group, 'all' every one. */
+export function ruleSections(rules: Rule[], only = 'all'): Section<Rule>[] {
+  // A stable sort: equal priorities keep the file's order, oldest first.
+  const sorted = [...rules].sort((a, b) => priority(best(a)) - priority(best(b)));
+  return byMapGroup(sorted, r => groupOfTrigger(best(r))).filter(s => only === 'all' || s.id === only);
 }
 
 /** Built-in sounds in the groups of the map. */

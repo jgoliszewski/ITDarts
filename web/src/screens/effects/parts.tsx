@@ -1,6 +1,6 @@
 // Small pieces shared by the Effects tabs.
 import type { ReactNode } from 'react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CheckoutCond, DartPattern } from '../../../../games/effects.ts';
 import { patternLabel } from '../../../../games/effects.ts';
 import { Icon, useModal } from '../../components/ui.tsx';
@@ -16,6 +16,19 @@ export function Switch({ on, label, onChange, disabled }: { on: boolean; label: 
     <button role="switch" aria-checked={on} aria-label={label} className={`switch ${on ? 'on' : ''}`} disabled={disabled} onClick={e => { e.stopPropagation(); onChange(!on); }}>
       <span />
     </button>
+  );
+}
+
+/** A volume slider that saves when let go, so dragging sends one change. */
+export function Volume({ label, value, onSave }: { label: string; value: number; onSave: (v: number) => void }) {
+  const [v, setV] = useState(value);
+  useEffect(() => setV(value), [value]);
+  const commit = () => v !== value && onSave(v);
+  return (
+    <label className="fx-slider">
+      <span>{label} <b>{v}%</b></span>
+      <input type="range" min={0} max={100} step={5} value={v} onChange={e => setV(Number(e.target.value))} onPointerUp={commit} onKeyUp={commit} />
+    </label>
   );
 }
 

@@ -1,4 +1,4 @@
-// Sounds tab: the Biblioteka dźwięków with upload, preview and per-file volume.
+// Sounds tab: the Biblioteka dźwięków as a table with upload, preview and per-file volume.
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import type { Sound } from '../../../../server/effects/store.ts';
@@ -137,9 +137,8 @@ function Upload({ d, wide }: { d: EffectsData; wide: boolean }) {
   };
   return (
     <>
-      <label className="fx-upload">
-        <span className="fx-upload-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg></span>
-        <span className="grow"><b>Upload a sound</b><span className="muted">mp3, wav or ogg · up to 2 MB and 10 s</span></span>
+      <label className="btn primary" title="mp3, wav or ogg · up to 2 MB and 10 s">
+        {Icon.plus()}Upload
         <input type="file" accept="audio/mpeg,audio/wav,audio/ogg,.mp3,.wav,.ogg" hidden
           onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void pick(f); }} />
       </label>
@@ -184,42 +183,39 @@ function SoundMenu({ d, s, wide, onClose }: { d: EffectsData; s: Sound; wide: bo
 }
 
 /** A library sound, or a built-in one (docs/EFEKTY.md, Dźwięki wbudowane): the same row without the “⋯” menu. */
-function SoundRow({ d, s, onMenu }: { d: EffectsData; s: Sound; onMenu?: () => void }) {
+function SoundRow({ d, s, wide, onMenu }: { d: EffectsData; s: Sound; wide: boolean; onMenu?: () => void }) {
   const [volume, setVolume] = useState(s.volume);
   useEffect(() => setVolume(s.volume), [s.volume]);
   const commit = () => volume !== s.volume && call('PUT', `/api/sounds/${s.id}`, { volume }).then(d.reload);
-  const used = s.usedBy ? `used by ${s.usedBy} ${s.usedBy === 1 ? 'rule' : 'rules'}` : 'not used yet';
+  const used = s.usedBy ? `${s.usedBy} ${s.usedBy === 1 ? 'rule' : 'rules'}` : 'not used';
+  const info = s.builtin ? s.builtin.info : `${(s.durationMs / 1000).toFixed(1)} s`;
   return (
-    <div className="fx-sound">
-      <div className="fx-sound-top">
-        <button className="icon-btn" aria-label={`Play ${s.name}`} onClick={() => playSound(s.url, (d.settings.volume / 100) * (volume / 100))}>{Icon.play(18)}</button>
-        <span className="grow">
-          <b>{s.name}</b>
-          <span className="muted">{s.builtin ? `${s.builtin.info} · ${used}` : `${(s.durationMs / 1000).toFixed(1)} s · ${used}`}</span>
-        </span>
-        {onMenu && (
-          <button className="icon-btn" aria-label={`More for ${s.name}`} onClick={onMenu}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>
-          </button>
-        )}
-      </div>
-      <label className="fx-volume">
-        <span>Volume {volume}%</span>
-        <input type="range" min={0} max={200} step={5} value={volume} onChange={e => setVolume(Number(e.target.value))} onPointerUp={commit} onKeyUp={commit} />
+    <div className="fx-srow">
+      <button className="icon-btn fx-play" aria-label={`Play ${s.name}`} onClick={() => playSound(s.url, (d.settings.volume / 100) * (volume / 100))}>{Icon.play(16)}</button>
+      <span className="grow"><b>{s.name}</b><span className="muted">{wide ? info : `${info} · ${used}`}</span></span>
+      {wide && <span className="muted fx-used">{used}</span>}
+      <label className="fx-svol">
+        <input type="range" aria-label={`${s.name} volume`} min={0} max={200} step={5} value={volume} onChange={e => setVolume(Number(e.target.value))} onPointerUp={commit} onKeyUp={commit} />
+        <span className="muted">{volume}%</span>
       </label>
+      {onMenu ? (
+        <button className="icon-btn fx-more" aria-label={`More for ${s.name}`} onClick={onMenu}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>
+        </button>
+      ) : <span className="fx-more" />}
     </div>
   );
 }
 
 /** Your files in your groups, then the built-in sounds in the groups of the map; the tab and the picker share it. */
-export function SoundGroups({ sounds, q, persist, row }: {
-  sounds: Sound[]; q: string; persist: boolean; row: (s: Sound) => ReactNode;
+export function SoundGroups({ sounds, q, persist, row, listClass = 'fx-list' }: {
+  sounds: Sound[]; q: string; persist: boolean; row: (s: Sound) => ReactNode; listClass?: string;
 }) {
   const files = sounds.filter(s => !s.builtin);
   const builtin = sounds.filter(s => s.builtin);
   // The tab opens your groups and closes the built-in ones; a picker has no chosen sound, so it starts closed (a search opens it).
   const shut = (isBuiltin: boolean) => () => !persist || isBuiltin;
-  const list = (items: Sound[]) => <div className="fx-list">{items.map(row)}</div>;
+  const list = (items: Sound[]) => <div className={listClass}>{items.map(row)}</div>;
   return (
     <>
       {files.length > 0 && <span className="caps">Your sounds</span>}
@@ -239,16 +235,16 @@ export function SoundsTab({ d, wide }: { d: EffectsData; wide: boolean }) {
   const shown = d.sounds.filter(s => matchesQuery(q, s.name, s.file, s.builtin?.info ?? '', s.builtin ? '' : s.group));
   return (
     <div className="fx-col">
-      {wide && <h2 className="fx-h">Sounds</h2>}
-      <Upload d={d} wide={wide} />
-      <SearchField value={q} onChange={setQ} placeholder="Search sounds" />
-      <div className="option-row">
-        <span className="muted">{files.length} {files.length === 1 ? 'file' : 'files'} · {builtin.length} built-in</span>
-        <span className="muted">▶ plays on this device</span>
+      <div className="fx-rules-head">
+        {wide && <h2 className="fx-h">Sounds</h2>}
+        <SearchField value={q} onChange={setQ} placeholder="Search sounds" />
+        <Upload d={d} wide={wide} />
       </div>
+      <p className="muted fx-hint">{files.length} {files.length === 1 ? 'file' : 'files'} · {builtin.length} built-in · ▶ plays on this device · Upload takes mp3, wav or ogg up to 2 MB and 10 s</p>
       {files.length === 0 && <p className="muted" style={{ margin: 0 }}>No files yet. Rules pick their sounds from here and from the built-in ones below.</p>}
       {q && shown.length === 0 && <p className="muted" style={{ margin: 0 }}>No sound matches “{q}”.</p>}
-      <SoundGroups sounds={shown} q={q} persist row={s => <SoundRow key={s.id} d={d} s={s} onMenu={s.builtin ? undefined : () => setMenu(s.id)} />} />
+      <SoundGroups sounds={shown} q={q} persist listClass="fx-table"
+        row={s => <SoundRow key={s.id} d={d} s={s} wide={wide} onMenu={s.builtin ? undefined : () => setMenu(s.id)} />} />
       {open && <SoundMenu key={open.id} d={d} s={open} wide={wide} onClose={() => setMenu(null)} />}
     </div>
   );

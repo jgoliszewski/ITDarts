@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { LEDS } from '../../../../server/effects/leds.ts';
-import { builtinSections, fileSections, presetSections } from './groups.ts';
+import type { Trigger } from '../../../../games/effects.ts';
+import type { Rule } from '../../../../server/effects/store.ts';
+import { builtinSections, fileSections, presetSections, ruleSections } from './groups.ts';
 
 const file = (name: string, group = '') => ({ id: `${name}.mp3`, name, group });
 const ids = (s: { items: { name: string }[] }[]) => s.map(x => x.items.map(i => i.name));
@@ -36,5 +38,36 @@ describe('preset groups', () => {
     const r = presetSections([p(140), p(LEDS.offline.preset)]);
     expect(r.itdarts.map(x => x.title)).toEqual(['Board', 'Other']);
     expect(r.itdarts[1].items.map(x => x.id)).toEqual([140]);
+  });
+});
+
+describe('rule groups', () => {
+  const rule = (id: string, ...triggers: Trigger[]): Rule => ({ id, name: id, enabled: true, triggers, sounds: [], led: null });
+  const rules = [
+    rule('Next', { kind: 'nextPlayer' }),
+    rule('T20', { kind: 'dart', dart: { n: 20, m: 3 } }),
+    rule('Ton', { kind: 'range', min: 100, max: 180, checkout: 'any' }),
+    rule('Bust', { kind: 'bust' }),
+    rule('Big Fish', { kind: 'total', total: 170, checkout: 'only' }),
+    rule('180', { kind: 'total', total: 180, checkout: 'any' }, { kind: 'dart', dart: { n: 20, m: 3 } }),
+  ];
+  const names = (s: { items: Rule[] }[]) => s.map(x => x.items.map(r => r.name));
+
+  it('puts every rule in the group of its most important trigger, in the order of the map, with counts', () => {
+    const s = ruleSections(rules);
+    expect(s.map(x => x.id)).toEqual(['match', 'darts', 'visits', 'legEnd']);
+    expect(s.map(x => x.items.length)).toEqual([1, 1, 3, 1]);
+  });
+  it('orders a group by priority and keeps the file order on a tie', () => {
+    expect(names(ruleSections(rules))[2]).toEqual(['Bust', '180', 'Ton']);
+    const twins = [rule('B', { kind: 'bust' }), rule('A', { kind: 'bust' })];
+    expect(names(ruleSections(twins))).toEqual([['B', 'A']]);
+  });
+  it('keeps only the chosen group', () => {
+    expect(names(ruleSections(rules, 'visits'))).toEqual([['Bust', '180', 'Ton']]);
+    expect(ruleSections(rules, 'board')).toEqual([]);
+  });
+  it('has no groups for no rules', () => {
+    expect(ruleSections([])).toEqual([]);
   });
 });

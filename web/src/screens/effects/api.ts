@@ -69,25 +69,13 @@ export function useEffectsData(): EffectsData | null {
   return data && { ...data, presets, reload };
 }
 
+/** Saves part of the settings (the switches, volumes, voice, WLED) and fetches everything again. */
+export const saveSettings = (d: EffectsData, patch: object) => call('PUT', '/api/effects/settings', patch).then(d.reload);
+
 export const presetOf = (d: EffectsData, id: number | null | undefined) => (id == null ? null : d.presets.list?.find(p => p.id === id) ?? null);
 export const presetName = (d: EffectsData, id: number) => presetOf(d, id)?.name ?? `Preset ${id}`;
 
 // ---------- navigation with a guard for unsaved changes ----------
-
-export type Tab = 'rules' | 'sounds' | 'leds' | 'playback';
-export const TABS: [Tab, string][] = [['rules', 'Rules'], ['sounds', 'Sounds'], ['leds', 'LEDs'], ['playback', 'Playback']];
-
-export interface Route {
-  tab: Tab;
-  /** In Rules: a rule id, 'new', or null for the list. */
-  rule: string | null;
-}
-
-export function parseRoute(path: string): Route {
-  const [, , tab, sub] = path.split('/');
-  const t = (TABS.some(([k]) => k === tab) ? tab : 'rules') as Tab;
-  return { tab: t, rule: t === 'rules' && sub ? sub : null };
-}
 
 /** The editor registers this while it holds unsaved changes. */
 let dirty: (() => boolean) | null = null;
