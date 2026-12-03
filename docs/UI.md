@@ -19,7 +19,7 @@ Wzorce podpatrzone w Scolii (wynik i poprawka lotki), HomeDarts (minimalizm), Au
 ## Styl
 
 - **Źródło tokenów:** [DESIGN.md](../DESIGN.md) (kolory, typografia, odstępy, promienie, ruch). Tu są decyzje produktowe, tam wartości; w kodzie tokeny są zmiennymi CSS w `:root` w `web/src/styles.css`.
-- Ekrany aplikacji są po angielsku i używają ciemnego Grafitu. Katalog komponentów pokazuje też jasny Grafit.
+- Ekrany aplikacji są po angielsku i domyślnie używają ciemnego Grafitu. Od 2026-12-03 każde urządzenie może przełączyć się na jasny Grafit w menu ([Menu Pilota](#menu-pilota)).
 - Kolory ITBOOM: tło prawie czarne, karty w odcieniach szarości, pomarańcz `#F58224` jako jedyny akcent (od 2026-11-18 według zasady „pomarańcz = teraz i główne”). Oznacza **aktywnego gracza** (wiersz, hero), **główną akcję**, **sumę Tury** (karta Tury, „THIS TURN” w hero, telefon) oraz na `/stats` główną metrykę, #1 w rekordach i zaznaczony kafelek gry. Poza tym pomarańcz zostaje tylko tam, gdzie oznacza rekord albo punkt odniesienia: „read as T20” w Poprawce (audyt A#12), Ekran rekordu, chorągiewka „Best” na drabince 121, plakietki „Best” w hero i plakietka „NEW RECORD”. Po review brancha (2026-11-18) zeszły do neutralnych kolorów: kicker „READY FOR THE NEXT ONE” i wynik zwycięzcy ostatniego meczu w lobby i na telefonie (biały), zaznaczona pozycja Dropdown na `/stats` i w Compare (jak zaznaczony segment: białe tło, czarny tekst), How to play (kicker i nagłówki szare, wybrana opcja jak zaznaczony segment) i numery kolejności rzucania w Setup (szare). Na pomarańczowym tle tekst jest czarny, bo biały ma za słaby kontrast.
 - **Kafelki lotek** (D1, od 2026-11-18): w grach liczonych punktami neutralne (szare tło, jasny tekst, pomarańcz tylko dla sumy Tury): X01 oraz 121, Random Checkouts, Gotcha, Knockout, Free throw i Higher or Lower. Lotka, która nic nie dała (w 121 i podobnych, w X01 przy double in przed otwierającym double), jest wygaszona. W grach liczonych trafieniami (ATC, Full Board, Cricket, Killer, Shanghai, Bob's 27, Football) zielone przy trafieniu i czerwone przy pudle. W Bullseye według punktów lotki: zielone dla zysku, czerwone dla −1, wygaszone dla 0. Telefon koloruje tak samo jak Ekran wyników (`dartTone` w `web/src/match.ts`).
 - Kolory stanów: zielony dla „Ready” i trafienia, bursztynowy dla takeoutu, czerwony dla bustu, pudła, życia i restartu.
@@ -229,6 +229,18 @@ Z grillingu 2026-11-04. Pojęcia: Wycofanie z meczu i Wycofanie z legu ([GLOSSAR
 
 ## Start i koniec meczu
 
+**Nowy wygląd Nowego meczu (do wdrożenia).** Wybrany 2026-12-03 z prototypu `?prototype=newmatch`, wariant M1 (Game i Options z M1, Players z M2). Zastępuje układ kroków opisany niżej, a logika (kolejność kroków, opcje, bull-off, start) zostaje.
+
+- **Skala:** komponenty duże i proporcjonalne do ekranu TV (projekt w 1920×1080, tekst co najmniej 24 px w tej skali).
+- **Game:** gry jako pigułki w grupach po lewej, po prawej podgląd wybranej gry (ikona, nazwa, liczba graczy, grupa, opis, Goal i Win, „How to play”, „Next · Players”). Stuknięcie w pigułkę zmienia podgląd, nie przechodzi dalej.
+- **Players:** po lewej wszyscy gracze jako duże kafle z awatarem (4 w rzędzie). Po prawej kolumna: skład w siatce po 4 miejsca, pod nim „Who throws first” jako karty jedna pod drugą i „Next · Options” na dole.
+  - Skład ma tyle miejsc, ilu graczy bierze gra (Free throw 1, Hare and Hounds 2, X01 8). Puste miejsca, których gra jeszcze potrzebuje, są pomarańczowe, przerywane, z „Needed”. Nad nim licznik „2 / 8” i podpowiedź („1 more needed”, „Up to 6 more”, „Full · tap a slot to free it”, „Solo · tap another player to swap”). Stuknięcie w zajęte miejsce zdejmuje gracza.
+  - Wybranie kafla jest animowane (znacznik wskakuje ze skali).
+  - **Limit graczy:** w grze dla jednej osoby stuknięcie innego gracza go podmienia. Przy pełnym składzie pozostałe kafle są przygaszone i nie da się ich dodać. Zmiana gry na taką dla mniejszej liczby graczy zostawia pierwszych wybranych.
+  - **Who throws first:** trzy karty Random, Closest i PDC zawsze z opisem, bez zmiany wysokości. Zaznaczenie przesuwa się między kartami (w pionie). Poniżej 2 graczy karty są tylko przygaszone.
+- **Options:** dwie kolumny opcji z etykietą, zdaniem opisu i przełącznikiem z przesuwanym zaznaczeniem (`SegmentedControl`) zamiast kafli. Po lewej pomarańczowy kafel gry, a pod nim ten sam skład co w Players (miejsca w siatce po 4). Na dole „Back”, podsumowanie i start.
+- **Telefon:** te same kroki w jednej kolumnie.
+
 - **Nowy mecz** to trzy kroki Pilota: **Game → Players → Options** (od 2026-11-27 najpierw gra; wcześniej Players → Game → Options, a przed 2026-11-27 jeden ekran z trzema kolumnami; plany i makiety w `.scratch/new-match-flow/` i `.scratch/game-first/`):
   - **Nagłówek:** „New match” i kroki. Zaliczone kroki są zielone, pokazują wartość („Game · X01”, „Players · Kuba, Marta +4”) i są klikalne, ale tylko wstecz. Strzałka wstecz cofa o krok, a z Game zamyka Nowy mecz.
   - **Game:** kafle w grupach Classic (X01 na całą szerokość), Practice i Versus; na laptopie Classic i Practice w lewej kolumnie, Versus w prawej, wszystkie bez przewijania. Opis gry ma najwyżej 2 linie. Kafle nie są wygaszane (składu jeszcze nie ma); wybrana gra (ostatnio grana) jest podświetlona. Stuknięcie w kafel przechodzi od razu do Players; na dole jest tylko „Close” i „Tap a game”.
@@ -280,6 +292,13 @@ Postanowienia z grillingu z 2026-10-28 (zgłoszenia: heatmapa, porównanie gracz
 
 ## Lobby i QR
 
+**Nowy wygląd ekranu głównego (do wdrożenia).** Wybrany 2026-12-03 z prototypu `?prototype=home`, wariant H1. Układ zostaje (rekordy po lewej, kolumna startu po prawej), części są duże, w skali TV jak Nowy mecz (projekt w 1920×1080, tekst co najmniej 24 px). Zachowanie rekordów (strony, gest, sprężyna, auto-rotacja, „Record attempt”) bez zmian.
+
+- **Rekordy:** nad siatką „Office records” i „Tap one to beat it”, pod nią kropki, nazwy gier ze strony i „All records ›”. Kafelek: ikona i nazwa gry, opcje wariantu, wartość z jednostką w pomarańczu, rekordzista z awatarem, pod linią 2. i 3. miejsce.
+- **Kolumna startu (600 px):** „Ready for the next one” albo „No match yet”, „Game on?”, New match (pomarańczowy, bez poświaty), Rematch z awatarami składu i linią „501 · Ania vs Bartek”, karta ostatniego meczu (gra, awatary, imiona, średnie, wynik; zwycięzca jasny, reszta przygaszona), a na dole dwa kafle: **Players** (stos awatarów, jedno wejście zamiast Players i Stats, [Players](#players)) i **Effects** (stan Sounds, Caller i LEDs jako ikony).
+- **Bez meczu:** bez Rematch, a karta ostatniego meczu mówi, że tu pojawi się pierwszy mecz.
+- **Telefon-Pilot:** u góry kafle Players i Effects, ostatni mecz, rekordy w 2 kolumnach, a New match i Rematch przypięte na dole.
+
 - Bez meczu Ekran wyników pokazuje lobby. Rekordy są główną treścią (grilling 2026-11-25, makieta wariant A w `.scratch/lobby-records/mockup.html`):
   - **po lewej** rekordy pogrupowane po grach, na stronach 4×2 (niżej), a pod nimi kropki, nazwy gier ze strony i link „All records →” do `/stats` (tabele wszystkich wariantów);
   - **po prawej wąska kolumna:** „READY FOR THE NEXT ONE” albo „NO MATCH YET”, „Game on?”, duży „New match”, pod nim „Rematch …” (długie imiona zawijają się do kolejnej linii) (do trzech graczy „Rematch Ann vs Bob”, od czterech „Rematch” i rząd awatarów w kolorach z ostatniego meczu), jedna szara linia ostatniego meczu („Last: 121 · Anna · Target 140”, w X01 przy dwóch graczach obie strony „Anna 3–1 Bob”, przy 3+ sam zwycięzca bez liczby; solo i remis pokazują wszystkich graczy, mecz przerwany dopisuje „ended early”) i na dole Players, Stats, Effects. Karty ostatniego meczu już nie ma.
@@ -315,6 +334,7 @@ Menu jest oknem dialogowym (`role="dialog"`, od 2026-11-18): fokus wchodzi do ś
 **Układ** (od 2026-12-02, prototyp wariant D): każdy rodzaj pozycji wygląda inaczej, żeby się nie zlewały. Okno ma 440 px szerokości na kiosku i na telefonie.
 - **Sound and light** (tylko Pilot): Sounds, Caller i LEDs jako kafelki-przełączniki (włączony pomarańczowy, z napisem On/Off), pod nimi pasek głośności (Mute, suwak, wartość) i wiersz „All effects and LED rules ›” do `/effects`.
 - **This match** (Pilot w meczu: How to play z opisem meczu, na telefonie też Show QR), **Big screen** (Pilot na telefonie bez meczu: Show QR) albo **This device** (bez kontroli: Take control na pomarańczowo i Stats, pod nimi wiersz „Effects ›”): kafelki z obrysem i linią, co robią.
+- **Theme** (od 2026-12-03, w każdym menu, także bez kontroli): wiersz z ikoną księżyca i przełącznikiem Dark | Light nad stopką. Wybór dotyczy tylko tej przeglądarki (`itdarts.theme` w localStorage, `theme` w `web/src/util.ts`) i jest ustawiany przed pierwszym renderem. Motyw kiosku zmienia się z menu na kiosku.
 - **Stopka:** Report a bug jako cichy link z ikoną po lewej, End match albo Close app jako czerwony przycisk po prawej. New match to przycisk na ekranie głównym, a Players, Stats i Effects są rzędem przycisków na ekranie głównym (kiosk: na dole prawej kolumny, pod linią ostatniego meczu; telefon Pilota: pod nagłówkiem).
 
 - **W trakcie meczu:** How to play i End match, z potwierdzeniem. W trakcie legu End match pyta też, czy zapisać mecz do statystyk („Save” albo „Discard”).
@@ -354,8 +374,8 @@ Postanowienia z grillingu z 2026-11-27 (bez issue), wdrożone 2026-11-27. Makiet
 Postanowienia z prototypu z 2026-12-02, jeszcze niewdrożone. Prototyp: `web/src/catalog/prototype/`, w katalogu `?prototype=stats` (konfigurator i `/stats`) i `?prototype=avatars` (prawdziwe ekrany z nowymi awatarami). Wdrażamy je razem z nowymi `/stats`, profilem i Compare ([STATYSTYKI.md](STATYSTYKI.md#prezentacja)), a prototyp wtedy usuwamy. Po wdrożeniu zastępują punkty „Kolor”, „Wygląd w meczu” i „Bez awatarów” niżej.
 
 - **Rodzaje:** inicjały, ikona albo ludzik, zawsze na kole we własnym kolorze gracza. Domyślnie inicjały. Bez własnych zdjęć.
-- **Kolor gracza:** jeden z 18 kolorów bez pomarańczu akcentu, każdy na tyle jasny, że litery i ikony są czarne. Dwóch graczy nie może mieć tego samego koloru: w wyborze zajęte kolory są zaznaczone i zablokowane. Kolor wybiera się przy zakładaniu gracza i zmienia w konfiguratorze.
-- **Gość** dostaje losowy kolor, którego nie ma nikt w tym meczu. Zostaje przy inicjałach.
+- **Kolor gracza:** jeden z 18 kolorów bez pomarańczu akcentu, każdy na tyle jasny, że litery i ikony są czarne. Dwóch graczy nie może mieć tego samego koloru: w wyborze zajęte kolory są zaznaczone i zablokowane. Kolor wybiera się przy zakładaniu gracza i zmienia w konfiguratorze. Gdy wszystkie 18 są zajęte, każdy kolejny gracz jest szary (szary może mieć wielu graczy). Gracze założeni przed wdrożeniem też startują szarzy i wybierają kolor sami.
+- **Gość** dostaje losowy kolor, którego nie ma nikt w tym meczu (gdy takiego nie ma, szary). Zostaje przy inicjałach.
 - **Ikona:** 26 ikon rysowanych czarną kreską.
 - **Ludzik:** głowa bez twarzy unosi się nad ramionami, kolory płaskie, głowa pośrodku między wcześniejszymi wariantami Flat i Big head. Części:
   - 15 fryzur, 14 kolorów włosów (zarost ma ten sam kolor) i 8 odcieni skóry;
@@ -363,7 +383,7 @@ Postanowienia z prototypu z 2026-12-02, jeszcze niewdrożone. Prototyp: `web/src
   - 7 nakryć głowy (w tym chusta zakrywająca włosy), 5 krojów góry i 11 kolorów góry (domyślnie ciemny odcień koloru gracza).
 
   „Random” losuje postać.
-- **Konfigurator (wariant K2):** otwiera się ołówkiem na awatarze w nagłówku profilu gracza ([Players](#players)), a każdy może zmienić awatar każdego gracza. Po lewej duży podgląd i „Where it shows” (karta z `/stats`, wiersz, pas z Compare). Po prawej Character / Icon / Initials, przy ludziku grupy Hair / Face / Outfit, kolor tła oraz Cancel i Save. Przełączniki to `SegmentedControl` z przesuwanym wskaźnikiem.
+- **Konfigurator (wariant K2):** otwiera się ołówkiem na awatarze w nagłówku profilu gracza ([Players](#players)), a zmienić awatar może ten, kto ma Pilota (najczęściej główny ekran, zanim ktoś przejmie kontrolę telefonem), jak resztę Manage. Ołówek widzi tylko Pilot. Po lewej duży podgląd i „Where it shows” (karta z `/stats`, wiersz, pas z Compare). Po prawej Character / Icon / Initials, przy ludziku grupy Hair / Face / Outfit, kolor tła oraz Cancel i Save. Przełączniki to `SegmentedControl` z przesuwanym wskaźnikiem.
 - **Kolor w meczu:** awatar zawsze ma własny kolor gracza. Paski, heatmapa, kolumny i imiona w Podsumowaniu zostają w kolorze miejsca (D2). Wyjątek to popup Leg won / Match won: awatar zwycięzcy ma tam obwódkę w kolorze miejsca.
 - **Wycofany gracz:** awatar szarzeje cały, także ludzik i ikona.
 - **Gdzie:**
@@ -375,10 +395,7 @@ Postanowienia z prototypu z 2026-12-02, jeszcze niewdrożone. Prototyp: `web/src
   - Ekran rekordu: awatary na podium nad imionami (pierwsze miejsce największe) i większe przy imionach w wierszach Personal best;
   - `/stats`, profil i Compare ([STATYSTYKI.md](STATYSTYKI.md#prezentacja)).
 - **Bez awatarów:** X01 w trakcie gry (hero i wiersze), hero we wszystkich grach, bull-off i rekordy w lobby.
-- **Otwarte:**
-  - co robić, gdy wszystkie 18 kolorów jest zajętych;
-  - jakie kolory dostaną gracze założeni przed wdrożeniem;
-  - zmiana awatara przez każdego: komendy graczy przyjmuje dziś tylko Pilot, więc awatar potrzebuje komendy bez tego wymogu (propozycja: tylko awatar, reszta Manage zostaje dla Pilota).
+- **Rozstrzygnięte 2026-12-03:** szary kolor, gdy 18 jest zajętych, i dla graczy sprzed wdrożenia; awatar zmienia Pilot, bez nowej komendy.
 
 - **Rola:** okrągły awatar z inicjałami zastępuje imię tylko tam, gdzie imię się nie mieści. Obok imienia stoi w Nowym meczu (kafle Players, chipy Options), w Podsumowaniu od 3 graczy i w legendzie Cricketa.
 - **Kolor:** w meczu i po meczu kolor miejsca w meczu (D2, [Podsumowanie meczu](#podsumowanie-meczu)), więc awatar zgadza się z paskami i heatmapą. W Nowym meczu miejsca jeszcze nie ma (Random tasuje przy starcie), więc awatar jest neutralny: szare koło z jasnymi literami, po wybraniu kafla ciemne. Dawny kolor `id % 4` na kaflach zniknął.

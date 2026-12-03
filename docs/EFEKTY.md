@@ -286,6 +286,19 @@ Głos sędziego, zaszyty w kodzie. Ustalony w grillingu [#5](https://github.com/
 
 ### Układ strony
 
+**Nowy układ (do wdrożenia).** Prototyp z 2026-12-03 (`components.html?prototype=effects`, wariant R3, połączenie E1 i E5 z pierwszej rundy). Zastępuje opis niżej tam, gdzie się z nim nie zgadza; grupy, wyszukiwarki, pickery, zapis tylko przez Save i reguły bazowe zostają jak dziś.
+
+- **Laptop (od 1100 px):** pasek boczny z lewej. Na jego górze panel z przełącznikami Sounds, Caller i LEDs oraz suwakami głośności Effects i Caller, zawsze widoczny. Zakładka Playback i pigułka statusu znikają. Pod panelem „Rules”: „All rules” i grupy z mapy, każda z licznikiem, a wybrana grupa filtruje tabelę. Niżej „Library”: Sounds, LEDs i Caller.
+- **Telefon (poniżej 1100 px):** bez paska. W nagłówku klawisze Sounds, Caller i LEDs (świecą na pomarańczowo, gdy są włączone) i klawisz głośności, który otwiera okienko z suwakami Effects i Caller oraz skrótem do strony Caller. Pod nagłówkiem zakładki Rules, Sounds, LEDs i Caller, a na dole „New rule”.
+- **Rules:** tabela w grupach zamiast kafelków. Wiersz ma kropkę w kolorze presetu ledów, nazwę z wyzwalaczami, dźwięk („No sound” na pomarańczowo), preset z czasem („No LEDs”), przełącznik reguły i ▶, które działa jak „Test whole rule”. Wyłączona reguła jest wyszarzona. Na telefonie dźwięk i czas ledów są w drugiej linii. Nad tabelą wyszukiwarka i „New rule”.
+- **Edytor reguły:** duże okno na środku nad tabelą, na telefonie na cały ekran. W nagłówku rodzaj reguły („Built-in rule”), nazwa jako duże pole, przełącznik z podpisem „Rule on” albo „Rule off” i podpowiedzią, że wyłączona reguła nie gra w meczu, oraz Cancel i Save. Pod spodem When i Then obok siebie, jak dziś. W stopce „Reset to default” (reguła bazowa) albo „Delete”, zdanie o tym, gdzie gra test, i „Test whole rule”.
+- **Sounds:** tabela z ▶, nazwą i długością albo opisem dźwięku wbudowanego, liczbą reguł, suwakiem głośności z procentem i „⋯”. Nad nią wyszukiwarka i „Upload”. „Your sounds” rozwinięte, „Built-in” zwinięte.
+- **LEDs:** pasek połączenia (stan, adres, kontroler, „Change”), stany bazowe jako cztery kafle z pasem w kolorze presetu, nazwą, „Change” i „Try”, a pod nimi presety jako pigułki w grupach (stuknięcie gra 3 s).
+- **Caller (nowa strona):** przełącznik callera i jego głośność, a pod nimi głosy jako karty. Wybrany głos ma obwódkę i „In use”, a każda karta ma próbki „180”, „You require 40” i „Game shot”.
+- **Adresy:** `/effects/playback` znika, dochodzi `/effects/caller`.
+
+Dziś:
+
 Grilling z 2026-10-26, po pierwszych testach: jedna długa strona była nieczytelna. Makiety A1–A4 (telefon) i C (laptop) są w [ITDarts UI mockups](https://claude.ai/artifact/Bt8RmLqWv9733tb2nLkPQK).
 
 - **Zakładki:** Rules, Sounds, LEDs i Playback, każda z własnym adresem (`/effects/rules`, `/effects/sounds`, `/effects/leds`, `/effects/playback`). `/effects` otwiera Rules.

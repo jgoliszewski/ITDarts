@@ -150,7 +150,11 @@ Mała sekcja „Fun facts” na dole profilu: **Darts** (liczba rzuconych lotek)
 
     Paski mają prawdziwą skalę: 31% wypełnia 31% paska. Średnie i procenty liczymy do 100, Turę do 180, a najlepszy leg do 30 lotek. Lepsza wartość ma kolor gracza, a wiersz, w którym mniej znaczy lepiej, ma podpis „lower is better”. Heatmapa i dystans pod spodem zostają jak dotąd.
   - **Kolory graczy** w nowym wyglądzie: karty, sparkline, profil i Compare używają własnego koloru gracza ([UI.md](UI.md#własne-awatary-do-wdrożenia)), a nie kolorów miejsc. Zasada D3, że dane są bez pomarańczu, zostaje.
-  - **Otwarte:** dokładne definicje kafli „This month” (forma, najnowszy rekord, najwięcej meczów, seria).
+  - **Kafle „This month”** (rozstrzygnięte 2026-12-03), liczone od 1. dnia bieżącego miesiąca:
+    - **Form of the month:** najwyższy Average w tym miesiącu wśród graczy z co najmniej 3 meczami;
+    - **Newest record:** najnowszy rekord ustanowiony w tym miesiącu;
+    - **Most matches:** gracz z największą liczbą meczów w tym miesiącu;
+    - **Hot streak:** najdłuższa seria wygranych meczów z rzędu w tym miesiącu.
 
 ## Backup
 

@@ -23,7 +23,7 @@ const AVATARS: Record<string, AvatarSpec> = {
 };
 /** Anyone else (other catalog names, guests): initials in a colour picked from the name, so it stays the same. */
 const hashColor = (name: string) => SWATCHES[[...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % SWATCHES.length];
-const specOf = (name: string): AvatarSpec => AVATARS[name.split(' ')[0]] ?? { kind: 'initials', color: hashColor(name) };
+export const specOf = (name: string): AvatarSpec => AVATARS[name.split(' ')[0]] ?? { kind: 'initials', color: hashColor(name) };
 
 type Rec = 'podium' | 'pb' | 'both' | 'none';
 

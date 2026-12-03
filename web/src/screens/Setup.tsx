@@ -153,21 +153,23 @@ function MiniSection({ game, options, players, setOptions: save }: { game: GameI
   );
 }
 
-type Step = 'game' | 'players' | 'options';
+export type Step = 'game' | 'players' | 'options';
 const ORDER: Step[] = ['game', 'players', 'options'];
 
 /**
  * New match as three steps, Game → Players → Options (docs/UI.md, Start i koniec meczu). A game picked on the phone's
- * record tile opens straight on Players.
+ * record tile opens straight on Players. `start` opens on a step with players picked (the catalog's Screens tab).
  */
-export function Setup({ s, preset, onClose }: { s: ClientState; preset?: { game: GameId; options: unknown } | null; onClose: () => void }) {
+export function Setup({ s, preset, start, onClose }: {
+  s: ClientState; preset?: { game: GameId; options: unknown } | null; start?: { step: Step; roster: RosterEntry[] }; onClose: () => void;
+}) {
   // The last game played is preselected, or the game of a lobby record with its options.
   const [game, setGame] = useState<GameId>(() => preset?.game ?? lastGame());
   const [allOptions, setAllOptions] = useState<Partial<Record<GameId, Record<string, unknown>>>>(
     () => (preset ? { [preset.game]: GAMES[preset.game].normalizeOptions(preset.options) as Record<string, unknown> } : {}));
-  const [roster, setRoster] = useState<RosterEntry[]>([]);
+  const [roster, setRoster] = useState<RosterEntry[]>(start?.roster ?? []);
   const [bullOff, setBullOffState] = useState<BullOff>(loadBullOff);
-  const [step, setStep] = useState<Step>(preset ? 'players' : 'game');
+  const [step, setStep] = useState<Step>(start?.step ?? (preset ? 'players' : 'game'));
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);

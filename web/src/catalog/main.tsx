@@ -23,7 +23,10 @@ import { RecordsTab } from './Records.tsx';
 import { ScreensTab, screenPage } from './Screens.tsx';
 import { StatsTab } from './Stats.tsx';
 import { StatsProto } from './prototype/StatsProto.tsx';
+import { EffectsProto } from './prototype/EffectsProto.tsx';
 import { AvatarsInApp, patchAvatars } from './prototype/AvatarsInApp.tsx';
+import { HomeProto } from './prototype/HomeProto.tsx';
+import { NewMatchProto } from './prototype/NewMatchProto.tsx';
 
 const themes = [{ value: 'dark', label: 'Dark' }, { value: 'light', label: 'Light' }] as const;
 
@@ -93,8 +96,8 @@ function Catalog() {
 // `?screen=` is one frame of the Screens tab: the app itself, not the catalog.
 const params = new URLSearchParams(location.search);
 const screen = params.get('screen');
-// PROTOTYPE, throwaway: `?prototype=stats` and `?prototype=avatars` (catalog/prototype/).
+// PROTOTYPE, throwaway: `?prototype=stats`, `?prototype=avatars`, `?prototype=effects`, `?prototype=newmatch` and `?prototype=home` (catalog/prototype/).
 const proto = params.get('prototype');
-createRoot(document.getElementById('root')!).render(proto === 'stats' ? <StatsProto /> : proto === 'avatars' ? <AvatarsInApp /> : screen ? screenPage(screen, params.get('theme') ?? 'dark') : <Catalog />);
+createRoot(document.getElementById('root')!).render(proto === 'stats' ? <StatsProto /> : proto === 'effects' ? <EffectsProto /> : proto === 'newmatch' ? <NewMatchProto /> : proto === 'home' ? <HomeProto /> : proto === 'avatars' ? <AvatarsInApp /> : screen ? screenPage(screen, params.get('theme') ?? 'dark') : <Catalog />);
 // The decided avatars (docs/UI.md, Własne awatary) are not built yet: the catalog and its screens show them by patching.
 if (!proto) patchAvatars(params);
