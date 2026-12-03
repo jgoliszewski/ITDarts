@@ -11,10 +11,10 @@ import type { BullOff, X01Options } from '../../../games/x01/rules.ts';
 import type { ClientState, RosterEntry } from '../../../server/protocol.ts';
 import { GameIcon } from '../components/GameIcon.tsx';
 import { GamePill, LineupHead, LineupSlots, PlayerCard, StepperRow, Steps, THROW_FIRST, ThrowFirst, ThrowFirstHead } from '../components/SetupParts.tsx';
-import { HowToButton, HowToScreen } from '../components/HowTo.tsx';
+import { HowToButton, HowToCard, HowToScreen } from '../components/HowTo.tsx';
 import { facesOf, fits, lineupBlock, lineupHint, maxOf, startLabel, tapPlayer, throwOrder } from '../match.ts';
-import { Icon, SegmentedControl, act, toast } from '../components/ui.tsx';
-import { store } from '../util.ts';
+import { Icon, Presence, SegmentedControl, act, toast } from '../components/ui.tsx';
+import { store, useWide } from '../util.ts';
 
 const LAST_GAME_KEY = 'itdarts.lastGame';
 // One bull-off for every game, picked on the Players step (docs/UI.md, Start i koniec meczu).
@@ -42,7 +42,6 @@ function loadBullOff(): BullOff {
 }
 
 const blockText = (g: { name: string; minPlayers: number; maxPlayers?: number }) => (g.maxPlayers === 1 ? `${g.name} is for 1 player` : g.maxPlayers === g.minPlayers ? `${g.name} is for ${g.minPlayers} players` : `${g.name} needs ${g.minPlayers} or more players`);
-const namesShort = (r: RosterEntry[]) => (r.length <= 3 ? r.map(p => p.name).join(', ') : `${r[0].name}, ${r[1].name} +${r.length - 2}`);
 const andList = (l: string[]) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}` : l[0]);
 const playersText = (g: GameId) => {
   const lo = GAMES[g].minPlayers, hi = maxOf(GAMES[g]);
@@ -169,6 +168,7 @@ export function Setup({ s, preset, start, onClose }: {
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const [howTo, setHowTo] = useState(false);
+  const wide = useWide();
 
   // The chosen game is in sight when the Game step opens, also deep in the list on the phone.
   useEffect(() => { if (step === 'game') document.querySelector('.ns-pill.on')?.scrollIntoView({ block: 'nearest' }); }, [step]);
@@ -177,6 +177,8 @@ export function Setup({ s, preset, start, onClose }: {
   const g = GAMES[game];
   const max = maxOf(g);
   const options = allOptions[game] ?? loadOptions(game);
+  // A wide screen gets the big card over the step; a phone gets HowToScreen in its place (below).
+  const howToCard = <Presence>{howTo && wide && <HowToCard game={game} options={options} local onClose={() => setHowTo(false)} />}</Presence>;
   const setOptions = (o: Record<string, unknown>) => {
     setAllOptions({ ...allOptions, [game]: o });
     store.set(optionsKey(game), JSON.stringify(o));
@@ -228,7 +230,7 @@ export function Setup({ s, preset, start, onClose }: {
     else onClose();
   };
 
-  if (howTo) return <HowToScreen game={game} options={options} onClose={() => setHowTo(false)} />;
+  if (howTo && !wide) return <HowToScreen game={game} options={options} onClose={() => setHowTo(false)} />;
 
   const header = (
     <header className="ns-head">
@@ -280,6 +282,7 @@ export function Setup({ s, preset, start, onClose }: {
             </div>
           </article>
         </div>
+        {howToCard}
       </div>
     );
   }
@@ -342,9 +345,10 @@ export function Setup({ s, preset, start, onClose }: {
       </div>
       <footer className="ns-foot">
         <button className="btn" onClick={back}>Back</button>
-        <span className="ns-sum"><b>{namesShort(roster)}</b> · <b>{g.name}</b> · {slotLabel(game, options, n)}{n >= 2 && hasBullOff(game) ? ` · ${THROW_FIRST.find(t => t.value === bullOff)!.label} throws first` : ''}</span>
+        <span className="ns-sum"><b>{g.name}</b> · {slotLabel(game, options, n)}{n >= 2 && hasBullOff(game) ? ` · ${THROW_FIRST.find(t => t.value === bullOff)!.label} throws first` : ''}</span>
         <button className="btn primary ns-next" disabled={!!blocked || busy} onClick={() => void startMatch()}>{blocked ?? startLabel(g.name, n)}</button>
       </footer>
+      {howToCard}
     </div>
   );
 }

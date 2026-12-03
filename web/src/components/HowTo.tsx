@@ -6,6 +6,7 @@ import type { OptionDef } from '../../../games/turns.ts';
 import type { ClientState } from '../../../server/protocol.ts';
 import { Icon, Presence, act } from './ui.tsx';
 import { usePopupFit } from './popupFit.ts';
+import { useModal } from './primitives.tsx';
 
 export function HowToButton({ onClick, compact }: { onClick: () => void; compact?: boolean }) {
   return (
@@ -44,7 +45,7 @@ export function HowToBody({ game, options }: { game: GameId; options: unknown })
   );
 }
 
-/** Full-screen on the pilot, with “Show on screen” for the big screen. */
+/** Full-screen on a phone pilot, with “Show on screen” for the big screen; a wide screen opens HowToCard instead. */
 export function HowToScreen({ game, options, onClose }: { game: GameId; options: unknown; onClose: () => void }) {
   return (
     <div className="howto-screen">
@@ -71,17 +72,25 @@ export function HowToOverlay({ s }: { s: ClientState }) {
 }
 
 function HowToShown({ h, pilot }: { h: NonNullable<ClientState['howTo']>; pilot: boolean }) {
+  return <HowToCard game={h.game} options={h.options} onClose={pilot ? () => void act({ type: 'showHowTo', game: null }) : undefined} />;
+}
+
+/**
+ * The big card: shown on the big screen by the pilot, or (`local`) opened on this wide screen from Setup or the menu,
+ * over the whole page, with Escape and focus kept inside. A tap outside the card closes it for whoever can close it.
+ */
+export function HowToCard({ game, options, onClose, local }: { game: GameId; options: unknown; onClose?: () => void; local?: boolean }) {
   const card = useRef<HTMLDivElement>(null);
   usePopupFit(card, 'parent');
+  useModal(card, () => onClose?.(), !!local);
   return (
-    // A tap outside the card closes it too, for the pilot (the one who can close it).
-    <div className="overlay howto-overlay" onClick={e => { if (pilot && e.target === e.currentTarget) void act({ type: 'showHowTo', game: null }); }}>
-      <div ref={card} className="howto-card">
+    <div className={`overlay howto-overlay ${local ? 'local' : ''}`} onClick={e => { if (onClose && e.target === e.currentTarget) onClose(); }}>
+      <div ref={card} className="howto-card" {...(local && { role: 'dialog', 'aria-modal': true, 'aria-label': `How to play ${GAMES[game].name}`, tabIndex: -1 })}>
         <div className="option-row">
-          <div className="kicker">HOW TO PLAY · {GAMES[h.game].name.toUpperCase()}</div>
-          {pilot && <button className="btn primary" onClick={() => act({ type: 'showHowTo', game: null })}>Close</button>}
+          <div className="kicker">HOW TO PLAY · {GAMES[game].name.toUpperCase()}</div>
+          {onClose && <button className="btn primary" onClick={onClose}>Close</button>}
         </div>
-        <HowToBody game={h.game} options={h.options} />
+        <HowToBody game={game} options={options} />
       </div>
     </div>
   );

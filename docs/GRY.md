@@ -35,8 +35,8 @@ Backlogu nie ma. Halve-It, Count Up i Bermuda Triangle odrzuciliśmy 2026-10-30 
 
 ### Opis gry („How to play”)
 
-- Duży, dobrze widoczny przycisk „How to play” z ikoną „?” w pomarańczowym obrysie. Jest w setupie obok nazwy gry i w menu Pilota w trakcie gry. Otwiera opis na cały ekran Pilota.
-- Przycisk „Show on screen” pokazuje opis na Ekranie wyników. Zamyka go Pilot albo pierwszy rzut.
+- Duży, dobrze widoczny przycisk „How to play” z ikoną „?” w pomarańczowym obrysie. Jest w setupie obok nazwy gry i w menu Pilota w trakcie gry. Na telefonie otwiera opis na cały ekran. Na szerokim ekranie (laptop, TV; od 2026-12-03) otwiera go w dużym oknie nad bieżącym ekranem (`HowToCard`), które zamykają „Close”, Esc i stuknięcie obok.
+- Na telefonie przycisk „Show on screen” pokazuje opis na Ekranie wyników. Zamyka go Pilot albo pierwszy rzut.
 - Opis jest po angielsku, w stałym układzie: „Goal”, „Your turn”, „What counts”, „How to win”, „Options”. W sekcji „Options” wybrane w setupie wartości są podświetlone.
 - Tekst jest na sztywno w module gry w `games/`. Opis ma też X01.
 

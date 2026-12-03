@@ -931,6 +931,8 @@ html:has(.p-actions) { scroll-padding-bottom: 104px; }
 .howto-card .howto p, .howto-card .howto li { font-size: var(--fs-tv-meta); }
 .howto-card .howto .choices span { font-size: max(16px, calc(20 * var(--u))); }
 .howto-card .btn { height: max(var(--tap), calc(64 * var(--u))); font-size: max(16px, calc(22 * var(--u))); }
+/* Opened on this screen (Setup, menu): over the whole page, header and buttons too. */
+.howto-overlay.local { position: fixed; inset: 0; padding: 16px; z-index: var(--z-modal); }
 
 .mini-big { display: flex; flex-direction: column; gap: calc(8 * var(--u)); min-width: 0; }
 .mini-big .caps { font-size: calc(26 * var(--u)); color: var(--accent-text); }

@@ -5,7 +5,7 @@ import type { ClientState } from '../../server/protocol.ts';
 import type { FixTarget } from './components/FixSheet.tsx';
 import { FixSheet } from './components/FixSheet.tsx';
 import { RemoveDialog } from './components/RemoveDialog.tsx';
-import { HowToScreen } from './components/HowTo.tsx';
+import { HowToCard, HowToScreen } from './components/HowTo.tsx';
 import { Dialog, Icon, Logo, Presence, Toasts, act, toast, useModal } from './components/ui.tsx';
 import { usePopupFit } from './components/popupFit.ts';
 import type { LobbyRecord } from '../../server/protocol.ts';
@@ -284,7 +284,7 @@ function Main({ s }: { s: ClientState }) {
 
   // Screen changes fade in (DESIGN.md, Ruch: crossfade ~200 ms). The key names the screen, never match data, so a new
   // dart or a new active player never fades anything.
-  const screenKey = pilotOnly === 'setup' || (pilotOnly === 'howto' && m) || (pilotOnly === 'board' && !wide)
+  const screenKey = pilotOnly === 'setup' || (pilotOnly === 'howto' && m && !wide) || (pilotOnly === 'board' && !wide)
     ? pilotOnly
     : !m && s.summary && pilotOnly !== 'board' ? 'summary'
       : wide ? (m ? 'scoreboard' : 'lobby')
@@ -293,7 +293,7 @@ function Main({ s }: { s: ClientState }) {
 
   if (pilotOnly === 'setup') return <><Setup s={s} preset={preset} onClose={() => setScreen('main')} />{dialogs}</>;
 
-  if (pilotOnly === 'howto' && m) return <><HowToScreen game={m.game} options={m.options} onClose={() => setScreen('main')} />{dialogs}</>;
+  if (pilotOnly === 'howto' && m && !wide) return <><HowToScreen game={m.game} options={m.options} onClose={() => setScreen('main')} />{dialogs}</>;
   if (pilotOnly === 'board' && !wide) {
     return <><BoardPanel s={s} wide={false} onClose={() => setScreen('main')} onShowQr={() => act({ type: 'showQr', show: true })} />{dialogs}</>;
   }
@@ -305,6 +305,7 @@ function Main({ s }: { s: ClientState }) {
       <>
         <Presence>{s.showQr && <QrOverlay s={s} onClose={() => { if (s.you.isPilot) void act({ type: 'showQr', show: false }); }} />}</Presence>
         <Presence>{pilotOnly === 'board' && <BoardPanel s={s} wide onClose={() => setScreen('main')} onShowQr={() => act({ type: 'showQr', show: true })} />}</Presence>
+        <Presence>{pilotOnly === 'howto' && m && <HowToCard game={m.game} options={m.options} local onClose={() => setScreen('main')} />}</Presence>
         {dialogs}
       </>
     );
