@@ -817,7 +817,9 @@ html:has(.p-actions) { scroll-padding-bottom: 104px; }
 .nearby-wedge { display: block; width: min(100%, 410px); margin-inline: auto; height: auto; overflow: visible; touch-action: manipulation; }
 .nearby-wedge > path:first-child, .wedge-cell { stroke: var(--dart-wire); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .wedge-cell { cursor: pointer; pointer-events: fill; }
-.wedge-cell:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* An outline on an SVG path is its bounding box, and Chrome draws it on a click too: the field itself shows keyboard focus, as on the Board tab. */
+.wedge-cell:focus { outline: none; }
+.wedge-cell:focus-visible { stroke: var(--focus); stroke-width: 5; }
 .wedge-label, .wedge-number { pointer-events: none; text-anchor: middle; dominant-baseline: central; font-weight: 800; }
 .wedge-label { font-size: 19px; }
 .wedge-number { font-size: 14px; fill: #FAF5E9; }
