@@ -23,8 +23,6 @@ import { RecordsTab } from './Records.tsx';
 import { ScreensTab, screenPage } from './Screens.tsx';
 import { StatsTab } from './Stats.tsx';
 import { EffectsProto } from './prototype/EffectsProto.tsx';
-import { AvatarsInApp } from './prototype/AvatarsInApp.tsx';
-import { HomeProto } from './prototype/HomeProto.tsx';
 
 const themes = [{ value: 'dark', label: 'Dark' }, { value: 'light', label: 'Light' }] as const;
 
@@ -94,7 +92,7 @@ function Catalog() {
 // `?screen=` is one frame of the Screens tab: the app itself, not the catalog.
 const params = new URLSearchParams(location.search);
 const screen = params.get('screen');
-// PROTOTYPE, throwaway: `?prototype=avatars`, `?prototype=effects` and `?prototype=home` (catalog/prototype/).
+// PROTOTYPE, throwaway: `?prototype=effects` (catalog/prototype/).
 const proto = params.get('prototype');
-createRoot(document.getElementById('root')!).render(proto === 'effects' ? <EffectsProto /> : proto === 'home' ? <HomeProto /> : proto === 'avatars' ? <AvatarsInApp /> : screen ? screenPage(screen, params.get('theme') ?? 'dark') : <Catalog />);
+createRoot(document.getElementById('root')!).render(proto === 'effects' ? <EffectsProto /> : screen ? screenPage(screen, params.get('theme') ?? 'dark') : <Catalog />);
 

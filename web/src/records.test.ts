@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { LobbyRecord, MatchSummary, RecordInfo, RecordResult, RosterEntry } from '../../server/protocol.ts';
-import { recordPodium, ladderMarks, modalRows, ownRecord, recordPills, splitValue, attemptHint, attemptReady, togglePick, attemptCommand, lastLine, recordPages, groupSpan, groupTitle, gestureDown, gestureMove, gestureEnd, gestureClick, idleGesture, lockAxis, rubberBand, holdPosition, swipeSpeed, projectPage, springStep, dotWeight, nextPage } from './records.ts';
+import type { LobbyRecord, RecordInfo, RecordResult, RosterEntry } from '../../server/protocol.ts';
+import { recordPodium, ladderMarks, modalRows, ownRecord, recordPills, splitValue, attemptHint, attemptReady, togglePick, attemptCommand, recordPages, groupSpan, groupTitle, gestureDown, gestureMove, gestureEnd, gestureClick, idleGesture, lockAxis, rubberBand, holdPosition, swipeSpeed, projectPage, springStep, dotWeight, nextPage } from './records.ts';
 
 const res = (raw: number, place: number, by = 'X', at = 0): RecordResult => ({ raw, value: `${raw} darts`, by, at, place });
 const info = (o: Partial<RecordInfo> = {}): RecordInfo => ({
@@ -231,36 +231,6 @@ describe('record attempt command', () => {
   });
 });
 
-describe('last match line', () => {
-  const p = (name: string, value: string, o: { winner?: boolean; left?: boolean } = {}) => ({ playerId: null, name, value, avg: null, winner: !!o.winner, left: !!o.left });
-  const m = (game: MatchSummary['game'], description: string, players: MatchSummary['players']): MatchSummary =>
-    ({ id: 1, game, description, endedAt: 0, status: 'finished', players, checkout: null });
-
-  it('names a solo player and the result', () => {
-    expect(lastLine(m('121', '121', [p('Anna', 'Target 140')]))).toBe('Last: 121 · Anna · Target 140');
-  });
-
-  it('names everyone on a tie', () => {
-    expect(lastLine(m('shanghai', 'Shanghai', [p('Anna', '90 points'), p('Bob', '90 points')]))).toBe('Last: Shanghai · Anna & Bob · 90 points');
-  });
-
-  it('names a co-op team that won', () => {
-    expect(lastLine(m('atc', 'ATC · Co-op', [p('Anna', '58 darts', { winner: true }), p('Bob', '58 darts', { winner: true })]))).toBe('Last: ATC · Co-op · Anna & Bob · 58 darts');
-  });
-
-  it('gives both sides of a two-player X01', () => {
-    expect(lastLine(m('x01', 'X01 · 501 · Double out', [p('Anna', '3', { winner: true }), p('Bob', '1')]))).toBe('Last: 501 · Double out · Anna 3–1 Bob');
-  });
-
-  it('gives only the winner of an X01 with more players', () => {
-    expect(lastLine(m('x01', 'X01 · 501', [p('Anna', '1'), p('Bob', '2', { winner: true }), p('Cy', '0')]))).toBe('Last: 501 · Bob');
-  });
-
-  it('leaves out a player who left unless nobody won', () => {
-    expect(lastLine(m('shanghai', 'Shanghai', [p('Anna', '90 points', { winner: true }), p('Bob', '', { left: true })]))).toBe('Last: Shanghai · Anna · 90 points');
-    expect(lastLine(m('shanghai', 'Shanghai', [p('Anna', '', { left: true }), p('Bob', '80 points')]))).toBe('Last: Shanghai · Bob · 80 points');
-  });
-});
 
 const rec = (game: string, i: number): LobbyRecord => ({
   game: game as LobbyRecord['game'], key: `${game}:${i}`, label: `${game} · v${i}`, title: game.toUpperCase(), sub: `v${i}`, value: '1 darts', who: 'X', at: 0,

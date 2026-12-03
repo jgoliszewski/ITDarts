@@ -9,7 +9,9 @@ Stan na 2026-12-01. Aktualizuj przy każdym większym kroku.
 
 ## Gotowe
 
-- **Własne awatary i strona Players** (wdrożone 2026-12-03, [UI.md](UI.md#własne-awatary), [UI.md](UI.md#players), [STATYSTYKI.md](STATYSTYKI.md#prezentacja)): awatary z kolorem gracza na wszystkich ekranach, `/stats` jako jedna strona Players (karty S3, „+ New player” z kolorem, archiwalni, This month, podia), profil A z Manage i ołówkiem, edytor K2 `/stats/:id/avatar`, Compare V1. Ekran Players i prototyp `StatsProto` usunięte. `AvatarProto`, `AvatarsInApp` i `stats-proto.css` zostają, dopóki używają ich prototypy Nowego meczu, ekranu głównego i Effects.
+- **Nowy wygląd Nowego meczu i ekranu głównego** (wdrożone 2026-12-03, [UI.md](UI.md#start-i-koniec-meczu), [UI.md](UI.md#lobby-i-qr)): Nowy mecz w wariancie M1 (Game i Options z M1, Players z M2: kafle graczy, Skład z miejscami, karty „Who throws first”). Ekran główny H1: kafelki rekordów z ikoną i nazwą gry oraz awatarem rekordzisty (bez nagłówków grup), kolumna startu z New match, Rematch z awatarami, kartą ostatniego meczu i kaflami Players i Effects (`web/src/components/Home.tsx`); telefon z tymi samymi częściami, rekordy w 2 kolumnach. Prototypy Nowego meczu i ekranu głównego usunięte, razem z `RematchLabel` i jedną linią ostatniego meczu (`lastLine`).
+  - **Sprawdzone:** `npm test`, `npm run typecheck`, testy `rematchLine`, `tapPlayer`, `lineupHint` i render Rematch oraz karty ostatniego meczu; na wyciszonym `dev:shot` z rekordami minigier: 1920×1080 i 1280×720 z banerem obrotu tarczy (ostatni mecz 5 graczy chowa wiersze, które się nie mieszczą), telefon 375 px, oba motywy.
+- **Własne awatary i strona Players** (wdrożone 2026-12-03, [UI.md](UI.md#własne-awatary), [UI.md](UI.md#players), [STATYSTYKI.md](STATYSTYKI.md#prezentacja)): awatary z kolorem gracza na wszystkich ekranach, `/stats` jako jedna strona Players (karty S3, „+ New player” z kolorem, archiwalni, This month, podia), profil A z Manage i ołówkiem, edytor K2 `/stats/:id/avatar`, Compare V1. Ekran Players i prototyp `StatsProto` usunięte. `AvatarProto` i `AvatarsInApp` usunięte z prototypem ekranu głównego; `stats-proto.css` zostaje dla prototypu Effects.
   - **Sprawdzone:** `npm test`, `npm run typecheck`, testy serwera (`list`, `month`, kolory, `cleanAvatar`) i klienta (`facesOf`, render awatarów, `winner`, `toSpec`); na wyciszonym `dev:shot` z danymi testowymi: lista, nowy gracz, archiwalni, profil, Manage, edytor z zapisem, Compare, laptop 1440 i telefon 390, oba motywy.
 - **Prototyp statystyk i własnych awatarów** (2026-12-02). Wybrane warianty:
   - `/stats` S3, profil A i Compare V1 z paskami w prawdziwej skali, bez „This is me”;
@@ -282,14 +284,13 @@ Brak otwartych. Ostatnie cztery poprawione 2026-10-30 (wyżej, w „Gotowe”).
 
 1. Sprawdzić przy tarczy, co zostało w „Do sprawdzenia przy efektach”, i odzyskanie lotek po rozłączeniu z Board Managerem.
 2. Zagrać w minigierki na prawdziwej tarczy i poprawić teksty „How to play” po pierwszych grach.
-3. Wdrożyć nowy wygląd ekranu głównego ([UI.md](UI.md#lobby-i-qr)), potem usunąć jego prototyp razem z `newmatch-proto.css`.
-4. Wdrożyć nowy układ strony Effects ([EFEKTY.md](EFEKTY.md#układ-strony), wariant R3 z `?prototype=effects`), potem usunąć prototyp. Z [MAPA.md](MAPA.md#do-zrobienia) zostaje podgląd ringu z symulatora.
-5. Otwarte issues (backlog minigierek z #7 zamknięty 2026-10-30):
+3. Wdrożyć nowy układ strony Effects ([EFEKTY.md](EFEKTY.md#układ-strony), wariant R3 z `?prototype=effects`), potem usunąć prototyp. Z [MAPA.md](MAPA.md#do-zrobienia) zostaje podgląd ringu z symulatora.
+4. Otwarte issues (backlog minigierek z #7 zamknięty 2026-10-30):
    - [#6](https://github.com/jgoliszewski/ITDarts/issues/6): ranking.
    - [#15](https://github.com/jgoliszewski/ITDarts/issues/15): tryb turniejowy (turnieje lokalne).
    - [#16](https://github.com/jgoliszewski/ITDarts/issues/16): limit rund w legu X01 (w turniejach soft-tip zwykle 15 dla 301 i 501).
    - [#17](https://github.com/jgoliszewski/ITDarts/issues/17): polska wersja językowa przełączana w ustawieniach.
-6. Hosting w internecie, gdy się zdecydujemy: plan i kolejność prac w [HOSTING.md](HOSTING.md), zaczynając od prototypu kiosku jako przekaźnika.
+5. Hosting w internecie, gdy się zdecydujemy: plan i kolejność prac w [HOSTING.md](HOSTING.md), zaczynając od prototypu kiosku jako przekaźnika.
 
 ## Materiały poza repo
 

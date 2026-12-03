@@ -7,12 +7,13 @@ import { BullOffPanel } from '../components/BullOff.tsx';
 import { DartTile } from '../components/DartTile.tsx';
 import { Keypad } from '../components/FixSheet.tsx';
 import { Pips, PlayerRow } from '../components/PlayerRow.tsx';
-import { Avatar, AvatarChip, RematchLabel, useFaces } from '../components/Avatar.tsx';
+import { Avatar, AvatarChip, useFaces } from '../components/Avatar.tsx';
 import { Button, Icon, act } from '../components/ui.tsx';
 import type { LobbyRecord } from '../../../server/protocol.ts';
 import { aimHint, controls, dartFace, dartTone, isX01, legTarget, playOrder, removedNote, shortDescription, turnHead, x01Dead } from '../match.ts';
 import { fmtAvg } from '../util.ts';
 import { Records } from './Lobby.tsx';
+import { EffectsTile, LastMatchCard, NewMatchButton, PlayersTile, RematchButton } from '../components/Home.tsx';
 import { CricketGrid, miniEnd, recordIntro } from './MiniBoard.tsx';
 import { boardPill, legEnd, matchEnd } from './Scoreboard.tsx';
 import { GameActions } from '../components/GameActions.tsx';
@@ -224,32 +225,14 @@ export function PhoneHome({ s, onMenu, onBoard, onNew, onRecord }: {
     <div className="phone">
       <PhoneHeader s={s} title="ITDarts" onMenu={onMenu} onBoard={onBoard} />
       <div className="phone-body">
-        <nav className="phone-nav">
-          <a className="btn" href="/stats">Players</a>
-          <a className="btn" href="/effects">Effects</a>
-        </nav>
-        {last && (
-          <div className="box">
-            <span className="caps" style={{ fontSize: 'var(--fs-ui-sm)' }}>Last match · {last.description.replace(/^X01 · /, '')}</span>
-            {last.players.map((p, i) => (
-              // As in the lobby: the winner in plain white, a removed player in --off (not faded).
-              <div key={i} className="option-row">
-                <span style={{ fontWeight: p.winner || last.players.length === 1 ? 800 : 500, color: p.left ? 'var(--off)' : p.winner || last.players.length === 1 ? 'var(--text)' : 'var(--muted)' }}>{p.name}{p.left && ' · Left'}</span>
-                <span className="num" style={{ fontSize: 'var(--fs-ui-2xl)', color: p.left ? 'var(--off)' : p.winner || last.players.length === 1 ? 'var(--text)' : 'var(--muted)' }}>{p.value}</span>
-              </div>
-            ))}
-          </div>
-        )}
+        <nav className="home-tiles"><PlayersTile players={s.players} /><EffectsTile fx={s.effects} /></nav>
+        <LastMatchCard last={last} players={s.players} />
         {/* The office records from the lobby: the phone does everything the kiosk does (docs/UI.md, Ekrany i tryby). */}
         <Records lastId={last?.id} onPick={onRecord} />
-        <div className="phone-start">
-          <div className="caps">{last ? 'Ready for the next one' : 'No match yet'}</div>
-          <h2>Game on?</h2>
-        </div>
       </div>
       <div className="p-actions" style={{ gridTemplateColumns: '1fr' }}>
-        <button className="btn primary" onClick={onNew}>New match</button>
-        {last && <button className="btn" onClick={() => act({ type: 'rematch' })}><RematchLabel players={last.players} /></button>}
+        <NewMatchButton onClick={onNew} />
+        {last && <RematchButton last={last} players={s.players} onClick={() => act({ type: 'rematch' })} />}
       </div>
     </div>
   );

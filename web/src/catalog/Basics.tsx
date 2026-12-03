@@ -1,7 +1,7 @@
 // Catalog tab: controls, statuses, feedback and the small parts every screen uses.
 import { useState } from 'react';
 import { GAME_GROUPS } from '../../../games/index.ts';
-import { Avatar, AvatarChip, RematchLabel } from '../components/Avatar.tsx';
+import { Avatar, AvatarChip } from '../components/Avatar.tsx';
 import { playerColor } from '../components/Compare.tsx';
 import { Button, IconButton, SegmentedControl, StatusPill, TextField } from '../components/controls.tsx';
 import { GameIcon } from '../components/GameIcon.tsx';
@@ -90,7 +90,6 @@ function SmallParts() {
       <div className="catalog-row catalog-pips">
         <span>Legs won</span><Pips won={0} of={3} /><Pips won={2} of={3} /><Pips won={4} of={7} />
       </div>
-      <div className="catalog-row"><Button>{<RematchLabel players={people.slice(0, 5).map(name => ({ name }))} />}</Button></div>
     </CatalogCard>
   );
 }

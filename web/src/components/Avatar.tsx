@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import type { CSSProperties } from 'react';
 import type { AvatarSpec } from '../../../server/avatar.ts';
 import { useSnapshot } from '../net.ts';
-import { facesOf, rematchLabel } from '../match.ts';
+import { facesOf } from '../match.ts';
 import { AvatarArt } from './AvatarArt.tsx';
 
 /** A player without a colour of their own (from before avatars, or all 18 taken): grey, still light enough for black letters. */
@@ -31,14 +31,6 @@ export function useFaces(entries: { playerId: number | null; name: string }[]): 
   const key = entries.map(e => `${e.playerId}:${e.name}`).join('\n');
   // eslint-disable-next-line react-hooks/exhaustive-deps
   return useMemo(() => facesOf(entries, players ?? []), [key, players]);
-}
-
-/** Content of a Rematch button: names up to 3 players, from 4 a row of avatars in the last match's order (full names are the labels). */
-export function RematchLabel({ players }: { players: { name: string; playerId?: number | null; left?: boolean }[] }) {
-  const faces = useFaces(players.map(p => ({ playerId: p.playerId ?? null, name: p.name })));
-  const staying = players.filter(p => !p.left);
-  if (staying.length <= 3) return <>{rematchLabel(staying.map(p => p.name))}</>;
-  return <>Rematch<span className="av-row">{players.map((p, i) => p.left ? null : <Avatar key={i} a={faces[i]} name={p.name} />)}</span></>;
 }
 
 /** A Killer number next to its player: avatar and number. */

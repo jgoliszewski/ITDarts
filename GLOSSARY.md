@@ -31,11 +31,11 @@ Urządzenie (np. telefon), z którego gracze startują mecz i poprawiają rzuty.
 _Avoid_: kontroler, remote
 
 **Lobby**:
-Widok Ekranu wyników, gdy nie trwa mecz: duże „New match” i „Rematch” oraz wynik ostatniego meczu.
+Widok Ekranu wyników, gdy nie trwa mecz: rekordy biura, duże „New match” i „Rematch”, karta ostatniego meczu oraz kafle Players i Effects. Telefon-Pilot ma te same części na swoim ekranie startu.
 _Avoid_: ekran startowy, home
 
 **Awatar**:
-Koło we własnym kolorze gracza z inicjałami, ikoną albo ludzikiem; kolor jest unikalny, szary może mieć wielu ([UI.md](docs/UI.md#własne-awatary)). Gość dostaje inicjały w kolorze, którego nikt w składzie nie ma. Zastępuje imię tam, gdzie się nie mieści (Cricket, Rematch od 4 graczy, „Numbers” w Killerze), a w wielu miejscach stoi obok imienia ([UI.md](docs/UI.md#awatary-graczy)).
+Koło we własnym kolorze gracza z inicjałami, ikoną albo ludzikiem; kolor jest unikalny, szary może mieć wielu ([UI.md](docs/UI.md#własne-awatary)). Gość dostaje inicjały w kolorze, którego nikt w składzie nie ma. Zastępuje imię tam, gdzie się nie mieści (Cricket, stos awatarów w Rematch, „Numbers” w Killerze), a w wielu miejscach stoi obok imienia ([UI.md](docs/UI.md#awatary-graczy)).
 _Avoid_: ikona gracza, profilówka
 
 **Panel tarczy**:

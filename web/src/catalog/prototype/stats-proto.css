@@ -1,4 +1,4 @@
-/* PROTOTYPE, throwaway: stats, profile, compare and avatar configurator (StatsProto.tsx, AvatarProto.tsx). */
+/* PROTOTYPE, throwaway: stats, profile, compare and avatar configurator (the bar of EffectsProto.tsx). */
 .sp-page { min-height: 100dvh; background: var(--bg); color: var(--text); padding-top: 132px; }
 .sp-bar { position: fixed; z-index: 50; top: 0; left: 0; right: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 20px; background: var(--sheet); border-bottom: 1px solid var(--line); box-shadow: var(--shadow-float); }
 .sp-bar > b { font-size: 15px; }

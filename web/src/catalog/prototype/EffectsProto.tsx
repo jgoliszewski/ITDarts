@@ -11,6 +11,7 @@ import { Icon } from '../../components/primitives.tsx';
 import { fileSections, presetSections } from '../../screens/effects/groups.ts';
 import { CondPicker, Dot, PatternPicker, SearchField, Stepper, Switch } from '../../screens/effects/parts.tsx';
 import { DATA } from './effects-proto-data.ts';
+import './stats-proto.css';
 import './effects-proto.css';
 
 // ---------- data ----------

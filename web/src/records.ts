@@ -1,7 +1,7 @@
 // What the records show during a game: the hero's record pills, the 121 ladder flags, the record screen and the records
 // modal (docs/GRY.md#rekordy-i-ekran-rekordu). Pure, so it can be tested without a DOM.
 import type { GameId } from '../../games/index.ts';
-import type { Command, LobbyRecord, MatchSummary, PlayerInfo, RecordInfo, RecordResult, RosterEntry } from '../../server/protocol.ts';
+import type { Command, LobbyRecord, PlayerInfo, RecordInfo, RecordResult, RosterEntry } from '../../server/protocol.ts';
 
 export type RecordKind = 'best' | 'pb' | 'both';
 
@@ -347,16 +347,3 @@ export function attemptCommand(r: LobbyRecord, picked: number[], players: Pick<P
   return { type: 'startMatch', game: r.game, options, roster };
 }
 
-/**
- * The lobby's one line about the last match. X01 with two players gives both sides (“501 · Anna 3–1 Bob”), with more only the winner,
- * as a lone number says nothing. Minigames give the winners (everyone in a solo or a tie, nobody who left) and the first result.
- */
-export function lastLine(last: MatchSummary): string {
-  const desc = last.description.replace(/^X01 · /, '');
-  const winners = last.players.filter(p => p.winner);
-  const who = winners.length ? winners : last.players.filter(p => !p.left);
-  const body = last.game === 'x01'
-    ? (last.players.length === 2 ? [desc, `${last.players[0].name} ${last.players[0].value}–${last.players[1].value} ${last.players[1].name}`] : [desc, who.map(p => p.name).join(' & ')])
-    : [desc, who.map(p => p.name).join(' & '), who[0]?.value];
-  return `Last: ${body.filter(Boolean).join(' · ')}`;
-}

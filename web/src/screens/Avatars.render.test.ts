@@ -11,28 +11,37 @@ const players = [
 ];
 vi.mock('../net.ts', () => ({ onFx: () => () => {}, send: async () => ({ ok: true }), useSnapshot: () => ({ state: { players } }) }));
 import { cricket } from '../../../games/cricket.ts';
-import { RematchLabel } from '../components/Avatar.tsx';
 import { CompareTable } from '../components/Compare.tsx';
+import { LastMatchCard, RematchButton } from '../components/Home.tsx';
 import { ResultCard } from '../components/ResultCard.tsx';
 import { MiniHero } from './MiniBoard.tsx';
 
 const tones = (html: string) => [...html.matchAll(/--tone:([^;"]+)/g)].map(x => x[1]);
-const labels = (html: string) => [...html.matchAll(/aria-label="([^"]*)"/g)].map(x => x[1]);
 const roster = [{ playerId: 1, name: 'Anna' }, { playerId: 2, name: 'Bob' }, { playerId: 3, name: 'Cy' }, { playerId: 4, name: 'Dee' }, { playerId: null, name: 'Eve' }];
 
-describe('Rematch label', () => {
-  const last = (left: number[] = []) => roster.map((r, i) => ({ ...r, left: left.includes(i) }));
-  const render = (p: ReturnType<typeof last>) => renderToStaticMarkup(createElement('button', null, createElement(RematchLabel, { players: p })));
+describe('Rematch and the last match on the main screen', () => {
+  const last = (left: number[] = []) => ({
+    id: 1, game: 'shanghai' as const, description: 'Shanghai · Solo · 7 rounds', endedAt: 0, status: 'finished' as const, checkout: null,
+    players: roster.map((r, i) => ({ ...r, value: `${90 - i} points`, avg: null, winner: i === 2, left: left.includes(i) })),
+  });
+  const p = players as never;
 
-  it('names the players who stay, up to 3, when withdrawn ones leave three', () => {
-    expect(render(last([1, 4]))).toBe('<button>Rematch Anna vs Cy vs Dee</button>');
+  it('stacks the avatars of the players who stay, in their own colours and the last match order', () => {
+    const render = (left: number[]) => renderToStaticMarkup(createElement(RematchButton, { last: last(left), players: p, onClick: () => {} }));
+    const html = render([1]);
+    expect(tones(html).slice(0, 3)).toEqual(['#E0325F', '#F5D63D', '#A1A1AA']);
+    expect(tones(html)).toHaveLength(4);
+    expect(html).toContain('Shanghai · Anna, Cy +2');
+    // Five stay: four avatars and the count of the rest.
+    expect(tones(render([]))).toHaveLength(4);
+    expect(render([])).toContain('class="home-more">+1<');
   });
 
-  it('shows avatars from 4 staying players in their own colours and the last match order', () => {
-    const html = render(last([1]));
-    expect(html).toContain('>Rematch<span class="av-row">');
-    expect(tones(html).slice(0, 3)).toEqual(['#E0325F', '#F5D63D', '#A1A1AA']);
-    expect(labels(html)).toEqual(['Anna', 'Cy', 'Dee', 'Eve']);
+  it('lists the winner first and a removed player last, greyed and marked Left', () => {
+    const html = renderToStaticMarkup(createElement(LastMatchCard, { last: last([0]), players: p }));
+    expect([...html.matchAll(/<b>([^<]+)<\/b>/g)].map(x => x[1])).toEqual(['Cy', 'Bob', 'Dee', 'Eve', 'Anna']);
+    expect(html).toContain('5 players');
+    expect(html).toMatch(/home-last-r  left"><span class="avatar initials left/);
   });
 });
 

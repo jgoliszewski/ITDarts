@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseDart } from '../../games/darts.ts';
 import type { MiniMatch, X01Match } from './match.ts';
-import { lineupBlock, lineupHint, tapPlayer, shuffled, throwOrder, aimHint, controls, dartTone, heroCorner, initialsOf, facesOf, cricketHeaders, presetFor, rematchLabel, removeIntro, turnHead, startLabel, turnPanel, visitScored, x01Dead } from './match.ts';
+import { lineupBlock, lineupHint, tapPlayer, shuffled, throwOrder, aimHint, controls, dartTone, heroCorner, initialsOf, facesOf, cricketHeaders, presetFor, rematchLine, removeIntro, turnHead, startLabel, turnPanel, visitScored, x01Dead } from './match.ts';
 import type { ClientState, LiveMatch } from '../../server/protocol.ts';
 import { SWATCHES } from '../../server/avatar.ts';
 
@@ -214,10 +214,10 @@ describe('X01 darts that do not count before the double in', () => {
 
 // B#13 and B#4 (lobby and setup audit): a rematch of many players doesn't list them all; Start says what starts.
 describe('lobby and setup labels', () => {
-  it('names up to three players in a rematch, then counts them', () => {
-    expect(rematchLabel(['Anna'])).toBe('Rematch Anna');
-    expect(rematchLabel(['Anna', 'Bob', 'Cy'])).toBe('Rematch Anna vs Bob vs Cy');
-    expect(rematchLabel(['Anna', 'Bob', 'Cy', 'Dee'])).toBe('Rematch');
+  it('names the game and up to three players in a rematch, then counts the rest', () => {
+    expect(rematchLine('Shanghai', ['Anna'])).toBe('Shanghai · Anna');
+    expect(rematchLine('X01 · 501 · Double out', ['Anna', 'Bob', 'Cy'])).toBe('501 · Anna vs Bob vs Cy');
+    expect(rematchLine('ATC · Any · Skips', ['Anna', 'Bob', 'Cy', 'Dee'])).toBe('ATC · Anna, Bob +2');
   });
 
   it('says the game and the players on the start button', () => {

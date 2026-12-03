@@ -477,9 +477,11 @@ button.player-row.active:focus-visible { outline-color: var(--on-accent); }
 .qr-content { display: flex; align-items: center; gap: calc(72 * var(--u)); scale: var(--popup-fit, 1); }
 
 /* lobby */
-.lobby-main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) calc(500 * var(--u)); gap: calc(24 * var(--u)); padding: calc(8 * var(--u)) calc(40 * var(--u)) calc(32 * var(--u)); min-height: 0; }
+.lobby-main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) calc(600 * var(--u)); gap: calc(48 * var(--u)); padding: calc(8 * var(--u)) calc(40 * var(--u)) calc(32 * var(--u)); min-height: 0; }
 /* Records on the left (docs/UI.md, Lobby i QR): the grid takes the room, "All records" sits under it. */
-.lobby-records-col { display: flex; flex-direction: column; gap: calc(4 * var(--u)); min-height: 0; min-width: 0; }
+.lobby-records-col { display: flex; flex-direction: column; gap: calc(16 * var(--u)); min-height: 0; min-width: 0; }
+.rec-head { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: calc(20 * var(--u)); font-size: max(16px, calc(24 * var(--u))); }
+.rec-head .muted { font-weight: 600; }
 /* Pages of records (docs/UI.md, Lobby i QR): a strip of pages slides under the pointer; each page is a 4-column grid of game groups. */
 .rec-pager { flex: 1; min-height: 0; position: relative; overflow: clip; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .rec-track { position: absolute; inset: 0; display: flex; will-change: transform; }
@@ -487,26 +489,31 @@ button.player-row.active:focus-visible { outline-color: var(--on-accent); }
 .rec-pager.dragging .rec-tile { transform: none !important; pointer-events: none; }
 .rec-page { flex: none; width: 100%; height: 100%; display: grid; gap: calc(16 * var(--u)); }
 .rec-group { display: flex; flex-direction: column; gap: calc(10 * var(--u)); min-height: 0; min-width: 0; }
-.rec-ghead { margin: 0; display: flex; align-items: center; gap: calc(12 * var(--u)); flex: none; min-width: 0; height: max(28px, calc(40 * var(--u))); font-size: max(16px, calc(28 * var(--u))); font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; }
-.rec-ghead .rec-gico { width: calc(34 * var(--u)); height: calc(34 * var(--u)); min-width: 22px; flex: none; color: var(--soft); }
-.rec-ghead .gline { flex: 1; height: 2px; border-radius: 2px; background: var(--line); min-width: 8px; }
 .rec-tiles { flex: 1; min-height: 0; display: grid; grid-auto-rows: minmax(0, 1fr); gap: calc(12 * var(--u)); }
-.rec-tile { position: relative; overflow: hidden; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: flex-start; gap: calc(8 * var(--u)); padding: calc(20 * var(--u)) calc(22 * var(--u)); border-radius: calc(28 * var(--u)); background: var(--card2); text-align: left; transition: transform var(--dur-press) var(--ease-out); }
+.rec-tile { position: relative; overflow: hidden; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: flex-start; gap: calc(8 * var(--u)); padding: calc(24 * var(--u)) calc(28 * var(--u)); border-radius: calc(28 * var(--u)); background: var(--card); text-align: left; transition: transform var(--dur-press) var(--ease-out); }
 .rec-tile > * { max-width: 100%; min-width: 0; }
 .opt { white-space: nowrap; }
-.rec-tile .what { font-size: max(16px, calc(24 * var(--u))); font-weight: 700; line-height: 1.2; color: var(--soft); }
+/* The game on every tile (an icon and its name), so the pages need no headings. */
+.rec-g { display: flex; align-items: center; gap: 0.4em; min-width: 0; color: var(--muted); }
+.rec-g b { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rec-g svg { flex: none; width: 1.25em; height: 1.25em; }
+.rec-tile .rec-g { font-size: max(16px, calc(24 * var(--u))); }
+.rec-tile .what { font-size: max(16px, calc(26 * var(--u))); font-weight: 700; line-height: 1.25; color: var(--soft); }
 .rec-tile .val { margin-top: auto; display: flex; align-items: baseline; gap: calc(8 * var(--u)); color: var(--accent-text); line-height: 0.85; white-space: nowrap; }
-.rec-tile .val .num { font-size: calc(104 * var(--u)); }
-.rec-tile .val .unit { font-size: max(16px, calc(24 * var(--u))); font-weight: 700; }
-.rec-tile .who { font-size: max(16px, calc(28 * var(--u))); font-weight: 800; line-height: 1.15; color: var(--text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
+.rec-tile .val .num { font-size: calc(88 * var(--u)); }
+.rec-tile .val .unit { font-size: max(16px, calc(28 * var(--u))); font-weight: 700; }
+.rec-tile .who, .record-tile .who { display: flex; align-items: center; min-width: 0; color: var(--text); font-weight: 700; }
+.rec-tile .who b, .record-tile .who b { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rec-tile .who { gap: calc(12 * var(--u)); font-size: max(16px, calc(28 * var(--u))); }
+.rec-tile .who .avatar { --sz: calc(44 * var(--u)); }
 /* The chase: 2nd and 3rd place, a row each; the place is a round badge (silver, bronze) so it does not blend into the name. */
-.rec-tile .chase { width: 100%; display: flex; flex-direction: column; gap: calc(2 * var(--u)); min-height: calc(3em + calc(2 * var(--u))); font-size: max(16px, calc(20 * var(--u))); color: var(--soft); }
-.rec-tile .chase .row { display: flex; align-items: center; gap: 0.5em; min-width: 0; line-height: 1.2; }
-.rec-tile .chase .pl { flex: none; width: 1.5em; height: 1.5em; border-radius: 50%; display: grid; place-items: center; background: var(--silver); color: var(--ink); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.rec-tile .chase { width: 100%; display: flex; flex-direction: column; gap: calc(6 * var(--u)); padding-top: calc(12 * var(--u)); border-top: 1px solid var(--line); min-height: calc(2.4em + calc(18 * var(--u))); font-size: max(16px, calc(24 * var(--u))); color: var(--muted); }
+.rec-tile .chase .row { display: flex; align-items: center; gap: 0.4em; min-width: 0; line-height: 1.2; }
+.rec-tile .chase .pl { flex: none; width: 1.35em; height: 1.35em; border-radius: 50%; display: grid; place-items: center; background: var(--silver); color: var(--ink); font-size: 0.85em; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
 .rec-tile .chase .pl.bronze { background: var(--bronze); }
 .rec-tile .chase .none { color: var(--muted); }
 .rec-tile .chase .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rec-tile .chase .v { font-weight: 700; white-space: nowrap; }
+.rec-tile .chase .v { font-weight: 700; color: var(--soft); white-space: nowrap; }
 .rec-tile.empty { grid-column: 1 / -1; grid-row: 1 / -1; align-items: center; justify-content: center; background: transparent; border: 2px dashed var(--line); cursor: default; }
 .rec-tile.empty b { font-size: max(16px, calc(40 * var(--u))); font-weight: 800; }
 .rec-tile.empty span { font-size: max(16px, calc(26 * var(--u))); color: var(--muted); }
@@ -518,15 +525,76 @@ button.player-row.active:focus-visible { outline-color: var(--on-accent); }
 .rec-names { flex: 1; min-width: 0; font-size: max(16px, calc(22 * var(--u))); font-weight: 700; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .all-link { margin-left: auto; display: inline-flex; align-items: center; gap: 0.5em; flex: none; min-height: max(var(--tap), calc(56 * var(--u))); padding: 0 calc(8 * var(--u)); color: var(--soft); font-weight: 700; text-decoration: none; font-size: max(16px, calc(24 * var(--u))); }
 .all-link .arrow { color: var(--accent-text); }
-.lobby-col { padding: calc(36 * var(--u)); display: flex; flex-direction: column; gap: calc(22 * var(--u)); min-width: 0; min-height: 0; }
-.lobby-col .lobby-text { gap: calc(12 * var(--u)); }
-.lobby-col .lobby-text h1 { font-size: calc(80 * var(--u)); }
-.lobby-col .btn { white-space: nowrap; }
-.lobby-col .btn.primary { height: max(var(--tap), calc(150 * var(--u))); font-size: max(18px, calc(44 * var(--u))); border-radius: calc(44 * var(--u)); }
-.lobby-col .btn.secondary { white-space: normal; line-height: 1.2; height: auto; min-height: max(var(--tap), calc(84 * var(--u))); padding-block: calc(14 * var(--u)); font-size: max(16px, calc(26 * var(--u))); border-radius: calc(30 * var(--u)); }
-.last-line { font-size: max(16px, calc(24 * var(--u))); font-weight: 600; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.lobby-nav { margin-top: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(10 * var(--u)); }
-.lobby-nav .btn { padding: 0; height: max(var(--tap), calc(72 * var(--u))); font-size: max(16px, calc(22 * var(--u))); text-decoration: none; }
+/* ---------- main screen (docs/UI.md, Lobby i QR): New match, Rematch, last match, Players and Effects ----------
+   Phone sizes in px; the kiosk (.big) scales the same parts in u. --av is the avatar size of a part. */
+.lobby-col { display: flex; flex-direction: column; gap: calc(18 * var(--u)); min-width: 0; min-height: 0; }
+.lobby-col .lobby-text { gap: calc(8 * var(--u)); margin-bottom: calc(8 * var(--u)); }
+.lobby-col .lobby-text .kicker { font-size: max(16px, calc(24 * var(--u))); }
+.lobby-col .lobby-text h1 { font-size: calc(96 * var(--u)); }
+.home-new, .home-rematch, .home-card { flex: none; min-width: 0; transition: transform var(--dur-press) var(--ease-out); }
+.home-new:active, .home-rematch:active, a.home-card:active { transform: scale(0.97); }
+.home-new { display: flex; align-items: center; justify-content: center; gap: 10px; height: 64px; border-radius: 20px; background: var(--accent); color: var(--on-accent); font-size: 22px; font-weight: 800; }
+.home-new svg { width: 1em; height: 1em; stroke-width: 3; }
+.home-rematch { --av: 36px; display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 16px 0 12px; border-radius: 18px; background: var(--card); color: var(--text); text-align: left; }
+.home-rematch .home-t { flex: 1; }
+.home-rematch b { font-size: 17px; }
+.home-rematch small { font-size: 13px; }
+.home-rematch > svg { flex: none; color: var(--muted); }
+.home-t { min-width: 0; display: flex; flex-direction: column; }
+.home-t b, .home-t small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-t small { color: var(--muted); font-weight: 600; }
+.home-stack { display: flex; flex: none; }
+.home-stack > * + * { margin-left: calc(var(--av) * -0.28); }
+.home-stack .avatar, .home-more { --sz: var(--av); box-shadow: 0 0 0 calc(var(--av) * 0.07) var(--card); }
+.home-more { width: var(--av); height: var(--av); display: grid; place-items: center; border-radius: 50%; background: var(--raised); color: var(--soft); font-weight: 800; font-size: calc(var(--av) * 0.34); }
+.home-card { --av: 36px; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 20px; background: var(--card); color: var(--text); text-decoration: none; min-width: 0; }
+.home-card .caps { font-size: 12px; }
+.home-card .muted { font-size: 13px; font-weight: 600; }
+.home-card-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.home-card-h > svg { flex: none; color: var(--muted); }
+.home-gi { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--raised); color: var(--soft); }
+.home-gi svg { width: 60%; height: 60%; }
+.home-last-g { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 14px; font-weight: 700; color: var(--soft); }
+.home-last-g > span:last-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-last-rows { display: flex; flex-direction: column; gap: 10px; }
+.home-last-r { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.home-last-r .home-t { flex: 1; }
+.home-last-r .avatar { --sz: var(--av); }
+.home-last-r b { font-size: 17px; }
+.home-last-r small { font-size: 13px; }
+.home-last-r:not(.win) b { color: var(--soft); font-weight: 600; }
+.home-score { flex: none; display: flex; align-items: baseline; gap: 0.15em; font-size: 36px; line-height: 1; }
+.home-score small { font-size: 0.4em; color: var(--muted); }
+.home-last-r:not(.win) .home-score { color: var(--muted); }
+.home-last-r.left b, .home-last-r.left .home-score { color: var(--off); }
+.home-last.empty p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.35; }
+.home-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.home-fx { display: flex; gap: 6px; }
+.home-fx > span { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--raised); color: var(--muted); }
+.home-fx > span.on { background: var(--accent); color: var(--on-accent); }
+.home-fx svg { width: 55%; height: 55%; }
+.big .home-new { gap: calc(18 * var(--u)); height: calc(124 * var(--u)); border-radius: calc(40 * var(--u)); font-size: calc(52 * var(--u)); }
+.big .home-rematch { --av: calc(64 * var(--u)); gap: calc(24 * var(--u)); height: calc(100 * var(--u)); padding: 0 calc(32 * var(--u)) 0 calc(24 * var(--u)); border-radius: calc(32 * var(--u)); }
+.big .home-rematch b { font-size: calc(36 * var(--u)); }
+.big .home-rematch small { font-size: max(16px, calc(24 * var(--u))); }
+.big .home-rematch > svg { width: calc(36 * var(--u)); height: calc(36 * var(--u)); }
+.big .home-card { --av: calc(64 * var(--u)); gap: calc(14 * var(--u)); padding: calc(20 * var(--u)) calc(28 * var(--u)); border-radius: calc(32 * var(--u)); }
+.big .home-card .caps, .big .home-card .muted { font-size: max(16px, calc(24 * var(--u))); }
+.big .home-card-h > svg { width: calc(32 * var(--u)); height: calc(32 * var(--u)); }
+.big .home-gi { width: calc(40 * var(--u)); height: calc(40 * var(--u)); border-radius: calc(12 * var(--u)); }
+.big .home-last-g { gap: calc(14 * var(--u)); font-size: max(16px, calc(26 * var(--u))); }
+.big .home-last-r { gap: calc(20 * var(--u)); flex: none; }
+.big .home-last-r b { font-size: calc(34 * var(--u)); }
+.big .home-last-r small { font-size: max(16px, calc(24 * var(--u))); }
+.big .home-score { font-size: calc(60 * var(--u)); }
+.big .home-last.empty p { font-size: max(16px, calc(28 * var(--u))); }
+/* A short TV leaves out the rows that do not fit, whole: they wrap into a second column, which is clipped. */
+.big .home-last { flex-shrink: 1; min-height: 0; }
+.big .home-last-rows { flex: 1 1 auto; min-height: 0; flex-wrap: wrap; align-content: flex-start; overflow: hidden; row-gap: calc(14 * var(--u)); column-gap: calc(40 * var(--u)); }
+.big .home-last-rows > * { width: 100%; }
+.big .home-tiles { gap: calc(20 * var(--u)); margin-top: auto; }
+.big .home-fx { gap: calc(12 * var(--u)); }
+.big .home-fx > span { width: calc(64 * var(--u)); height: calc(64 * var(--u)); }
 /* Record attempt popup: sized in u like the rest of the kiosk, never narrower than a touch target. */
 /* Record attempt (docs/UI.md): the record on the orange panel with the podium and the team, the players as tiles beside it. */
 .dialog.attempt { width: min(calc(1500 * var(--u)), calc(100vw - 32px)); padding: 0; gap: 0; display: grid; grid-template-columns: calc(640 * var(--u)) minmax(0, 1fr); overflow: hidden; border-radius: calc(36 * var(--u)); }
@@ -602,8 +670,6 @@ button.player-row.active:focus-visible { outline-color: var(--on-accent); }
 /* For a watcher the board status is plain text: no fill, so it doesn't read as a button (B#17). */
 .phone-header div.pill { background: none; padding: 0 var(--sp-1); color: var(--muted); }
 .phone-body { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 16px; flex: 1; }
-.phone-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.phone-nav .btn { text-decoration: none; }
 .p-players { display: flex; flex-direction: column; gap: 8px; }
 .p-player { display: flex; align-items: center; gap: 8px; padding: 12px 18px; border-radius: var(--r-box); }
 .p-player .who { flex: 1; min-width: 0; }
@@ -1405,29 +1471,21 @@ input[type='range'] { accent-color: var(--accent); width: 100%; }
 
 /* ---------- lobby records (D6) ---------- */
 /* The phone home: one tile per minigame variant with a record; the kiosk has its own record pages (.rec-pager). */
-.lobby-records .record-groups { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: calc(40 * var(--u)); mask-image: linear-gradient(to bottom, #000 calc(100% - 40 * var(--u)), transparent); display: flex; flex-direction: column; gap: calc(12 * var(--u)); }
-.lobby-records .record-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: min-content; gap: calc(12 * var(--u)); }
-.record-ghead { margin: 0; display: flex; align-items: center; gap: 10px; height: 32px; font-size: 18px; font-weight: 800; white-space: nowrap; }
-.record-ghead .record-gico { width: 22px; height: 22px; flex: none; color: var(--soft); }
-.record-ghead .gline { flex: 1; height: 2px; border-radius: 2px; background: var(--line); min-width: 8px; }
-.record-group { display: flex; flex-direction: column; gap: var(--sp-2); }
-.record-tile { position: relative; overflow: hidden; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-1); min-height: 96px; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-key); background: var(--card2); text-align: left; }
+.lobby-records { display: flex; flex-direction: column; gap: 8px; }
+.lobby-records .caps { font-size: 12px; }
+.lobby-records .record-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.record-tile { position: relative; overflow: hidden; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px 14px; border-radius: 18px; background: var(--card); color: var(--text); text-align: left; }
 .record-tile > * { max-width: 100%; }
-.record-tile .what { font-size: var(--fs-ui-sm); font-weight: 600; line-height: 1.2; color: var(--soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.record-tile .num { font-size: var(--fs-ui-2xl); line-height: 1; color: var(--text); }
-.record-tile .who { font-size: var(--fs-ui-sm); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.record-tile.empty { justify-content: center; background: transparent; border: 2px dashed var(--line); }
+.record-tile .rec-g { font-size: 12px; }
+.record-tile .what { font-size: 13px; font-weight: 700; line-height: 1.25; color: var(--soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.record-tile .val { display: flex; align-items: baseline; gap: 0.25em; color: var(--accent-text); white-space: nowrap; }
+.record-tile .val .num { font-size: 36px; line-height: 1; }
+.record-tile .val .unit { font-size: 14px; font-weight: 700; }
+.record-tile .who { gap: 6px; font-size: 13px; }
+.record-tile .who .avatar { --sz: 24px; font-size: 11px; }
+.record-tile.empty { grid-column: 1 / -1; justify-content: center; background: transparent; border: 2px dashed var(--line); }
 .record-tile.empty b { font-size: var(--fs-ui-md); }
 .record-tile.empty span { font-size: var(--fs-ui-sm); color: var(--muted); }
-/* The records list on the phone pilot's home, in px: the list runs with the page, no scroll inside. */
-.phone .lobby-records { border-radius: var(--r-box); padding: var(--sp-5) 20px; gap: var(--sp-3); }
-.phone .lobby-records .caps { font-size: var(--fs-ui-sm); }
-.phone .record-list { gap: var(--sp-2); }
-.phone .record-groups { gap: var(--sp-3); }
-/* Phone home: the same words as the lobby, just above the buttons (B#21). */
-.phone-start { margin-top: auto; display: flex; flex-direction: column; gap: var(--sp-1); }
-.phone-start .caps { font-size: var(--fs-ui-xs); }
-.phone-start h2 { margin: 0; font-size: var(--fs-ui-2xl); font-weight: 800; }
 
 /* ---------- avatars (docs/UI.md, Awatary graczy) ---------- */
 .avatar { --sz: var(--sp-6); width: var(--sz); height: var(--sz); border-radius: 50%; flex: none; display: inline-grid; place-items: center; background: var(--tone, var(--off)); color: var(--ink); font-weight: 800; font-size: max(16px, calc(var(--sz) * 0.42)); line-height: 1; letter-spacing: 0; white-space: nowrap; overflow: hidden; }
@@ -1463,7 +1521,6 @@ input[type='range'] { accent-color: var(--accent); width: 100%; }
 .summary.wide .cmp.two .cmp-names.faces { font-size: calc(36 * var(--u)); }
 /* Three characters (G12) get a smaller letter so they fit the disc. */
 .avatar.long { font-size: max(11px, calc(var(--sz) * 0.34)); }
-.av-row { display: inline-flex; gap: 4px; margin-left: 4px; }
 .av-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
 .av-chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 12px 2px 2px; border-radius: var(--r-pill); background: var(--raised); font-size: var(--fs-ui-md); }
 

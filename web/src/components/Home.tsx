@@ -1,0 +1,95 @@
+// The main screen's parts (docs/UI.md, Lobby i QR, H1): Rematch with the lineup's avatars, the last match, and the Players
+// and Effects tiles. The kiosk's lobby and the phone pilot's home use the same parts; `.big` scales them to the TV.
+import type { ClientState, MatchSummary } from '../../../server/protocol.ts';
+import { facesOf, rematchLine } from '../match.ts';
+import { splitValue } from '../records.ts';
+import { ago } from '../util.ts';
+import { Avatar } from './Avatar.tsx';
+import { GameIcon } from './GameIcon.tsx';
+import { Icon } from './primitives.tsx';
+
+/** Avatars in a row, overlapping; past `max` a “+N”. */
+function Stack({ people, players, max = 5 }: { people: { playerId: number | null; name: string }[]; players: ClientState['players']; max?: number }) {
+  const faces = facesOf(people, players);
+  return (
+    <span className="home-stack">
+      {people.slice(0, max).map((p, i) => <Avatar key={i} a={faces[i]} name={p.name} decorative />)}
+      {people.length > max && <span className="home-more">+{people.length - max}</span>}
+    </span>
+  );
+}
+
+export function RematchButton({ last, players, onClick }: { last: MatchSummary; players: ClientState['players']; onClick: () => void }) {
+  const staying = last.players.filter(p => !p.left);
+  return (
+    <button className="home-rematch" onClick={onClick}>
+      <Stack people={staying} players={players} max={4} />
+      <span className="home-t"><b>Rematch</b><small>{rematchLine(last.description, staying.map(p => p.name))}</small></span>
+      {Icon.restart()}
+    </button>
+  );
+}
+
+export function NewMatchButton({ onClick }: { onClick: () => void }) {
+  return <button className="home-new" onClick={onClick}>{Icon.plus()}<span>New match</span></button>;
+}
+
+/**
+ * The last match: game, when, and every player with avatar, average and result; the winner bright, the rest dimmed.
+ * Winners first, a removed player last. On the TV the rows that do not fit the column are left out whole (they wrap
+ * into a hidden column), so the game line says how many played.
+ */
+export function LastMatchCard({ last, players }: { last: MatchSummary | null; players: ClientState['players'] }) {
+  if (!last) return <section className="home-card home-last empty"><span className="caps">Last match</span><p>The first match shows up here, with its winner and averages.</p></section>;
+  const faces = facesOf(last.players, players);
+  const solo = last.players.length === 1;
+  const order = last.players.map((_, i) => i).sort((a, b) => Number(last.players[b].winner) - Number(last.players[a].winner) || Number(last.players[a].left) - Number(last.players[b].left));
+  const n = last.players.length;
+  return (
+    <section className="home-card home-last">
+      <div className="home-card-h"><span className="caps">Last match</span><span className="muted">{ago(last.endedAt)}</span></div>
+      <div className="home-last-g"><span className="home-gi"><GameIcon game={last.game} stroke={1.6} /></span><span>{last.description.replace(/^X01 · /, '')}{last.status === 'ended' ? ' · ended early' : ''}{n > 2 ? ` · ${n} players` : ''}</span></div>
+      <div className="home-last-rows">
+        {order.map(i => {
+          const p = last.players[i];
+          const [num, unit] = splitValue(p.value);
+          return (
+            <div key={i} className={`home-last-r ${p.winner || solo ? 'win' : ''} ${p.left ? 'left' : ''}`}>
+              <Avatar a={faces[i]} name={p.name} left={p.left} decorative />
+              <span className="home-t"><b>{p.name}</b><small>{p.left ? 'Left' : p.avg !== null ? `avg ${p.avg.toFixed(1)}` : p.winner ? 'Winner' : ' '}</small></span>
+              <span className="num home-score">{num}{unit && <small>{unit}</small>}</span>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+/** The way into the Players page (players, stats, records, avatars): a stack of avatars and how many there are. */
+export function PlayersTile({ players }: { players: ClientState['players'] }) {
+  const active = players.filter(p => !p.archived);
+  return (
+    <a className="home-card home-tile" href="/stats">
+      <span className="home-card-h"><span className="caps">Players</span>{Icon.right()}</span>
+      <Stack people={active.map(p => ({ playerId: p.id, name: p.name }))} players={players} max={4} />
+      <small className="muted">{active.length} {active.length === 1 ? 'player' : 'players'}</small>
+    </a>
+  );
+}
+
+const andList = (l: string[]) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}` : l[0]);
+
+/** The way into Effects, with what is on: Sounds, Caller and LEDs as icons, lit when on. */
+export function EffectsTile({ fx }: { fx: ClientState['effects'] }) {
+  const parts = [['Sounds', fx.sounds, Icon.sound()], ['Caller', fx.caller, Icon.caller()], ['LEDs', fx.leds, Icon.bulb()]] as const;
+  const on = parts.filter(p => p[1]).map(p => p[0]);
+  const line = fx.muted ? 'Muted' : on.length ? `${andList(on.map((x, i) => (i ? x.toLowerCase() : x)))} on` : 'All off';
+  return (
+    <a className="home-card home-tile" href="/effects">
+      <span className="home-card-h"><span className="caps">Effects</span>{Icon.right()}</span>
+      <span className="home-fx">{parts.map(([l, v, ic]) => <span key={l} className={v && !fx.muted ? 'on' : ''} title={`${l} ${v ? 'on' : 'off'}`}>{ic}</span>)}</span>
+      <small className="muted">{line}</small>
+    </a>
+  );
+}

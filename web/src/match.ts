@@ -244,8 +244,12 @@ export function removeIntro(canLeg: boolean, canMatch: boolean, blocked: string 
   return blocked ?? '';
 }
 
-/** The lobby's rematch button: up to three names, then only how many (B#13). */
-export const rematchLabel = (names: string[]): string => (names.length <= 3 ? `Rematch ${names.join(' vs ')}` : 'Rematch');
+/**
+ * The small line of the Rematch button (B#13): what the match was (“501” from “X01 · 501 · Double out”, “ATC” from
+ * “ATC · Any · …”) and up to three names with “vs”; from four on the first two and how many more.
+ */
+export const rematchLine = (desc: string, names: string[]): string =>
+  `${desc.replace(/^X01 · /, '').split(' · ')[0]} · ${names.length <= 3 ? names.join(' vs ') : `${names.slice(0, 2).join(', ')} +${names.length - 2}`}`;
 
 /** Setup's start button says what starts (B#4). */
 export const startLabel = (game: string, players: number): string => `Start · ${game} · ${players} ${players === 1 ? 'player' : 'players'}`;

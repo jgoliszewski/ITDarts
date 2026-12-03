@@ -4,19 +4,20 @@ import type { ClientState, LobbyRecord, PlayerInfo } from '../../../server/proto
 import { GameIcon } from '../components/GameIcon.tsx';
 import { HowToOverlay } from '../components/HowTo.tsx';
 import { Icon, Presence, act, useModal } from '../components/ui.tsx';
-import { Avatar, RematchLabel } from '../components/Avatar.tsx';
+import { Avatar } from '../components/Avatar.tsx';
+import { EffectsTile, LastMatchCard, NewMatchButton, PlayersTile, RematchButton } from '../components/Home.tsx';
 import { usePopupFit } from '../components/popupFit.ts';
 import { RecordPodium } from '../components/ResultCard.tsx';
 import { facesOf } from '../match.ts';
 import { NoRecords, RecordTile } from '../components/RecordTile.tsx';
 import type { RecordPage } from '../records.ts';
 import type { Gesture, GestureResult, PointerStep } from '../records.ts';
-import { ROTATE_RESPONSE, SWIPE_RESPONSE, attemptCommand, attemptHint, attemptReady, dotWeight, gestureClick, gestureDown, gestureEnd, gestureMove, groupByGame, groupSpan, groupTitle, idleGesture, lastLine, nextPage, recordPages, springStep, togglePick } from '../records.ts';
+import { ROTATE_RESPONSE, SWIPE_RESPONSE, attemptCommand, attemptHint, attemptReady, dotWeight, gestureClick, gestureDown, gestureEnd, gestureMove, groupByGame, groupSpan, groupTitle, idleGesture, nextPage, recordPages, springStep, togglePick } from '../records.ts';
 import { BigHeader } from './Scoreboard.tsx';
 
 /**
- * Office records of the minigames on the phone pilot's home (D6): one tile per variant with a record, grouped by game
- * (a heading each) in the order of the game groups. A tap opens New match with that game set up like the record's match;
+ * Office records of the minigames on the phone pilot's home (D6): one tile per variant with a record, in two columns,
+ * game by game in the order of the game groups; each tile names its game. A tap opens New match with that game set up like the record's match;
  * reloaded whenever a new match is saved. The kiosk has its own, bigger pages (`RecordGrid`).
  */
 export function Records({ lastId, onPick }: { lastId: number | undefined; onPick: (r: LobbyRecord) => void }) {
@@ -28,23 +29,12 @@ export function Records({ lastId, onPick }: { lastId: number | undefined; onPick
   }, [lastId]);
   if (records === null) return null;
   return (
-    <div className="card lobby-records">
+    <section className="lobby-records">
       <div className="caps">Office records</div>
-      {records.length === 0 ? (
-        <NoRecords layout="pilot" />
-      ) : (
-        <div className="record-groups">
-          {[...groupByGame(records)].map(([game, items]) => (
-            <section key={game} className="record-group">
-              <h2 className="record-ghead"><GameIcon game={game} className="record-gico" /><span>{items[0].title}</span><span className="gline" /></h2>
-              <div className="record-list">
-                {items.map(r => <RecordTile key={r.key} r={r} layout="pilot" onPick={onPick} />)}
-              </div>
-            </section>
-          ))}
-        </div>
-      )}
-    </div>
+      {records.length === 0
+        ? <NoRecords layout="pilot" />
+        : <div className="record-list">{[...groupByGame(records)].flatMap(([, items]) => items).map(r => <RecordTile key={r.key} r={r} layout="pilot" onPick={onPick} />)}</div>}
+    </section>
   );
 }
 
@@ -58,7 +48,6 @@ function RecordPageView({ page, tab, onPick }: { page: RecordPage; tab: boolean;
         const { cols, rows } = groupSpan(g, page);
         return (
           <section key={`${g.game}${g.cont}`} className="rec-group" style={{ gridRow: `${g.row + 1} / span ${rows}`, gridColumn: `${g.col + 1} / span ${cols}` }}>
-            <h2 className="rec-ghead"><GameIcon game={g.game} className="rec-gico" /><span>{groupTitle(g)}</span><span className="gline" /></h2>
             <div className="rec-tiles" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
               {g.items.map(r => <RecordTile key={r.key} r={r} tab={tab} onPick={onPick} />)}
             </div>
@@ -342,25 +331,19 @@ export function Lobby({ s, onMenu, onBoard, onNew, overlay }: {
       )}
       <main className="lobby-main">
         <div className="lobby-records-col">
+          <div className="rec-head"><span className="caps">Office records</span><span className="muted">Tap one to beat it</span></div>
           <RecordGrid lastId={last?.id} paused={attempt !== null} onPick={r => takeThen(() => setAttempt(r))} />
         </div>
-        <section className="card lobby-col">
+        <aside className="lobby-col">
           <div className="lobby-text">
             <div className="kicker">{last ? 'READY FOR THE NEXT ONE' : 'NO MATCH YET'}</div>
             <h1>Game on?</h1>
           </div>
-          <button className="btn primary" onClick={() => takeThen(onNew)}>New match</button>
-          {last && (
-            <button className="btn secondary" onClick={() => takeThen(() => act({ type: 'rematch' }))}>
-              <RematchLabel players={last.players} />
-            </button>
-          )}
-          {last && <div className="last-line" title={lastLine(last)}>{lastLine(last)}{last.status === 'ended' ? ' · ended early' : ''}</div>}
-          <nav className="lobby-nav">
-            <a className="btn" href="/stats">Players</a>
-            <a className="btn" href="/effects">Effects</a>
-          </nav>
-        </section>
+          <NewMatchButton onClick={() => takeThen(onNew)} />
+          {last && <RematchButton last={last} players={s.players} onClick={() => takeThen(() => act({ type: 'rematch' }))} />}
+          <LastMatchCard last={last} players={s.players} />
+          <nav className="home-tiles"><PlayersTile players={s.players} /><EffectsTile fx={s.effects} /></nav>
+        </aside>
       </main>
       <HowToOverlay s={s} />
       <Presence>{attempt && <AttemptDialog record={attempt} players={players} onClose={() => setAttempt(null)} onStart={async cmd => { let ok = false; await takeThen(async () => { ok = (await act(cmd)).ok; }); return ok; }} />}</Presence>
