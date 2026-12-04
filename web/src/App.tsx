@@ -214,6 +214,12 @@ function Main({ s }: { s: ClientState }) {
     if (m) stopLeftoverFile();
   }, [m?.startedAt]);
 
+  // So does going back to the lobby.
+  const inLobby = !m && !s.summary;
+  useEffect(() => {
+    if (inLobby) stopLeftoverFile(0);
+  }, [inLobby]);
+
   // Lost control: say who took it and offer it back.
   useEffect(() => {
     if (wasPilot.current && !s.you.isPilot && s.pilot) {

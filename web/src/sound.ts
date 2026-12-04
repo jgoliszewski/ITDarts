@@ -88,10 +88,11 @@ export async function playFile(url: string, gain: number) {
 
 /**
  * A new match cuts a rule file left over from the last one (a long Match won song). A file younger than 3 s is this
- * match's own start sound, which can arrive before the new state, so it plays on.
+ * match's own start sound, which can arrive before the new state, so it plays on. Back to lobby has no start sound to
+ * protect and cuts with `minAge` 0.
  */
-export function stopLeftoverFile() {
-  if (playing && ctx && ctx.currentTime - playingSince > 3) playing.stop();
+export function stopLeftoverFile(minAge = 3) {
+  if (playing && ctx && ctx.currentTime - playingSince >= minAge) playing.stop();
 }
 
 /** A Reguła's sound by its library id: a file under /sounds/ or `builtin:<key>`, which is synthesized here. */
