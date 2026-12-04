@@ -8,6 +8,9 @@ import type { AttemptDart, AxisRow, PanelCell } from '../records.ts';
 import type { Cell } from '../tiles.ts';
 import { stepOf } from './interaction.ts';
 import { Pips } from './PlayerRow.tsx';
+import type { RouteInput, RouteShow } from './route.ts';
+import { nextRoute, sameShow } from './route.ts';
+import { RouteAnimator } from './routeAnim.ts';
 
 /** A filled heart: outlines were unreadable from the oche (docs/UI.md, Serca, from 2026-12-04). */
 const HEART = <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" /></svg>;
@@ -35,19 +38,28 @@ export function Hearts({ lives, max = LIVES, losing = false }: { lives: number; 
 }
 
 /**
- * The checkout route, big, with the second route under it ("or T15 · D18") when there is one. When the finish is gone (a miss,
- * a bogey), the last route fades out instead of vanishing. Without a route `fallback` stands in its place.
+ * The route block (docs/UI.md, Checkout i Setup): the checkout with the second route under it ("or T15 · D18"), or Setup darts
+ * with what they leave. Hits stay green in place, a bust turns it red until the next visit, every change flips like a
+ * departure-board flap (routeAnim.ts). The block keeps its height when empty, so nothing under it jumps.
  */
-export function RouteHint({ checkout, alt = null, fallback = null }: { checkout: string | null; alt?: string | null; fallback?: ReactNode }) {
-  const last = useRef<{ route: string; alt: string | null } | null>(null);
-  if (checkout) last.current = { route: checkout, alt };
-  const shown = last.current;
-  if (!shown) return fallback ? <>{fallback}</> : null;
+export function RouteHint({ checkout, setup = null, alt = null, thrown, bust = false, done = false }: Omit<RouteInput, 'setup' | 'alt' | 'bust' | 'done'> & Partial<RouteInput>) {
+  const ref = useRef<HTMLDivElement>(null);
+  const motion = useRef<RouteAnimator | null>(null);
+  const prev = useRef<RouteShow | null>(null);
+  const input: RouteInput = { checkout, setup, alt, thrown, bust, done };
+  const key = JSON.stringify(input);
+  useLayoutEffect(() => {
+    motion.current ??= new RouteAnimator(ref.current!);
+    const { show, ev, missed } = nextRoute(prev.current, input);
+    if (prev.current && sameShow(prev.current, show)) return;
+    prev.current = show;
+    motion.current.update(show, ev, missed);
+  }, [key]);
   return (
-    <div className={`route ${checkout ? '' : 'gone'}`}>
-      <div className="caps">Checkout</div>
-      <div className={`num ${shown.route.split('·').length > 2 ? 'long' : ''}`}>{shown.route}</div>
-      {shown.alt && <div className="alt num">or {shown.alt}</div>}
+    <div className="route" ref={ref}>
+      <div className="caps" />
+      <div className="row num" />
+      <div className="sub num" />
     </div>
   );
 }

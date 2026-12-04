@@ -5,7 +5,8 @@ import type { Coords, Dart } from '../darts.ts';
 import { MISS } from '../darts.ts';
 import type { Happening } from '../effects.ts';
 import type { Removal, RemoveEvent, Removed } from '../turns.ts';
-import { hintLines } from './checkout.ts';
+import type { Setup } from './checkout.ts';
+import { hintLines, NO_HINT } from './checkout.ts';
 import type { X01Options } from './rules.ts';
 import { scoreDart } from './rules.ts';
 
@@ -334,6 +335,8 @@ export interface X01View {
   visit: { player: number; darts: DartRec[]; total: number; bust: boolean; checkout: boolean; dartsLeft: number };
   /** Checkout route for the darts left, or null. */
   checkout: string | null;
+  /** Setup darts when the darts left can't finish (220 or less), or null. */
+  setup: Setup | null;
   lastLeg: { winner: number; checkout: Dart; darts: number; avg: number | null } | null;
   matchWinner: number | null;
   stats: PlayerMatchStats[];
@@ -379,7 +382,7 @@ export function view(raw: Raw, players: number, o: X01Options): X01View {
       scores: Array(players).fill(o.startScore), legs: Array(players).fill(0), sets: Array(players).fill(0),
       checkedIn: Array(players).fill(o.checkIn === 'straight'),
       visit: { player: 0, darts: [], total: 0, bust: false, checkout: false, dartsLeft: 3 },
-      checkout: null, lastLeg: null, matchWinner: null, stats,
+      checkout: null, setup: null, lastLeg: null, matchWinner: null, stats,
       bullOff: bullView(raw.bull, players, o.bullOff), order: null, removed: Array(players).fill(null),
     };
   }
@@ -414,7 +417,7 @@ export function view(raw: Raw, players: number, o: X01Options): X01View {
   }
 
   const remaining = cur.scores[current];
-  const hints = cur.winner === null && checkedIn[current] ? hintLines(remaining, dartsLeft, o.checkOut, total, visitDarts.slice(0, openVisit?.live ?? 0).map(d => d.dart)) : { checkout: null };
+  const hints = cur.winner === null && checkedIn[current] ? hintLines(remaining, dartsLeft, o.checkOut, total, visitDarts.slice(0, openVisit?.live ?? 0).map(d => d.dart)) : NO_HINT;
   const legNo = o.matchMode.kind === 'sets' ? results.filter(r => r.set === cur.set).length : results.length;
 
   return {

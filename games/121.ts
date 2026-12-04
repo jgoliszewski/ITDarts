@@ -1,6 +1,7 @@
 // 121: check out a target within a few visits, then the next one up (docs/GRY.md). Solo or co-op. Pure, no I/O.
 import { attemptVisit } from './attempt.ts';
-import { hintLines } from './x01/checkout.ts';
+import type { Setup } from './x01/checkout.ts';
+import { hintLines, NO_HINT } from './x01/checkout.ts';
 import type { Change, Happening } from './effects.ts';
 import type { BullOff } from './x01/rules.ts';
 import type { GameModule, MiniView, OptionDef, Turn, TurnEvent, Turns } from './turns.ts';
@@ -98,6 +99,8 @@ export interface View121 extends MiniView {
   /** Darts in a whole attempt. */
   attemptDarts: number;
   checkout: string | null;
+  /** Setup darts, only while the attempt has another visit. */
+  setup: Setup | null;
   coop: boolean;
 }
 
@@ -105,7 +108,7 @@ function view(events: TurnEvent[], players: number, o: O121): View121 {
   const t = replayTurns(events, players, o.bullOff, x => play(x, players, o));
   const s = play(t, players, o);
   const f = frame(t, s);
-  const hints = f.visit.dartsLeft === 0 ? { checkout: null } : hintLines(s.remaining, f.visit.dartsLeft, 'double', s.scored, f.visit.darts.map(d => d.dart));
+  const hints = f.visit.dartsLeft === 0 ? NO_HINT : hintLines(s.remaining, f.visit.dartsLeft, 'double', s.scored, f.visit.darts.map(d => d.dart), s.attemptLeft > f.visit.dartsLeft);
   return {
     ...f,
     winners: [],

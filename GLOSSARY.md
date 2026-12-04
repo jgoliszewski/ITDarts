@@ -93,7 +93,7 @@ Rzut kończący leg zgodnie z regułą check-out gry. Też podpowiadana ścieżk
 _Avoid_: finisz
 
 **Setup**:
-Podpowiadane lotki, gdy w tej turze nie da się zrobić Checkoutu: ustawiają wynik pod Checkout w następnej turze.
+Podpowiadane lotki, gdy w tej turze nie da się zrobić Checkoutu: ustawiają wynik pod Checkout w następnej turze. Pokazujemy go od 220 w dół ([UI.md](docs/UI.md#checkout-i-setup)).
 _Avoid_: ustawka, leave
 
 **Skład**:

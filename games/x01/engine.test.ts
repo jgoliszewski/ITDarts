@@ -183,11 +183,11 @@ describe('hints', () => {
     expect(r(100, 1)).toBe('setup T20');
     expect(r(35, 1)).toMatch(/^setup S/); // a single that leaves a double
   });
-  it('shows only checkouts, never setup darts', () => {
-    expect(hintLines(501, 3, 'double')).toEqual({ checkout: null });
-    expect(hintLines(169, 3, 'double')).toEqual({ checkout: null });
-    expect(hintLines(101, 1, 'double')).toEqual({ checkout: null });
-    expect(hintLines(101, 2, 'double')).toEqual({ checkout: 'T17 · Bull' });
+  it('shows a checkout, or Setup darts from 220 down (docs/UI.md, Checkout i Setup)', () => {
+    expect(hintLines(501, 3, 'double')).toEqual({ checkout: null, setup: null });
+    expect(hintLines(169, 3, 'double').setup?.route).toBe(r(169).replace(/^setup /, ''));
+    expect(hintLines(101, 1, 'double')).toMatchObject({ checkout: null, setup: { route: 'T17', leaves: 50 } });
+    expect(hintLines(101, 2, 'double')).toEqual({ checkout: 'T17 · Bull', setup: null });
   });
   it('updates after each dart of the visit', () => {
     const v = run([d('T20'), d('S1')], opts({ startScore: 141 }));

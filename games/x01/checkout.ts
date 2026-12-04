@@ -221,8 +221,35 @@ export function hint(remaining: number, dartsLeft: number, rule: CheckOut, score
 
 export const formatRoute = (route: Dart[]) => route.map(label).join(' · ');
 
-/** The hint as the screens show it: a checkout route only; no setup darts when the darts left can't finish. */
-export function hintLines(remaining: number, dartsLeft: number, rule: CheckOut, scored = 0, thrown: Dart[] = []): { checkout: string | null } {
+/** Setup darts show from this score down: even a 180 leaves 40 (D20) then (docs/UI.md, Checkout i Setup). */
+export const SETUP_FROM = 220;
+
+/** Darts that set up the next visit: what they leave and that score's checkout from a fresh visit. */
+export interface Setup {
+  route: string;
+  leaves: number;
+  then: string | null;
+}
+
+export interface HintLines {
+  checkout: string | null;
+  setup: Setup | null;
+}
+
+export const NO_HINT: HintLines = { checkout: null, setup: null };
+
+/**
+ * The hint as the screens show it: the checkout route, or when the darts left can't finish, Setup darts for the next
+ * visit. `nextVisit` false (the last visit of a 121 or Catch 40 attempt) drops Setup: there is nothing to set up.
+ */
+export function hintLines(remaining: number, dartsLeft: number, rule: CheckOut, scored = 0, thrown: Dart[] = [], nextVisit = true): HintLines {
+  // No checkout reaches past 180 (single out), so above SETUP_FROM there is nothing to show.
+  if (remaining > SETUP_FROM) return NO_HINT;
   const h = hint(remaining, dartsLeft, rule, scored, thrown);
-  return { checkout: h?.finish ? formatRoute(h.darts) : null };
+  if (!h) return NO_HINT;
+  if (h.finish) return { checkout: formatRoute(h.darts), setup: null };
+  if (!nextVisit) return NO_HINT;
+  const leaves = remaining - h.darts.reduce((a, d) => a + value(d), 0);
+  const next = leaves >= lowestFinish(rule) ? hint(leaves, 3, rule) : null;
+  return { checkout: null, setup: { route: formatRoute(h.darts), leaves, then: next?.finish ? formatRoute(next.darts) : null } };
 }

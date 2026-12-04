@@ -4,6 +4,8 @@ import type { CSSProperties, ReactNode } from 'react';
 import { useState } from 'react';
 import { START_TARGET } from '../../../games/121.ts';
 import { checkoutPoints, FIRST_TARGET } from '../../../games/catch40.ts';
+import type { Dart } from '../../../games/darts.ts';
+import { label } from '../../../games/darts.ts';
 import { altRoute } from '../../../games/x01/alt.ts';
 import type { LiveMatch } from '../../../server/protocol.ts';
 import { Avatar, useFaces } from '../components/Avatar.tsx';
@@ -148,6 +150,9 @@ export function PlayerColumn({ m, board, overflow, onRecords }: { m: LiveMatch; 
   );
 }
 
+/** Labels of the darts of the visit on screen, for the route block. */
+const thrownOf = (visit: { darts: { dart: Dart }[] }) => visit.darts.map(d => label(d.dart));
+
 /** The scene in the middle: the board, or the game's numbers (docs/UI.md, Dwa szablony środka). */
 export function Scene({ m, onRecords }: { m: LiveMatch; onRecords: () => void }) {
   if (!isX01(m) && hasBoard(m)) return <section className="card bcard"><RaceBoard m={m} /></section>;
@@ -156,14 +161,13 @@ export function Scene({ m, onRecords }: { m: LiveMatch; onRecords: () => void })
   return <section className="card scene"><NumberScene m={m} /></section>;
 }
 
-/** X01: the checkout and the second route, or how far to the finish zone; under it the visits of this leg. */
+/** X01: the checkout and the second route, or Setup darts from 220 down; under it the visits of this leg. */
 function X01Scene({ m }: { m: X01Match }) {
   const v = m.view, p = v.current, score = v.scores[p];
   const alt = v.checkout ? altRoute(score, v.visit.dartsLeft, m.options.checkOut === 'double') : null;
   const open = v.visit.player === p && v.visit.darts.length > 0;
-  const zone = score > 170 ? <div className="route zone"><div className="caps">To the finish zone</div><div className="num">{score - 170}</div></div> : null;
   return <>
-    <RouteHint key={`${v.legNo}:${p}`} checkout={v.checkout} alt={alt && alt !== v.checkout ? alt : null} fallback={zone} />
+    <RouteHint key={v.legNo} checkout={v.checkout} setup={v.setup} alt={alt && alt !== v.checkout ? alt : null} thrown={thrownOf(v.visit)} bust={v.visit.bust} done={v.visit.checkout} />
     <VisitBars visits={v.stats[p].legVisits ?? []} current={open ? (v.visit.bust ? null : v.visit.total) : null} />
   </>;
 }
@@ -180,7 +184,7 @@ function AttemptScene({ m, onRecords }: { m: Extract<MiniMatch, { game: '121' | 
     : v.target - 2 >= START_TARGET ? { t: v.target - 2, state: 'done' as const, note: null, flags: [] } : null;
   return <>
     <div className="scol">
-      <RouteHint key={`${v.current}:${v.target}`} checkout={v.checkout} />
+      <RouteHint key={`${v.current}:${v.target}`} checkout={v.checkout} setup={v.setup} thrown={thrownOf(v.visit)} bust={v.visit.bust} done={v.visit.checkout} />
       <AttemptBar label={c40 ? 'Checkout now' : 'Darts left'} value={c40 ? (v.attemptLeft ? checkoutPoints(used + 1) : 0) : v.attemptLeft} unit={c40 ? 'pts' : undefined}
         visits={bar.visits} now={bar.now} end={attemptEnd(m)} attempt={m.game === 'catch40' ? `${v.current}:${v.target}` : `${v.target}:${m.view.lives}`} />
     </div>
@@ -193,7 +197,7 @@ function NumberScene({ m }: { m: MiniMatch }) {
   switch (m.game) {
     case 'hol': return <HolScale lo={m.view.lo} hi={m.view.hi} sum={m.view.sum} failed={m.view.failed} />;
     case 'knockout': return <><ToBeat lowest={m.view.lowest} visit={m.view.visitScore} />{heroNote(m) && <div className="hero-note">{heroNote(m)}</div>}</>;
-    case 'randomco': return <RouteHint key={m.view.number} checkout={m.view.checkout} />;
+    case 'randomco': return <RouteHint key={m.view.number} checkout={m.view.checkout} setup={m.view.setup} thrown={thrownOf(m.view.visit)} bust={m.view.visit.bust} done={m.view.visit.checkout} />;
     default: return heroNote(m) ? <div className="scene-note">{heroNote(m)}</div> : null;
   }
 }

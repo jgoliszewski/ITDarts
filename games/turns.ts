@@ -96,7 +96,7 @@ export interface MiniView {
   /** Playing order, null during the bull-off. */
   order: number[] | null;
   /** `verdict` headlines the turn card once the visit is complete. */
-  visit: { player: number; darts: DartRec[]; dartsLeft: number; good: boolean[]; verdict: Verdict | null };
+  visit: { player: number; darts: DartRec[]; dartsLeft: number; good: boolean[]; verdict: Verdict | null; bust: boolean; checkout: boolean };
   winners: number[];
   /** Hero on the scoreboard: a big value, a caption above it and a note under the player's name. */
   hero: { big: string; caption: string; note: string };
@@ -295,17 +295,18 @@ export function verdictOf(fx: Happening[], vi: number): Verdict | null {
 /** Builds the common part of a view: phase and the visit on screen. */
 export function frame(t: Turns, s: Turn): Pick<MiniView, 'phase' | 'current' | 'visit' | 'bullOff' | 'order' | 'removed'> {
   const removed = Array.from({ length: t.players }, (_, p): Removed => (isGone(t, p) ? 'match' : null));
-  if (t.order === null) return { phase: 'bulloff', current: 0, visit: { player: 0, darts: [], dartsLeft: 3, good: [], verdict: null }, bullOff: t.bullOff, order: null, removed };
+  if (t.order === null) return { phase: 'bulloff', current: 0, visit: { player: 0, darts: [], dartsLeft: 3, good: [], verdict: null, bust: false, checkout: false }, bullOff: t.bullOff, order: null, removed };
   const last = t.visits.at(-1);
   const shown = last && (!last.closed || s.over) ? last : null;
   const verdict = shown && s.dartsLeft === 0 ? verdictOf(s.fx, t.visits.length - 1) : null;
+  const mine = shown ? s.fx.filter(h => h.slot.startsWith(`V${t.visits.length}:`)).map(h => h.fact.kind) : [];
   return {
     removed,
     bullOff: t.bullOff,
     order: t.order,
     phase: s.over ? 'matchWon' : 'throwing',
     current: s.current,
-    visit: { player: s.current, darts: shown?.darts ?? [], dartsLeft: s.over ? 0 : s.dartsLeft, good: shown ? s.goods.at(-1) ?? [] : [], verdict },
+    visit: { player: s.current, darts: shown?.darts ?? [], dartsLeft: s.over ? 0 : s.dartsLeft, good: shown ? s.goods.at(-1) ?? [] : [], verdict, bust: mine.includes('bust'), checkout: mine.includes('checkout') },
   };
 }
 

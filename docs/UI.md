@@ -130,16 +130,15 @@ Od 2026-12-04 wszystkie gry mają jeden układ w trzech kolumnach ([ADR 0005](ad
   - W lewej kolumnie serca są większe niż w kafelku. W tekstach (lista, telefon) znak ♥.
 - **Kropki setów i legów:** sety też są kropkami (od 2026-12-04; wcześniej liczba setów obok średniej). W pomarańczowym kafelku niewygrany leg jest jaśniejszą kropką.
 - **Środek X01:**
-  - na górze checkout: główna trasa duża (180 u), a pod nią druga trasa „or T15 · D18” (84 u, `--soft`), gdy tabela ją ma;
+  - na górze [blok trasy](#checkout-i-setup): Checkout, a pod nim druga trasa „or T15 · D18”, gdy tabela ją ma, albo Setup;
   - **druga trasa** (od 2026-12-04): 77 wyników z tabeli „Alternate” William Hill i tabeli z Münster, wybranych przez użytkownika (`.scratch/checkout-table/picks.json`), tylko przy double out i tylko, gdy główna trasa jest pełna, a lotek wystarcza. Zapis z rozdzieloną lotką: „T19 10/6 D16/D18” znaczy „po 10 rzucaj D16, po 6 rzucaj D18”;
-  - poniżej wizyty tego legu jako słupki (340 u wysokości) z wynikiem i resztą po wizycie;
-  - bez checkoutu zamiast trasy „To the finish zone N”, gdzie N to wynik minus 170.
-- **Checkout** pokazujemy, gdy da się skończyć leg lotkami, które zostały w turze. Gdy się nie da (bogey, za mało lotek, pudło w trakcie), ostatnia trasa się wygasza (od 2026-12-01).
+  - poniżej wizyty tego legu jako słupki (340 u wysokości) z wynikiem i resztą po wizycie.
+- **Checkout** pokazujemy, gdy da się skończyć leg lotkami, które zostały w turze. Gdy się nie da, a wynik jest najwyżej 220, pokazujemy Setup ([Checkout i Setup](#checkout-i-setup)).
   - Przy double out trasy są z tabeli checkoutów PDC (41–170). Dopóki lotki trafiają w zaplanowaną trasę, podpowiedź ją kontynuuje (130: T20, dalej „T20 · D5”, a nie trasa z tabeli dla 70). Po zejściu z planu bierze trasę z tabeli dla nowego wyniku, jeśli mieści się w lotkach, które zostały.
   - Resztę (mniej lotek niż trasa z tabeli, wyniki do 40, single i master out) liczy optymalna strategia: każda lotka minimalizuje oczekiwaną liczbę lotek do końca legu przy modelu pudeł dobrego klubowego gracza (40% w treble i double; `games/x01/checkout.ts`, za Kohler 1982 i Haugh & Wang 2022). Bust cofa wynik do początku tury, więc strategia go unika.
   - Lotki rzucone przed otwierającym double są wygaszone (`x01Dead`), a „+ Add” jest nieaktywne po Buście.
 - **Środek 121 i Catch 40:**
-  - na górze trasa checkoutu (mniejsza czcionka dla trasy z trzech lotek);
+  - na górze [blok trasy](#checkout-i-setup), ten sam co w X01, bez drugiej trasy;
   - **Pasek podejścia:** liczba nad rzędem prostokątów, jeden na lotkę (48 u, obrys 3 u), z przerwą między Turami i podpisem „Visit N” pod każdą Turą. Podpis bieżącej Tury jest pomarańczowy.
     - Liczba: „Darts left 7” w 121 i „Checkout now 2 pts” w Catch 40.
     - Kolory: zużyta lotka ma ciemne pole `#1C1C1F` i tekst `#4A4A50`, bez przekreślenia; bieżąca pomarańczowa; wolna tylko z obrysem.
@@ -154,6 +153,32 @@ Od 2026-12-04 wszystkie gry mają jeden układ w trzech kolumnach ([ADR 0005](ad
 - **Nagłówek:** gra i ustawienia, status tarczy, ikona tarczy (u Pilota) i menu. Przykłady: „X01 · 501 · Double out · First to 2 sets · Sets of 3 legs”, „121 · 4 visits · Refill lives”. Bez przycisku QR (od 2026-11-16). Status gotowej tarczy to samo „Ready” (od 2026-11-18), na kiosku i na telefonie.
 - **Bust:** czerwone „BUST” w polu „This turn” paska lotek. Wynik wraca do stanu sprzed tury.
 - **Efekty:** Ekran wyników ma warstwę na nakładki z animacjami. Animacje, dźwięki, ledy i caller są opisane w [EFEKTY.md](EFEKTY.md).
+
+### Checkout i Setup
+
+Blok trasy (od 2026-12-04) stoi na górze środka w X01, 121, Catch 40 i Random Checkouts. Zastępuje „To the finish zone N” i wygaszanie trasy z 2026-12-01. Makieta, w której wybieraliśmy ruch, leży w `.scratch/checkout-anim/` (poza gitem).
+
+- **Układ:** etykieta wersalikami („Checkout”, „Setup”, „Checked out”, „Bust”), pod nią lotki tekstem rozdzielone „·”, a niżej mniejszy wiersz: druga trasa „or …” albo przy Setupie „leaves **N** · trasa”.
+- **Jeden rozmiar** dla 1, 2 i 3 lotek, liczony z szerokości bloku (`18cqw`, najwyżej 150 u), tak żeby zmieściła się najszersza trasa „T20 · T20 · D20”. Dolny wiersz ma `10cqw` (najwyżej 84 u), bo najszerszy jest „leaves 160 · T20 · T20 · D20”. Pusty blok trzyma wysokość.
+- **Setup:** lotki ustawiające wynik pod checkout w następnej turze, gdy lotki z tej tury nie kończą legu.
+  - Pokazujemy go od 220 w dół. Wyżej blok jest pusty, bo żaden checkout nie przekracza 180, a 220 da się ustawić jedną turą.
+  - Trasę liczy ta sama optymalna strategia co checkouty (`hintLines` w `games/x01/checkout.ts`), np. 61 jedną lotką: T11, zostaje 28, potem D14. Setup nigdy nie zostawia wyniku, którego nie da się skończyć.
+  - Tylko gdy gra ma następną turę: w X01 i Random Checkouts zawsze, w 121 i Catch 40 tylko przed ostatnią turą podejścia.
+  - Etykieta szara, lotki w `--soft`, liczba po „leaves” pomarańczowa.
+  - Bez osobnej opcji. W Random Checkouts Setup chowa się razem z checkoutem, gdy „Hints” są wyłączone.
+- **Kolory w trakcie tury:**
+  - trafiona lotka z trasy zostaje na miejscu i robi się zielona, a reszta trasy stoi dalej;
+  - checkout: lotki trasy, w które trafiono, zielone, etykieta „Checked out” zielona;
+  - bust: trasa zostaje i robi się czerwona, etykieta „Bust” czerwona, do następnej tury.
+- **Ruch** jest jeden dla każdej zmiany: lotka, która się zmienia, przewraca się jak klapka tablicy odlotów (wychodzi w dół, 130 ms, wchodzi z góry, 170 ms, kolejne lotki co 60 ms). Tak samo zmieniają się etykieta i dolny wiersz.
+  - Pudło w zaplanowaną lotkę: ta lotka mignie na czerwono (150 ms), zanim trasa się przewróci. Nie miga, gdy tura zaczęła się bez trasy (powyżej 220).
+  - Lotki, którymi stara i nowa trasa się kończą (zwykle double), zostają na miejscu i tylko się przesuwają.
+  - Koniec tury bez checkoutu: wszystkie lotki się przewracają i blok zostaje pusty. Nowa tura: nowa trasa wchodzi tym samym ruchem.
+  - Trafienie i checkout dają krótkie powiększenie lotki (320 ms), bust potrząsa wierszem (300 ms).
+  - Undo oddaje lotkę trasie: wraca na swoje miejsce, a wcześniejsze trafienia zostają zielone.
+  - Przy „reduce motion” zmiany są natychmiastowe.
+- **Kod:** co pokazać i dlaczego się zmieniło liczy czysta funkcja `nextRoute` (`web/src/components/route.ts`), a ruch robi `RouteAnimator` (`routeAnim.ts`, Web Animations API). Gra daje do widoku `checkout`, `setup` oraz `bust` i `checkout` wizyty.
+- **Telefon** pokazuje jak dotąd tylko checkout, bez Setupu.
 
 ### Tarcza w hero
 

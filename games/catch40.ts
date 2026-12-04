@@ -1,7 +1,8 @@
 // Catch 40: check out the targets from 61 (5 to 40 of them) in two visits each, the faster the more points (docs/GRY.md). 1-8 players on their own targets. Pure, no I/O.
 import { attemptVisit } from './attempt.ts';
 import type { Happening } from './effects.ts';
-import { hintLines } from './x01/checkout.ts';
+import type { Setup } from './x01/checkout.ts';
+import { hintLines, NO_HINT } from './x01/checkout.ts';
 import type { BullOff } from './x01/rules.ts';
 import type { GameModule, MiniView, OptionDef, Turn, TurnEvent } from './turns.ts';
 import type { Turns } from './turns.ts';
@@ -134,6 +135,8 @@ export interface Catch40View extends MiniView {
   /** Points of each target the player on screen has played, in order (0 for a missed one). */
   history: number[];
   checkout: string | null;
+  /** Setup darts, only in the first visit of an attempt. */
+  setup: Setup | null;
 }
 
 function view(events: TurnEvent[], players: number, o: Catch40Options): Catch40View {
@@ -147,8 +150,8 @@ function view(events: TurnEvent[], players: number, o: Catch40Options): Catch40V
   const shown = s.held ?? { player: c, progress: s.progress[c], remaining: s.remaining[c], attemptLeft: s.attemptLeft[c], visitNo: s.visitNo[c] };
   const done = shown.progress >= o.targets;
   const hints = done || f.visit.dartsLeft === 0
-    ? { checkout: null }
-    : hintLines(shown.remaining, f.visit.dartsLeft, 'double', s.scored, f.visit.darts.map(d => d.dart));
+    ? NO_HINT
+    : hintLines(shown.remaining, f.visit.dartsLeft, 'double', s.scored, f.visit.darts.map(d => d.dart), shown.attemptLeft > f.visit.dartsLeft);
   return {
     ...f,
     winners: s.winners,
