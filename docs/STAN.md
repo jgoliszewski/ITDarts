@@ -1,14 +1,16 @@
 # ITDarts: stan prac
 
-Stan na 2026-12-01. Aktualizuj przy każdym większym kroku.
+Stan na 2026-12-04. Aktualizuj przy każdym większym kroku.
 
 ## Gałęzie
 
 - **`main`:** cała aplikacja v1, minigierki i efekty. `feat/v1` jest w niej w całości wmergowana.
 - **`feat/ui-overhaul`:** przeróbka UI/UX (wpis niżej), jeszcze niewmergowana.
+- **`jgoliszewskiitboom/game-screens`** (od 2026-12-04, z `jgoliszewskiitboom/bobs27-singles`): nowy Ekran wyników w trzech kolumnach, w toku.
 
 ## Gotowe
 
+- **Nowy Ekran wyników, w toku** (decyzje 2026-12-04, [ADR 0005](adr/0005-jeden-ekran-gry-w-trzech-kolumnach.md), [UI.md](UI.md#ekran-wyników)): jeden układ w trzech kolumnach dla wszystkich gier, panel rekordu, kafelek gracza A (wiersz od 5 graczy), pasek postępu wszędzie, pełne serca, sety kropkami, Pasek podejścia i Oś celów w 121 i Catch 40, druga trasa checkoutu w X01. Makieta i plan wdrożenia w `.scratch/game-screens/` (`mockup.html`, `PLAN.md`). Wdrożenie jeszcze nie zaczęte.
 - **Nowy układ strony Effects** (wdrożone 2026-12-03, [EFEKTY.md](EFEKTY.md#układ-strony), wariant R3): na laptopie pasek boczny z pulpitem (Sounds, Caller, LEDs, głośności Effects i Caller), grupami reguł jako filtrem i biblioteką; na telefonie klawisze w nagłówku, arkusz głośności i zakładki Rules, Sounds, LEDs, Caller. Reguły i dźwięki jako tabele, edytor reguły w dużym oknie, LEDs z paskiem połączenia, kaflami stanów bazowych i pigułkami presetów, nowa strona Caller z kartami głosów. Zakładka Playback i pigułka statusu zniknęły. Ostatni prototyp z katalogu usunięty (`web/src/catalog/prototype/`).
   - **Sprawdzone:** `npm test`, `npm run typecheck`, testy `ruleSections` i `parseRoute` z mutacjami; na wyciszonym `dev:shot` bez odtwarzania dźwięków: Rules, edytor, Sounds, LEDs i Caller przy 1920×1080 i 1280×720, telefon 375 px z arkuszem głośności, oba motywy. Upload, zapis przełączników i suwaków oraz próbki głosów niesprawdzone w przeglądarce (grają dźwięk).
 - **Nowy wygląd Nowego meczu i ekranu głównego** (wdrożone 2026-12-03, [UI.md](UI.md#start-i-koniec-meczu), [UI.md](UI.md#lobby-i-qr)): Nowy mecz w wariancie M1 (Game i Options z M1, Players z M2: kafle graczy, Skład z miejscami, karty „Who throws first”). Ekran główny H1: kafelki rekordów z ikoną i nazwą gry oraz awatarem rekordzisty (bez nagłówków grup), kolumna startu z New match, Rematch z awatarami, kartą ostatniego meczu i kaflami Players i Effects (`web/src/components/Home.tsx`); telefon z tymi samymi częściami, rekordy w 2 kolumnach. Prototypy Nowego meczu i ekranu głównego usunięte, razem z `RematchLabel` i jedną linią ostatniego meczu (`lastLine`).

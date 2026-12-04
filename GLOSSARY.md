@@ -141,7 +141,7 @@ Najlepszy wynik wariantu minigierki w biurze. Pokazuje go Ekran rekordu przed gr
 _Avoid_: high score, top score
 
 **Rekord osobisty**:
-Najlepszy wynik gracza w wariancie minigierki. W UI: „PB” (plakietka w hero, modal rekordów, Ekran rekordu) i „NEW PERSONAL BEST”. Goście go nie mają.
+Najlepszy wynik gracza w wariancie minigierki. W UI: „PB” (Panel rekordu, modal rekordów, Ekran rekordu) i „NEW PERSONAL BEST”. Goście go nie mają.
 _Avoid_: personal record, high score
 
 **Rekord składu**:
@@ -163,8 +163,24 @@ _Avoid_: slajd, karuzela (w UI bez nazwy)
 Kilkusekundowy ekran przed startem gry z podium biura (trzy najlepsze wyniki) dla wybranego wariantu gry, a pod nim rekordami osobistymi graczy spoza podium albo rekordem składu.
 _Avoid_: intro, splash
 
+**Panel rekordu**:
+Wiersz w lewej kolumnie Ekranu wyników gry z rekordem: wynik tej gry, PB gracza, który rzuca (albo Team), i Rekord biura z imieniem rekordzisty. Stuknięcie otwiera modal rekordów. Zastąpił plakietki, chipy i chorągiewki (2026-12-04).
+_Avoid_: plakietki rekordów, pigułki, record pills
+
+**Kafelek gracza**:
+Kafelek jednego gracza w prawej kolumnie Ekranu wyników: awatar, imię, wynik, komórki gry i pasek postępu. Od 5 graczy jednoliniowy, z kluczową wartością gry zamiast komórek.
+_Avoid_: wiersz listy (nazwa sprzed 2026-12-04), karta gracza
+
+**Pasek podejścia**:
+Rząd prostokątów, po jednym na lotkę podejścia w 121 i Catch 40, z przerwami między Turami: zużyte ciemne, bieżąca pomarańczowa, wolne z obrysem. Nie mylić z Segmentem Pierścienia numerów.
+_Avoid_: segmenty, kropki lotek
+
+**Oś celów**:
+Pionowa kolumna celów przy prawej krawędzi sceny 121 i Catch 40: cele za graczem, bieżący i następne, w 121 z flagami Best i PB. Zastąpiła drabinkę (2026-12-04).
+_Avoid_: drabinka, ladder, taśma
+
 **Poza zasięgiem**:
-Stan plakietki rekordu w trakcie gry: gra nie może już tego rekordu pobić (remis nie bije), więc plakietka szarzeje z przekreśloną liczbą.
+Stan rekordu w Panelu rekordu w trakcie gry: gra nie może już tego rekordu pobić (remis nie bije), więc pole szarzeje z przekreśloną liczbą.
 _Avoid_: przegrany rekord, out
 
 ## Gracze i statystyki

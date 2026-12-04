@@ -81,38 +81,78 @@ Od 2026-11-18, z przeróbki UI ([DESIGN.md](../DESIGN.md#ruch) ma tokeny, czasy 
 
 ## Ekran wyników
 
-- **Układ:** hero aktywnego gracza po lewej, lista wszystkich graczy po prawej. Działa dla 2–8 graczy bez zmiany układu.
-- **Jeden układ dla wszystkich gier** (od 2026-11-01, z przeglądu zrzutów wszystkich gier w tych samych chwilach):
-  - Duża liczba w hero ma ten sam rozmiar w X01 i minigierkach. Mniejsza jest tylko w grach z tarczą, bo stoi w wąskiej lewej kolumnie ([Ekran wyników dla gier z tarczą](#ekran-wyników-dla-gier-z-tarczą)).
-  - Kafelek lotki wszędzie pokazuje duże pole i małą wartość (T20 / 60), także w X01, i ma tę samą szerokość. W grach z tarczą leżą w karcie tarczy, pod tarczą, w jednym rzędzie trzech. Kolory kafelków: [Styl](#styl) (D1).
-  - Prawa kolumna ma jedną szerokość (620), bez względu na grę i liczbę graczy. Wyjątkiem są gry z tarczą: mają trzy kolumny, a prawa (lista graczy albo siatka Cricketa) ma 460 u. Wiersze listy są pełnowymiarowe do 4 graczy, a kompaktowe od 5, też w minigierkach (gry z tarczą: [niżej](#ekran-wyników-dla-gier-z-tarczą)).
-  - Pod listą minigierki bez tarczy mają kartę „IMIĘ · THIS MATCH” z liczbami aktywnego gracza, tymi samymi co w podsumowaniu, do 4 graczy (`MiniSide`). Gry z tarczą jej nie mają: te liczby stoją na dole lewej kolumny. Higher or Lower nie ma liczb na karcie („Visits survived” jest tylko na `/stats`). W 121 pierwszym kafelkiem jest „Darts left” z lotkami do końca podejścia. Tekst w kafelkach statystyk jest wyśrodkowany, też w X01.
-  - Stan sektorów na tarczy w hero (cel, zaliczony, zamknięty, poza grą) opisuje [Tarcza w hero](#tarcza-w-hero).
-- **Hero:** imię, wygrane legi, ogromny wynik i 3 kafelki lotek. Bez licznika „N darts left” (od 2026-10-30, kafelki to pokazują). Puste miejsca są obrysowane.
-- **Hero X01, wariant D** (od 2026-11-18, po prototypie; hybryda wariantów A i C):
-  - imię ma 64 u, kropki legów 26 u;
-  - **prawa połowa hero** jest oddzielona linią. U góry duża suma „THIS TURN” (pomarańczowa, szara przy 0), pod nią checkout (trasa do trzech lotek), albo przy buście duże czerwone „BUST”. Suma nie stoi już w rzędzie lotek;
-  - **pigułka w rogu hero** jest tylko dla „Checked out” (zielona) i „Needs a double to start” (bursztynowa, przy double in, dopóki gracz się nie otworzył). Bust ma swoje „BUST” przy wyniku, bez pigułki;
-  - lotki rzucone przed otwierającym double są wygaszone w hero i na karcie Tury (logika `x01Dead` w `web/src/match.ts`); przy straight in nic się nie gasi;
-  - „+ Add” (dopisanie lotki) jest nieaktywne po Buście.
-- **Minigierki z panelem Tury:** ten sam wzór prawej połowy hero (duża suma „THIS TURN”, pod nią główna informacja tury) mają 121, Random Checkouts, Gotcha i Knockout (`turnPanel` w `web/src/match.ts`). W 121 panel jest węższy, bo po prawej stoi drabinka celów.
-  - **Knockout:** duża liczba w hero po lewej to „To beat” (zielona, gdy ktoś jest już pobity), a „THIS TURN” stoi w panelu po prawej, jak w X01 i Gotcha. Na starcie rundy po lewej jest „First to throw” bez liczby, a w panelu szare „THIS TURN 0”.
-  - **Bez panelu:** Higher or Lower (skala 0–180 z pinezką już pokazuje sumę Tury, a pod nią jest legenda zakresu, w którym traci się życie, np. „Lose a life inside 26–81”), Killer (kicker „Killer” na czerwono albo „Your double”, serca pod imieniem i na liście, a lotki są tam trafieniami, więc suma Tury nic nie znaczy), Shanghai i Free throw (w Free throw suma Tury jest główną liczbą hero, „This visit”) i pozostałe gry z tarczą: ich hero to lewa kolumna [układu z tarczą](#ekran-wyników-dla-gier-z-tarczą), bez panelu Tury.
-- **Cricket:** do 4 graczy (zwykle gramy maksymalnie w czterech) kolumny mają imiona, a gdy któreś się nie mieści (np. „Aleksandra” przy 3 graczach z tarczą w hero), wszystkie kolumny dostają awatar (od 2026-11-27, [Awatary graczy](#awatary-graczy)). Od 5 graczy (od 2026-11-18, przy 8 graczach imiona się nie mieściły) kolumna ma numer miejsca, awatar (inicjały unikalne, gość: pierwsza litera i numer, np. „G2”) i wynik, a w lewej kolumnie, pod wynikiem, stoi legenda „numer, awatar → imię” z aktywnym graczem w pomarańczu.
-- **Tarcza w hero** (ATC, Full Board, Shanghai, Football, Bullseye, Free throw, Cricket w obu wariantach i Killer, od 2026-11-26; Bob's 27 od 2026-11-27) i układ w trzech kolumnach: [Tarcza w hero](#tarcza-w-hero) i [Ekran wyników dla gier z tarczą](#ekran-wyników-dla-gier-z-tarczą).
-- **Checkout** (w prawej połowie hero, pod sumą Tury): gdy da się skończyć leg lotkami, które zostały w turze, obok wyniku jest ścieżka (np. „T19 · D12”). Gdy się nie da (bogey, za mało lotek, pudło w trakcie), podpowiedzi nie ma. Ostatnia ścieżka nie znika od razu, tylko się wygasza (od 2026-12-01; wcześniej był tu „Setup” z lotkami ustawiającymi, usunięty, bo ustawienia z polityki nie przekonywały, a gotowej tabeli setupów nie ma).
+Od 2026-12-04 wszystkie gry mają jeden układ w trzech kolumnach ([ADR 0005](adr/0005-jeden-ekran-gry-w-trzech-kolumnach.md), makieta `.scratch/game-screens/mockup.html`). Opis wcześniejszych układów jest w historii tego pliku.
+
+- **Trzy kolumny** (420 u, reszta, 520 u):
+  - po lewej karta gracza, który rzuca;
+  - w środku scena gry i pod nią pasek lotek;
+  - po prawej kafelki graczy, a pod nimi przyciski Pilota.
+  - Cricket od 6 graczy ma szerszą prawą kolumnę (150 u plus 140 u na gracza), żeby siatka się mieściła.
+- **Dwa szablony środka:**
+  - **tarcza:** ATC, Full Board, Shanghai, Football, Bullseye, Free throw, Cricket, Killer, Bob's 27 i Hare and Hounds (`hasBoard`), [niżej](#ekran-wyników-dla-gier-z-tarczą);
+  - **liczby:** X01, 121, Catch 40, Random Checkouts, Gotcha, Knockout i Higher or Lower.
+  - Gry, których makieta nie pokazała, mapujemy na najbliższy wzór (X01 dla gier na punkty, 121 dla podejść) i poprawiamy dopiero przy graniu.
+- **Lewa kolumna**, od góry:
+  - imię (64 u) z belką;
+  - dodatki gry: kropki setów i legów (X01) albo serca (121, Knockout, Killer);
+  - etykieta wersalikami (pomarańczowa, gdy mówi o celu, np. „Left of 124”) i duża liczba (280 u; 220 u, gdy pod nią stoi panel rekordu);
+  - **panel rekordu**, tylko w grach z rekordem ([Rekordy w trakcie gry](#rekordy-w-trakcie-gry));
+  - **statystyki gracza z tego meczu** w siatce o dwóch kolumnach, do 6 liczb. To te same liczby co w podsumowaniu, tylko takie, jakie widok gry już ma. Zastępują kartę „THIS MATCH” i karty statystyk X01.
+- **Pasek lotek** pod sceną: cztery pola po 128 u:
+  - **„This turn”:** sama liczba, wyśrodkowana, pomarańczowa (szara przy 0, czerwona przy buście), bez jednostki („hit”, „mark”);
+  - trzy kafelki lotek (duże pole i mała wartość, kolory jak w [Styl](#styl)), wolne miejsce z „+ Add”.
+  - W grach z tarczą pasek stoi pod kartą tarczy, nie w niej.
+- **Kafelek gracza A** (do 4 graczy), kafelki dzielą kolumnę po równo:
+  - w górnym wierszu awatar (64 u), imię (do 40 u) i wynik (do 140 u), rozmiary rosną z wysokością kafelka i nic nie jest ucinane;
+  - pod nimi **komórki gry**: etykieta wersalikami nad wartością, oddzielone pionowymi liniami;
+  - na dole zaokrąglony **pasek postępu**, w każdej grze (od 2026-12-04, wcześniej tylko ATC, Full Board, Football i Hare and Hounds).
+  - Aktywny gracz ma pomarańczowy kafelek.
+- **Komórki gry w kafelku A:**
+  - X01: Sets (kropki) | Legs (kropki) | Avg;
+  - 121: Target | Lives (serca) | Checkouts;
+  - Catch 40: Target | Checkouts;
+  - ATC: Done („6 / 21”) | Darts;
+  - Cricket zostaje przy siatce znaczników.
+- **Od 5 graczy** każdy gracz ma jeden wiersz: awatar, imię, kluczowa wartość gry i wynik, a na dole cienki pasek. Kluczowa wartość:
+  - X01: „S” i kropki setów, „L” i kropki legów;
+  - 121: serca;
+  - Catch 40: „Target 66”;
+  - ATC: bez wartości.
+  - Te progi (do 4, od 5) obowiązują we wszystkich grach. Zastępują rozmiary 1–3, 4–5 i 6+.
+- **Pasek postępu:**
+  - X01: zdobyte punkty legu (start minus reszta);
+  - 121: cel względem rekordu biura;
+  - Catch 40 i ATC: rozegrane cele z liczby celów gry;
+  - pozostałe gry zostają przy swoich miarach z [niżej](#ekran-wyników-dla-gier-z-tarczą).
+- **Serca** (od 2026-12-04): wszędzie pełne. Kontury z 2026-10-30 były z daleka nieczytelne.
+  - Kolory serc, które są: `#FF4D5E` na ciemnym tle i `#B5122B` na pomarańczowym kafelku aktywnego gracza.
+  - Kolory straconych serc: `#FFFFFF24` i `#0000002E`.
+  - W lewej kolumnie serca są większe niż w kafelku. W tekstach (lista, telefon) znak ♥.
+- **Kropki setów i legów:** sety też są kropkami (od 2026-12-04; wcześniej liczba setów obok średniej). W pomarańczowym kafelku niewygrany leg jest jaśniejszą kropką.
+- **Środek X01:**
+  - na górze checkout: główna trasa duża (180 u), a pod nią druga trasa „or T15 · D18” (84 u, `--soft`), gdy tabela ją ma;
+  - **druga trasa** (od 2026-12-04): 77 wyników z tabeli „Alternate” William Hill i tabeli z Münster, wybranych przez użytkownika (`.scratch/checkout-table/picks.json`), tylko przy double out i tylko, gdy główna trasa jest pełna, a lotek wystarcza. Zapis z rozdzieloną lotką: „T19 10/6 D16/D18” znaczy „po 10 rzucaj D16, po 6 rzucaj D18”;
+  - poniżej wizyty tego legu jako słupki (340 u wysokości) z wynikiem i resztą po wizycie;
+  - bez checkoutu zamiast trasy „To the finish zone N”, gdzie N to wynik minus 170.
+- **Checkout** pokazujemy, gdy da się skończyć leg lotkami, które zostały w turze. Gdy się nie da (bogey, za mało lotek, pudło w trakcie), ostatnia trasa się wygasza (od 2026-12-01).
   - Przy double out trasy są z tabeli checkoutów PDC (41–170). Dopóki lotki trafiają w zaplanowaną trasę, podpowiedź ją kontynuuje (130: T20, dalej „T20 · D5”, a nie trasa z tabeli dla 70). Po zejściu z planu bierze trasę z tabeli dla nowego wyniku, jeśli mieści się w lotkach, które zostały.
   - Resztę (mniej lotek niż trasa z tabeli, wyniki do 40, single i master out) liczy optymalna strategia: każda lotka minimalizuje oczekiwaną liczbę lotek do końca legu przy modelu pudeł dobrego klubowego gracza (40% w treble i double; `games/x01/checkout.ts`, za Kohler 1982 i Haugh & Wang 2022). Bust cofa wynik do początku tury, więc strategia go unika.
-- **Drabinka celów w 121** (od 2026-10-30): taśma celów pod wynikiem z chorągiewką rekordu i odometr celu, opisane w [GRY.md](GRY.md#121).
-- **Lista graczy:** stała kolejność rzucania. Aktywny gracz ma pomarańczowy wiersz. W wierszu: imię, legi, średnia z meczu i wynik.
-- **Serca** (od 2026-10-30): życia w 121, Knockout i Killer to wszędzie konturowe serca, czerwone póki są, po stracie w kolorze `--off` (od 2026-11-18, także w Momencie „Life lost”; wcześniej `#3A3A40`, z daleka prawie niewidoczne). W tekstach (lista, telefon) znak ♡. Pełnych serc nie używamy.
-- **Kropki legów** (od 2026-10-27, ze zgłoszenia o nieczytelnym wyniku): trochę większe niż na początku. Od 2026-10-30 jeszcze większe, a „avg” w wierszu ma większą czcionkę i jaśniejszy kolor, bo z daleka były słabo widoczne. W pomarańczowym wierszu aktywnego gracza niewygrany leg jest jaśniejszą kropką, żeby nie zlewał się z wygranym. Liczby setów i legów obok kropek próbowaliśmy i odrzuciliśmy.
-- **Statystyki, do 4 graczy** (od 2026-10-28, ze zgłoszenia; wcześniej tylko przy 2):
-  - karta z 6 ostatnimi wizytami aktywnego gracza;
-  - karta z meczu: średnia z legu, średnia z meczu, najlepsza wizyta i liczniki 60+, 80+, 100+ (od 2026-10-27 zamiast 100+, 140+, 180, pod poziom biura).
-  - Przy 3–4 graczach bez karty ostatnich wizyt. Przy 5+ graczach zostaje sama lista, w wersji kompaktowej. Bez first 9, checkout % i liczby lotek w legu. Szerszą listę przy 3–4 graczach (760) zdjęliśmy 2026-11-01, żeby kolumna miała tę samą szerokość we wszystkich grach.
-- **Nagłówek:** gra i ustawienia (np. „X01 · 501 · Double out · First to 3 legs”), status tarczy, ikona tarczy (u Pilota) i menu. Bez przycisku QR (od 2026-11-16). Status gotowej tarczy to samo „Ready” (od 2026-11-18, wcześniej „Ready · throw”), na kiosku i na telefonie.
-- **Bust:** duże czerwone „BUST” w prawej połowie hero, bez pigułki w rogu. Wynik wraca do stanu sprzed tury.
+  - Lotki rzucone przed otwierającym double są wygaszone (`x01Dead`), a „+ Add” jest nieaktywne po Buście.
+- **Środek 121 i Catch 40:**
+  - na górze trasa checkoutu (mniejsza czcionka dla trasy z trzech lotek);
+  - **Pasek podejścia:** liczba nad rzędem prostokątów, jeden na lotkę (48 u, obrys 3 u), z przerwą między Turami i podpisem „Visit N” pod każdą Turą. Podpis bieżącej Tury jest pomarańczowy.
+    - Liczba: „Darts left 7” w 121 i „Checkout now 2 pts” w Catch 40.
+    - Kolory: zużyta lotka ma ciemne pole `#1C1C1F` i tekst `#4A4A50`, bez przekreślenia; bieżąca pomarańczowa; wolna tylko z obrysem.
+    - W Catch 40 prostokąty pokazują punkty, które da checkout tą lotką.
+    - Prostokątów jest 9 albo 12 (121 z 3 albo 4 Turami) i 6 (Catch 40).
+  - **pionowa oś celów** (240 u) przy prawej krawędzi karty, równe wiersze:
+    - 121: ostatni zaliczony cel, bieżący i 5 następnych, z flagami PB i Best;
+    - Catch 40: rozegrane cele z punktami, bieżący i 2 następne.
+    - Po zmianie celu wiersze przesuwają się o jeden w górę, stary wychodzi górą, nowy wchodzi z dołu, a tekst się przenika (600 ms, `cubic-bezier(0.65, 0, 0.35, 1)`). Undo i Poprawka cofają bez animacji.
+- **Pozostałe gry z liczbami** (Random Checkouts, Gotcha, Knockout, Higher or Lower) dostają ten sam układ: duża liczba i statystyki po lewej, ich dotychczasowa treść hero w środku, pasek lotek pod nią, kafelki po prawej. Knockout i Killer mają serca jak 121.
+- **Cricket:** do 4 graczy (zwykle gramy maksymalnie w czterech) kolumny mają imiona, a gdy któreś się nie mieści (np. „Aleksandra” przy 3 graczach z tarczą w hero), wszystkie kolumny dostają awatar (od 2026-11-27, [Awatary graczy](#awatary-graczy)). Od 5 graczy (od 2026-11-18, przy 8 graczach imiona się nie mieściły) kolumna ma numer miejsca, awatar (inicjały unikalne, gość: pierwsza litera i numer, np. „G2”) i wynik, a w lewej kolumnie, pod wynikiem, stoi legenda „numer, awatar → imię” z aktywnym graczem w pomarańczu.
+- **Nagłówek:** gra i ustawienia, status tarczy, ikona tarczy (u Pilota) i menu. Przykłady: „X01 · 501 · Double out · First to 2 sets · Sets of 3 legs”, „121 · 4 visits · Refill lives”. Bez przycisku QR (od 2026-11-16). Status gotowej tarczy to samo „Ready” (od 2026-11-18), na kiosku i na telefonie.
+- **Bust:** czerwone „BUST” w polu „This turn” paska lotek. Wynik wraca do stanu sprzed tury.
 - **Efekty:** Ekran wyników ma warstwę na nakładki z animacjami. Animacje, dźwięki, ledy i caller są opisane w [EFEKTY.md](EFEKTY.md).
 
 ### Tarcza w hero
@@ -154,25 +194,30 @@ Od 2026-11-26 (gałąź `feat/board-targets`, plan, decyzje i makiety w `.scratc
 
 Od 2026-11-26, dla ATC, Full Board, Shanghai, Football, Bullseye, Free throw, Cricket i Killer, od 2026-11-27 też Hare and Hounds (`hasBoard` w `web/src/screens/MiniBoard.tsx`). Rozmiary ustala `styles.css` (sekcja „games with a board”), a to, co stoi w lewej kolumnie i na liście, czysta logika w `web/src/screens/boardHero.ts`.
 
-- **Trzy kolumny** (340 u, reszta, 460 u): gracz, karta tarczy, lista graczy z przyciskami Pilota pod spodem. Cricket od 6 graczy ma szerszą prawą kolumnę (558, 636, 714 u przy 6, 7, 8 graczach), żeby nagłówek każdego gracza w siatce miał ≥ 44 px przy 1280×720; tarcza maleje (przy 8 graczach ok. 670 px przy 1920).
-- **Lewa kolumna** (hero): imię, w Killer pod nim serca (pięć serc nie wypchnie imienia), kicker z dużą liczbą (200 u, od 5 znaków 120 u), notka, w Cricket od 5 graczy legenda „numer → imię”, a **na dole 1–3 kafelki statystyk gracza z tego meczu**: te same liczby co w podsumowaniu, tylko takie, jakie widok gry już ma. Statystyki dotyczą gracza, który rzuca:
-  - ATC: Darts, Hit rate, Per target. Full Board: Darts, Hit rate, Per sector. W Co-op „per” liczy lotki drużyny;
+- **Układ** jak w każdej grze ([Ekran wyników](#ekran-wyników), od 2026-12-04): lewa kolumna 420 u, karta tarczy w środku z paskiem lotek pod kartą, kafelki graczy po prawej. Tarcza maleje razem z kartą (Cricket od 6 graczy ma szerszą prawą kolumnę).
+- **Lewa kolumna** (hero): imię, w Killer pod nim serca (pięć serc nie wypchnie imienia), kicker z dużą liczbą (240 u, od 5 znaków 120 u), notka, w Cricket od 5 graczy legenda „numer → imię”, w grach z rekordem panel rekordu, a **na dole statystyki gracza z tego meczu** w siatce o dwóch kolumnach: te same liczby co w podsumowaniu, tylko takie, jakie widok gry już ma. Statystyki dotyczą gracza, który rzuca:
+  - ATC: Hit rate, Per target (lotki są w panelu rekordu, od 2026-12-04). Full Board: Darts, Hit rate, Per sector. W Co-op „per” liczy lotki drużyny;
   - Shanghai: Darts, Hit rate, Shanghais. Bob's 27: Darts i Hit rate (hero z „Round 5 / 21 · D5”, wynikiem do czterech cyfr w mniejszej czcionce i notką „+20 this visit” albo „−10 · missed visit”). Free throw: Average, Darts, Highest visit;
   - Cricket: Marks i Darts (solo tylko Marks, bo lotki są dużą liczbą). Killer: Lives taken i Rivals left. Football: To win (ile goli brakuje);
   - Bullseye bez kafelków: widok gry nie ma nic poza punktami;
   - Hare and Hounds: Darts i Hit rate, a nad nimi pod imieniem rola ze znacznikiem („HARE” turkusem, „HOUND” fioletem) i kicker „Gap” nad dystansem jako dużą liczbą.
 - **Kicker i notka** zostają tylko tam, gdzie tarcza ich nie powie: „Target” (ATC), „Sectors” (Full Board), „Round N / M” i punkty („61 points · 12 this visit”, Shanghai), „Goals” i kto ma piłkę (Football), „Points” i zasady punktacji (Bullseye), „This visit” i „Visit N of M” (Free throw), „Killer” albo „Your double” (Killer). Cricket nie ma kickera „Points” (liczba to zawsze punkty, a nagłówek siatki je powtarza), a jego MPR jest notką; solo Cricket ma kicker „Darts”.
-- **Usunięte teksty** (tarcza pokazuje to samo): postęp i lotki w ATC („3 / 21 · 5 darts”) i Full Board („N darts”), „Hit a rival double” i „Hit your double to become a killer” w Killer, „· doubles score” i „· hit the bull” w Football, kicker „Points” w Cricket. „⚽ Your ball”, „Ball in the centre” i „Bob has the ball” zostają, bo tarcza nie mówi, kto ma piłkę.
-- **Karta tarczy** (środek): tarcza tak duża, jak pozwala karta, a pod nią rząd trzech kafelków lotek, dalej do poprawki dotykiem („Fix dart”, „+ Add”). W prawym górnym rogu karty stoją pigułki rekordów, poza pierścieniem numerów ([Rekordy w trakcie gry](#rekordy-w-trakcie-gry)).
-- **Lista graczy** (prawa kolumna): wiersze wypełniają kolumnę i są wyższe niż w grach bez tarczy, a do 3 graczy jeszcze większe (imię 52 u, wynik 120 u; od 4 graczy imię 38 u, wynik 96 u; od 6 graczy kompaktowe: imię 28 u, linia 24 u, wynik 64 u, serca 30 u, cieńszy pasek, żeby 8 wierszy zmieściło się przy 1280×720). W ATC, Full Board, Football i Hare and Hounds każdy wiersz ma **pasek postępu**: zaliczone cele z 21 (ATC), zaliczone sektory z 21 (Full Board), gole z celu gry (Football), cele zająca z 20 i trafienia ogara z jego drogi do zająca (Hare and Hounds, wynik „7 / 20” i „12 / 13” z mniejszym mianownikiem, wiersz ze znacznikiem roli). Pozostałe gry go nie mają. W Killer serca stoją pod imieniem, a killera oznacza czerwona plakietka „Killer” (od 6 graczy w tej samej linii co serca). Cricket ma zamiast listy siatkę znaczników.
-- **Pod listą tylko przyciski:** karty „THIS MATCH” nie ma, bo liczby są po lewej.
+- **Usunięte teksty** (tarcza pokazuje to samo): „Hit a rival double” i „Hit your double to become a killer” w Killer, „· doubles score” i „· hit the bull” w Football, kicker „Points” w Cricket. „⚽ Your ball”, „Ball in the centre” i „Bob has the ball” zostają, bo tarcza nie mówi, kto ma piłkę. Postęp i lotki ATC wróciły 2026-12-04: lotki w panelu rekordu, a „Done 6 / 21” i „Darts” w kafelkach.
+- **Karta tarczy** (środek): tarcza tak duża, jak pozwala karta, bez plakietek rekordów w rogu (od 2026-12-04 rekord jest w panelu w lewej kolumnie).
+- **Kafelki graczy** (prawa kolumna): kafelek A do 4 graczy i wiersz od 5, jak w każdej grze ([Ekran wyników](#ekran-wyników)). Pasek postępu: zaliczone cele z 21 (ATC), zaliczone sektory z 21 (Full Board), gole z celu gry (Football), cele zająca z 20 i trafienia ogara z jego drogi do zająca (Hare and Hounds, wynik „7 / 20” i „12 / 13” z mniejszym mianownikiem, kafelek ze znacznikiem roli), rundy z liczby rund (Shanghai, Bob's 27, Free throw), punkty z celu gry (Bullseye), rywale wyeliminowani (Killer). W Killer serca stoją w komórce, a killera oznacza czerwona plakietka „Killer”. Cricket ma zamiast kafelków siatkę znaczników.
+- **Pod kafelkami tylko przyciski:** karty „THIS MATCH” nie ma, bo liczby są po lewej.
 
 ### Rekordy w trakcie gry
 
 Od 2026-11-23, zasady w [GRY.md](GRY.md#rekordy-w-trakcie-gry), makieta w `.scratch/records-live/mockup.html`.
 
-- **Plakietki** (`RecordPills` w `web/src/screens/MiniBoard.tsx`, logika w `web/src/records.ts`): pigułki 40 u, etykieta wersalikami 17 u, liczba Barlow 28 u (w karcie tarczy 44 u i 18 u, z minimum 30 px i 16 px), w prawym górnym rogu karty tarczy (20 u od prawej i od góry), wyrównane do prawej. „Best” i „Best · PB / Team” pomarańczowe, „PB” i „Team” neutralne na `--raised`, poza zasięgiem wszystko w `--off` z przekreśloną liczbą. Cała grupa jest jednym przyciskiem (co najmniej 44 px), bez dodatkowej ikony. Gry z rekordem i tarczą mają pigułki w karcie tarczy; 121 ma chorągiewki, a Catch 40 (bez tarczy i drabinki, od 2026-11-27) ma pigułki w górnym wierszu hero, za chipami „Points” i „Attempt”.
-- **Chorągiewki 121:** PB (Team) na `--raised` w kolorze tekstu, pobity rekord na `--green-bg` w zielonym z ✓, druga chorągiewka na tym samym szczeblu niżej. Chorągiewka jest przyciskiem, a niewidoczny margines daje jej 44 px wysokości.
+- **Panel rekordu** (od 2026-12-04, zastępuje plakietki w karcie tarczy, chipy Catch 40 i chorągiewki 121): w lewej kolumnie, nad statystykami, jeden niski wiersz bez tła z trzema polami rozdzielonymi pionowymi liniami. Każde pole ma ikonę na dwie linie, liczbę i podpis wersalikami:
+  - wynik tej gry (ikona celu, biały, 56 u), podpis gry: „Darts” (ATC, Full Board, solo Cricket), „Points” (Catch 40, solo Shanghai, Bob's 27), „Cleared” (121, najwyższy zaliczony cel w tej grze, „–” przed pierwszym checkoutem);
+  - PB gracza, który rzuca (ikona ludzika; w Co-op „Team”, gość bez pola);
+  - rekord biura (puchar, pomarańczowy, podpis to imię rekordzisty).
+  - Liczby 46 u, podpisy 15 u. Gracz trzymający rekord biura ma scalone pole „Best · PB”, brak rekordu to „–”, a poza zasięgiem (`RecordDef.bound`) PB i Best szarzeją z przekreśloną liczbą, jak wcześniej plakietki ([GRY.md](GRY.md#rekordy-w-trakcie-gry)).
+  - Cały panel jest przyciskiem, który otwiera modal rekordów.
+- **Flagi na osi 121:** wiersz celu z rekordem biura ma flagę „Best”, a z PB gracza (Co-op: „Team”) flagę „PB”. Pobity rekord jest zielony z ✓, póki jest w oknie osi.
 - **Modal rekordów** (`RecordModal`): karta 1560 u na przyciemnionym tle, kicker „RECORDS” i nazwa wariantu, dwie kolumny. Lewa: wiersz „Office best” (pomarańczowy; scalony „Office best · PB” z obrysem), pod nim „PB” albo „Team best” z datą lub „First game”, przy kilku graczach sekcja „PB · this match” z mniejszymi wierszami (rzucający z obrysem i „THROWING”, gość „Guest”), dla gościa notka „Guests have no PB.”. Prawa: „Office top 5” (Co-op: „· teams”), #1 pomarańczowy, wiersz gracza lub składu z obrysem, poniżej top 5 pod „⋯” z miejscem. Zamyka X (72 u) i stuknięcie poza kartą; nowy mecz startuje bez modalu. Modal widzi tylko ekran, na którym go otwarto (kiosk albo laptop).
 - **Ekran rekordu:** podium biura (od 2026-12-01, [GRY.md](GRY.md#rekordy-i-ekran-rekordu)) i pod nim te same pigułki w większej wersji (72 u, liczba 52 u, imię i data obok) tylko dla graczy spoza podium, od 5 pigułek w dwóch kolumnach po 64 u.
 - **Nowy rekord** na karcie końca gry (od 2026-12-01): pomarańczowy pasek z pucharem przez całą górę karty, „New office record”, „New team best” albo „New personal best”, a pod nim imiona z nowym rekordem osobistym. Zastępuje plakietkę pod kafelkami.
