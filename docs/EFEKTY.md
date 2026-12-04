@@ -108,8 +108,9 @@ Listę wyzwalaczy definiuje kod: moduł gry zgłasza zdarzenia. W UI tylko przyp
   - **Podgląd poziomu:** po zmianie Volume serwer wysyła do kiosku krótki wbudowany dźwięk zmiany gracza (`turn`) z głośnością efektów i dźwięku, więc jest go słychać na kiosku, także gdy suwak rusza telefon-Pilot (`server/hub.ts`, komenda `effects`). Podgląd idzie po stanie z nowym poziomem, żeby zagrał przez nowy master. Nie gra przy Mute, przy Sounds off ani przy komendach bez `master` (Mute/Unmute, przełączniki). Na telefonach nic nie gra, bo podgląd gra tylko kiosk.
   - **Bez kontroli:** komenda z Pilota wymaga kontroli („Take control first”), ale `PUT /api/effects/settings` (strona `/effects`) może zmienić master i Mute z dowolnego urządzenia w LAN, tak samo jak Sounds, Caller i LEDs. To świadome, bo `/effects` jest otwarte dla każdego.
   - **Symulator LED** (`web/src/ledsim`) gra przez ten sam master, ale nie dostaje stanu, więc zawsze ma 100%.
+- **Start meczu ucina dźwięk z pliku** z poprzedniego meczu (2026-12-04), żeby długi dźwięk Match won (Chase the Sun, 29 s) nie grał w rewanżu. Plik młodszy niż 3 s gra dalej, bo to dźwięk startu nowego meczu (`stopLeftoverFile` w `web/src/sound.ts`). Powrót do lobby niczego nie ucina.
 - **Biblioteka dźwięków** to wspólna lista plików. Reguły wybierają z niej, a jeden plik może służyć wielu regułom.
-  - Upload z UI, także z telefonu: mp3, wav lub ogg, do 2 MB i 10 s (pierwotnie 5 MB, zmienione przy przeniesieniu do repo).
+  - Upload z UI, także z telefonu: mp3, wav lub ogg, do 2 MB i 30 s (pierwotnie 5 MB i 10 s; 30 s od 2026-12-04, żeby zmieścić Chase the Sun po wygranym meczu).
   - Przy każdym pliku jest odsłuch, zmiana nazwy i suwak głośności, bo pliki z różnych źródeł mają różny poziom.
   - Pliku używanego przez regułę nie da się usunąć.
   - Pliki i ich opis leżą w repo, w `effects/` ([Konfiguracja w repo](#konfiguracja-w-repo)). Wcześniej były w `data/sounds/` i SQLite.
@@ -163,7 +164,7 @@ Grilling z 2026-10-26: konfiguracja wyklikana w domu ma działać też w pracy.
 - **Zmiana pliku przy działającym serwerze**, np. po `git pull`: serwer pilnuje pliku i przeładowuje go na żywo. Uszkodzony plik, np. ze znacznikami konfliktu, nie wchodzi. Zostaje ostatnia dobra wersja, a strona efektów pokazuje czerwony baner z błędem.
 - **Identyfikatory:** reguła ma krótki losowy identyfikator (np. `r7f3a`), żeby reguły dodane osobno w domu i w pracy się nie zderzyły. Dźwięk jest wskazywany nazwą pliku.
 - **Pliki dźwięków** dostają czytelną nazwę z nazwy przy uploadzie (`crowd-roar.mp3`, przy powtórce `crowd-roar-2.mp3`). Zmiana nazwy na stronie nie zmienia pliku.
-- **Limit uploadu** to 2 MB, a nie 5 MB, bo każdy plik zostaje w historii gita. Długość nadal do 10 s.
+- **Limit uploadu** to 2 MB, a nie 5 MB, bo każdy plik zostaje w historii gita. Długość do 30 s (od 2026-12-04, wcześniej 10 s).
 - **JSON pod gita:** stała kolejność kluczy, reguły w kolejności dodania, wcięcia, nowa linia na końcu. Zmiana jednej reguły zmienia tylko jej blok.
 - **Przeniesienie danych:** przy pierwszym starcie bez pliku serwer przenosi reguły, dźwięki i ustawienia z SQLite do `effects/`, a potem usuwa stare tabele.
 - **Backup** obejmuje tylko bazę (mecze, gracze). Kopią efektów jest historia gita.

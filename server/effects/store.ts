@@ -97,7 +97,7 @@ interface LocalSettings {
 
 /** Every file stays in git history, so the limit is lower than a browser would need. */
 export const MAX_SOUND_BYTES = 2 * 1024 * 1024;
-export const MAX_SOUND_MS = 10_000;
+export const MAX_SOUND_MS = 30_000;
 export const SOUND_FILE = /^[a-z0-9][a-z0-9-]*\.(mp3|wav|ogg)$/;
 export const MAX_GROUP = 30;
 const RULE_ID = /^[a-z0-9][a-z0-9-]{0,23}$/;
@@ -204,7 +204,7 @@ export function parseEffectsFile(text: string): EffectsFile {
       const file = typeof x.file === 'string' && SOUND_FILE.test(x.file) ? x.file : fail('file must be like crowd-roar.mp3');
       if (sounds.some(o => o.file === file)) fail('listed twice');
       const group = cleanGroup(x.group);
-      sounds.push({ file, name: cleanSoundName(x.name), volume: int(x.volume, 0, 200) ?? fail('volume is 0–200'), durationMs: int(x.durationMs, 1, MAX_SOUND_MS) ?? fail('durationMs is 1–10000'), ...(group && { group }) });
+      sounds.push({ file, name: cleanSoundName(x.name), volume: int(x.volume, 0, 200) ?? fail('volume is 0–200'), durationMs: int(x.durationMs, 1, MAX_SOUND_MS) ?? fail('durationMs is 1–30000'), ...(group && { group }) });
     });
   }
   const files = new Set(sounds.map(x => x.file));
@@ -466,7 +466,7 @@ export class EffectsStore {
     if (buf.length > MAX_SOUND_BYTES) fail('File is larger than 2 MB');
     const type = soundType(buf);
     if (!type) fail('Use an mp3, wav or ogg file');
-    const ms = int(durationMs, 1, MAX_SOUND_MS) ?? fail('Sound is longer than 10 s');
+    const ms = int(durationMs, 1, MAX_SOUND_MS) ?? fail('Sound is longer than 30 s');
     const clean = cleanSoundName(name);
     const g = cleanGroup(group);
     const file = this.freeName(clean, type);

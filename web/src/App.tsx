@@ -11,7 +11,7 @@ import { usePopupFit } from './components/popupFit.ts';
 import type { LobbyRecord } from '../../server/protocol.ts';
 import { endsNormally, isX01, presetFor } from './match.ts';
 import { onFx, useSnapshot } from './net.ts';
-import { playCaller, playSound, setMaster } from './sound.ts';
+import { playCaller, playSound, setMaster, stopLeftoverFile } from './sound.ts';
 import { BoardPanel } from './screens/BoardPanel.tsx';
 import { EffectsPage } from './screens/effects/index.tsx';
 import { Lobby } from './screens/Lobby.tsx';
@@ -208,6 +208,11 @@ function Main({ s }: { s: ClientState }) {
     const effect = fx.sound ? playSound(fx.sound.url, fx.sound.gain) : undefined;
     if (fx.caller) playCaller(fx.caller.urls, fx.caller.gain, effect);
   }), []);
+
+  // A new match cuts the Match won song of the last one.
+  useEffect(() => {
+    if (m) stopLeftoverFile();
+  }, [m?.startedAt]);
 
   // Lost control: say who took it and offer it back.
   useEffect(() => {

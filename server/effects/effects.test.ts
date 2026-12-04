@@ -86,7 +86,7 @@ describe('effects store', () => {
     const s = store.sound(id)!;
     expect(s).toMatchObject({ name: 'Big fish', volume: 100, durationMs: 1200, usedBy: 0 });
     expect(existsSync(join(store.soundsDir, s.file))).toBe(true);
-    expect(() => store.addSound(WAV, 'Long', 12_000)).toThrow('longer than 10 s');
+    expect(() => store.addSound(WAV, 'Long', 31_000)).toThrow('longer than 30 s');
     expect(() => store.addSound(Buffer.alloc(3 * 1024 * 1024, 0xff), 'Big', 100)).toThrow('2 MB');
     expect(() => store.addSound(Buffer.from('not a sound at all'), 'x', 100)).toThrow('mp3, wav or ogg');
 

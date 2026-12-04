@@ -46,6 +46,7 @@ export function setMaster(volume: number, muted: boolean) {
 
 const buffers = new Map<string, Promise<AudioBuffer | null>>();
 let playing: AudioBufferSourceNode | null = null;
+let playingSince = 0;
 /** When the effect sound or the turn sound ends, in AudioContext time; the caller waits for it. */
 let effectEnd = 0;
 
@@ -80,8 +81,17 @@ export async function playFile(url: string, gain: number) {
     if (playing === src) playing = null;
   };
   playing = src;
+  playingSince = a.currentTime;
   src.start();
   effectEnd = a.currentTime + buf.duration;
+}
+
+/**
+ * A new match cuts a rule file left over from the last one (a long Match won song). A file younger than 3 s is this
+ * match's own start sound, which can arrive before the new state, so it plays on.
+ */
+export function stopLeftoverFile() {
+  if (playing && ctx && ctx.currentTime - playingSince > 3) playing.stop();
 }
 
 /** A Reguła's sound by its library id: a file under /sounds/ or `builtin:<key>`, which is synthesized here. */

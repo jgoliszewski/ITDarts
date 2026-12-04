@@ -12,7 +12,7 @@ import { GroupList, SearchField, Sheet, matchesQuery } from './parts.tsx';
 
 // Each file stays in the repo's git history (docs/EFEKTY.md, Konfiguracja w repo).
 const MAX_BYTES = 2 * 1024 * 1024;
-const MAX_SECONDS = 10;
+const MAX_SECONDS = 30;
 
 /** Length of an audio file, measured by the browser before the upload. */
 function duration(file: File): Promise<number> {
@@ -132,12 +132,12 @@ function Upload({ d, wide }: { d: EffectsData; wide: boolean }) {
     } catch {
       return toast({ text: 'This browser cannot read that file. Use mp3, wav or ogg.', kind: 'error' });
     }
-    if (!(seconds > 0) || seconds > MAX_SECONDS) return toast({ text: 'Sound is longer than 10 s', kind: 'error' });
+    if (!(seconds > 0) || seconds > MAX_SECONDS) return toast({ text: 'Sound is longer than 30 s', kind: 'error' });
     setPicked({ file, seconds, url: URL.createObjectURL(file) });
   };
   return (
     <>
-      <label className="btn primary" title="mp3, wav or ogg · up to 2 MB and 10 s">
+      <label className="btn primary" title="mp3, wav or ogg · up to 2 MB and 30 s">
         {Icon.plus()}Upload
         <input type="file" accept="audio/mpeg,audio/wav,audio/ogg,.mp3,.wav,.ogg" hidden
           onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void pick(f); }} />
@@ -240,7 +240,7 @@ export function SoundsTab({ d, wide }: { d: EffectsData; wide: boolean }) {
         <SearchField value={q} onChange={setQ} placeholder="Search sounds" />
         <Upload d={d} wide={wide} />
       </div>
-      <p className="muted fx-hint">{files.length} {files.length === 1 ? 'file' : 'files'} · {builtin.length} built-in · ▶ plays on this device · Upload takes mp3, wav or ogg up to 2 MB and 10 s</p>
+      <p className="muted fx-hint">{files.length} {files.length === 1 ? 'file' : 'files'} · {builtin.length} built-in · ▶ plays on this device · Upload takes mp3, wav or ogg up to 2 MB and 30 s</p>
       {files.length === 0 && <p className="muted" style={{ margin: 0 }}>No files yet. Rules pick their sounds from here and from the built-in ones below.</p>}
       {q && shown.length === 0 && <p className="muted" style={{ margin: 0 }}>No sound matches “{q}”.</p>}
       <SoundGroups sounds={shown} q={q} persist listClass="fx-table"

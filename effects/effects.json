@@ -174,6 +174,18 @@
       "name": "6 7",
       "volume": 15,
       "durationMs": 1933
+    },
+    {
+      "file": "among-us-role-reveal.mp3",
+      "name": "Among Us - Role reveal",
+      "volume": 100,
+      "durationMs": 4310
+    },
+    {
+      "file": "chase-the-sun.mp3",
+      "name": "Chase the Sun",
+      "volume": 100,
+      "durationMs": 29100
     }
   ],
   "rules": [
@@ -300,7 +312,7 @@
         }
       ],
       "sounds": [
-        "builtin:bust"
+        "otoz-nie.mp3"
       ],
       "led": {
         "preset": 113,
@@ -550,7 +562,7 @@
         }
       ],
       "sounds": [
-        "builtin:match-won"
+        "chase-the-sun.mp3"
       ],
       "led": {
         "preset": 119,
@@ -1006,6 +1018,22 @@
         "preset": 124,
         "seconds": 1
       }
+    },
+    {
+      "id": "r69au",
+      "name": "69",
+      "enabled": true,
+      "triggers": [
+        {
+          "kind": "total",
+          "total": 69,
+          "checkout": "any"
+        }
+      ],
+      "sounds": [
+        "among-us-role-reveal.mp3"
+      ],
+      "led": null
     }
   ]
 }
