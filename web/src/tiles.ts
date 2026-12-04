@@ -1,0 +1,179 @@
+// What the three-column game screen shows for each game (docs/UI.md, Ekran wyników): the player tile's cells, key value and
+// progress bar, the left column's label, big number and stats, This turn and the record panel's current value. Pure, tested
+// without a DOM; the components only draw it.
+import { LIVES, START_TARGET } from '../../games/121.ts';
+import { ROUNDS as BOBS_ROUNDS } from '../../games/bobs27.ts';
+import { KNOCKOUT_LIVES } from '../../games/knockout.ts';
+import { signed } from '../../games/turns.ts';
+import type { LiveMatch } from '../../server/protocol.ts';
+import { gameStats } from './components/Compare.tsx';
+import type { MiniMatch, X01Match } from './match.ts';
+import { isX01, legTarget, playOrder, removedNote, visitScored } from './match.ts';
+import { boardCaption, boardProgress, boardStats } from './screens/boardHero.ts';
+import { fmtAvg } from './util.ts';
+
+/** A cell of the player tile, a key value of the one-line tile, or a stat: a label over text, dots or hearts. */
+export interface Cell {
+  label: string;
+  text?: string;
+  dots?: { won: number; of: number };
+  hearts?: { lives: number; max: number };
+}
+
+const text = (label: string, value: string | number): Cell => ({ label, text: String(value) });
+
+/** Dots up to 7, a number beyond (a dot row longer than that does not fit the tile). */
+const dotsOrNumber = (label: string, won: number, of: number | null): Cell =>
+  of !== null && of <= 7 ? { label, dots: { won, of } } : text(label, won);
+
+/** X01: Sets (in sets mode), Legs and the match average. */
+function x01Cells(m: X01Match, i: number): Cell[] {
+  const v = m.view, mm = m.options.matchMode;
+  const legs = dotsOrNumber('Legs', v.legs[i], legTarget(m));
+  const avg = text('Avg', fmtAvg(v.stats[i].matchAvg));
+  return mm.kind === 'sets' ? [dotsOrNumber('Sets', v.sets[i], mm.firstTo), legs, avg] : [legs, avg];
+}
+
+/** The lives of player `i` in the games that have them, or null. */
+export function livesOf(m: LiveMatch, i: number): { lives: number; max: number } | null {
+  switch (m.game) {
+    case '121': return { lives: m.view.lives, max: LIVES };
+    case 'knockout': return { lives: m.view.lives[i], max: KNOCKOUT_LIVES };
+    case 'hol': return { lives: m.view.lives[i], max: m.view.maxLives };
+    case 'killer': return { lives: m.view.lives[i], max: m.options.lives };
+    default: return null;
+  }
+}
+
+/** Catch 40: the target player `i` is on, or Done; the row keeps the target a held visit was played on. */
+const catch40Target = (m: Extract<MiniMatch, { game: 'catch40' }>, i: number) => {
+  const meta = m.view.rows[i].meta;
+  return meta.startsWith('Target ') ? meta.slice(7) : 'Done';
+};
+
+const stat = (m: LiveMatch, i: number, key: string) => (m.view.stats[i] as Record<string, number> | undefined)?.[key] ?? 0;
+
+/** The cells under the name in the player tile A (up to 4 players). */
+export function tileCells(m: LiveMatch, i: number): Cell[] {
+  const note = removedNote(m, i);
+  if (note) return [text('', note)];
+  if (isX01(m)) return x01Cells(m, i);
+  const lives = livesOf(m, i);
+  const hearts: Cell[] = lives ? [{ label: 'Lives', hearts: lives }] : [];
+  switch (m.game) {
+    case '121': return [text('Target', m.view.target), ...hearts, text('Checkouts', stat(m, i, 'checkouts'))];
+    case 'catch40': return [text('Target', catch40Target(m, i)), text('Checkouts', stat(m, i, 'checkouts'))];
+    case 'atc': return [text('Done', `${Math.min(m.view.progress[i], m.view.targets.length)} / ${m.view.targets.length}`), text('Darts', stat(m, i, 'darts'))];
+    case 'fullboard': return [text('Done', `${m.view.cleared[i].length} / 20`), text('Darts', stat(m, i, 'darts'))];
+    case 'shanghai': return [text('Hits', stat(m, i, 'hits')), text('Shanghais', stat(m, i, 'shanghais'))];
+    case 'killer': return [text(m.view.killer[i] ? 'Killer' : 'Double', `D${m.view.numbers[i]}`), ...hearts];
+    case 'knockout': case 'hol': return m.view.rows[i].out ? [text('', 'Out')] : hearts;
+    case 'gotcha': return [text('Left', m.options.target - m.view.totals[i])];
+    case 'randomco': return [m.view.coop ? text('Number', m.view.number) : text('Left', m.view.left[i])];
+    default: return m.view.rows[i].meta ? [text('', m.view.rows[i].meta)] : [];
+  }
+}
+
+/** The key value of the one-line tile (5+ players): X01 set and leg dots, the hearts, Catch 40's target; none in the rest. */
+export function tileKey(m: LiveMatch, i: number): Cell[] {
+  if (removedNote(m, i)) return [];
+  if (isX01(m)) return x01Cells(m, i).filter(c => c.label !== 'Avg').map(c => ({ ...c, label: c.label[0] }));
+  const lives = livesOf(m, i);
+  if (lives) return m.view.rows[i].out ? [] : [{ label: '', hearts: lives }];
+  if (m.game === 'catch40') return [text('Target', catch40Target(m, i))];
+  return [];
+}
+
+const clamp = (x: number) => (Number.isFinite(x) ? Math.max(0, Math.min(1, x)) : 0);
+
+/** Has player `i` already thrown in the round on screen? Before the player throwing in the playing order. */
+const playedThisRound = (m: LiveMatch, i: number) => {
+  const order = playOrder(m);
+  return order.indexOf(i) < order.indexOf(m.view.current);
+};
+
+/** How far player `i` is towards the end of the game, 0–1, for the bar at the bottom of the tile (docs/UI.md, Pasek postępu). */
+export function tileProgress(m: LiveMatch, i: number): number {
+  if (isX01(m)) return clamp((m.options.startScore - m.view.scores[i]) / m.options.startScore);
+  switch (m.game) {
+    // Targets cleared against the office record: empty without one.
+    case '121': {
+      const raw = m.record?.raw;
+      return raw == null ? 0 : clamp((m.view.target - START_TARGET) / (raw - START_TARGET + 1));
+    }
+    case 'catch40': return clamp(m.view.progress[i] / m.view.targets);
+    case 'atc': case 'fullboard': case 'football': case 'hare': return clamp(boardProgress(m, i) ?? 0);
+    case 'shanghai': return clamp((m.view.round - 1 + (playedThisRound(m, i) ? 1 : 0)) / m.options.rounds);
+    case 'bobs27': return clamp(m.view.done[i] / BOBS_ROUNDS);
+    case 'freethrow': return m.options.visits ? clamp(Math.floor(stat(m, i, 'darts') / 3) / m.options.visits) : 0;
+    case 'bullseye': return clamp(m.view.points[i] / m.options.firstTo);
+    case 'killer': return m.roster.length > 1 ? clamp(m.view.rows.filter((r, k) => k !== i && r.out).length / (m.roster.length - 1)) : 0;
+    case 'gotcha': return clamp(m.view.totals[i] / m.options.target);
+    case 'randomco': return clamp((m.view.number - m.view.left[i]) / m.view.number);
+    case 'knockout': case 'hol': { const l = livesOf(m, i)!; return clamp(l.lives / l.max); }
+    case 'cricket': return clamp(m.view.marks[i].filter(n => n >= 3).length / m.view.sectors.length);
+    default: return 0;
+  }
+}
+
+/** The tile's score: X01's score left, the game's row value elsewhere; Hare and Hounds' "12 / 20" split for the small total. */
+export function tileScore(m: LiveMatch, i: number): { value: string; of: string | null } {
+  if (isX01(m)) return { value: String(m.view.scores[i]), of: null };
+  const [value, of] = m.view.rows[i].value.split(' / ');
+  return { value, of: of ?? null };
+}
+
+/** This turn in the strip under the scene: the number only, grey at 0, BUST in red (docs/UI.md, Pasek lotek). */
+export function turnValue(m: LiveMatch): { text: string; tone: '' | 'zero' | 'bust' } {
+  const n = (x: number, s = String(x)) => ({ text: s, tone: x === 0 ? 'zero' as const : '' as const });
+  if (isX01(m)) return m.view.visit.bust ? { text: 'BUST', tone: 'bust' } : n(m.view.visit.total);
+  if (m.game === 'cricket') return n(m.view.visitMarks);
+  if (m.game === 'bullseye') return n(m.view.visitPoints, signed(m.view.visitPoints, true));
+  if (m.game === 'bobs27') return n(m.view.delta, signed(m.view.delta, true));
+  const scored = visitScored(m);
+  return n(scored ?? m.view.visit.good.filter(Boolean).length);
+}
+
+/** The left column of the player throwing (docs/UI.md, Lewa kolumna): the label over the big number, and up to 6 stats. */
+export interface PlayerPanel {
+  label: string | null;
+  /** The label speaks of a target: orange. */
+  aim: boolean;
+  big: string;
+  /** Full Board's "of 20" next to the big number. */
+  of: string | null;
+  stats: [string, string][];
+}
+
+export function playerPanel(m: LiveMatch, board: boolean): PlayerPanel {
+  const p = m.view.current;
+  if (isX01(m)) {
+    const st = m.view.stats[p];
+    return {
+      label: 'Left', aim: false, big: String(m.view.scores[p]), of: null,
+      stats: [['Leg avg', fmtAvg(st.legAvg)], ['Match avg', fmtAvg(st.matchAvg)], ['Best visit', st.bestVisit ? String(st.bestVisit) : '–'], ['60+', String(st.c60)], ['80+', String(st.c80)], ['100+', String(st.c100)]],
+    };
+  }
+  const stats = (board ? boardStats(m as never) : gameStats(m.game, m.view.stats[p] ?? {}).map(([l, v]) => [l, v] as [string, string])).slice(0, 6);
+  const v = m.view;
+  switch (m.game) {
+    case '121': return { label: `Left of ${m.view.target}`, aim: true, big: v.hero.big, of: null, stats };
+    case 'catch40': return { label: v.hero.caption.startsWith('Target ') ? `Left of ${m.view.target}` : v.hero.caption, aim: true, big: v.hero.big, of: null, stats };
+    case 'fullboard': return { label: boardCaption(m), aim: false, big: String(m.view.cleared[p].length), of: '/ 20', stats };
+    case 'hare': return { label: 'Gap', aim: false, big: String(m.view.gap), of: null, stats };
+    default: return { label: board ? boardCaption(m as never) : v.hero.caption || null, aim: false, big: v.hero.big, of: null, stats };
+  }
+}
+
+/** The record panel's own number (docs/UI.md, Panel rekordu): what this game counts towards its record so far. */
+export function recordNow(m: MiniMatch): { label: string; value: number | null } {
+  const p = m.view.current;
+  switch (m.game) {
+    case '121': return { label: 'Cleared', value: m.view.scores[0] ?? null };
+    case 'catch40': case 'shanghai': case 'bobs27': case 'bullseye': return { label: 'Points', value: m.view.points[p] };
+    case 'atc': case 'fullboard': return { label: 'Darts', value: m.view.teamDarts ?? stat(m, p, 'darts') };
+    case 'cricket': return { label: 'Darts', value: stat(m, p, 'darts') };
+    default: return { label: 'Now', value: m.view.scores[p] ?? null };
+  }
+}
+

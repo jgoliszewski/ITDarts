@@ -14,7 +14,7 @@ import { cricket } from '../../../games/cricket.ts';
 import { CompareTable } from '../components/Compare.tsx';
 import { LastMatchCard, RematchButton, effectsLine } from '../components/Home.tsx';
 import { HolderAvatars, ResultCard } from '../components/ResultCard.tsx';
-import { MiniHero } from './MiniBoard.tsx';
+import { PlayerColumn } from './GameMain.tsx';
 
 const tones = (html: string) => [...html.matchAll(/--tone:([^;"]+)/g)].map(x => x[1]);
 const roster = [{ playerId: 1, name: 'Anna' }, { playerId: 2, name: 'Bob' }, { playerId: 3, name: 'Cy' }, { playerId: 4, name: 'Dee' }, { playerId: null, name: 'Eve' }];
@@ -109,7 +109,7 @@ describe('Cricket hero legend', () => {
   const o = cricket.defaults;
   // Throwing order Cy, Anna, Bob, Eve, Dee: not the order of the roster.
   const m = { game: 'cricket', options: o, roster, record: null, view: { ...cricket.view([], 5, o), order: [2, 0, 1, 4, 3] } } as never;
-  const html = renderToStaticMarkup(createElement(MiniHero, { m, flash: null, onDart: () => {}, canEdit: true }));
+  const html = renderToStaticMarkup(createElement(PlayerColumn, { m, board: true, overflow: false, onRecords: () => {} }));
   const rows = [...html.matchAll(/<span class="n num">(\d)<\/span><span class="avatar[^"]*" style="--tone:([^;"]+)[^>]*>(?:<svg.*?<\/svg>|([^<]*))<\/span><span class="who">(\w+)<\/span>/g)].map(x => [x[1], x[2], x[3] ?? 'svg', x[4]]);
 
   it('numbers by throwing order, each avatar in its own colour', () => {
@@ -122,12 +122,12 @@ describe('Cricket hero legend', () => {
 
   it('shows no legend for 3 players whose names fit', () => {
     const three = { ...(m as object), roster: roster.slice(0, 3), view: { ...cricket.view([], 3, o), order: [0, 1, 2] } } as never;
-    expect(renderToStaticMarkup(createElement(MiniHero, { m: three, flash: null, onDart: () => {}, canEdit: true }))).not.toContain('class="legend"');
+    expect(renderToStaticMarkup(createElement(PlayerColumn, { m: three, board: true, overflow: false, onRecords: () => {} }))).not.toContain('class="legend"');
   });
 
   it('shows the legend without numbers when a name overflows', () => {
     const three = { ...(m as object), roster: roster.slice(0, 3), view: { ...cricket.view([], 3, o), order: [0, 1, 2] } } as never;
-    const out = renderToStaticMarkup(createElement(MiniHero, { m: three, flash: null, onDart: () => {}, canEdit: true, overflow: true }));
+    const out = renderToStaticMarkup(createElement(PlayerColumn, { m: three, board: true, overflow: true, onRecords: () => {} }));
     expect(out).toContain('class="legend"');
     expect(out).not.toContain('<span class="n num">');
   });

@@ -154,10 +154,6 @@ export function turnHead(m: LiveMatch): { text: string; tone: 'sum' | 'count' | 
   return { text: `${n} ${unit}${n === 1 ? '' : 's'}`, tone: 'count' };
 }
 
-/** Games whose hero has the right half with This turn and the route or the score to beat (variant D); the rest keep their own. */
-export const turnPanel = (m: LiveMatch): boolean =>
-  m.game === 'x01' || m.game === '121' || m.game === 'catch40' || m.game === 'randomco' || m.game === 'gotcha' || m.game === 'knockout';
-
 /** Hare and Hounds on the phone: the sector to throw at in words, the ring too in Doubles and Trebles (null once the game is over). */
 export function aimHint(m: LiveMatch): string | null {
   if (m.game !== 'hare' || m.view.phase !== 'throwing') return null;

@@ -48,6 +48,90 @@ export function ladderMarks(r: RecordInfo | null, roster: RosterEntry[]): Ladder
   return [...(own?.res ? [{ value: own.res.raw, kind: 'pb' as const, label: own.label }] : []), { value: r.raw, kind: 'best', label: 'Best' }];
 }
 
+/** A cell of the record panel (docs/UI.md, Panel rekordu): this game's number, the PB (co-op: Team), the office best. */
+export interface PanelCell {
+  kind: 'now' | RecordKind;
+  label: string;
+  value: number | null;
+  out: boolean;
+}
+
+/**
+ * The record panel in the left column: this game's number first, then the PB (Team) and the office best under its holder's
+ * name, or one merged "Best · PB" cell for the holder. Guests have no PB cell. A record the game can no longer beat is out.
+ */
+export function recordPanel(r: RecordInfo, roster: RosterEntry[], player: number, bound: number | null, now: { label: string; value: number | null }): PanelCell[] {
+  const pills = recordPills(r, roster, player, bound);
+  const own = pills.filter(p => p.kind === 'pb');
+  const best = pills.filter(p => p.kind !== 'pb').map(p => (p.kind === 'best' ? { ...p, label: r.by ?? 'Best' } : p));
+  return [{ kind: 'now', label: now.label, value: now.value, out: false }, ...own, ...best];
+}
+
+/** A row of the target axis (docs/UI.md, Oś celów): a target, how it went, and its flags or points. */
+export interface AxisRow {
+  /** null: an empty row before the first target. */
+  t: number | null;
+  state: 'done' | 'zero' | 'cur' | 'next';
+  /** Catch 40: the points the target gave ("+3", "0"). */
+  note: string | null;
+  flags: { kind: RecordKind; label: string; beaten: boolean; far: boolean }[];
+}
+
+/** Targets ahead of the current one on the 121 axis. */
+export const AXIS_AHEAD = 5;
+
+/**
+ * 121: the last target cleared, the current one and five ahead. A record flag sits on its target, hangs on the last row with
+ * an arrow while the record is further, and is ticked once the game has cleared it (then it leaves with its row).
+ */
+export function axis121(target: number, marks: LadderMark[], start: number): AxisRow[] {
+  const rows: AxisRow[] = [];
+  for (let t = target - 1; t <= target + AXIS_AHEAD; t++) {
+    const shown = t >= start;
+    const flags = shown ? marks.filter(m => m.value === t).map(m => ({ kind: m.kind, label: m.label, beaten: t < target, far: false })) : [];
+    rows.push({ t: shown ? t : null, state: t < target ? 'done' : t === target ? 'cur' : 'next', note: null, flags });
+  }
+  rows[rows.length - 1].flags.push(...marks.filter(m => m.value > target + AXIS_AHEAD).map(m => ({ kind: m.kind, label: m.label, beaten: false, far: true })));
+  return rows;
+}
+
+/** Rows on the Catch 40 axis. */
+export const AXIS_ROWS = 8;
+
+/**
+ * Catch 40: the targets played with the points each gave, the current one and the next two, `AXIS_ROWS` in all; at the start
+ * more targets ahead fill the rows, at the end more played ones. `target` past the last one (all played) has no current row.
+ */
+export function axisCatch40(first: number, history: number[], targets: number): AxisRow[] {
+  const target = first + history.length;
+  const last = first + targets - 1;
+  const rows: AxisRow[] = history.map((p, k) => ({ t: first + k, state: p ? 'done' : 'zero', note: p ? `+${p}` : '0', flags: [] }));
+  for (let t = target; t <= last; t++) rows.push({ t, state: t === target ? 'cur' : 'next', note: null, flags: [] });
+  const cur = Math.min(history.length, rows.length - 1);
+  const from = Math.max(0, Math.min(cur - (AXIS_ROWS - 3), rows.length - AXIS_ROWS));
+  return rows.slice(from, from + AXIS_ROWS);
+}
+
+/** One dart of the attempt bar (docs/UI.md, Pasek podejścia). */
+export interface AttemptDart {
+  state: 'used' | 'cur' | 'free';
+  /** Catch 40: the points a checkout with this dart gives. */
+  pts: number | null;
+}
+
+/**
+ * The darts of a 121 or Catch 40 attempt in visits of three: used, the one to throw (none once the attempt is over) and free;
+ * `now` is the visit the dart to throw is in. `points` gives each dart the points a checkout with it would give.
+ */
+export function attemptBar(total: number, left: number, points?: (dart: number) => number): { visits: AttemptDart[][]; now: number } {
+  const used = total - left;
+  const darts = Array.from({ length: total }, (_, k): AttemptDart => ({
+    state: k < used ? 'used' : k === used ? 'cur' : 'free',
+    pts: points ? points(k + 1) : null,
+  }));
+  return { visits: Array.from({ length: Math.ceil(total / 3) }, (_, v) => darts.slice(v * 3, v * 3 + 3)), now: Math.min(Math.floor(used / 3), Math.ceil(total / 3) - 1) };
+}
+
 /** The record screen's row for a player (co-op: the lineup) off the podium. */
 export interface PbRow {
   label: 'PB' | 'Team';

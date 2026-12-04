@@ -1,25 +1,18 @@
-// Scoreboard parts for the minigames: hero, player list, game widgets, record screen and end screen.
+// Scoreboard parts for the minigames: game widgets (Higher or Lower scale, Knockout's score to beat, the board), Cricket's grid, record screen and end screen.
 import { useLayoutEffect, useRef } from 'react';
 import { GAMES } from '../../../games/index.ts';
-import { KNOCKOUT_LIVES, roundEndText } from '../../../games/knockout.ts';
-import { SECTORS } from '../../../games/race.ts';
-import { FIRST_TARGET } from '../../../games/catch40.ts';
+import { roundEndText } from '../../../games/knockout.ts';
 import type { BoardMatch } from './boardTargets.ts';
 import { boardTargets } from './boardTargets.ts';
-import { boardCaption, boardNote, boardProgress, boardStats } from './boardHero.ts';
 import { Avatar, useFaces } from '../components/Avatar.tsx';
 import { gameStats } from '../components/Compare.tsx';
-import { DartTile } from '../components/DartTile.tsx';
-import { PlayerRow } from '../components/PlayerRow.tsx';
 import { Button, Icon, act } from '../components/ui.tsx';
-import { Hearts, RouteHint, TurnPanel } from '../components/GameHero.tsx';
-import { RecordPills, RecordsModal } from '../components/RecordPills.tsx';
+import { RecordsModal } from '../components/RecordPills.tsx';
 import { PbRows, RecordBanner, RecordPodium, ResultCard } from '../components/ResultCard.tsx';
-import { HeroBoard, RoleToken } from '../components/HeroBoard.tsx';
-import { Ladder, Odometer } from '../components/Ladder.tsx';
+import { HeroBoard } from '../components/HeroBoard.tsx';
 import type { MiniMatch } from '../match.ts';
-import { cricketHeaders, dartFace, dartTone, pickProps, playOrder, removedNote, turnPanel, visitScored, winnersOf } from '../match.ts';
-import { ladderMarks, recordPodium, modalRows, ownRecord, recordPills } from '../records.ts';
+import { cricketHeaders, pickProps, playOrder, winnersOf } from '../match.ts';
+import { recordPodium, modalRows, ownRecord } from '../records.ts';
 import { shortDate } from '../util.ts';
 
 const TICKS = [0, 30, 60, 90, 120, 150, 180];
@@ -28,7 +21,7 @@ const TICKS = [0, 30, 60, 90, 120, 150, 180];
  * Higher or Lower hero (docs/GRY.md#higher-or-lower): the visit sum stands like a pin over its spot on a 0–180 bar, red when the visit
  * fails. The bar is green outside the forbidden range and red inside it, with the range's edges big under the bar.
  */
-function HolScale({ lo, hi, sum, failed }: { lo: number; hi: number; sum: number | null; failed: boolean }) {
+export function HolScale({ lo, hi, sum, failed }: { lo: number; hi: number; sum: number | null; failed: boolean }) {
   const pct = (n: number) => (Math.min(180, Math.max(0, n)) / 180) * 100;
   // Centred on its spot, but within the last 20% of the bar it slides to sit flush with the end, so nothing leaves the hero.
   const shift = (p: number) => (p < 50 ? -50 * Math.min(1, p / 20) : -50 - 50 * Math.max(0, (p - 80) / 20));
@@ -56,31 +49,12 @@ function HolScale({ lo, hi, sum, failed }: { lo: number; hi: number; sum: number
  * Knockout: the round's lowest visit so far is the hero's big number, green once this visit is past it (bug report
  * 2026-10-30); the visit itself is This turn in the panel, like in every game. Before anyone has thrown: only "First to throw", no number.
  */
-function ToBeat({ lowest, visit }: { lowest: number | null; visit: number }) {
+export function ToBeat({ lowest, visit }: { lowest: number | null; visit: number }) {
   const safe = lowest !== null && visit > lowest;
   return (
     <div className={`mini-big ${safe ? 'safe' : ''}`}>
       <div className="caps">{lowest === null ? 'First to throw' : safe ? 'Beaten' : 'To beat'}</div>
       {lowest !== null && <div className="num">{lowest}</div>}
-    </div>
-  );
-}
-
-/**
- * 121: darts left in the attempt, as a number and one pip per dart, grouped by visit, in a card under the player list. The pips go green on a checkout
- * and flash red on a failed attempt, while the finished visit is held on screen; a new attempt's pips fade in.
- */
-function AttemptTile({ left, of, end, attempt }: { left: number; of: number; end: 'out' | 'failed' | null; attempt: string }) {
-  return (
-    <div className="attempt-tile">
-      <div className="row" aria-label="Darts left in attempt">
-        <div className="num">{left}</div>
-        <div key={attempt} className={`attempt-pips ${end ?? ''}`}>
-          {Array.from({ length: of / 3 }, (_, v) => (
-            <div key={v}>{[0, 1, 2].map(i => <span key={i} className={v * 3 + i < of - left ? 'used' : ''} />)}</div>
-          ))}
-        </div>
-      </div>
     </div>
   );
 }
@@ -91,9 +65,9 @@ export const hasBoard = (m: MiniMatch): m is BoardMatch =>
   || m.game === 'cricket' || m.game === 'killer' || m.game === 'hare';
 
 /** Hare and Hounds: the role of player `i`. */
-const roleOf = (m: Extract<MiniMatch, { game: 'hare' }>, i: number) => (i === m.view.hare ? 'hare' : 'hound');
+export const roleOf = (m: Extract<MiniMatch, { game: 'hare' }>, i: number) => (i === m.view.hare ? 'hare' : 'hound');
 
-function RaceBoard({ m }: { m: BoardMatch }) {
+export function RaceBoard({ m }: { m: BoardMatch }) {
   const v = m.view;
   const darts = v.visit.darts.map((d, i) => ({ dart: d.dart, good: v.visit.good[i], coords: d.coords }));
   const { board, label } = boardTargets(m);
@@ -109,214 +83,18 @@ export const knockoutNote = (m: MiniMatch): string | null =>
   m.game === 'knockout' && m.view.roundEnd ? roundEndText(m.view.roundEnd, m.roster.map(r => r.name)) : null;
 
 /** The hero's line under the score in the games without a board: the game's own, with names where the game module has none. */
-function heroNote(m: MiniMatch): string {
+export function heroNote(m: MiniMatch): string {
   if (m.game === 'knockout' && m.view.visit.darts.length === 0) return knockoutNote(m) ?? m.view.hero.note;
   return gotchaNote(m) ?? m.view.hero.note;
 }
 
 /** The best result the player throwing can still reach, when the game tells (docs/GRY.md#rekordy-i-ekran-rekordu). */
-const recordBound = (m: MiniMatch): number | null => GAMES[m.game].record?.bound?.(m.view, m.view.current, m.options) ?? null;
+export const recordBound = (m: MiniMatch): number | null => GAMES[m.game].record?.bound?.(m.view, m.view.current, m.options) ?? null;
 
-/** The board card's record pills (docs/GRY.md#rekordy-i-ekran-rekordu): greyed once the player can no longer reach them. */
-const boardPills = (m: MiniMatch, onOpen?: () => void) => <RecordPills pills={recordPills(m.record!, m.roster, m.view.current, recordBound(m))} onOpen={onOpen} />;
-
-/** The three darts of the visit as tiles; the pilot taps one to fix it, or the next empty one to add a dart. */
-function HeroDarts({ m, flash, onDart, canEdit }: { m: MiniMatch; flash: number | null; onDart: (i: number) => void; canEdit: boolean }) {
-  const v = m.view;
-  const visit = v.visit;
-  return (
-  <div className="hero-darts">
-    {[0, 1, 2].map(i => {
-      const d = visit.darts[i];
-      if (!d) {
-        const addable = canEdit && i === visit.darts.length && visit.dartsLeft > 0 && v.phase === 'throwing';
-        return <DartTile key={i} onClick={addable ? () => onDart(i) : undefined} />;
-      }
-      const face = dartFace(m, d);
-      return <DartTile key={`${i}-${flash}`} face={face} tone={dartTone(m, visit.good[i], d)} corrected={flash === i}
-        onClick={canEdit ? () => onDart(i) : undefined} actionLabel={`Fix dart ${i + 1}: ${face.field}`} />;
-    })}
-  </div>
-  );
-}
-
-/**
- * The games with a board (docs/UI.md, Ekran wyników): the player in the left column (name, big number, stats of this match),
- * the board in its own card with the darts under it and the record pills in its top right corner. The list is the right column.
- */
-function BoardHero({ m, flash, onDart, canEdit, onRecords, overflow }: { m: BoardMatch; flash: number | null; onDart: (i: number) => void; canEdit: boolean; onRecords?: () => void; overflow: boolean }) {
-  const v = m.view;
-  const caption = boardCaption(m), note = boardNote(m), stats = boardStats(m);
-  // Cricket columns that show avatars (or numbers from 5 players) leave the names to this legend (docs/UI.md, Awatary graczy).
-  const headers = cricketHeaders(m.roster.length, overflow);
-  const legend = m.game === 'cricket' && headers !== 'names';
-  const faces = useFaces(m.roster);
-  return (
-    <>
-      <section className="hero board-hero">
-        <div className="hero-top">
-          <span className="active-player-indicator" aria-hidden="true" />
-          <div className="hero-name">{m.roster[v.current].name}</div>
-        </div>
-        {/* Under the name, not next to it: five hearts would push the name out. */}
-        {m.game === 'killer' && <Hearts lives={m.view.lives[v.current]} max={m.options.lives} />}
-        {m.game === 'hare' && <div className={`role ${roleOf(m, v.current)}`}><RoleToken role={roleOf(m, v.current)} />{v.rows[v.current].meta}</div>}
-        <div className="mini-big">
-          {caption && <div className={`caps ${m.game === 'killer' && m.view.killer[v.current] ? 'killer' : ''}`}>{caption}</div>}
-          {m.game === 'fullboard'
-            ? <div className="num">{m.view.cleared[v.current].length}<span className="of"> / {SECTORS.length}</span></div>
-            : m.game === 'hare' ? <div className="num">{m.view.gap}</div>
-            // Bob's 27 scores run to four digits.
-            : <div className={`num ${v.hero.big.length > (m.game === 'bobs27' ? 3 : 4) ? 'long' : ''}`}>{v.hero.big}</div>}
-        </div>
-        {note && <div className="hero-note">{note}</div>}
-        {legend && (
-          <div className="legend" style={{ gridTemplateColumns: `${headers === 'numbers' ? 'auto ' : ''}auto minmax(0, 1fr)` }}>
-            {playOrder(m).map((i, k) => (
-              <div key={i} className={i === v.current ? 'on' : ''}>
-                {headers === 'numbers' && <span className="n num">{k + 1}</span>}
-                <Avatar a={faces[i]} name={m.roster[i].name} left={m.game === 'cricket' && !!m.view.removed[i]} size="max(28px, calc(36 * var(--u)))" decorative />
-                <span className="who">{m.roster[i].name}</span>
-              </div>
-            ))}
-          </div>
-        )}
-        {stats.length > 0 && (
-          <div className="hero-stats" aria-label={`${m.roster[v.current].name} · This match`}>
-            {stats.map(([l, val]) => <div key={l}><span className="l">{l}</span><span className="num">{val}</span></div>)}
-          </div>
-        )}
-      </section>
-      <section className="board-card">
-        <RaceBoard m={m} />
-        <HeroDarts m={m} flash={flash} onDart={onDart} canEdit={canEdit} />
-        {m.record && boardPills(m, onRecords)}
-      </section>
-    </>
-  );
-}
-
-/** `overflow`: a Cricket name overflows its column header, measured by CricketGrid (the hero then shows the legend). */
-export function MiniHero({ m, flash, onDart, canEdit, onRecords, overflow = false }: { m: MiniMatch; flash: number | null; onDart: (i: number) => void; canEdit: boolean; onRecords?: () => void; overflow?: boolean }) {
-  if (hasBoard(m)) return <BoardHero m={m} flash={flash} onDart={onDart} canEdit={canEdit} onRecords={onRecords} overflow={overflow} />;
-  const v = m.view;
-  const split = turnPanel(m);
-  return (
-    <section className={`hero ${m.game === '121' ? 'with-ladder' : ''} ${split ? 'split' : ''}`}>
-      <div className="hero-top">
-        <span className="active-player-indicator" aria-hidden="true" />
-        <div className="hero-name">{m.roster[v.current].name}</div>
-        <div className="spacer" />
-        {m.game === '121' && <Hearts lives={m.view.lives} losing={attemptEnd(m) === 'failed'} />}
-        {m.game === 'knockout' && <Hearts lives={m.view.lives[v.current]} />}
-        {m.game === 'hol' && <Hearts lives={m.view.lives[v.current]} max={m.view.maxLives} losing={m.view.losing} />}
-        {m.game === 'catch40' && <Catch40Chips m={m} />}
-        {m.game === 'catch40' && m.record && boardPills(m, onRecords)}
-      </div>
-      {m.game === 'hol' ? <HolScale lo={m.view.lo} hi={m.view.hi} sum={m.view.sum} failed={m.view.failed} /> : <div className="hero-score-row">
-        {m.game === 'knockout' ? <ToBeat lowest={m.view.lowest} visit={m.view.visitScore} /> : <div className="mini-big">
-          <div className="caps">{m.game === '121' ? <>Target <Odometer value={m.view.target} /></> : v.hero.caption}</div>
-          <div className={`num ${v.hero.big.length > 4 ? 'long' : ''}`}>{v.hero.big}</div>
-        </div>}
-      </div>}
-      {split && (
-        <TurnPanel total={visitScored(m) ?? 0}>
-          {(m.game === '121' || m.game === 'randomco' || m.game === 'catch40') && <RouteHint checkout={m.view.checkout} />}
-        </TurnPanel>
-      )}
-      {m.game === '121' && <Ladder target={m.view.target} marks={ladderMarks(m.record, m.roster)} onOpen={onRecords} />}
-      {m.game !== 'hol' && heroNote(m) && <div className="hero-note">{heroNote(m)}</div>}
-      <HeroDarts m={m} flash={flash} onDart={onDart} canEdit={canEdit} />
-    </section>
-  );
-}
-
-/** Catch 40, where 121 has the hearts: the player's points and which target he is on (docs/GRY.md#catch-40). */
-function Catch40Chips({ m }: { m: Extract<MiniMatch, { game: 'catch40' }> }) {
-  const attempt = Math.min(m.view.targets, m.view.target - FIRST_TARGET + 1);
-  return (
-    <div className="c40-chips">
-      <div className="c40-chip pts"><span className="l">Points</span><span className="num">{m.view.points[m.view.current]}</span></div>
-      <div className="c40-chip"><span className="l">Attempt</span><span className="num">{attempt}<span className="of"> / {m.view.targets}</span></span></div>
-    </div>
-  );
-}
 
 /** 121 and Catch 40 hold the finished visit until the takeout: no darts left in the attempt means it just ended, by a checkout or not. */
-const attemptEnd = (m: Extract<MiniMatch, { game: '121' | 'catch40' }>): 'out' | 'failed' | null =>
+export const attemptEnd = (m: Extract<MiniMatch, { game: '121' | 'catch40' }>): 'out' | 'failed' | null =>
   m.view.attemptLeft === 0 && m.view.phase !== 'matchWon' ? (m.view.remaining === 0 ? 'out' : 'failed') : null;
-
-/**
- * Under the player list, like X01's stats card: the current player's numbers for this match, the same ones as the summary,
- * and in 121 the darts left in the attempt first (docs/UI.md, Ekran wyników).
- */
-export function MiniSide({ m }: { m: MiniMatch }) {
-  // The games with a board show these numbers at the bottom of the left column.
-  if (hasBoard(m)) return null;
-  const p = m.view.current;
-  // Catch 40 keeps Darts per checkout for the end screen and /stats.
-  const all = m.roster.length <= 4 ? gameStats(m.game, m.view.stats[p] ?? {}) : [];
-  const stats = m.game === 'catch40' ? all.filter(([l]) => l === 'Checkout %') : all;
-  const attempt = m.game === '121' || m.game === 'catch40' ? m : null;
-  const n = stats.length + (attempt ? 1 : 0);
-  if (n === 0) return null;
-  return (
-    <div className="card" style={{ flex: 1, minHeight: 0 }}>
-      <div className="caps">{m.roster[p].name.toUpperCase()} · This match</div>
-      {/* More than three numbers (Free throw) take the 3×2 grid of X01 instead of one narrow row. */}
-      <div className={n > 3 ? 'mstats' : `mstats few ${n > 2 ? 'three' : ''}`} style={n > 3 ? undefined : { gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))`, gridTemplateRows: 'minmax(0, 1fr)' }}>
-        {attempt && (
-          <div>
-            <span className="l">Darts left</span>
-            <AttemptTile left={attempt.view.attemptLeft} of={attempt.view.attemptDarts} end={attemptEnd(attempt)}
-              attempt={attempt.game === '121' ? `${attempt.view.target}:${attempt.view.lives}` : `${attempt.view.current}:${attempt.view.target}`} />
-          </div>
-        )}
-        {/* Three tiles leave no room for the small line under the number. */}
-        {stats.map(([l, val, sub]) => <div key={l}><span className="l">{l}</span><span className="num">{val}</span>{sub && n < 3 && <span className="l">{sub}</span>}</div>)}
-      </div>
-    </div>
-  );
-}
-
-export function MiniList({ m, onPick }: { m: MiniMatch; onPick?: (i: number) => void }) {
-  const v = m.view;
-  // Same as X01: full-size rows up to 4 players.
-  const compact = m.roster.length > 4;
-  // Games with a board: the rows fill the column, larger up to 3 players, with a progress bar where the game has one.
-  const board = hasBoard(m);
-  // Small hearts under the name in the games with lives per player.
-  const hearts = m.game === 'knockout' ? { lives: m.view.lives, max: KNOCKOUT_LIVES } : m.game === 'hol' ? { lives: m.view.lives, max: m.view.maxLives }
-    : m.game === 'killer' ? { lives: m.view.lives, max: m.options.lives } : null;
-  const faces = useFaces(m.roster);
-  return (
-    <div className={`plist ${board && m.roster.length <= 3 ? 'few' : ''} ${board && m.roster.length > 5 ? 'many' : ''} ${m.game === 'hare' ? 'roles' : ''}`}>
-      {playOrder(m).map(i => {
-        const r = m.roster[i];
-        const row = v.rows[i];
-        const active = i === v.current && v.phase !== 'bulloff';
-        const note = removedNote(m, i);
-        const bar = board ? boardProgress(m, i) : m.game === 'catch40' ? m.view.progress[i] / m.view.targets : null;
-        // Hare and Hounds: the role with its token, and the count over its total in small.
-        const role = m.game === 'hare' ? roleOf(m, i) : null;
-        const [count, total] = role ? row.value.split(' / ') : [row.value];
-        const showHearts = !note && hearts && !row.out;
-        return (
-          <PlayerRow key={i} name={r.name} active={active} compact={compact} out={row.out || !!note}
-            avatar={<Avatar a={faces[i]} name={r.name} left={!!note} decorative className="row-av" />}
-            longScore={board && !role && row.value.length > 3} metaClassName={showHearts ? 'list-hearts' : undefined}
-            score={<>{count}{total && <span className="of"> / {total}</span>}</>}
-            onRemove={onPick ? () => onPick(i) : undefined}
-            meta={note ? <span>{note}</span>
-              : showHearts
-              ? <><span className="lh" role="img" aria-label={row.meta}>{Array.from({ length: hearts.max }, (_, k) => <span key={k} className={k < hearts.lives[i] ? 'on' : ''}>{Icon.heart()}</span>)}</span>{m.game === 'killer' && m.view.killer[i] && <b className="tag">Killer</b>}</>
-              : <>{role && <RoleToken role={role} />}<span>{row.meta}</span></>}
-            details={bar !== null && <span className="pbar" role="presentation"><i style={{ width: `${(bar * 100).toFixed(1)}%` }} /></span>} />
-        );
-      })}
-    </div>
-  );
-}
 
 // Drawn, not typed: in the condensed font an X's strokes don't cross at a right angle.
 const MARK = [null, 1, 2, 3].map(n => n && (

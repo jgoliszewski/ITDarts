@@ -113,9 +113,10 @@
 .catalog-actions-example.scoreboard .side-actions { width: calc(620 * var(--u)); max-width: 100%; }
 .catalog-actions-example.pilot { width: min(100%, 375px); padding: 0; overflow: clip; }
 .catalog-actions-example .p-actions { position: static; }
-.catalog-pills { --u: .8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
-.catalog-pills .rpills { display: flex; flex-direction: column; align-items: flex-start; gap: calc(8 * var(--u)); min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
-.catalog-pills .rp b { font-size: calc(28 * var(--u)); }
+.catalog-pills { --u: .8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+/* The right column of the game screen at 0.8 px per u: the tiles share its height. */
+.catalog-tiles { --u: .8px; display: flex; width: calc(520 * var(--u)); height: calc(640 * var(--u)); }
+.catalog-attempt { --u: .8px; max-width: calc(640 * var(--u)); }
 .catalog-lives { display: flex; flex-wrap: wrap; gap: 24px; }
 .catalog-lives .hearts { position: static; transform: none; font-size: 36px; gap: 6px; }
 

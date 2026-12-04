@@ -5,7 +5,8 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('../net.ts', () => ({ onFx: () => () => {}, send: async () => ({ ok: true }), useSnapshot: () => ({}) }));
 import { bullseye } from '../../../games/bullseye.ts';
 import { football } from '../../../games/football.ts';
-import { MiniHero, hasBoard } from './MiniBoard.tsx';
+import { hasBoard } from './MiniBoard.tsx';
+import { Scene } from './GameMain.tsx';
 import { DOT, SHOWN, coordsSpot, dartSpot } from '../components/Dartboard.tsx';
 import { HeroBoard } from '../components/HeroBoard.tsx';
 import { boardOf } from '../components/targets.ts';
@@ -18,7 +19,7 @@ const events = [{ t: 'dart', dart: { n: 20, m: 1 }, coords, at: 1 }] as never[];
 const heroDot = (game: 'football' | 'bullseye') => {
   const view = game === 'football' ? football.view(events, 2, o as never) : bullseye.view(events, 2, bullseye.defaults);
   const m = { game, options: game === 'football' ? o : bullseye.defaults, roster: [{ name: 'A' }, { name: 'B' }], view } as never;
-  return renderToStaticMarkup(createElement(MiniHero, { m, flash: null, onDart: () => {}, canEdit: false }));
+  return renderToStaticMarkup(createElement(Scene, { m, onRecords: () => {} }));
 };
 
 describe('Football hero board', () => {

@@ -40,6 +40,8 @@ interface State extends Turn {
   gain: number;
   /** The visit of the attempt each player is on, 1 or 2. */
   visitNo: number[];
+  /** Points each played target gave, per player, in order (0 for a missed target). */
+  got: number[][];
   /** The visit just completed, still open until the takeout: what the screen keeps until then. */
   held: { player: number; progress: number; remaining: number; attemptLeft: number; visitNo: number } | null;
 }
@@ -49,6 +51,7 @@ function play(t: Turns, players: number, targets: number): State {
   const progress = zero(), points = zero(), darts = zero(), attempts = zero(), checkouts = zero(), checkoutDarts = zero();
   const visitsDone = zero(), attemptDarts = zero();
   const remaining = Array<number>(players).fill(FIRST_TARGET);
+  const got: number[][] = Array.from({ length: players }, () => []);
   const goods: boolean[][] = [];
   const fx: Happening[] = [];
   let left = 3, visitFrom = FIRST_TARGET, gain = 0;
@@ -85,6 +88,7 @@ function play(t: Turns, players: number, targets: number): State {
       gain = checkoutPoints(attemptDarts[p]);
       points[p] += gain;
     }
+    got[p].push(out ? gain : 0);
     progress[p]++;
     remaining[p] = FIRST_TARGET + progress[p];
     visitsDone[p] = attemptDarts[p] = 0;
@@ -110,7 +114,7 @@ function play(t: Turns, players: number, targets: number): State {
     over, current, dartsLeft: over ? 0 : open ? left : 3, goods, fx,
     progress, remaining, points, darts, attempts, checkouts, checkoutDarts, attemptLeft, winners, ended: t.ended,
     scored: open && left > 0 ? visitFrom - remaining[open.player] : 0,
-    gain, visitNo: visitsDone.map(n => n + 1),
+    gain, visitNo: visitsDone.map(n => n + 1), got,
     held: held && !over ? held : null,
   };
 }
@@ -127,6 +131,8 @@ export interface Catch40View extends MiniView {
   points: number[];
   /** Targets played per player, of `targets`. */
   progress: number[];
+  /** Points of each target the player on screen has played, in order (0 for a missed one). */
+  history: number[];
   checkout: string | null;
 }
 
@@ -167,6 +173,7 @@ function view(events: TurnEvent[], players: number, o: Catch40Options): Catch40V
     attemptDarts: VISITS * 3,
     points: s.points,
     progress: s.progress,
+    history: s.got[shown.player].slice(0, shown.progress),
     ...hints,
   };
 }

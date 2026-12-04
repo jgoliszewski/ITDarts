@@ -87,7 +87,7 @@ Od 2026-12-04 wszystkie gry mają jeden układ w trzech kolumnach ([ADR 0005](ad
   - po lewej karta gracza, który rzuca;
   - w środku scena gry i pod nią pasek lotek;
   - po prawej kafelki graczy, a pod nimi przyciski Pilota.
-  - Cricket od 6 graczy ma szerszą prawą kolumnę (150 u plus 140 u na gracza), żeby siatka się mieściła.
+  - Cricket od 6 graczy ma szerszą prawą kolumnę (150 u plus 140 u na gracza), żeby siatka się mieściła. Przy 7 i 8 graczach kolumna zostaje tak szeroka jak przy 6 (990 u), a kolumny graczy się zwężają, bo inaczej środek z tarczą znika (przy 8 zostałoby 118 u; zmiana przy wdrożeniu 2026-12-04).
 - **Dwa szablony środka:**
   - **tarcza:** ATC, Full Board, Shanghai, Football, Bullseye, Free throw, Cricket, Killer, Bob's 27 i Hare and Hounds (`hasBoard`), [niżej](#ekran-wyników-dla-gier-z-tarczą);
   - **liczby:** X01, 121, Catch 40, Random Checkouts, Gotcha, Knockout i Higher or Lower.
@@ -95,7 +95,7 @@ Od 2026-12-04 wszystkie gry mają jeden układ w trzech kolumnach ([ADR 0005](ad
 - **Lewa kolumna**, od góry:
   - imię (64 u) z belką;
   - dodatki gry: kropki setów i legów (X01) albo serca (121, Knockout, Killer);
-  - etykieta wersalikami (pomarańczowa, gdy mówi o celu, np. „Left of 124”) i duża liczba (280 u; 220 u, gdy pod nią stoi panel rekordu);
+  - etykieta wersalikami (pomarańczowa, gdy mówi o celu, np. „Left of 124”) i duża liczba (280 u; 220 u, gdy pod nią stoi panel rekordu albo liczba ma 3 cyfry, bo 280 u nie mieści się w karcie);
   - **panel rekordu**, tylko w grach z rekordem ([Rekordy w trakcie gry](#rekordy-w-trakcie-gry));
   - **statystyki gracza z tego meczu** w siatce o dwóch kolumnach, do 6 liczb. To te same liczby co w podsumowaniu, tylko takie, jakie widok gry już ma. Zastępują kartę „THIS MATCH” i karty statystyk X01.
 - **Pasek lotek** pod sceną: cztery pola po 128 u:

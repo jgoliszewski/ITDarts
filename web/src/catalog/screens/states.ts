@@ -32,7 +32,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796297425806,
+    "endedAt": 1796385062765,
     "status": "finished",
     "players": [
      {
@@ -182,7 +182,6 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
-    "http://10.10.199.5:3000/",
     "http://172.20.48.1:3000/"
    ],
    "showQr": false,
@@ -259,7 +258,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "8aec20ff-4632-4489-a174-5be4e74098a3",
+    "key": "769befea-7bae-4cbd-bcb5-6be5a1fe9fc3",
     "game": "x01",
     "options": {
      "startScore": 501,
@@ -282,7 +281,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Bartek"
      }
     ],
-    "startedAt": 1796297425621,
+    "startedAt": 1796385062603,
     "view": {
      "phase": "throwing",
      "current": 0,
@@ -316,7 +315,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.044105204060813946,
          "y": 0.6076641419087113
         },
-        "at": 1796297425757
+        "at": 1796385062719
        }
       ],
       "total": 60,
@@ -338,6 +337,10 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "lastVisits": [
         180,
         180
+       ],
+       "legVisits": [
+        180,
+        180
        ]
       },
       {
@@ -348,6 +351,10 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "c80": 0,
        "c100": 1,
        "lastVisits": [
+        26,
+        100
+       ],
+       "legVisits": [
         26,
         100
        ]
@@ -375,7 +382,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 99,
     "game": "atc",
     "description": "ATC · Any · 1–20 · Skips",
-    "endedAt": 1796297425613,
+    "endedAt": 1796385062593,
     "status": "finished",
     "players": [
      {
@@ -517,7 +524,6 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
-    "http://10.10.199.5:3000/",
     "http://172.20.48.1:3000/"
    ],
    "showQr": false,
@@ -594,7 +600,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "8aec20ff-4632-4489-a174-5be4e74098a3",
+    "key": "769befea-7bae-4cbd-bcb5-6be5a1fe9fc3",
     "game": "x01",
     "options": {
      "startScore": 501,
@@ -617,7 +623,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Bartek"
      }
     ],
-    "startedAt": 1796297425621,
+    "startedAt": 1796385062603,
     "view": {
      "phase": "legWon",
      "current": 0,
@@ -651,7 +657,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.044105204060813946,
          "y": 0.6076641419087113
         },
-        "at": 1796297425757
+        "at": 1796385062719
        },
        {
         "dart": {
@@ -662,7 +668,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.15457654735760865,
          "y": -0.5714463080544473
         },
-        "at": 1796297425758
+        "at": 1796385062720
        },
        {
         "dart": {
@@ -673,7 +679,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.5669535645355025,
          "y": 0.8009429529421029
         },
-        "at": 1796297425760
+        "at": 1796385062721
        }
       ],
       "total": 141,
@@ -704,6 +710,11 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
         180,
         180,
         141
+       ],
+       "legVisits": [
+        180,
+        180,
+        141
        ]
       },
       {
@@ -714,6 +725,10 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "c80": 0,
        "c100": 1,
        "lastVisits": [
+        26,
+        100
+       ],
+       "legVisits": [
         26,
         100
        ]
@@ -741,7 +756,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 99,
     "game": "atc",
     "description": "ATC · Any · 1–20 · Skips",
-    "endedAt": 1796297425613,
+    "endedAt": 1796385062593,
     "status": "finished",
     "players": [
      {
@@ -883,7 +898,6 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
-    "http://10.10.199.5:3000/",
     "http://172.20.48.1:3000/"
    ],
    "showQr": false,
@@ -960,7 +974,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "8aec20ff-4632-4489-a174-5be4e74098a3",
+    "key": "769befea-7bae-4cbd-bcb5-6be5a1fe9fc3",
     "game": "x01",
     "options": {
      "startScore": 501,
@@ -983,7 +997,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Bartek"
      }
     ],
-    "startedAt": 1796297425621,
+    "startedAt": 1796385062603,
     "view": {
      "phase": "matchWon",
      "current": 0,
@@ -1017,7 +1031,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": 0.0647569993199308,
          "y": 0.6175577538303301
         },
-        "at": 1796297425800
+        "at": 1796385062756
        },
        {
         "dart": {
@@ -1028,7 +1042,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.13215138482790337,
          "y": -0.5864930446159884
         },
-        "at": 1796297425801
+        "at": 1796385062758
        },
        {
         "dart": {
@@ -1039,7 +1053,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.5028447423995325,
          "y": 0.8309955781077714
         },
-        "at": 1796297425803
+        "at": 1796385062760
        }
       ],
       "total": 141,
@@ -1073,6 +1087,11 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
         180,
         180,
         141
+       ],
+       "legVisits": [
+        180,
+        180,
+        141
        ]
       },
       {
@@ -1085,6 +1104,11 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "lastVisits": [
         26,
         100,
+        26,
+        0,
+        0
+       ],
+       "legVisits": [
         26,
         0,
         0
@@ -1113,7 +1137,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 99,
     "game": "atc",
     "description": "ATC · Any · 1–20 · Skips",
-    "endedAt": 1796297425613,
+    "endedAt": 1796385062593,
     "status": "finished",
     "players": [
      {
@@ -1255,7 +1279,6 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
-    "http://10.10.199.5:3000/",
     "http://172.20.48.1:3000/"
    ],
    "showQr": false,
@@ -1336,7 +1359,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796297425806,
+    "endedAt": 1796385062765,
     "status": "finished",
     "players": [
      {
@@ -1720,7 +1743,6 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
-    "http://10.10.199.5:3000/",
     "http://172.20.48.1:3000/"
    ],
    "showQr": false,
@@ -1797,7 +1819,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "5e6d3446-1a05-499a-b656-a366efea43b5",
+    "key": "b32ea99a-a061-4569-acd4-6c4173dab80d",
     "game": "x01",
     "options": {
      "startScore": 501,
@@ -1832,7 +1854,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Maksymilian Wierzbicki"
      }
     ],
-    "startedAt": 1796297425816,
+    "startedAt": 1796385062775,
     "view": {
      "phase": "throwing",
      "current": 1,
@@ -1878,7 +1900,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.19336566069926123,
          "y": -0.679984292458441
         },
-        "at": 1796297425849
+        "at": 1796385062798
        },
        {
         "dart": {
@@ -1889,7 +1911,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.2852653285780208,
          "y": -0.847511030235256
         },
-        "at": 1796297425850
+        "at": 1796385062800
        }
       ],
       "total": 38,
@@ -1911,6 +1933,10 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "lastVisits": [
         100,
         140
+       ],
+       "legVisits": [
+        100,
+        140
        ]
       },
       {
@@ -1921,6 +1947,9 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "c80": 1,
        "c100": 0,
        "lastVisits": [
+        83
+       ],
+       "legVisits": [
         83
        ]
       },
@@ -1933,6 +1962,9 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "c100": 0,
        "lastVisits": [
         45
+       ],
+       "legVisits": [
+        45
        ]
       },
       {
@@ -1944,6 +1976,9 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "c100": 1,
        "lastVisits": [
         121
+       ],
+       "legVisits": [
+        121
        ]
       },
       {
@@ -1954,6 +1989,9 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "c80": 0,
        "c100": 0,
        "lastVisits": [
+        41
+       ],
+       "legVisits": [
         41
        ]
       }
@@ -1986,7 +2024,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796297425806,
+    "endedAt": 1796385062765,
     "status": "finished",
     "players": [
      {
@@ -2136,7 +2174,6 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
-    "http://10.10.199.5:3000/",
     "http://172.20.48.1:3000/"
    ],
    "showQr": false,
@@ -2213,7 +2250,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "c694653d-9f63-4e4a-a00e-4534fb6ab8cc",
+    "key": "6d5c52fb-7c22-4d67-bbb0-5020aa46e658",
     "game": "x01",
     "options": {
      "startScore": 501,
@@ -2228,19 +2265,19 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "description": "X01 · 501 · Double out · First to 1 leg",
     "roster": [
      {
-      "playerId": 2,
-      "name": "Bartek"
+      "playerId": 3,
+      "name": "Kuba"
      },
      {
       "playerId": 1,
       "name": "Ania"
      },
      {
-      "playerId": 3,
-      "name": "Kuba"
+      "playerId": 2,
+      "name": "Bartek"
      }
     ],
-    "startedAt": 1796297425853,
+    "startedAt": 1796385062802,
     "view": {
      "phase": "bulloff",
      "current": 0,
@@ -2285,7 +2322,8 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "c60": 0,
        "c80": 0,
        "c100": 0,
-       "lastVisits": []
+       "lastVisits": [],
+       "legVisits": []
       },
       {
        "legAvg": null,
@@ -2294,7 +2332,8 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "c60": 0,
        "c80": 0,
        "c100": 0,
-       "lastVisits": []
+       "lastVisits": [],
+       "legVisits": []
       },
       {
        "legAvg": null,
@@ -2303,7 +2342,8 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "c60": 0,
        "c80": 0,
        "c100": 0,
-       "lastVisits": []
+       "lastVisits": [],
+       "legVisits": []
       }
      ],
      "bullOff": {
@@ -2318,7 +2358,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": 0.04537324303669689,
          "y": -0.05407372539663374
         },
-        "at": 1796297425854,
+        "at": 1796385062803,
         "player": 0,
         "round": 0,
         "mm": 12
@@ -2353,7 +2393,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796297425806,
+    "endedAt": 1796385062765,
     "status": "finished",
     "players": [
      {
@@ -2503,7 +2543,6 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
-    "http://10.10.199.5:3000/",
     "http://172.20.48.1:3000/"
    ],
    "showQr": false,
@@ -2580,7 +2619,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "c694653d-9f63-4e4a-a00e-4534fb6ab8cc",
+    "key": "6d5c52fb-7c22-4d67-bbb0-5020aa46e658",
     "game": "x01",
     "options": {
      "startScore": 501,
@@ -2595,19 +2634,19 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "description": "X01 · 501 · Double out · First to 1 leg",
     "roster": [
      {
-      "playerId": 2,
-      "name": "Bartek"
+      "playerId": 3,
+      "name": "Kuba"
      },
      {
       "playerId": 1,
       "name": "Ania"
      },
      {
-      "playerId": 3,
-      "name": "Kuba"
+      "playerId": 2,
+      "name": "Bartek"
      }
     ],
-    "startedAt": 1796297425853,
+    "startedAt": 1796385062802,
     "view": {
      "phase": "bulloff",
      "current": 0,
@@ -2652,7 +2691,8 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "c60": 0,
        "c80": 0,
        "c100": 0,
-       "lastVisits": []
+       "lastVisits": [],
+       "legVisits": []
       },
       {
        "legAvg": null,
@@ -2661,7 +2701,8 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "c60": 0,
        "c80": 0,
        "c100": 0,
-       "lastVisits": []
+       "lastVisits": [],
+       "legVisits": []
       },
       {
        "legAvg": null,
@@ -2670,7 +2711,8 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "c60": 0,
        "c80": 0,
        "c100": 0,
-       "lastVisits": []
+       "lastVisits": [],
+       "legVisits": []
       }
      ],
      "bullOff": {
@@ -2685,7 +2727,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": 0.04537324303669689,
          "y": -0.05407372539663374
         },
-        "at": 1796297425854,
+        "at": 1796385062803,
         "player": 0,
         "round": 0,
         "mm": 12
@@ -2699,7 +2741,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.062368379077033693,
          "y": 0.17135571320213625
         },
-        "at": 1796297425859,
+        "at": 1796385062806,
         "player": 1,
         "round": 0,
         "mm": 31
@@ -2734,7 +2776,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796297425806,
+    "endedAt": 1796385062765,
     "status": "finished",
     "players": [
      {
@@ -2884,7 +2926,6 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
-    "http://10.10.199.5:3000/",
     "http://172.20.48.1:3000/"
    ],
    "showQr": false,
@@ -2961,7 +3002,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "c694653d-9f63-4e4a-a00e-4534fb6ab8cc",
+    "key": "6d5c52fb-7c22-4d67-bbb0-5020aa46e658",
     "game": "x01",
     "options": {
      "startScore": 501,
@@ -2976,19 +3017,19 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "description": "X01 · 501 · Double out · First to 1 leg",
     "roster": [
      {
-      "playerId": 2,
-      "name": "Bartek"
+      "playerId": 3,
+      "name": "Kuba"
      },
      {
       "playerId": 1,
       "name": "Ania"
      },
      {
-      "playerId": 3,
-      "name": "Kuba"
+      "playerId": 2,
+      "name": "Bartek"
      }
     ],
-    "startedAt": 1796297425853,
+    "startedAt": 1796385062802,
     "view": {
      "phase": "bulloff",
      "current": 0,
@@ -3033,7 +3074,8 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "c60": 0,
        "c80": 0,
        "c100": 0,
-       "lastVisits": []
+       "lastVisits": [],
+       "legVisits": []
       },
       {
        "legAvg": null,
@@ -3042,7 +3084,8 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "c60": 0,
        "c80": 0,
        "c100": 0,
-       "lastVisits": []
+       "lastVisits": [],
+       "legVisits": []
       },
       {
        "legAvg": null,
@@ -3051,7 +3094,8 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "c60": 0,
        "c80": 0,
        "c100": 0,
-       "lastVisits": []
+       "lastVisits": [],
+       "legVisits": []
       }
      ],
      "bullOff": {
@@ -3066,7 +3110,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": 0.04537324303669689,
          "y": -0.05407372539663374
         },
-        "at": 1796297425854,
+        "at": 1796385062803,
         "player": 0,
         "round": 0,
         "mm": 12
@@ -3080,7 +3124,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.062368379077033693,
          "y": 0.17135571320213625
         },
-        "at": 1796297425859,
+        "at": 1796385062806,
         "player": 1,
         "round": 0,
         "mm": 31
@@ -3094,7 +3138,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.07131973913518906,
          "y": -0.0411764705882353
         },
-        "at": 1796297425861,
+        "at": 1796385062821,
         "player": 2,
         "round": 0,
         "mm": 14.000000000000002
@@ -3128,7 +3172,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796297425806,
+    "endedAt": 1796385062765,
     "status": "finished",
     "players": [
      {
@@ -3278,7 +3322,6 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
-    "http://10.10.199.5:3000/",
     "http://172.20.48.1:3000/"
    ],
    "showQr": false,
@@ -3355,7 +3398,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "c694653d-9f63-4e4a-a00e-4534fb6ab8cc",
+    "key": "6d5c52fb-7c22-4d67-bbb0-5020aa46e658",
     "game": "x01",
     "options": {
      "startScore": 501,
@@ -3370,19 +3413,19 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "description": "X01 · 501 · Double out · First to 1 leg",
     "roster": [
      {
-      "playerId": 2,
-      "name": "Bartek"
+      "playerId": 3,
+      "name": "Kuba"
      },
      {
       "playerId": 1,
       "name": "Ania"
      },
      {
-      "playerId": 3,
-      "name": "Kuba"
+      "playerId": 2,
+      "name": "Bartek"
      }
     ],
-    "startedAt": 1796297425853,
+    "startedAt": 1796385062802,
     "view": {
      "phase": "bulloff",
      "current": 0,
@@ -3427,7 +3470,8 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "c60": 0,
        "c80": 0,
        "c100": 0,
-       "lastVisits": []
+       "lastVisits": [],
+       "legVisits": []
       },
       {
        "legAvg": null,
@@ -3436,7 +3480,8 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "c60": 0,
        "c80": 0,
        "c100": 0,
-       "lastVisits": []
+       "lastVisits": [],
+       "legVisits": []
       },
       {
        "legAvg": null,
@@ -3445,7 +3490,8 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "c60": 0,
        "c80": 0,
        "c100": 0,
-       "lastVisits": []
+       "lastVisits": [],
+       "legVisits": []
       }
      ],
      "bullOff": {
@@ -3460,7 +3506,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": 0.04537324303669689,
          "y": -0.05407372539663374
         },
-        "at": 1796297425854,
+        "at": 1796385062803,
         "player": 0,
         "round": 0,
         "mm": 12
@@ -3474,7 +3520,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.062368379077033693,
          "y": 0.17135571320213625
         },
-        "at": 1796297425859,
+        "at": 1796385062806,
         "player": 1,
         "round": 0,
         "mm": 31
@@ -3488,7 +3534,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.07131973913518906,
          "y": -0.0411764705882353
         },
-        "at": 1796297425861,
+        "at": 1796385062821,
         "player": 2,
         "round": 0,
         "mm": 14.000000000000002
@@ -3522,7 +3568,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796297425806,
+    "endedAt": 1796385062765,
     "status": "finished",
     "players": [
      {
@@ -3672,7 +3718,6 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
-    "http://10.10.199.5:3000/",
     "http://172.20.48.1:3000/"
    ],
    "showQr": false,
@@ -3749,7 +3794,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "c694653d-9f63-4e4a-a00e-4534fb6ab8cc",
+    "key": "6d5c52fb-7c22-4d67-bbb0-5020aa46e658",
     "game": "x01",
     "options": {
      "startScore": 501,
@@ -3764,19 +3809,19 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "description": "X01 · 501 · Double out · First to 1 leg",
     "roster": [
      {
-      "playerId": 2,
-      "name": "Bartek"
+      "playerId": 3,
+      "name": "Kuba"
      },
      {
       "playerId": 1,
       "name": "Ania"
      },
      {
-      "playerId": 3,
-      "name": "Kuba"
+      "playerId": 2,
+      "name": "Bartek"
      }
     ],
-    "startedAt": 1796297425853,
+    "startedAt": 1796385062802,
     "view": {
      "phase": "throwing",
      "current": 0,
@@ -3821,7 +3866,8 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "c60": 0,
        "c80": 0,
        "c100": 0,
-       "lastVisits": []
+       "lastVisits": [],
+       "legVisits": []
       },
       {
        "legAvg": null,
@@ -3830,7 +3876,8 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "c60": 0,
        "c80": 0,
        "c100": 0,
-       "lastVisits": []
+       "lastVisits": [],
+       "legVisits": []
       },
       {
        "legAvg": null,
@@ -3839,7 +3886,8 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "c60": 0,
        "c80": 0,
        "c100": 0,
-       "lastVisits": []
+       "lastVisits": [],
+       "legVisits": []
       }
      ],
      "bullOff": {
@@ -3854,7 +3902,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": 0.04537324303669689,
          "y": -0.05407372539663374
         },
-        "at": 1796297425854,
+        "at": 1796385062803,
         "player": 0,
         "round": 0,
         "mm": 12
@@ -3868,7 +3916,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.062368379077033693,
          "y": 0.17135571320213625
         },
-        "at": 1796297425859,
+        "at": 1796385062806,
         "player": 1,
         "round": 0,
         "mm": 31
@@ -3882,7 +3930,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.07131973913518906,
          "y": -0.0411764705882353
         },
-        "at": 1796297425861,
+        "at": 1796385062821,
         "player": 2,
         "round": 0,
         "mm": 14.000000000000002
@@ -3896,7 +3944,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": 0.11207387578386854,
          "y": 0.06470588235294115
         },
-        "at": 1796297425869,
+        "at": 1796385062837,
         "player": 2,
         "round": 1,
         "mm": 22.000000000000004
@@ -3910,7 +3958,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": 0.02037706832433973,
          "y": -0.011764705882352944
         },
-        "at": 1796297425877,
+        "at": 1796385062853,
         "player": 0,
         "round": 1,
         "mm": 4
@@ -3952,7 +4000,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796297425806,
+    "endedAt": 1796385062765,
     "status": "finished",
     "players": [
      {
@@ -4102,7 +4150,6 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
-    "http://10.10.199.5:3000/",
     "http://172.20.48.1:3000/"
    ],
    "showQr": false,
@@ -4179,7 +4226,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "ff7a5feb-a5f1-4503-a34b-6943154d7e75",
+    "key": "e697d6f8-37c5-4817-89f6-647e85baa3e6",
     "game": "atc",
     "options": {
      "order": "numeric",
@@ -4199,7 +4246,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Ola"
      }
     ],
-    "startedAt": 1796297425882,
+    "startedAt": 1796385062869,
     "view": {
      "removed": [
       null,
@@ -4288,7 +4335,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
      "value": "21 darts",
      "raw": 21,
      "by": "Ania",
-     "at": 1796297425496,
+     "at": 1796385062492,
      "better": "lower",
      "coop": false,
      "personal": [
@@ -4297,7 +4344,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "raw": 30,
        "value": "30 darts",
        "by": "Ola",
-       "at": 1796297425613,
+       "at": 1796385062593,
        "place": 5
       }
      ],
@@ -4307,35 +4354,35 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "raw": 21,
        "value": "21 darts",
        "by": "Ania",
-       "at": 1796297425496,
+       "at": 1796385062492,
        "place": 1
       },
       {
        "raw": 24,
        "value": "24 darts",
        "by": "Ewa",
-       "at": 1793813425429,
+       "at": 1793901062438,
        "place": 2
       },
       {
        "raw": 24,
        "value": "24 darts",
        "by": "Bartek",
-       "at": 1796297425548,
+       "at": 1796385062541,
        "place": 3
       },
       {
        "raw": 27,
        "value": "27 darts",
        "by": "Zosia",
-       "at": 1793835025429,
+       "at": 1793922662438,
        "place": 4
       },
       {
        "raw": 30,
        "value": "30 darts",
        "by": "Ola",
-       "at": 1796297425613,
+       "at": 1796385062593,
        "place": 5
       }
      ]
@@ -4349,7 +4396,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796297425806,
+    "endedAt": 1796385062765,
     "status": "finished",
     "players": [
      {
@@ -4499,7 +4546,6 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
-    "http://10.10.199.5:3000/",
     "http://172.20.48.1:3000/"
    ],
    "showQr": false,
@@ -4576,7 +4622,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "ff7a5feb-a5f1-4503-a34b-6943154d7e75",
+    "key": "e697d6f8-37c5-4817-89f6-647e85baa3e6",
     "game": "atc",
     "options": {
      "order": "numeric",
@@ -4596,7 +4642,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Ola"
      }
     ],
-    "startedAt": 1796297425882,
+    "startedAt": 1796385062869,
     "view": {
      "removed": [
       null,
@@ -4621,7 +4667,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": 0.7201882823604409,
          "y": -0.03482415486772328
         },
-        "at": 1796297425903
+        "at": 1796385062893
        }
       ],
       "dartsLeft": 2,
@@ -4699,7 +4745,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
      "value": "21 darts",
      "raw": 21,
      "by": "Ania",
-     "at": 1796297425496,
+     "at": 1796385062492,
      "better": "lower",
      "coop": false,
      "personal": [
@@ -4708,7 +4754,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "raw": 30,
        "value": "30 darts",
        "by": "Ola",
-       "at": 1796297425613,
+       "at": 1796385062593,
        "place": 5
       }
      ],
@@ -4718,35 +4764,35 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "raw": 21,
        "value": "21 darts",
        "by": "Ania",
-       "at": 1796297425496,
+       "at": 1796385062492,
        "place": 1
       },
       {
        "raw": 24,
        "value": "24 darts",
        "by": "Ewa",
-       "at": 1793813425429,
+       "at": 1793901062438,
        "place": 2
       },
       {
        "raw": 24,
        "value": "24 darts",
        "by": "Bartek",
-       "at": 1796297425548,
+       "at": 1796385062541,
        "place": 3
       },
       {
        "raw": 27,
        "value": "27 darts",
        "by": "Zosia",
-       "at": 1793835025429,
+       "at": 1793922662438,
        "place": 4
       },
       {
        "raw": 30,
        "value": "30 darts",
        "by": "Ola",
-       "at": 1796297425613,
+       "at": 1796385062593,
        "place": 5
       }
      ]
@@ -4760,7 +4806,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796297425806,
+    "endedAt": 1796385062765,
     "status": "finished",
     "players": [
      {
@@ -4910,7 +4956,6 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
-    "http://10.10.199.5:3000/",
     "http://172.20.48.1:3000/"
    ],
    "showQr": false,
@@ -4987,7 +5032,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "ea2769c2-9f56-454f-996b-adee75e4ca4a",
+    "key": "9933f51f-9876-4de5-8571-2db8abec91e0",
     "game": "cricket",
     "options": {
      "mode": "standard",
@@ -5005,7 +5050,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Bartek"
      }
     ],
-    "startedAt": 1796297425905,
+    "startedAt": 1796385062895,
     "view": {
      "removed": [
       null,
@@ -5030,7 +5075,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.7369255997307396,
          "y": -0.42853111451942466
         },
-        "at": 1796297425929
+        "at": 1796385062914
        }
       ],
       "dartsLeft": 2,
@@ -5129,7 +5174,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796297425806,
+    "endedAt": 1796385062765,
     "status": "finished",
     "players": [
      {
@@ -5279,7 +5324,6 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
-    "http://10.10.199.5:3000/",
     "http://172.20.48.1:3000/"
    ],
    "showQr": false,
@@ -5356,7 +5400,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "cf3376e1-5fa5-4a1b-9ba3-ec4403be6a16",
+    "key": "88511298-7a39-481c-b5be-2991605febb0",
     "game": "121",
     "options": {
      "visits": 3,
@@ -5370,7 +5414,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Kuba"
      }
     ],
-    "startedAt": 1796297425932,
+    "startedAt": 1796385062916,
     "view": {
      "removed": [
       null
@@ -5393,7 +5437,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.00984033738886418,
          "y": 0.2878899344810661
         },
-        "at": 1796297425943
+        "at": 1796385062925
        },
        {
         "dart": {
@@ -5404,7 +5448,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.03174504320914805,
          "y": 0.384510098933441
         },
-        "at": 1796297425944
+        "at": 1796385062926
        }
       ],
       "dartsLeft": 1,
@@ -5452,7 +5496,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
      "value": "Target 139",
      "raw": 139,
      "by": "Ewa",
-     "at": 1794720625436,
+     "at": 1794808262445,
      "better": "higher",
      "coop": false,
      "personal": [
@@ -5464,21 +5508,21 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "raw": 139,
        "value": "Target 139",
        "by": "Ewa",
-       "at": 1794720625436,
+       "at": 1794808262445,
        "place": 1
       },
       {
        "raw": 136,
        "value": "Target 136",
        "by": "Zosia",
-       "at": 1794742225436,
+       "at": 1794829862445,
        "place": 2
       },
       {
        "raw": 132,
        "value": "Target 132",
        "by": "Ola",
-       "at": 1794763825436,
+       "at": 1794851462445,
        "place": 3
       }
      ]
@@ -5492,7 +5536,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796297425806,
+    "endedAt": 1796385062765,
     "status": "finished",
     "players": [
      {
@@ -5642,7 +5686,6 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
-    "http://10.10.199.5:3000/",
     "http://172.20.48.1:3000/"
    ],
    "showQr": false,
@@ -5719,7 +5762,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "730204a1-a58b-4aff-958a-4dbc84d49038",
+    "key": "0562b07b-0d6a-40e0-b0fd-f2e47ec6aa07",
     "game": "catch40",
     "options": {
      "bullOff": "off",
@@ -5736,7 +5779,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Bartek"
      }
     ],
-    "startedAt": 1796297425947,
+    "startedAt": 1796385062927,
     "view": {
      "removed": [
       null,
@@ -5761,7 +5804,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.03451144219175564,
          "y": 0.8614816239032386
         },
-        "at": 1796297425963
+        "at": 1796385062939
        }
       ],
       "dartsLeft": 2,
@@ -5820,6 +5863,9 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       1,
       1
      ],
+     "history": [
+      0
+     ],
      "checkout": "S2 · D20"
     },
     "resumed": false,
@@ -5829,7 +5875,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
      "value": "88 points",
      "raw": 88,
      "by": "Ewa",
-     "at": 1795433425441,
+     "at": 1795521062449,
      "better": "higher",
      "coop": false,
      "personal": [
@@ -5837,7 +5883,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "raw": 81,
        "value": "81 points",
        "by": "Ola",
-       "at": 1795476625441,
+       "at": 1795564262450,
        "place": 3
       },
       null
@@ -5848,21 +5894,21 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "raw": 88,
        "value": "88 points",
        "by": "Ewa",
-       "at": 1795433425441,
+       "at": 1795521062449,
        "place": 1
       },
       {
        "raw": 85,
        "value": "85 points",
        "by": "Zosia",
-       "at": 1795455025441,
+       "at": 1795542662450,
        "place": 2
       },
       {
        "raw": 81,
        "value": "81 points",
        "by": "Ola",
-       "at": 1795476625441,
+       "at": 1795564262450,
        "place": 3
       }
      ]
@@ -5876,7 +5922,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796297425806,
+    "endedAt": 1796385062765,
     "status": "finished",
     "players": [
      {
@@ -6026,7 +6072,6 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
-    "http://10.10.199.5:3000/",
     "http://172.20.48.1:3000/"
    ],
    "showQr": false,
@@ -6103,7 +6148,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "69c96b76-c5da-49b1-b12c-5b8e5067efb7",
+    "key": "4fba1fa8-2809-49ea-b3bb-a82d8f0dad43",
     "game": "shanghai",
     "options": {
      "rounds": 7,
@@ -6124,7 +6169,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Ola"
      }
     ],
-    "startedAt": 1796297425965,
+    "startedAt": 1796385062941,
     "view": {
      "removed": [
       null,
@@ -6151,7 +6196,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": 0.41846289532864905,
          "y": -0.6626133392977929
         },
-        "at": 1796297425981
+        "at": 1796385062954
        },
        {
         "dart": {
@@ -6162,7 +6207,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": 0.6576039744441178,
          "y": -0.736425900439092
         },
-        "at": 1796297425982
+        "at": 1796385062955
        }
       ],
       "dartsLeft": 1,
@@ -6241,7 +6286,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796297425806,
+    "endedAt": 1796385062765,
     "status": "finished",
     "players": [
      {
@@ -6391,7 +6436,6 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
-    "http://10.10.199.5:3000/",
     "http://172.20.48.1:3000/"
    ],
    "showQr": false,
@@ -6455,7 +6499,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any · No skips · 1–20",
    "value": "34 darts",
    "who": "Ewa",
-   "at": 1793943025430,
+   "at": 1794030662439,
    "options": {
     "order": "numeric",
     "target": "any",
@@ -6485,7 +6529,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any · No skips · Co-op · 1–20",
    "value": "30 darts",
    "who": "Ewa & Tomek",
-   "at": 1794007825431,
+   "at": 1794095462440,
    "options": {
     "order": "numeric",
     "target": "any",
@@ -6515,7 +6559,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any · Skips · 1–20",
    "value": "21 darts",
    "who": "Ania",
-   "at": 1796297425496,
+   "at": 1796385062492,
    "options": {
     "order": "numeric",
     "target": "any",
@@ -6545,7 +6589,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any · Skips · Co-op · 1–20",
    "value": "20 darts",
    "who": "Ewa & Tomek",
-   "at": 1793878225430,
+   "at": 1793965862439,
    "options": {
     "order": "numeric",
     "target": "any",
@@ -6575,7 +6619,7 @@ export const API: Record<string, unknown> = {
    "sub": "Doubles · 1–20",
    "value": "58 darts",
    "who": "Ewa",
-   "at": 1794072625431,
+   "at": 1794160262440,
    "options": {
     "order": "numeric",
     "target": "doubles",
@@ -6605,7 +6649,7 @@ export const API: Record<string, unknown> = {
    "sub": "Doubles · Co-op · 1–20",
    "value": "54 darts",
    "who": "Ewa & Tomek",
-   "at": 1794137425432,
+   "at": 1794225062440,
    "options": {
     "order": "numeric",
     "target": "doubles",
@@ -6635,7 +6679,7 @@ export const API: Record<string, unknown> = {
    "sub": "Trebles · 1–20",
    "value": "66 darts",
    "who": "Ewa",
-   "at": 1794202225432,
+   "at": 1794289862441,
    "options": {
     "order": "numeric",
     "target": "trebles",
@@ -6665,7 +6709,7 @@ export const API: Record<string, unknown> = {
    "sub": "Trebles · Co-op · 1–20",
    "value": "62 darts",
    "who": "Ewa & Tomek",
-   "at": 1794267025432,
+   "at": 1794354662441,
    "options": {
     "order": "numeric",
     "target": "trebles",
@@ -6695,7 +6739,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any",
    "value": "48 darts",
    "who": "Ewa",
-   "at": 1794331825433,
+   "at": 1794419462442,
    "options": {
     "target": "any",
     "coop": false,
@@ -6723,7 +6767,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any · Co-op",
    "value": "42 darts",
    "who": "Ewa & Tomek",
-   "at": 1794396625434,
+   "at": 1794484262442,
    "options": {
     "target": "any",
     "coop": true,
@@ -6751,7 +6795,7 @@ export const API: Record<string, unknown> = {
    "sub": "Doubles",
    "value": "92 darts",
    "who": "Ewa",
-   "at": 1794461425434,
+   "at": 1794549062443,
    "options": {
     "target": "doubles",
     "coop": false,
@@ -6779,7 +6823,7 @@ export const API: Record<string, unknown> = {
    "sub": "Doubles · Co-op",
    "value": "86 darts",
    "who": "Ewa & Tomek",
-   "at": 1794526225434,
+   "at": 1794613862443,
    "options": {
     "target": "doubles",
     "coop": true,
@@ -6807,7 +6851,7 @@ export const API: Record<string, unknown> = {
    "sub": "Trebles",
    "value": "104 darts",
    "who": "Ewa",
-   "at": 1794591025435,
+   "at": 1794678662444,
    "options": {
     "target": "trebles",
     "coop": false,
@@ -6835,7 +6879,7 @@ export const API: Record<string, unknown> = {
    "sub": "Trebles · Co-op",
    "value": "98 darts",
    "who": "Ewa & Tomek",
-   "at": 1794655825435,
+   "at": 1794743462444,
    "options": {
     "target": "trebles",
     "coop": true,
@@ -6863,7 +6907,7 @@ export const API: Record<string, unknown> = {
    "sub": "3 visits · No refill",
    "value": "Target 132",
    "who": "Ewa",
-   "at": 1794850225437,
+   "at": 1794937862445,
    "options": {
     "visits": 3,
     "refill": false,
@@ -6891,7 +6935,7 @@ export const API: Record<string, unknown> = {
    "sub": "3 visits · No refill · Co-op",
    "value": "Target 137",
    "who": "Ewa & Tomek",
-   "at": 1794915025437,
+   "at": 1795002662446,
    "options": {
     "visits": 3,
     "refill": false,
@@ -6919,7 +6963,7 @@ export const API: Record<string, unknown> = {
    "sub": "3 visits · Refill lives",
    "value": "Target 139",
    "who": "Ewa",
-   "at": 1794720625436,
+   "at": 1794808262445,
    "options": {
     "visits": 3,
     "refill": true,
@@ -6947,7 +6991,7 @@ export const API: Record<string, unknown> = {
    "sub": "3 visits · Refill lives · Co-op",
    "value": "Target 144",
    "who": "Ewa & Tomek",
-   "at": 1794785425436,
+   "at": 1794873062445,
    "options": {
     "visits": 3,
     "refill": true,
@@ -6975,7 +7019,7 @@ export const API: Record<string, unknown> = {
    "sub": "4 visits · No refill",
    "value": "Target 139",
    "who": "Ewa",
-   "at": 1795109425438,
+   "at": 1795197062447,
    "options": {
     "visits": 4,
     "refill": false,
@@ -7003,7 +7047,7 @@ export const API: Record<string, unknown> = {
    "sub": "4 visits · No refill · Co-op",
    "value": "Target 144",
    "who": "Ewa & Tomek",
-   "at": 1795174225439,
+   "at": 1795261862448,
    "options": {
     "visits": 4,
     "refill": false,
@@ -7031,7 +7075,7 @@ export const API: Record<string, unknown> = {
    "sub": "4 visits · Refill lives",
    "value": "Target 146",
    "who": "Ewa",
-   "at": 1794979825438,
+   "at": 1795067462446,
    "options": {
     "visits": 4,
     "refill": true,
@@ -7059,7 +7103,7 @@ export const API: Record<string, unknown> = {
    "sub": "4 visits · Refill lives · Co-op",
    "value": "Target 151",
    "who": "Ewa & Tomek",
-   "at": 1795044625438,
+   "at": 1795132262447,
    "options": {
     "visits": 4,
     "refill": true,
@@ -7087,7 +7131,7 @@ export const API: Record<string, unknown> = {
    "sub": "5 targets",
    "value": "11 points",
    "who": "Ewa",
-   "at": 1795239025439,
+   "at": 1795326662448,
    "options": {
     "bullOff": "off",
     "targets": 5
@@ -7114,7 +7158,7 @@ export const API: Record<string, unknown> = {
    "sub": "10 targets",
    "value": "22 points",
    "who": "Ewa",
-   "at": 1795303825440,
+   "at": 1795391462449,
    "options": {
     "bullOff": "off",
     "targets": 10
@@ -7141,7 +7185,7 @@ export const API: Record<string, unknown> = {
    "sub": "20 targets",
    "value": "44 points",
    "who": "Ewa",
-   "at": 1795368625440,
+   "at": 1795456262449,
    "options": {
     "bullOff": "off",
     "targets": 20
@@ -7168,7 +7212,7 @@ export const API: Record<string, unknown> = {
    "sub": "40 targets",
    "value": "88 points",
    "who": "Ewa",
-   "at": 1795433425441,
+   "at": 1795521062449,
    "options": {
     "bullOff": "off",
     "targets": 40
@@ -7195,7 +7239,7 @@ export const API: Record<string, unknown> = {
    "sub": "",
    "value": "186 points",
    "who": "Ewa",
-   "at": 1795498225441,
+   "at": 1795585862450,
    "options": {
     "bullOff": "off",
     "target": "doubles"
@@ -7222,7 +7266,7 @@ export const API: Record<string, unknown> = {
    "sub": "Singles",
    "value": "412 points",
    "who": "Ewa",
-   "at": 1795563025442,
+   "at": 1795650662450,
    "options": {
     "bullOff": "off",
     "target": "singles"
@@ -7249,7 +7293,7 @@ export const API: Record<string, unknown> = {
    "sub": "Solo",
    "value": "38 darts",
    "who": "Ewa",
-   "at": 1795627825443,
+   "at": 1795715462451,
    "options": {
     "mode": "standard",
     "bullOff": "off",
@@ -7277,7 +7321,7 @@ export const API: Record<string, unknown> = {
    "sub": "Solo · Random",
    "value": "44 darts",
    "who": "Ewa",
-   "at": 1795692625444,
+   "at": 1795780262451,
    "options": {
     "mode": "standard",
     "bullOff": "off",
@@ -7305,7 +7349,7 @@ export const API: Record<string, unknown> = {
    "sub": "Solo · 7 rounds",
    "value": "112 points",
    "who": "Ewa",
-   "at": 1795757425445,
+   "at": 1795845062452,
    "options": {
     "rounds": 7,
     "bullOff": "off"
@@ -7332,7 +7376,7 @@ export const API: Record<string, unknown> = {
    "sub": "Solo · 20 rounds",
    "value": "418 points",
    "who": "Ewa",
-   "at": 1795822225446,
+   "at": 1795909862452,
    "options": {
     "rounds": 20,
     "bullOff": "off"
@@ -7361,7 +7405,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any · Skips · 1–20",
    "value": "21 darts",
    "who": "Ania",
-   "at": 1796297425496,
+   "at": 1796385062492,
    "options": {
     "order": "numeric",
     "target": "any",
@@ -7391,7 +7435,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any · No skips · 1–20",
    "value": "34 darts",
    "who": "Ewa",
-   "at": 1793943025430,
+   "at": 1794030662439,
    "options": {
     "order": "numeric",
     "target": "any",
@@ -7421,7 +7465,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any · No skips · Co-op · 1–20",
    "value": "30 darts",
    "who": "Ewa & Tomek",
-   "at": 1794007825431,
+   "at": 1794095462440,
    "options": {
     "order": "numeric",
     "target": "any",
@@ -7451,7 +7495,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any · Skips · Co-op · 1–20",
    "value": "20 darts",
    "who": "Ewa & Tomek",
-   "at": 1793878225430,
+   "at": 1793965862439,
    "options": {
     "order": "numeric",
     "target": "any",
@@ -7481,7 +7525,7 @@ export const API: Record<string, unknown> = {
    "sub": "Doubles · 1–20",
    "value": "58 darts",
    "who": "Ewa",
-   "at": 1794072625431,
+   "at": 1794160262440,
    "options": {
     "order": "numeric",
     "target": "doubles",
@@ -7511,7 +7555,7 @@ export const API: Record<string, unknown> = {
    "sub": "Doubles · Co-op · 1–20",
    "value": "54 darts",
    "who": "Ewa & Tomek",
-   "at": 1794137425432,
+   "at": 1794225062440,
    "options": {
     "order": "numeric",
     "target": "doubles",
@@ -7541,7 +7585,7 @@ export const API: Record<string, unknown> = {
    "sub": "Trebles · 1–20",
    "value": "66 darts",
    "who": "Ewa",
-   "at": 1794202225432,
+   "at": 1794289862441,
    "options": {
     "order": "numeric",
     "target": "trebles",
@@ -7571,7 +7615,7 @@ export const API: Record<string, unknown> = {
    "sub": "Trebles · Co-op · 1–20",
    "value": "62 darts",
    "who": "Ewa & Tomek",
-   "at": 1794267025432,
+   "at": 1794354662441,
    "options": {
     "order": "numeric",
     "target": "trebles",
@@ -7601,7 +7645,7 @@ export const API: Record<string, unknown> = {
    "sub": "3 visits · No refill",
    "value": "Target 132",
    "who": "Ewa",
-   "at": 1794850225437,
+   "at": 1794937862445,
    "options": {
     "visits": 3,
     "refill": false,
@@ -7629,7 +7673,7 @@ export const API: Record<string, unknown> = {
    "sub": "3 visits · No refill · Co-op",
    "value": "Target 137",
    "who": "Ewa & Tomek",
-   "at": 1794915025437,
+   "at": 1795002662446,
    "options": {
     "visits": 3,
     "refill": false,
@@ -7657,7 +7701,7 @@ export const API: Record<string, unknown> = {
    "sub": "3 visits · Refill lives",
    "value": "Target 139",
    "who": "Ewa",
-   "at": 1794720625436,
+   "at": 1794808262445,
    "options": {
     "visits": 3,
     "refill": true,
@@ -7685,7 +7729,7 @@ export const API: Record<string, unknown> = {
    "sub": "3 visits · Refill lives · Co-op",
    "value": "Target 144",
    "who": "Ewa & Tomek",
-   "at": 1794785425436,
+   "at": 1794873062445,
    "options": {
     "visits": 3,
     "refill": true,
@@ -7713,7 +7757,7 @@ export const API: Record<string, unknown> = {
    "sub": "4 visits · No refill",
    "value": "Target 139",
    "who": "Ewa",
-   "at": 1795109425438,
+   "at": 1795197062447,
    "options": {
     "visits": 4,
     "refill": false,
@@ -7741,7 +7785,7 @@ export const API: Record<string, unknown> = {
    "sub": "4 visits · No refill · Co-op",
    "value": "Target 144",
    "who": "Ewa & Tomek",
-   "at": 1795174225439,
+   "at": 1795261862448,
    "options": {
     "visits": 4,
     "refill": false,
@@ -7769,7 +7813,7 @@ export const API: Record<string, unknown> = {
    "sub": "4 visits · Refill lives",
    "value": "Target 146",
    "who": "Ewa",
-   "at": 1794979825438,
+   "at": 1795067462446,
    "options": {
     "visits": 4,
     "refill": true,
@@ -7797,7 +7841,7 @@ export const API: Record<string, unknown> = {
    "sub": "4 visits · Refill lives · Co-op",
    "value": "Target 151",
    "who": "Ewa & Tomek",
-   "at": 1795044625438,
+   "at": 1795132262447,
    "options": {
     "visits": 4,
     "refill": true,
@@ -7825,7 +7869,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any",
    "value": "48 darts",
    "who": "Ewa",
-   "at": 1794331825433,
+   "at": 1794419462442,
    "options": {
     "target": "any",
     "coop": false,
@@ -7853,7 +7897,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any · Co-op",
    "value": "42 darts",
    "who": "Ewa & Tomek",
-   "at": 1794396625434,
+   "at": 1794484262442,
    "options": {
     "target": "any",
     "coop": true,
@@ -7881,7 +7925,7 @@ export const API: Record<string, unknown> = {
    "sub": "Doubles",
    "value": "92 darts",
    "who": "Ewa",
-   "at": 1794461425434,
+   "at": 1794549062443,
    "options": {
     "target": "doubles",
     "coop": false,
@@ -7909,7 +7953,7 @@ export const API: Record<string, unknown> = {
    "sub": "Doubles · Co-op",
    "value": "86 darts",
    "who": "Ewa & Tomek",
-   "at": 1794526225434,
+   "at": 1794613862443,
    "options": {
     "target": "doubles",
     "coop": true,
@@ -7937,7 +7981,7 @@ export const API: Record<string, unknown> = {
    "sub": "Trebles",
    "value": "104 darts",
    "who": "Ewa",
-   "at": 1794591025435,
+   "at": 1794678662444,
    "options": {
     "target": "trebles",
     "coop": false,
@@ -7965,7 +8009,7 @@ export const API: Record<string, unknown> = {
    "sub": "Trebles · Co-op",
    "value": "98 darts",
    "who": "Ewa & Tomek",
-   "at": 1794655825435,
+   "at": 1794743462444,
    "options": {
     "target": "trebles",
     "coop": true,
@@ -7993,7 +8037,7 @@ export const API: Record<string, unknown> = {
    "sub": "5 targets",
    "value": "11 points",
    "who": "Ewa",
-   "at": 1795239025439,
+   "at": 1795326662448,
    "options": {
     "bullOff": "off",
     "targets": 5
@@ -8020,7 +8064,7 @@ export const API: Record<string, unknown> = {
    "sub": "10 targets",
    "value": "22 points",
    "who": "Ewa",
-   "at": 1795303825440,
+   "at": 1795391462449,
    "options": {
     "bullOff": "off",
     "targets": 10
@@ -8047,7 +8091,7 @@ export const API: Record<string, unknown> = {
    "sub": "20 targets",
    "value": "44 points",
    "who": "Ewa",
-   "at": 1795368625440,
+   "at": 1795456262449,
    "options": {
     "bullOff": "off",
     "targets": 20
@@ -8074,7 +8118,7 @@ export const API: Record<string, unknown> = {
    "sub": "40 targets",
    "value": "88 points",
    "who": "Ewa",
-   "at": 1795433425441,
+   "at": 1795521062449,
    "options": {
     "bullOff": "off",
     "targets": 40
@@ -8101,7 +8145,7 @@ export const API: Record<string, unknown> = {
    "sub": "",
    "value": "186 points",
    "who": "Ewa",
-   "at": 1795498225441,
+   "at": 1795585862450,
    "options": {
     "bullOff": "off",
     "target": "doubles"
@@ -8128,7 +8172,7 @@ export const API: Record<string, unknown> = {
    "sub": "Singles",
    "value": "412 points",
    "who": "Ewa",
-   "at": 1795563025442,
+   "at": 1795650662450,
    "options": {
     "bullOff": "off",
     "target": "singles"
@@ -8155,7 +8199,7 @@ export const API: Record<string, unknown> = {
    "sub": "Solo",
    "value": "38 darts",
    "who": "Ewa",
-   "at": 1795627825443,
+   "at": 1795715462451,
    "options": {
     "mode": "standard",
     "bullOff": "off",
@@ -8183,7 +8227,7 @@ export const API: Record<string, unknown> = {
    "sub": "Solo · Random",
    "value": "44 darts",
    "who": "Ewa",
-   "at": 1795692625444,
+   "at": 1795780262451,
    "options": {
     "mode": "standard",
     "bullOff": "off",
@@ -8211,7 +8255,7 @@ export const API: Record<string, unknown> = {
    "sub": "Solo · 7 rounds",
    "value": "112 points",
    "who": "Ewa",
-   "at": 1795757425445,
+   "at": 1795845062452,
    "options": {
     "rounds": 7,
     "bullOff": "off"
@@ -8238,7 +8282,7 @@ export const API: Record<string, unknown> = {
    "sub": "Solo · 20 rounds",
    "value": "418 points",
    "who": "Ewa",
-   "at": 1795822225446,
+   "at": 1795909862452,
    "options": {
     "rounds": 20,
     "bullOff": "off"

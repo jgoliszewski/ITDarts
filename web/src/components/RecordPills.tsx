@@ -1,20 +1,10 @@
-// Records during the game (docs/UI.md#rekordy-w-trakcie-gry): the pills in the hero and the records modal they open.
+// Records during the game (docs/UI.md#rekordy-w-trakcie-gry): the records modal the record panel and the target axis open.
 import { useRef } from 'react';
-import type { Pill, TopRow } from '../records.ts';
+import type { TopRow } from '../records.ts';
 import { splitValue } from '../records.ts';
 import { shortDate } from '../util.ts';
 import { usePopupFit } from './popupFit.ts';
 import { Icon } from './primitives.tsx';
-
-/** Best over PB (co-op: Team), or one merged pill, greyed and struck through once out of reach. One button for the modal. */
-export function RecordPills({ pills, onOpen }: { pills: Pill[]; onOpen?: () => void }) {
-  const text = pills.map(p => `${p.label} ${p.value ?? 'none'}${p.out ? ' out of reach' : ''}`).join(', ');
-  return (
-    <button className="rpills" aria-label={`Records: ${text}`} onClick={onOpen}>
-      {pills.map(p => <span key={p.kind} className={`rp ${p.kind} ${p.out ? 'out' : ''}`}>{p.label} <b className="num">{p.value ?? '–'}</b></span>)}
-    </button>
-  );
-}
 
 export interface ModalRowData { cls?: string; label: string; who: string; value: string | null; when: string; now?: boolean }
 

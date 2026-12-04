@@ -318,6 +318,8 @@ export interface PlayerMatchStats {
   c100: number;
   /** Last closed visits, oldest first; null marks a bust. */
   lastVisits: (number | null)[];
+  /** Closed visits of the current leg, oldest first; null marks a bust. */
+  legVisits: (number | null)[];
 }
 
 export interface X01View {
@@ -347,6 +349,7 @@ const avg = (points: number, darts: number) => (darts > 0 ? Math.round((points /
 function playerStats(results: LegResult[], p: number): PlayerMatchStats {
   let points = 0, darts = 0, legPoints = 0, legDarts = 0, best = 0, c60 = 0, c80 = 0, c100 = 0;
   const visits: (number | null)[] = [];
+  const leg: (number | null)[] = [];
   results.forEach((r, i) => {
     for (const v of r.visits) {
       if (v.player !== p) continue;
@@ -362,9 +365,10 @@ function playerStats(results: LegResult[], p: number): PlayerMatchStats {
       else if (v.scored >= 80) c80++;
       else if (v.scored >= 60) c60++;
       visits.push(v.bust ? null : v.scored);
+      if (i === results.length - 1) leg.push(v.bust ? null : v.scored);
     }
   });
-  return { legAvg: avg(legPoints, legDarts), matchAvg: avg(points, darts), bestVisit: best, c60, c80, c100, lastVisits: visits.slice(-6) };
+  return { legAvg: avg(legPoints, legDarts), matchAvg: avg(points, darts), bestVisit: best, c60, c80, c100, lastVisits: visits.slice(-6), legVisits: leg };
 }
 
 export function view(raw: Raw, players: number, o: X01Options): X01View {

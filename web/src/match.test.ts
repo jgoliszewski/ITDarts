@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseDart } from '../../games/darts.ts';
 import type { MiniMatch, X01Match } from './match.ts';
-import { lineupBlock, lineupHint, tapPlayer, shuffled, throwOrder, aimHint, controls, dartTone, heroCorner, initialsOf, facesOf, cricketHeaders, presetFor, rematchLine, removeIntro, turnHead, startLabel, turnPanel, visitScored, x01Dead } from './match.ts';
+import { lineupBlock, lineupHint, tapPlayer, shuffled, throwOrder, aimHint, controls, dartTone, heroCorner, initialsOf, facesOf, cricketHeaders, presetFor, rematchLine, removeIntro, turnHead, startLabel, visitScored, x01Dead } from './match.ts';
 import type { ClientState, LiveMatch } from '../../server/protocol.ts';
 import { SWATCHES } from '../../server/avatar.ts';
 
@@ -78,13 +78,6 @@ describe('visit total', () => {
     expect(visitScored(mini('hol', { sum: 41 }))).toBe(41);
     expect(visitScored(mini('atc', {}))).toBeNull();
     expect(visitScored(mini('hare', {}))).toBeNull();
-  });
-});
-
-describe('hero with a This turn panel', () => {
-  it('is X01 and the minigames that score a visit without a board', () => {
-    for (const game of ['x01', '121', 'catch40', 'randomco', 'gotcha', 'knockout']) expect(turnPanel({ game } as LiveMatch)).toBe(true);
-    for (const game of ['hol', 'atc', 'cricket', 'killer', 'shanghai', 'freethrow', 'football', 'bullseye', 'hare']) expect(turnPanel({ game } as LiveMatch)).toBe(false);
   });
 });
 

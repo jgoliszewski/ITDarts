@@ -1,52 +1,44 @@
 // Catalog tab: what the scoreboard and the pilot show while a match is played.
 import { useState } from 'react';
-import type { ComponentProps } from 'react';
+import type { ComponentProps, CSSProperties } from 'react';
 import { Button } from '../components/controls.tsx';
 import { DartTile } from '../components/DartTile.tsx';
 import { GameActions } from '../components/GameActions.tsx';
 import type { GameAction } from '../components/GameActions.tsx';
-import { Hearts, X01Hero } from '../components/GameHero.tsx';
+import { AttemptBar, Hearts, PlayerTile, RecordPanel } from '../components/GameHero.tsx';
 import { Pips, PlayerRow } from '../components/PlayerRow.tsx';
 import { Presence } from '../components/primitives.tsx';
-import { RecordPills } from '../components/RecordPills.tsx';
 import { TurnCard } from '../components/TurnCard.tsx';
-import type { Pill } from '../records.ts';
+import type { PanelCell } from '../records.ts';
+import { attemptBar } from '../records.ts';
 import { RecordsModalExample } from './Records.tsx';
 import type { Layout } from './shared.tsx';
 import { CatalogCard, CatalogPopup, Examples, LayoutSwitch, say } from './shared.tsx';
 
-// ---------- X01 hero ----------
+// ---------- player tiles ----------
 
-type Face = ComponentProps<typeof DartTile>['face'];
-type HeroExample = { label: string; darts: { face?: Face; tone?: 'dead' }[] } & Omit<ComponentProps<typeof X01Hero>, 'children'>;
-
-const heroExamples: HeroExample[] = [
-  { label: 'Throwing', name: 'Ania', legs: { won: 1, of: 3 }, score: 141, turn: 60, bust: false, checkout: 'T20 · T19 · D12',
-    darts: [{ face: { field: 'T20', value: 60 } }, {}, {}] },
-  { label: 'Before the first dart', name: 'Bartek', legs: { won: 0, of: 3 }, score: 501, turn: 0, bust: false, checkout: null, darts: [{}, {}, {}] },
-  { label: 'Checked out', name: 'Ania', legs: { won: 1, of: 3 }, corner: { text: 'Checked out', tone: 'good' }, score: 0, turn: 32, bust: false, checkout: null,
-    darts: [{ face: { field: 'S16', value: 16 } }, { face: { field: 'D8', value: 16 } }, {}] },
-  { label: 'Bust', name: 'Kuba', legs: { won: 2, of: 3 }, score: 40, turn: 0, bust: true, checkout: null,
-    darts: [{ face: { field: 'T20', value: 60 } }, {}, {}] },
-  { label: 'Needs a double', name: 'Ola', corner: { text: 'Needs a double to start', tone: 'warn' }, score: 501, turn: 0, bust: false, checkout: null,
-    darts: [{ face: { field: 'S20', value: 20 }, tone: 'dead' }, { face: { field: 'T19', value: 57 }, tone: 'dead' }, {}] },
-  { label: 'Long name', name: 'Maksymilian Wierzbicki-Nowak', legs: { won: 4, of: 7 }, score: 32, turn: 0, bust: false, checkout: 'D16', darts: [{}, {}, {}] },
+const avatar = (text: string, color: string) => <span className="avatar initials av" style={{ '--tone': color } as CSSProperties} aria-hidden="true"><span>{text}</span></span>;
+const tileExamples: { label: string; line: boolean; tiles: ComponentProps<typeof PlayerTile>[] }[] = [
+  { label: 'X01 · tile A', line: false, tiles: [
+    { name: 'Ania', avatar: avatar('AN', '#E0325F'), score: { value: '81', of: null }, cells: [{ label: 'Sets', dots: { won: 1, of: 2 } }, { label: 'Legs', dots: { won: 2, of: 3 } }, { label: 'Avg', text: '58.2' }], keys: [], progress: 0.84, line: false, active: true, out: false },
+    { name: 'Bartek', avatar: avatar('BA', '#16B2C9'), score: { value: '375', of: null }, cells: [{ label: 'Sets', dots: { won: 0, of: 2 } }, { label: 'Legs', dots: { won: 1, of: 3 } }, { label: 'Avg', text: '46.3' }], keys: [], progress: 0.25, line: false, active: false, out: false },
+  ] },
+  { label: '121 · tile A', line: false, tiles: [
+    { name: 'Ola', avatar: avatar('OL', '#A78BFA'), score: { value: '3', of: null }, cells: [{ label: 'Target', text: '124' }, { label: 'Lives', hearts: { lives: 2, max: 3 } }, { label: 'Checkouts', text: '3' }], keys: [], progress: 0.6, line: false, active: true, out: false },
+    { name: 'Kuba', avatar: avatar('KU', '#F5D63D'), score: { value: '1', of: null }, cells: [{ label: 'Target', text: '124' }, { label: 'Lives', hearts: { lives: 2, max: 3 } }, { label: 'Checkouts', text: '1' }], keys: [], progress: 0.6, line: false, active: false, out: false },
+  ] },
+  { label: 'One line · 5+ players', line: true, tiles: ['Ania', 'Bartek', 'Kuba', 'Ola', 'Ewa'].map((name, i) => ({
+    name, avatar: avatar(name.slice(0, 2).toUpperCase(), ['#E0325F', '#16B2C9', '#F5D63D', '#A78BFA', '#3CCB7F'][i]), score: { value: String([81, 375, 261, 456, 380][i]), of: null },
+    cells: [], keys: [{ label: 'S', dots: { won: i % 2, of: 2 } }, { label: 'L', dots: { won: i % 3, of: 3 } }], progress: [0.84, 0.25, 0.48, 0.09, 0.24][i], line: true, active: i === 0, out: false,
+  })) },
 ];
 
-function HeroCard() {
-  const [shown, setShown] = useState(heroExamples[0]);
-  const { label: _, darts, ...hero } = shown;
-  const first = darts.findIndex(d => !d.face);
+function TilesCard() {
+  const [shown, setShown] = useState(tileExamples[0]);
   return (
-    <CatalogCard title="X01 hero" wide note="The player throwing, the score left, This turn with the checkout route or BUST, and the visit's darts. Scaled down from 1920×1080.">
-      <Examples label="X01 hero state" items={heroExamples} shown={shown} onPick={setShown} />
-      <div className="catalog-hero catalog-kiosk">
-        <X01Hero {...hero}>
-          {darts.map((d, i) => d.face
-            ? <DartTile key={i} face={d.face} tone={d.tone} onClick={say(`Fix dart ${i + 1}.`)} actionLabel={`Fix dart ${i + 1}: ${d.face.field}`} />
-            : <DartTile key={i} onClick={i === first && !hero.bust && hero.score > 0 ? say('Add a dart.') : undefined} />)}
-        </X01Hero>
-      </div>
+    <CatalogCard title="Player tiles" wide note="Tile A up to 4 players: name, score, the game's cells and a progress bar. From 5 players one line with the key value.">
+      <Examples label="Player tiles" items={tileExamples} shown={shown} onPick={setShown} />
+      <div className="catalog-tiles catalog-kiosk"><div className={`tiles ${shown.line ? 'lines' : ''}`}>{shown.tiles.map(t => <PlayerTile key={t.name} {...t} />)}</div></div>
     </CatalogCard>
   );
 }
@@ -149,23 +141,23 @@ function ActionRows() {
   );
 }
 
-// ---------- record pills and lives ----------
+// ---------- record panel, lives, attempt bar ----------
 
-const pillExamples: { label: string; pills: Pill[] }[] = [
-  { label: 'Best over PB', pills: [{ kind: 'best', label: 'Best', value: 24, out: false }, { kind: 'pb', label: 'PB', value: 31, out: false }] },
-  { label: 'Holds the record', pills: [{ kind: 'both', label: 'Best · PB', value: 24, out: false }] },
-  { label: 'First game', pills: [{ kind: 'best', label: 'Best', value: 24, out: false }, { kind: 'pb', label: 'PB', value: null, out: false }] },
-  { label: 'Out of reach', pills: [{ kind: 'best', label: 'Best', value: 24, out: true }, { kind: 'pb', label: 'PB', value: 31, out: true }] },
-  { label: 'Co-op', pills: [{ kind: 'best', label: 'Best', value: 18, out: false }, { kind: 'pb', label: 'Team', value: 22, out: false }] },
+const panelExamples: { label: string; cells: PanelCell[] }[] = [
+  { label: 'PB and Best', cells: [{ kind: 'now', label: 'Darts', value: 9, out: false }, { kind: 'pb', label: 'PB', value: 31, out: false }, { kind: 'best', label: 'Ola', value: 28, out: false }] },
+  { label: 'Holds the record', cells: [{ kind: 'now', label: 'Darts', value: 9, out: false }, { kind: 'both', label: 'Best · PB', value: 24, out: false }] },
+  { label: 'Out of reach', cells: [{ kind: 'now', label: 'Points', value: 4, out: false }, { kind: 'pb', label: 'PB', value: 18, out: true }, { kind: 'best', label: 'Ola', value: 21, out: true }] },
+  { label: 'Co-op', cells: [{ kind: 'now', label: 'Cleared', value: 123, out: false }, { kind: 'pb', label: 'Team', value: 125, out: false }, { kind: 'best', label: 'Ola', value: 126, out: false }] },
 ];
 
-function PillsAndLives() {
+function PanelAndLives() {
   const [modal, setModal] = useState(false);
+  const bar = attemptBar(12, 7);
   return (
-    <CatalogCard title="Record pills and lives" note="Pills sit in the board card's corner and open the records. Hearts are 121, Killer, Knockout and Higher or Lower lives.">
+    <CatalogCard title="Record panel, lives and attempt" note="The record panel stands in the left column and opens the records. Hearts are 121, Killer, Knockout and Higher or Lower lives. The attempt bar is 121's and Catch 40's.">
       <div className="catalog-pills catalog-kiosk">
-        {pillExamples.map(p => (
-          <div key={p.label} className="catalog-tile-example"><span>{p.label}</span><RecordPills pills={p.pills} onOpen={() => setModal(true)} /></div>
+        {panelExamples.map(p => (
+          <div key={p.label} className="catalog-tile-example"><span>{p.label}</span><RecordPanel cells={p.cells} onOpen={() => setModal(true)} /></div>
         ))}
       </div>
       <div className="catalog-lives">
@@ -173,6 +165,7 @@ function PillsAndLives() {
         <div className="catalog-tile-example"><span>1 of 3</span><Hearts lives={1} /></div>
         <div className="catalog-tile-example"><span>2 of 5, losing one</span><Hearts lives={2} max={5} losing /></div>
       </div>
+      <div className="catalog-kiosk catalog-attempt"><AttemptBar label="Darts left" value={7} visits={bar.visits} now={bar.now} end={null} attempt="a" /></div>
       {modal && <RecordsModalExample onClose={() => setModal(false)} />}
     </CatalogCard>
   );
@@ -181,11 +174,11 @@ function PillsAndLives() {
 export function MatchTab() {
   return (
     <div className="catalog-grid">
-      <HeroCard />
+      <TilesCard />
       <PlayerRows />
       <TurnSummary />
       <ActionRows />
-      <PillsAndLives />
+      <PanelAndLives />
     </div>
   );
 }

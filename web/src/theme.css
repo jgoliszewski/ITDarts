@@ -3,6 +3,15 @@
   --accent-text: var(--accent);
   --focus: var(--accent);
   --on-text: var(--ink);
+  /* The game screen (docs/UI.md, Ekran wyników): spent darts of the attempt bar, the tile's dividers, full hearts. */
+  --att-used: #1C1C1F;
+  --att-used-text: #4A4A50;
+  --tile-line: var(--line);
+  --tile-line-on: #00000024;
+  --heart: #FF4D5E;
+  --heart-off: #FFFFFF24;
+  --heart-on-accent: #B5122B;
+  --heart-off-on-accent: #0000002E;
 }
 
 /* Grafit. The accent fill keeps the same orange and dark ink in both modes. */
@@ -36,6 +45,10 @@
   --red: #A02C39;
   --red-soft: var(--red);
   --red-bg: #FBE6E8;
+  --att-used: #C9CCD3;
+  --att-used-text: #6B6C76;
+  --heart: #D7263D;
+  --heart-off: #0000001A;
   --dart-hit-bg: #22B46C;
   --dart-hit-text: var(--ink);
   --dart-miss-bg: #F94755;

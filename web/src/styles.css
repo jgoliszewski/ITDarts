@@ -228,20 +228,6 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 
 .board-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) calc(620 * var(--u)); gap: calc(24 * var(--u)); padding: calc(8 * var(--u)) calc(40 * var(--u)) calc(32 * var(--u)); }
 /* X01 with 3–4 players: a wider list with full-size rows, then the match stats (docs/UI.md). */
-.hero { border-radius: var(--r-card); background: var(--card); padding: calc(48 * var(--u)) calc(56 * var(--u)); display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
-.hero-top { display: flex; align-items: center; gap: calc(20 * var(--u)); }
-.hero-top > svg { width: calc(30 * var(--u)); height: calc(30 * var(--u)); flex-shrink: 0; }
-.hero-top > .active-player-indicator {
-  /* The player throwing: an orange bar by the name, the same orange as their row in the list. */
-  display: inline-block;
-  flex: none;
-  align-self: stretch;
-  width: calc(12 * var(--u));
-  min-height: calc(48 * var(--u));
-  border-radius: var(--r-pill);
-  background: var(--accent-text);
-}
-.hero-name { font-size: var(--fs-tv-title); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pips { display: flex; gap: calc(10 * var(--u)); align-items: center; flex-shrink: 0; }
 /* A leg not won is an outline in --off, a won leg a filled dot. */
 .pip { width: calc(26 * var(--u)); height: calc(26 * var(--u)); border-radius: 50%; box-shadow: inset 0 0 0 calc(3 * var(--u)) var(--off); }
@@ -250,27 +236,8 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 .status { flex-shrink: 0; display: inline-flex; align-items: center; height: calc(60 * var(--u)); padding: 0 calc(28 * var(--u)); border-radius: var(--r-pill); font-size: calc(32 * var(--u)); font-weight: 800; white-space: nowrap; }
 .status.good { background: var(--green-bg); color: var(--green); }
 .status.warn { background: var(--amber-bg); color: var(--amber); }
-.hero-score-row { display: flex; align-items: flex-end; gap: calc(48 * var(--u)); min-width: 0; }
-.hero-score { font-size: var(--fs-tv-mega); line-height: 0.8; letter-spacing: -0.01em; }
-.hero-checkout { margin-bottom: calc(24 * var(--u)); display: flex; flex-direction: column; gap: calc(10 * var(--u)); }
-.hero-checkout .caps { color: var(--accent-text); font-size: calc(26 * var(--u)); }
-.hero-checkout .num { font-size: var(--fs-tv-l); line-height: 0.95; white-space: nowrap; }
-.hero-checkout.long .num { font-size: calc(60 * var(--u)); }
-/* Beside the 121 ladder the panel is narrower: a three-dart route must not run into the ladder. */
-.hero.split.with-ladder .hero-checkout.long .num { font-size: calc(52 * var(--u)); }
-/* ponytail: plain fade, to be tuned. */
-.hero-checkout.gone { animation: fade-out 0.8s ease-in forwards; }
 /* Knockout: the score to beat turns green once this visit is past it. */
 .mini-big.safe .caps, .mini-big.safe .num { color: var(--green); }
-.prow .meta.list-hearts { gap: calc(6 * var(--u)); font-size: calc(60 * var(--u)); line-height: 1; color: var(--off); }
-.prow.compact .meta.list-hearts { font-size: calc(52 * var(--u)); }
-.prow .meta.list-hearts .on { color: var(--red); }
-/* The hearts wrap as one group, so the Killer tag goes to the next line on its own. */
-.list-hearts .lh { gap: calc(6 * var(--u)); }
-.prow.active .meta.list-hearts { color: var(--off-on-accent); }
-.prow.active .meta.list-hearts .on { color: var(--ink); }
-.hero-bust { font-size: var(--fs-tv-xl); color: var(--red); line-height: 0.9; }
-.hero-darts { display: flex; align-items: stretch; gap: calc(16 * var(--u)); }
 .dart-tile { width: calc(230 * var(--u)); height: calc(160 * var(--u)); flex: none; border-radius: var(--r-row); background: var(--raised); color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
 .dart-tile .num { font-size: var(--fs-tv-l); line-height: 0.9; }
 .dart-tile .lbl { font-size: calc(28 * var(--u)); font-weight: 700; color: var(--soft); }
@@ -310,29 +277,11 @@ button.player-row.active:focus-visible { outline-color: var(--on-accent); }
 /* Scoreboard cards: one line under the player's name, cut rather than wrapped. */
 .side > .card > .caps { font-size: max(16px, calc(22 * var(--u))); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; }
 .side > .card { min-height: 0; overflow: hidden; }
-.side > .stats-card { flex: 1; }
 .visits { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: calc(10 * var(--u)); }
 .visits div { height: calc(72 * var(--u)); border-radius: var(--r-tile); background: var(--tile); display: flex; align-items: center; justify-content: center; font-size: var(--fs-tv-lead); color: var(--soft); }
 .visits div.bust { color: var(--red); font-size: calc(26 * var(--u)); }
 .visits div.none { background: transparent; border: 2px dashed var(--line); }
-.mstats { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: calc(12 * var(--u)); }
-.mstats > div { border-radius: var(--r-tile); background: var(--tile); padding: calc(10 * var(--u)) calc(16 * var(--u)); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; min-height: 0; overflow: hidden; }
-.mstats .l { font-size: max(16px, calc(20 * var(--u))); color: var(--muted); font-weight: 600; white-space: nowrap; }
-.mstats .num { font-size: calc(56 * var(--u)); line-height: 1; }
-/* 4 players: two rows fit under four full list rows (prototype D). */
-.mstats.tight > div { padding: calc(4 * var(--u)) calc(10 * var(--u)); gap: calc(2 * var(--u)); }
-.mstats.tight .l { font-size: max(16px, calc(18 * var(--u))); line-height: 1.1; }
-.mstats.tight .num { font-size: calc(44 * var(--u)); }
-/* Minigames have one to three numbers, in tiles the height of the card. */
-.mstats.few > div { gap: calc(8 * var(--u)); padding: calc(24 * var(--u)); min-width: 0; }
-.mstats.few .l { font-size: max(16px, calc(22 * var(--u))); white-space: normal; line-height: 1.15; }
-/* The label above the number always takes two lines, so numbers line up when one label wraps. */
-.mstats.few > div > .l:first-child { min-height: 2.3em; display: flex; align-items: flex-end; justify-content: center; }
 /* One to three numbers: tiles as tall as they need, not the whole card (A#23). */
-.mstats.few { flex: 0 1 auto; max-height: calc(320 * var(--u)); }
-.mstats.few .num { font-size: var(--fs-tv-l); line-height: 1; white-space: nowrap; }
-.mstats.few.three > div { padding: calc(24 * var(--u)) calc(16 * var(--u)); }
-.mstats.few.three .num { font-size: var(--fs-tv-title); }
 .side-actions { flex-shrink: 0; margin-top: auto; position: relative; z-index: var(--z-actions); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: calc(12 * var(--u)); }
 .side-actions .btn { height: max(52px, calc(64 * var(--u))); padding: 0; font-size: max(16px, calc(22 * var(--u))); white-space: nowrap; }
 .side-actions .btn svg { width: max(16px, calc(22 * var(--u))); height: max(16px, calc(22 * var(--u))); }
@@ -939,88 +888,8 @@ html:has(.p-actions) { scroll-padding-bottom: 104px; }
 /* The same size as X01's score (docs/UI.md, Ekran wyników). */
 .mini-big .num { font-size: var(--fs-tv-mega); line-height: 0.8; white-space: nowrap; }
 .mini-big .num.long { font-size: calc(260 * var(--u)); }
-.attempt-tile { display: flex; flex-direction: column; justify-content: center; gap: calc(10 * var(--u)); }
-.attempt-tile .row { display: flex; align-items: center; gap: calc(24 * var(--u)); }
-.attempt-tile .num { font-size: var(--fs-tv-l); line-height: 1; }
-.attempt-pips { display: flex; flex-direction: column; gap: calc(8 * var(--u)); }
-.attempt-pips > div { display: flex; gap: calc(8 * var(--u)); }
-.attempt-pips span { width: calc(18 * var(--u)); height: calc(18 * var(--u)); border-radius: 50%; background: var(--text); }
-.attempt-pips span.used { background: transparent; box-shadow: inset 0 0 0 2px var(--muted2); }
 .hero-note { font-size: var(--fs-tv-name); color: var(--soft); font-weight: 600; }
 /* ---------- games with a board (docs/UI.md, Ekran wyników): the player | the board card with the darts | the list or the Cricket grid ---------- */
-.board-main.with-board, .board-main.with-board:has(.cricket) { grid-template-columns: calc(340 * var(--u)) minmax(0, 1fr) calc(460 * var(--u)); }
-/* Left: name, (Killer: hearts), big number, its line, and this match's numbers at the bottom. */
-.hero.board-hero { justify-content: flex-start; gap: calc(20 * var(--u)); padding: calc(40 * var(--u)) calc(36 * var(--u)); min-height: 0; overflow: hidden; }
-.board-hero .hero-name { font-size: calc(54 * var(--u)); }
-.board-hero .hearts { position: static; transform: none; flex-wrap: wrap; gap: calc(6 * var(--u)); font-size: calc(46 * var(--u)); }
-.board-hero .mini-big .num { font-size: calc(200 * var(--u)); }
-.board-hero .mini-big .num.long { font-size: calc(120 * var(--u)); }
-.board-hero .mini-big .num .of { font-size: 0.4em; }
-.board-hero .hero-note { font-size: max(16px, calc(30 * var(--u))); line-height: 1.2; }
-/* Cricket columns with avatars (an overflowing name, or 5+ players): the names stand here, the avatar before each. */
-.board-hero > .legend { display: grid; align-items: center; gap: calc(4 * var(--u)) calc(14 * var(--u)); font-size: calc(28 * var(--u)); min-width: 0; }
-.board-hero > .legend > div { display: contents; }
-.board-hero > .legend .n { font-size: calc(32 * var(--u)); min-width: 0; }
-.board-hero > .legend .who { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.hero-stats { margin-top: auto; display: grid; gap: calc(10 * var(--u)); }
-.hero-stats > div { display: flex; align-items: center; justify-content: space-between; gap: calc(12 * var(--u)); min-width: 0; padding: calc(10 * var(--u)) calc(20 * var(--u)); border-radius: calc(20 * var(--u)); background: var(--card2); }
-/* A long label (Highest visit) wraps next to a long number (120.6) instead of being cut. */
-.hero-stats .l { font-size: max(16px, calc(22 * var(--u))); line-height: 1.15; font-weight: 600; color: var(--muted); min-width: 0; }
-.hero-stats .num { font-size: calc(56 * var(--u)); line-height: 1; white-space: nowrap; }
-/* Middle: the board as large as the card allows, the three darts in a row under it. */
-.board-card { position: relative; min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; row-gap: calc(12 * var(--u)); padding: calc(14 * var(--u)) calc(24 * var(--u)) calc(24 * var(--u)); border-radius: var(--r-card); background: var(--card); }
-.board-card > .target-board { grid-column: 1; grid-row: 1; width: 100%; height: 100%; aspect-ratio: auto; max-height: none; }
-.board-card .hero-darts { grid-row: 2; }
-.board-card .dart-tile { flex: 1 1 0; width: auto; min-width: 0; height: max(56px, calc(116 * var(--u))); }
-.board-card .dart-tile .num { font-size: calc(72 * var(--u)); }
-/* Records (B): Best over PB in the card's top right corner, clear of the ring of numbers; one button for the records modal. */
-.board-card .rp { height: max(30px, calc(44 * var(--u))); font-size: max(16px, calc(18 * var(--u))); }
-/* Right: the rows fill the column; larger up to 3 players. */
-.board-main.with-board .side { gap: calc(20 * var(--u)); min-width: 0; }
-.board-main.with-board .plist { flex: 1; }
-.board-main.with-board .prow { flex: 1 1 0; min-height: 0; }
-.board-main.with-board .prow .info { gap: calc(8 * var(--u)); }
-.board-main.with-board .prow .name { font-size: calc(38 * var(--u)); }
-.board-main.with-board .prow .meta { font-size: calc(30 * var(--u)); flex-wrap: wrap; row-gap: calc(6 * var(--u)); min-width: 0; }
-.board-main.with-board .prow .meta.list-hearts { font-size: calc(40 * var(--u)); }
-.board-main.with-board .list-hearts .tag { margin-left: 0; font-size: max(16px, calc(24 * var(--u))); padding: calc(4 * var(--u)) calc(12 * var(--u)); border-radius: var(--r-pill); background: var(--red); color: var(--ink); }
-.board-main.with-board .prow .score { font-size: calc(96 * var(--u)); }
-.board-main.with-board .plist.few .prow { padding: calc(24 * var(--u)) calc(32 * var(--u)); }
-.board-main.with-board .plist.few .info { gap: calc(14 * var(--u)); }
-.board-main.with-board .plist.few .name { font-size: calc(52 * var(--u)); }
-.board-main.with-board .plist.few .meta { font-size: calc(36 * var(--u)); }
-.board-main.with-board .plist.few .meta.list-hearts { font-size: calc(44 * var(--u)); }
-.board-main.with-board .plist.few .score { font-size: calc(120 * var(--u)); }
-/* Free throw's average (120.6) leaves the name room. */
-.board-main.with-board .prow .score.long { font-size: calc(72 * var(--u)); }
-/* 6–8 players: compact rows, so eight fit at 1280×720 with the active name whole; the Killer tag stays next to the hearts. */
-.board-main.with-board .plist.many { gap: calc(6 * var(--u)); }
-.board-main.with-board .plist.many .prow { padding: calc(8 * var(--u)) calc(20 * var(--u)); gap: calc(12 * var(--u)); }
-.board-main.with-board .plist.many .info { gap: calc(4 * var(--u)); }
-.board-main.with-board .plist.many .name { font-size: calc(28 * var(--u)); }
-.board-main.with-board .plist.many .meta { font-size: max(16px, calc(24 * var(--u))); flex-wrap: nowrap; }
-.board-main.with-board .plist.many .meta.list-hearts { font-size: calc(30 * var(--u)); }
-.board-main.with-board .plist.many .list-hearts .tag { font-size: max(16px, calc(20 * var(--u))); padding: calc(2 * var(--u)) calc(10 * var(--u)); }
-.board-main.with-board .plist.many .score { font-size: calc(64 * var(--u)); }
-.board-main.with-board .plist.many .pbar { height: calc(8 * var(--u)); min-height: 4px; }
-/* How far the player is (ATC, Full Board, Football). */
-.pbar { display: block; height: calc(14 * var(--u)); min-height: 6px; border-radius: var(--r-pill); background: rgba(255, 255, 255, 0.08); overflow: hidden; }
-.pbar i { display: block; height: 100%; border-radius: var(--r-pill); background: var(--green); }
-.plist.few .pbar { height: calc(20 * var(--u)); }
-.prow.active .pbar { background: rgba(17, 17, 17, 0.18); }
-.prow.active .pbar i { background: var(--ink); }
-.prow.out .pbar i { background: var(--off); }
-/* Cricket grid in the narrower column: a slimmer sector column, the marks as large as v9. */
-.board-main.with-board .cricket { flex: 1; height: auto; padding: calc(12 * var(--u)); }
-/* 6–8 players: the grid column grows (90 u + 78 u per player) so every player column stays ≥ 44 px at 1280×720; the board gives way, ≥ 600 px at 1920. */
-.board-main.with-board:has(.cricket.n6) { grid-template-columns: calc(340 * var(--u)) minmax(0, 1fr) calc(558 * var(--u)); }
-.board-main.with-board:has(.cricket.n7) { grid-template-columns: calc(340 * var(--u)) minmax(0, 1fr) calc(636 * var(--u)); }
-.board-main.with-board:has(.cricket.n8) { grid-template-columns: calc(340 * var(--u)) minmax(0, 1fr) calc(714 * var(--u)); }
-/* 5 players at 1280×720: the points shrink with the column, but not under 16 px. */
-.board-main.with-board .cricket .ch .num { font-size: max(16px, min(calc(96 * var(--u)), 40cqi)); }
-.board-main.with-board .cricket .sector { font-size: calc(40 * var(--u)); }
-.board-main.with-board .cricket .mk { font-size: calc(60 * var(--u)); }
-.board-main.with-board .cricket .ch .n { font-size: calc(30 * var(--u)); }
 .mini-big .num .of { font-size: calc(110 * var(--u)); color: var(--muted); }
 .target-board { grid-column: 2; grid-row: 1 / 4; align-self: center; justify-self: end; width: 100%; height: auto; max-height: 100%; aspect-ratio: 1; min-height: 0; }
 .hol-scale { position: relative; height: calc(430 * var(--u)); margin: calc(8 * var(--u)) 0; }
@@ -1034,9 +903,7 @@ html:has(.p-actions) { scroll-padding-bottom: 104px; }
 .hol-scale .edge { position: absolute; top: calc(100% - 110 * var(--u)); font-size: var(--fs-tv-l); line-height: 1; color: var(--red); }
 /* Readable muted text and dimmed progress markers on a removed row. */
 .player-row.out:not(.active), .player-row.out:not(.active) .meta { color: var(--muted2); }
-.prow.out .meta.list-hearts .on { color: var(--off); }
 .prow.out .pip.on { background: var(--off); }
-/* Cricket's grid is the scoreboard, so it takes the room the hero doesn't need. */
 .board-main:has(.cricket) { grid-template-columns: minmax(0, 1fr) calc(860 * var(--u)); }
 .cricket { display: grid; grid-template-rows: auto repeat(7, minmax(0, 1fr)); gap: calc(6 * var(--u)); border-radius: var(--r-card); background: var(--card); padding: calc(16 * var(--u)); min-height: 0; height: 100%; overflow: hidden; }
 .cricket .ch { container-type: inline-size; display: flex; flex-direction: column; align-items: center; gap: calc(4 * var(--u)); padding: calc(10 * var(--u)) calc(4 * var(--u)); border-radius: var(--r-tile); background: var(--card2); min-width: 0; }
@@ -1086,16 +953,12 @@ html:has(.p-actions) { scroll-padding-bottom: 104px; }
   .stats-game { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; margin-inline: -16px; padding-inline: 16px; }
   .stats-game .chip { flex: none; scroll-snap-align: start; }
 }
-.hero-top { position: relative; }
 /* Centred over the hero, not next to the name. */
-.hearts { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: calc(10 * var(--u)); font-size: calc(72 * var(--u)); line-height: 1; color: var(--off); }
-.hearts span, .list-hearts span { display: inline-flex; }
-.hearts svg, .list-hearts svg { width: 1em; height: 1em; stroke-width: 1.8; }
+.hearts { display: flex; gap: calc(10 * var(--u)); line-height: 1; color: var(--off); }
+.hearts span { display: inline-flex; }
+.hearts svg { width: 1em; height: 1em; stroke-width: 1.8; }
 .hearts .on { color: var(--red); }
 /* The hearts stand in the middle of the hero: a long name ends before them (half the hearts, the play mark and the gaps). */
-.hero-top:has(.hearts) .hero-name { max-width: calc(50% - 190 * var(--u)); }
-.hero-top:has(.hearts > :nth-child(4)) .hero-name { max-width: calc(50% - 230 * var(--u)); }
-.hero-top:has(.hearts > :nth-child(5)) .hero-name { max-width: calc(50% - 270 * var(--u)); }
 
 /* ---------- effects: scoreboard animations (docs/EFEKTY.md) ---------- */
 .fx-layer { position: absolute; inset: 0; pointer-events: none; z-index: var(--z-fx); overflow: hidden; display: flex; align-items: center; justify-content: center; }
@@ -1488,36 +1351,10 @@ input[type='range'] { accent-color: var(--accent); width: 100%; }
 /* The chosen item as a selected segment, not orange (DECISIONS, after the branch review). */
 .pick-list button.on { background: var(--text); color: var(--on-text); }
 
-/* ---------- 121: ladder of targets and odometer (docs/GRY.md#121) ---------- */
-/* A vertical chain of dots down the hero's right edge. Six steps in a track 120% tall, shifted one step up: a checkout slides the track from 0 to that shift, so the step going out stays visible. */
-.hero.with-ladder { position: relative; padding-right: calc(210 * var(--u)); }
-.ladder { position: absolute; top: calc(48 * var(--u)); bottom: calc(48 * var(--u)); right: calc(40 * var(--u)); width: calc(150 * var(--u)); overflow: hidden; }
-.ladder .track { position: relative; display: grid; grid-template-rows: repeat(6, 1fr); height: 120%; transform: translateY(-16.667%); }
-.ladder .track::before { content: ''; position: absolute; top: 10%; bottom: 10%; left: 50%; width: calc(4 * var(--u)); margin-left: calc(-2 * var(--u)); background: var(--raised); }
-.ladder .track.slide { animation: ladder-slide 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-@keyframes ladder-slide { from { transform: translateY(0); } to { transform: translateY(-16.667%); } }
-.ladder .rung { position: relative; display: flex; align-items: center; justify-content: center; }
-.ladder .rung .dot { display: flex; align-items: center; justify-content: center; width: calc(64 * var(--u)); height: calc(64 * var(--u)); border-radius: 50%; background: var(--card); box-shadow: inset 0 0 0 calc(3 * var(--u)) var(--raised); color: var(--muted2); font-family: var(--num); font-size: calc(26 * var(--u)); font-weight: 700; font-variant-numeric: tabular-nums; }
-.ladder .rung.done .dot { background: var(--green); box-shadow: none; color: var(--ink); }
-.ladder .rung.current .dot { width: calc(92 * var(--u)); height: calc(92 * var(--u)); background: var(--accent); box-shadow: 0 0 0 calc(6 * var(--u)) var(--card), 0 0 0 calc(9 * var(--u)) var(--accent); color: var(--on-accent); font-size: calc(38 * var(--u)); }
-.ladder .rung .flag { position: absolute; left: 50%; top: calc(50% + calc(38 * var(--u))); transform: translateX(-50%); white-space: nowrap; padding: calc(2 * var(--u)) calc(12 * var(--u)); border-radius: var(--r-pill); background: var(--card2); color: var(--accent-text); font-size: max(16px, calc(16 * var(--u))); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
-.mini-big .caps:has(.odometer) { display: flex; align-items: center; gap: 0.3em; }
-.odometer { display: inline-flex; line-height: 1; font-variant-numeric: tabular-nums; }
-.odometer .digit { display: block; height: 1em; overflow: hidden; }
-.odometer .digit.roll .stack { display: flex; flex-direction: column; animation: odo-roll 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-.odometer .digit.roll .stack span { display: block; height: 1em; }
-@keyframes odo-roll { to { transform: translateY(-1em); } }
-
-/* 121 attempt pips: green after a checkout, a red flash after a failed attempt, a quiet fade-in for a new attempt. */
-.attempt-pips { animation: fade-in 0.4s ease-out both; }
 @keyframes fade-in { from { opacity: 0; } }
-.attempt-pips.out span.used { background: var(--green); box-shadow: none; }
-.attempt-pips.failed span.used { animation: pips-fail 0.9s ease-out both; }
-@keyframes pips-fail { 0%, 40% { background: var(--red); box-shadow: none; } 100% { background: transparent; box-shadow: inset 0 0 0 2px var(--muted2); } }
 .hearts .losing { animation: heart-break 0.9s ease-out both; }
 @keyframes heart-break { 0%, 10% { transform: none; color: var(--red); } 20%, 60% { color: var(--red); } 25% { transform: translateX(-8%) rotate(-8deg); } 35% { transform: translateX(8%) rotate(8deg); } 45% { transform: translateX(-6%); } 55% { transform: translateX(6%); } 65%, 100% { transform: none; color: var(--off); } }
 .hearts .gain { animation: pop 0.45s ease-out both; }
-.ladder .rung.current .flag { top: calc(50% + calc(54 * var(--u))); }
 
 /* ---------- master volume in the pilot menu ---------- */
 
@@ -1830,26 +1667,8 @@ button.ns-slot:active { transform: scale(0.94); }
 }
 
 /* ---------- scoreboard, variant D (DECISIONS.md; prototype proto/x01-variants.html?v=D) ---------- */
-/* The hero's right half: This turn and the route, apart from the score by a line. */
-.hero { min-height: 0; }
-.hero.split { display: grid; grid-template-columns: minmax(0, 1fr) calc(440 * var(--u)); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: 'top top' 'score panel' 'darts darts'; column-gap: calc(48 * var(--u)); row-gap: calc(32 * var(--u)); }
-.hero.split:has(> .hero-note) { grid-template-rows: auto minmax(0, 1fr) auto auto; grid-template-areas: 'top top' 'score panel' 'note panel' 'darts darts'; }
-.split > .hero-top { grid-area: top; }
-.split > .hero-score-row { grid-area: score; align-self: center; }
-.split > .hero-note { grid-area: note; }
-.split > .hero-darts { grid-area: darts; }
-.split > .panel { grid-area: panel; display: flex; flex-direction: column; justify-content: space-between; gap: var(--sp-5); border-left: 1px solid var(--line); padding-left: calc(48 * var(--u)); min-height: 0; min-width: 0; }
-.panel .turn .caps { font-size: calc(26 * var(--u)); }
-.panel .turn .num { font-size: calc(220 * var(--u)); line-height: 0.85; color: var(--accent-text); }
-.panel .turn .num.zero { color: var(--muted2); }
-.panel .hero-checkout { margin-bottom: 0; }
-/* 121 keeps its ladder on the right, so the score and the panel are narrower. */
-.hero.split.with-ladder { grid-template-columns: minmax(0, 1fr) calc(340 * var(--u)); }
-.hero.split.with-ladder .mini-big .num { font-size: calc(280 * var(--u)); }
-.hero.split.with-ladder .panel .turn .num { font-size: calc(160 * var(--u)); }
 /* Killer's own state in red (A#22). */
 .mini-big .caps.killer { color: var(--red); }
-.list-hearts .tag { margin-left: calc(8 * var(--u)); font-size: max(16px, var(--fs-tv-label)); letter-spacing: 0.08em; text-transform: uppercase; }
 /* Higher or Lower: what the red range means (A#20). */
 .hol-scale .legend { position: absolute; left: 0; right: 0; top: calc(100% + 12 * var(--u)); text-align: center; font-size: max(16px, calc(24 * var(--u))); color: var(--muted); }
 .legend .n { font-size: calc(40 * var(--u)); color: var(--muted); text-align: right; min-width: calc(40 * var(--u)); }
@@ -1975,26 +1794,6 @@ button.ns-slot:active { transform: scale(0.94); }
 .empty-state p { margin: 0 0 var(--sp-2); font-size: var(--fs-ui-md); color: var(--muted); }
 
 /* ---------- records during the game (docs/UI.md#rekordy-w-trakcie-gry) ---------- */
-/* Every game with a record but 121 has a board: Best over PB (Team), right-aligned, in the empty top right corner of the board card,
-   clear of the round ring of numbers. One button for the records modal. */
-.board-card > .rpills { position: absolute; right: calc(20 * var(--u)); top: calc(20 * var(--u)); z-index: 3;
-  display: flex; flex-direction: column; align-items: flex-end; gap: calc(8 * var(--u)); min-height: 44px; padding: 0; border: 0; background: none; border-radius: calc(20 * var(--u)); cursor: pointer; }
-.rp { display: flex; align-items: center; gap: calc(8 * var(--u)); height: calc(40 * var(--u)); padding: 0 calc(16 * var(--u)); border-radius: var(--r-pill); background: var(--raised);
-  font-size: max(14px, calc(17 * var(--u))); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
-.rp b { font-family: var(--num); font-size: calc(28 * var(--u)); font-weight: 800; line-height: 1; letter-spacing: 0; color: var(--text); }
-.rp:is(.best, .both), .rp:is(.best, .both) b { color: var(--accent-text); }
-/* Out of reach: the game can no longer beat it (a tie does not). */
-.rp.out, .rp.out b { color: var(--off); }
-.rp.out b { text-decoration: line-through; text-decoration-thickness: calc(3 * var(--u)); }
-/* 121: the PB (Team) flag is neutral, a record beaten in this game green with a tick; two flags on one rung stack. The text is
-   small, so an invisible margin makes the tap target 44 px tall. */
-.ladder .rung .flag.pb { color: var(--text); background: var(--raised); }
-.ladder .rung .flag.beaten { color: var(--green); background: var(--green-bg); }
-.ladder .rung .flag.second { top: calc(50% + calc(68 * var(--u))); }
-.ladder .rung.current .flag.second { top: calc(50% + calc(84 * var(--u))); }
-.ladder .rung .flag[role='button'] { cursor: pointer; z-index: 2; }
-.ladder .rung .flag[role='button']::after { content: ''; position: absolute; left: -8px; right: -8px; top: 50%; height: 44px; transform: translateY(-50%); }
-/* The record screen: the same pills, bigger, one under the other; two columns from 5 players. */
 /* The records modal. */
 .modal { position: relative; width: calc(1560 * var(--u)); border-radius: var(--r-sheet); background: var(--sheet); box-shadow: inset 0 0 0 1px var(--line), var(--shadow-float); padding: calc(48 * var(--u)) calc(56 * var(--u)) calc(40 * var(--u)); display: flex; flex-direction: column; gap: calc(28 * var(--u)); scale: var(--popup-fit, 1); }
 .modal .x { position: absolute; right: calc(28 * var(--u)); top: calc(28 * var(--u)); width: calc(72 * var(--u)); height: calc(72 * var(--u)); border: 0; border-radius: 50%; background: var(--raised); color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer; }
@@ -2035,28 +1834,12 @@ button.ns-slot:active { transform: scale(0.94); }
 .tok.hound, .role.hound { --role: var(--hound); }
 .tok { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 1.55em; height: 1.55em; border-radius: 50%; background: var(--ink); color: var(--role); }
 .tok svg { width: 1.05em; height: 1.05em; }
-.board-hero .role { display: flex; align-items: center; gap: calc(14 * var(--u)); font-size: calc(32 * var(--u)); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--role); }
-.board-hero .role .tok { font-size: calc(30 * var(--u)); }
 .plist.roles .prow .meta .tok { font-size: calc(24 * var(--u)); }
 .plist.roles.few .prow .meta .tok { font-size: calc(28 * var(--u)); }
-.board-main.with-board .plist.roles.few .prow .meta { flex-wrap: nowrap; }
-.board-main.with-board .plist.roles.few .prow .score { font-size: calc(88 * var(--u)); white-space: nowrap; }
 .plist.roles .prow .score .of { font-size: .36em; color: var(--muted); letter-spacing: 0; }
 .plist.roles .prow.active .score .of { color: var(--accent-ink); }
 .p-player .num .of { font-size: .42em; color: var(--muted2); letter-spacing: 0; }
 .p-player.active .num .of { color: var(--accent-ink); }
-
-/* ---------- Catch 40 (docs/GRY.md#catch-40) ---------- */
-/* Where 121 has the hearts: the player's points and the target counter, then the record pills, Best over PB. */
-.c40-chips { display: flex; gap: calc(16 * var(--u)); flex: none; }
-.c40-chip { display: flex; align-items: baseline; gap: calc(14 * var(--u)); height: calc(72 * var(--u)); padding: 0 calc(28 * var(--u)); border-radius: var(--r-pill); background: var(--raised); align-self: center; }
-.c40-chip .l { font-size: max(16px, calc(22 * var(--u))); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); align-self: center; }
-.c40-chip .num { font-size: calc(52 * var(--u)); line-height: 1; align-self: center; }
-.c40-chip .num .of { font-size: .62em; color: var(--muted); }
-.c40-chip.pts .num { color: var(--accent-text); }
-.hero-top > .rpills { display: flex; flex-direction: column; align-items: flex-end; gap: calc(8 * var(--u)); flex: none; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
-/* Kiosk text stays 16 px or more on a 1280 screen, as in the board card. */
-.hero-top > .rpills .rp { height: max(30px, calc(40 * var(--u))); font-size: max(16px, calc(17 * var(--u))); }
 
 /* ---------- Players (/stats: docs/STATYSTYKI.md, Nowy wygląd): cards S3, profile A, Compare V1, avatar editor K2 ---------- */
 .stats-head .btn { height: 44px; }
@@ -2208,3 +1991,186 @@ button.pcard:active { transform: scale(0.98); }
   .av-preview { position: static; }
   .av-ctx { grid-template-columns: 1fr; }
 }
+
+/* ---------- the game screen in three columns (docs/UI.md, Ekran wyników; ADR 0005) ---------- */
+/* The player throwing | the scene with the strip of darts | the player tiles (Cricket: its grid) and the pilot's buttons. */
+.game-main { flex: 1; min-height: 0; display: grid; grid-template-columns: calc(420 * var(--u)) minmax(0, 1fr) var(--right, calc(520 * var(--u))); gap: calc(24 * var(--u)); padding: calc(8 * var(--u)) calc(32 * var(--u)) calc(32 * var(--u)); }
+.game-main > .card, .game-main .mid > .card { border-radius: calc(28 * var(--u)); box-shadow: inset 0 0 0 1px var(--line); min-width: 0; min-height: 0; }
+
+/* Left: name with the bar, extras (dots, hearts), the label and the big number, the record panel, the stats. */
+.pcol { padding: calc(32 * var(--u)) calc(32 * var(--u)) calc(26 * var(--u)); gap: calc(14 * var(--u)); overflow: hidden; }
+.pname { display: flex; align-items: center; gap: calc(18 * var(--u)); font-size: calc(64 * var(--u)); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; min-width: 0; }
+.pname::before { content: ""; flex: none; width: calc(10 * var(--u)); height: calc(60 * var(--u)); border-radius: var(--r-pill); background: var(--accent-text); }
+.pname span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hx { display: flex; align-items: center; flex-wrap: wrap; gap: calc(12 * var(--u)) calc(28 * var(--u)); }
+.hx .kd { display: flex; align-items: center; gap: calc(12 * var(--u)); }
+.hx .kl { font-size: max(14px, calc(18 * var(--u))); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.hx .tag { font-size: max(16px, calc(24 * var(--u))); padding: calc(4 * var(--u)) calc(12 * var(--u)); border-radius: var(--r-pill); background: var(--red); color: #FFFFFF; }
+.hx .hearts { flex-wrap: wrap; gap: calc(8 * var(--u)); font-size: calc(46 * var(--u)); }
+.pcol .status { position: static; align-self: flex-start; height: calc(52 * var(--u)); padding: 0 calc(22 * var(--u)); font-size: calc(26 * var(--u)); }
+.pcol .role { display: flex; align-items: center; gap: calc(14 * var(--u)); font-size: calc(32 * var(--u)); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--role); }
+.pcol .role .tok { font-size: calc(30 * var(--u)); }
+.pbig { display: flex; flex-direction: column; gap: calc(6 * var(--u)); min-width: 0; }
+.pbig .caps { font-size: calc(24 * var(--u)); color: var(--muted); }
+.pbig .caps.o { color: var(--accent-text); }
+.pbig .bn { font-size: calc(280 * var(--u)); line-height: 0.85; letter-spacing: -0.01em; white-space: nowrap; }
+.pbig .bn.s { font-size: calc(220 * var(--u)); }
+.pbig .bn.long { font-size: calc(190 * var(--u)); }
+.pbig .bn.s.long { font-size: calc(160 * var(--u)); }
+.pbig .bn .of { font-size: 0.4em; color: var(--muted); }
+.pnote { font-size: max(16px, calc(28 * var(--u))); line-height: 1.2; font-weight: 600; color: var(--soft); }
+.pcol > .legend { font-size: calc(28 * var(--u)); min-width: 0; }
+
+/* The record panel: this game, the PB, the best; one button for the records modal. */
+.rec3 { margin-top: auto; display: flex; padding: 0; text-align: left; color: var(--soft); background: none; border: 0; border-radius: calc(16 * var(--u)); cursor: pointer; }
+.rec3 > span { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; column-gap: calc(10 * var(--u)); min-width: 0; }
+.rec3 > span + span { border-left: 2px solid var(--line); padding-left: calc(16 * var(--u)); margin-left: calc(16 * var(--u)); }
+.rec3 svg { width: calc(26 * var(--u)); height: calc(26 * var(--u)); color: var(--muted); }
+.rec3 b { font-size: calc(46 * var(--u)); line-height: 0.95; color: var(--text); }
+.rec3 .l { grid-column: 1 / -1; font-size: max(10px, calc(15 * var(--u))); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rec3 .now b { font-size: calc(56 * var(--u)); }
+.rec3 :is(.best, .both) :is(svg, b, .l) { color: var(--accent-text); }
+.rec3 .out :is(svg, b, .l) { color: var(--off); }
+.rec3 .out b { text-decoration: line-through; text-decoration-thickness: calc(4 * var(--u)); }
+
+/* This match's numbers, two columns. */
+.slist { margin-top: calc(14 * var(--u)); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(24 * var(--u)); }
+.slist > div { display: flex; flex-direction: column; gap: calc(2 * var(--u)); padding: calc(10 * var(--u)) 0 calc(6 * var(--u)); border-top: 1px solid var(--line); min-width: 0; }
+.slist span { font-size: max(12px, calc(20 * var(--u))); font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slist b { font-size: calc(48 * var(--u)); line-height: 1; color: var(--text); white-space: nowrap; }
+.pcol > :is(.slist, .legend):not(.after) { margin-top: auto; }
+
+/* Middle: the scene and the strip under it. */
+.game-main .mid { display: flex; flex-direction: column; gap: calc(16 * var(--u)); min-width: 0; min-height: 0; }
+.scene { flex: 1; padding: calc(36 * var(--u)) calc(40 * var(--u)); gap: calc(28 * var(--u)); overflow: hidden; position: relative; }
+.scene.row { flex-direction: row; gap: calc(40 * var(--u)); }
+.scol { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(28 * var(--u)); }
+.scene-note { margin: auto 0; font-size: calc(64 * var(--u)); font-weight: 800; line-height: 1.1; color: var(--soft); }
+.bcard { flex: 1; padding: calc(18 * var(--u)); display: grid; overflow: hidden; }
+.bcard > .target-board { grid-column: 1; grid-row: 1; justify-self: center; align-self: center; width: 100%; height: 100%; max-height: none; }
+
+.strip { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(16 * var(--u)); }
+.strip .slot.sum { height: calc(128 * var(--u)); border-radius: calc(20 * var(--u)); background: var(--card2); box-shadow: inset 0 0 0 calc(3 * var(--u)) var(--accent-text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-width: 0; }
+.strip .slot.sum .caps { font-size: max(11px, calc(18 * var(--u))); color: var(--accent-text); }
+.strip .slot.sum .num { font-size: calc(84 * var(--u)); line-height: 0.9; color: var(--accent-text); }
+.strip .slot.sum.zero { box-shadow: inset 0 0 0 calc(3 * var(--u)) var(--line); }
+.strip .slot.sum.zero :is(.num, .caps) { color: var(--muted); }
+.strip .slot.sum.bust { box-shadow: inset 0 0 0 calc(3 * var(--u)) var(--red); }
+.strip .slot.sum.bust :is(.num, .caps) { color: var(--red); }
+.strip .dart-tile { width: auto; min-width: 0; height: calc(128 * var(--u)); border-radius: calc(20 * var(--u)); }
+.strip .dart-tile .num { font-size: calc(68 * var(--u)); }
+
+/* The checkout route, the second one under it; without one in X01, how far to the finish zone. */
+.route { display: flex; flex-direction: column; gap: calc(6 * var(--u)); min-width: 0; }
+.route .caps { font-size: calc(26 * var(--u)); color: var(--accent-text); }
+.route .num { font-size: calc(180 * var(--u)); line-height: 0.95; white-space: nowrap; }
+.route .num.long { font-size: calc(120 * var(--u)); }
+.route .alt { font-size: calc(84 * var(--u)); font-weight: 600; color: var(--soft); white-space: nowrap; }
+.route.zone .caps { color: var(--muted); }
+.route.gone { animation: fade-out 0.8s ease-in forwards; }
+.scene.row .route .num { font-size: calc(130 * var(--u)); }
+.scene.row .route .num.long { font-size: calc(84 * var(--u)); }
+
+/* X01: the visits of this leg as bars. */
+.bars { flex: 0 1 calc(340 * var(--u)); min-height: 0; display: flex; flex-direction: column; gap: calc(14 * var(--u)); margin-top: auto; }
+.bars .caps { font-size: calc(22 * var(--u)); color: var(--muted); }
+.bw { flex: 1; min-height: 0; display: flex; align-items: flex-end; gap: calc(18 * var(--u)); border-bottom: 2px solid var(--line); }
+.bx { flex: 1; max-width: calc(110 * var(--u)); height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: calc(8 * var(--u)); }
+.bx b { font-size: calc(44 * var(--u)); color: var(--soft); line-height: 1; }
+.bx i { width: 100%; border-radius: calc(12 * var(--u)) calc(12 * var(--u)) 0 0; background: var(--raised); }
+.bx.cur b { color: var(--accent-text); }
+.bx.cur i { background: none; border: calc(3 * var(--u)) dashed var(--accent-text); border-bottom: 0; min-height: calc(6 * var(--u)); }
+.bx.bust b { color: var(--red); font-size: calc(30 * var(--u)); }
+
+/* 121 and Catch 40: the attempt bar (docs/UI.md, Pasek podejścia). */
+.att { margin-top: auto; display: flex; flex-direction: column; gap: calc(16 * var(--u)); }
+.cnt { display: flex; flex-direction: column; gap: calc(6 * var(--u)); }
+.cnt .caps { font-size: calc(24 * var(--u)); color: var(--muted); white-space: nowrap; }
+.cnt b { font-size: calc(120 * var(--u)); line-height: 0.85; }
+.cnt b.o { color: var(--accent-text); }
+.cnt small { font-size: calc(48 * var(--u)); margin-left: calc(10 * var(--u)); color: var(--muted); }
+.sbar { display: flex; gap: calc(16 * var(--u)); animation: fade-in 0.4s ease-out both; }
+.sv { flex: 1; display: flex; flex-direction: column; gap: calc(8 * var(--u)); min-width: 0; }
+.ss { display: flex; gap: calc(4 * var(--u)); }
+.ss i { flex: 1; height: calc(48 * var(--u)); border-radius: calc(8 * var(--u)); box-shadow: inset 0 0 0 calc(3 * var(--u)) var(--line); display: grid; place-items: center; font-style: normal; font-size: calc(28 * var(--u)); color: var(--soft); transition: background-color 600ms ease, box-shadow 600ms ease, color 600ms ease; }
+.ss i.used { background: var(--att-used); box-shadow: none; color: var(--att-used-text); }
+.ss i.cur { background: var(--accent); box-shadow: none; color: var(--on-accent); }
+.sv em { font-style: normal; font-size: max(11px, calc(17 * var(--u))); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--off); }
+.sv.now em { color: var(--accent-text); }
+.sbar.out .ss i.used { background: var(--green); color: #FFFFFF; }
+.sbar.failed .ss i.used { animation: att-fail 0.9s ease-out both; }
+@keyframes att-fail { 0%, 40% { background: var(--red); color: #FFFFFF; } }
+
+/* The target axis at the scene's right edge (docs/UI.md, Oś celów): rows of equal height; the track holds one more row above. */
+.vl { flex: none; width: calc(240 * var(--u)); position: relative; align-self: stretch; margin: calc(-36 * var(--u)) calc(-40 * var(--u)) calc(-36 * var(--u)) 0; border-left: 1px solid var(--line); overflow: hidden; cursor: pointer; }
+.vl::before { content: ""; position: absolute; left: calc(38 * var(--u)); top: 0; bottom: 0; width: calc(3 * var(--u)); background: var(--raised); }
+.vl .track { position: absolute; left: 0; right: 0; top: calc(-100% / var(--rows)); height: calc(100% * (var(--rows) + 1) / var(--rows)); display: flex; flex-direction: column; }
+.vl .r { flex: 1 1 0; min-height: 0; position: relative; display: flex; align-items: center; gap: calc(14 * var(--u)); padding: 0 calc(12 * var(--u)) 0 calc(26 * var(--u)); }
+.vl .r i { flex: none; width: calc(26 * var(--u)); height: calc(26 * var(--u)); border-radius: 50%; background: var(--card); box-shadow: inset 0 0 0 calc(3 * var(--u)) var(--faint); }
+.vl .r.blank i { visibility: hidden; }
+.vl .r b { font-size: calc(44 * var(--u)); line-height: 1; color: var(--muted2); }
+.vl .r small { font-size: calc(30 * var(--u)); color: var(--green); }
+.vl .r.done i { background: var(--green); box-shadow: none; }
+.vl .r.done b { color: var(--soft); }
+.vl .r.zero i { background: var(--raised); box-shadow: none; }
+.vl .r.zero :is(b, small) { color: var(--off); }
+.vl .r.cur i { background: var(--accent); box-shadow: 0 0 0 calc(6 * var(--u)) var(--card), 0 0 0 calc(9 * var(--u)) var(--accent); }
+.vl .r.cur b { font-size: calc(76 * var(--u)); color: var(--accent-text); }
+.vl .fl { flex: none; padding: calc(2 * var(--u)) calc(10 * var(--u)); border-radius: var(--r-pill); background: var(--card2); color: var(--accent-text); font-size: max(11px, calc(16 * var(--u))); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.vl .fl.pb { color: var(--text); }
+.vl .fl.beaten { color: var(--green); }
+.vl .fl + .fl { margin-left: calc(-6 * var(--u)); }
+.vl.moving .r :is(b, i, small) { transition: font-size 600ms cubic-bezier(0.65, 0, 0.35, 1), color 600ms ease, background-color 600ms ease, box-shadow 600ms ease; }
+
+/* Right: the player tiles (docs/UI.md, Kafelek gracza), tile A up to 4 players, one line each from 5. */
+.game-main .side { gap: calc(16 * var(--u)); min-width: 0; min-height: 0; }
+.tiles { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: calc(14 * var(--u)); }
+.tiles.lines { gap: calc(10 * var(--u)); }
+.pt { flex: 1 1 0; min-height: 0; min-width: 0; max-height: calc(300 * var(--u)); container-type: size; position: relative; overflow: hidden; display: block; width: 100%; padding: 0; border: 0; border-radius: calc(24 * var(--u)); background: var(--card); box-shadow: inset 0 0 0 1px var(--line); color: var(--text); text-align: left; font: inherit; }
+.tiles.lines .pt { max-height: calc(120 * var(--u)); }
+.pt.on { background: var(--accent); box-shadow: none; color: var(--on-accent); }
+.pt.out:not(.on) { color: var(--muted2); }
+.pt .avatar { --sz: min(26cqh, calc(64 * var(--u))); }
+.pt .nm { min-width: 0; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.1; }
+.pt .sc { line-height: 0.85; white-space: nowrap; }
+.pt .sc .of { font-size: 0.4em; color: var(--muted); }
+.pt.on .sc .of { color: var(--accent-ink); }
+.ta { position: absolute; inset: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr) auto auto; align-items: center; column-gap: min(5cqh, calc(20 * var(--u))); row-gap: min(5cqh, calc(14 * var(--u))); padding: min(8cqh, calc(26 * var(--u))) min(9cqh, calc(28 * var(--u))) min(9cqh, calc(26 * var(--u))); }
+.ta .nm { font-size: min(18cqh, calc(40 * var(--u))); }
+.ta .sc { font-size: min(40cqh, calc(130 * var(--u))); }
+.cells { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-top: 2px solid var(--tile-line); padding-top: min(4cqh, calc(14 * var(--u))); }
+.cells > span { display: flex; flex-direction: column; gap: min(2cqh, calc(6 * var(--u))); min-width: 0; }
+.cells > span + span { border-left: 2px solid var(--tile-line); padding-left: min(5cqh, calc(16 * var(--u))); }
+.cells .cl { font-size: min(8cqh, calc(16 * var(--u))); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cells b { display: flex; align-items: center; font-size: min(15cqh, calc(40 * var(--u))); height: min(15cqh, calc(40 * var(--u))); line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cells .pips { gap: min(3cqh, calc(8 * var(--u))); }
+.cells .pip { width: min(9cqh, calc(22 * var(--u))); height: min(9cqh, calc(22 * var(--u))); }
+.pt .hearts { gap: calc(5 * var(--u)); font-size: min(14cqh, calc(36 * var(--u))); }
+.pt .bar { display: block; grid-column: 1 / -1; height: min(4cqh, calc(10 * var(--u))); border-radius: var(--r-pill); background: var(--tile-line); overflow: hidden; }
+.pt .bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.tmin { position: absolute; inset: 0; display: flex; align-items: center; gap: min(8cqh, calc(18 * var(--u))); padding: 0 min(12cqh, calc(26 * var(--u))) min(6cqh, calc(6 * var(--u))); }
+.tmin .avatar { --sz: min(50cqh, calc(60 * var(--u))); }
+.tmin .nm { flex: 1; font-size: min(30cqh, calc(40 * var(--u))); }
+.tmin .sc { font-size: min(64cqh, calc(90 * var(--u))); margin-left: calc(10 * var(--u)); }
+.tmin .kv { flex: none; display: flex; align-items: center; gap: calc(12 * var(--u)); font-family: var(--num); font-weight: 700; font-size: min(28cqh, calc(34 * var(--u))); }
+.tmin .kv > span { display: flex; align-items: center; gap: calc(6 * var(--u)); }
+.tmin .kl { font-family: inherit; font-size: min(14cqh, calc(15 * var(--u))); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.tmin .pips { gap: calc(5 * var(--u)); }
+.tmin .pip { width: min(16cqh, calc(18 * var(--u))); height: min(16cqh, calc(18 * var(--u))); }
+.tmin .hearts { font-size: min(24cqh, calc(28 * var(--u))); }
+.tmin .bar { position: absolute; left: calc(20 * var(--u)); right: calc(20 * var(--u)); bottom: calc(8 * var(--u)); height: max(3px, calc(6 * var(--u))); }
+/* The active tile: dark ink on orange. */
+.pt.on :is(.cl, .kl) { color: var(--accent-ink); }
+.pt.on .cells, .pt.on .cells > span + span { border-color: var(--tile-line-on); }
+.pt.on .bar { background: var(--tile-line-on); }
+.pt.on .bar i { background: var(--ink); }
+.pt.on .pip { box-shadow: inset 0 0 0 calc(3 * var(--u)) var(--accent-ink); }
+.pt.on .pip.on { background: var(--ink); box-shadow: none; }
+:is(.pt, .hx) .hearts > span { color: var(--heart-off); }
+:is(.pt, .hx) .hearts > span.on { color: var(--heart); }
+.pt.on .hearts > span { color: var(--heart-off-on-accent); }
+.pt.on .hearts > span.on { color: var(--heart-on-accent); }
+.pt.out .bar i { background: var(--off); }
+
+/* Cricket's grid in the right column. */
+.game-main .side > .cricket { flex: 1; min-height: 0; height: auto; }
