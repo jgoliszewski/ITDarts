@@ -90,9 +90,9 @@ export function Summary({ s, wide, onNew, onMenu }: { s: ClientState; wide: bool
     {r.checkouts && <Checkouts r={r} />}
   </>;
   const heat = <Heatmap players={r.names.map((name, i) => ({ name, color: playerColor(i), heat: r.heat[i] }))} />;
-  const rematch = <Button variant="primary" onClick={() => act({ type: 'rematch' })}>Rematch</Button>;
+  const rematch = <Button onClick={() => act({ type: 'rematch' })}>Rematch</Button>;
   const next = <Button onClick={onNew}>New match</Button>;
-  const lobby = <Button onClick={() => act({ type: 'closeSummary' })}>Back to lobby</Button>;
+  const lobby = <Button variant="primary" onClick={() => act({ type: 'closeSummary' })}>Back to lobby</Button>;
   const watcher = <div className="summary-note muted">Rematch, new match or lobby: choose on the pilot.</div>;
   const cls = `summary ${solo ? 'solo' : ''} ${r.names.length > 2 ? 'many' : ''}`;
 
@@ -104,7 +104,7 @@ export function Summary({ s, wide, onNew, onMenu }: { s: ClientState; wide: bool
         <div className="card summary-card">{title}{figures}</div>
         <aside className="side">
           <div className="card heat-card">{heat}</div>
-          {pilot ? <div className="side-actions"><div className="third">{lobby}</div>{next}{rematch}</div> : watcher}
+          {pilot ? <div className="side-actions">{next}{rematch}<div className="third">{lobby}</div></div> : watcher}
         </aside>
       </main>
     </div>
@@ -113,7 +113,7 @@ export function Summary({ s, wide, onNew, onMenu }: { s: ClientState; wide: bool
     <div className={`phone ${cls}`}>
       <PhoneHeader s={s} title={r.description} onMenu={onMenu} />
       <div className="phone-body">{title}{figures}{heat}</div>
-      {pilot ? <div className="p-actions summary-actions">{rematch}{next}{lobby}</div> : watcher}
+      {pilot ? <div className="p-actions summary-actions">{next}{rematch}{lobby}</div> : watcher}
     </div>
   );
 }

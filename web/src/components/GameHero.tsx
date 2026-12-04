@@ -180,12 +180,12 @@ export function TargetAxis({ rows, ghost, target, onOpen }: { rows: AxisRow[]; g
       <i />
       {r.t !== null && <b className="num">{r.t}</b>}
       {r.note !== null && <small className="num">{r.note}</small>}
-      {r.flags.map(f => (
+      {r.flags.length > 0 && <span className="fls">{r.flags.map(f => (
         <span key={f.kind} className={`fl ${f.kind} ${f.beaten ? 'beaten' : ''}`}
           {...(onOpen ? { role: 'button', tabIndex: 0, onClick: onOpen, onKeyDown: (e: { key: string }) => e.key === 'Enter' && onOpen() } : {})}>
           {f.label}{f.far ? ' ↓' : ''}{f.beaten ? ' ✓' : ''}
         </span>
-      ))}
+      ))}</span>}
     </div>
   );
   return (

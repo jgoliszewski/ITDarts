@@ -1185,7 +1185,7 @@ input[type='range'] { accent-color: var(--accent); width: 100%; }
 .summary.wide .heatmap { width: 100%; max-width: none; margin: 0; }
 .summary-note { padding: 16px; text-align: center; font-size: var(--fs-ui-sm); }
 .summary.wide .summary-note { margin-top: auto; padding: 0; font-size: var(--fs-tv-meta); }
-/* A phone: Rematch takes the row, the other two share the next one; no label wraps (AUDIT C#12). */
+/* A phone: Back to lobby takes the bottom row, the other two share the one above; no label wraps (AUDIT C#12). */
 .summary-actions .btn.primary { grid-column: 1 / -1; }
 .vs-avg { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: var(--fs-ui-md); font-weight: 600; color: var(--soft); }
 .vs-avg .delta { padding: 2px 10px; border-radius: var(--r-pill); background: var(--raised); }
@@ -2116,10 +2116,14 @@ button.pcard:active { transform: scale(0.98); }
 .vl .r.zero :is(b, small) { color: var(--off); }
 .vl .r.cur i { background: var(--accent); box-shadow: 0 0 0 calc(6 * var(--u)) var(--card), 0 0 0 calc(9 * var(--u)) var(--accent); }
 .vl .r.cur b { font-size: calc(76 * var(--u)); color: var(--accent-text); }
-.vl .fl { flex: none; padding: calc(2 * var(--u)) calc(10 * var(--u)); border-radius: var(--r-pill); background: var(--card2); color: var(--accent-text); font-size: max(11px, calc(16 * var(--u))); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.vl .fl { flex: none; padding: calc(2 * var(--u)) calc(8 * var(--u)); border-radius: var(--r-pill); background: var(--card2); color: var(--accent-text); font-size: max(11px, calc(16 * var(--u))); font-weight: 800; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
 .vl .fl.pb { color: var(--text); }
 .vl .fl.beaten { color: var(--green); }
-.vl .fl + .fl { margin-left: calc(-6 * var(--u)); }
+/* The flags stand under the number, from its left edge: beside it they ran past the axis's right edge and were cut. */
+.vl .fls { position: absolute; left: calc(66 * var(--u)); right: calc(6 * var(--u)); top: calc(50% + 20 * var(--u)); display: flex; gap: calc(4 * var(--u)); }
+.vl .r.cur .fls { top: calc(50% + 32 * var(--u)); }
+/* Two flags (PB and Best, both further down) need more room: they start right of the axis line. */
+.vl .fls:has(.fl + .fl) { left: calc(46 * var(--u)); }
 .vl.moving .r :is(b, i, small) { transition: font-size 600ms cubic-bezier(0.65, 0, 0.35, 1), color 600ms ease, background-color 600ms ease, box-shadow 600ms ease; }
 
 /* Right: the player tiles (docs/UI.md, Kafelek gracza), tile A up to 4 players, one line each from 5. */
