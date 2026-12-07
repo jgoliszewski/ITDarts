@@ -1228,12 +1228,13 @@ export const pl = {
   'Highest target': 'Najwyższy cel',
   'Sectors closed': 'Zamknięte sektory',
   // ---------- X01 round limit ----------
-  'Max rounds': 'Limit rund',
+  'Max rounds': 'Limit tur',
+  '{n} round|x01': ['{n} tura', '{n} tury', '{n} tur'],
   'Visits each player gets in a leg. Then the lowest score wins the leg, and a tie goes to a bull-off.': 'Liczba tur każdego gracza w legu. Potem leg wygrywa najniższy wynik, a remis rozstrzyga rzut do bulla.',
   '{name} wins the leg': '{name} wygrywa lega',
   'Detection wrong? Pick who wins the leg:': 'Zły odczyt? Wskaż, kto wygrywa lega:',
   'wins': 'wygrywa',
   'Next leg starts with the first dart': 'Następny leg zaczyna pierwsza lotka',
   'Won on': 'Wygrana przez',
-  'Rounds|won': 'Limit rund',
+  'Rounds|won': 'Limit tur',
 } as const satisfies Record<string, Entry>;
