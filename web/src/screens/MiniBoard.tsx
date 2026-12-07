@@ -26,10 +26,16 @@ export function HolScale({ lo, hi, sum, failed }: { lo: number; hi: number; sum:
   const pct = (n: number) => (Math.min(180, Math.max(0, n)) / 180) * 100;
   // Centred on its spot, but within the last 20% of the bar it slides to sit flush with the end, so nothing leaves the hero.
   const shift = (p: number) => (p < 50 ? -50 * Math.min(1, p / 20) : -50 - 50 * Math.max(0, (p - 80) / 20));
-  const at = (n: number) => ({ left: `${pct(n)}%`, transform: `translateX(${shift(pct(n))}%)` });
-  // The range always holds 26–45, so only small edges can crowd: push them apart around their middle.
-  const mid = (lo + hi) / 2, gap = 12;
-  const loAt = Math.min(lo, mid - gap), hiAt = Math.max(hi, mid + gap);
+  const at = (n: number, s = shift) => ({ left: `${pct(n)}%`, transform: `translateX(${s(pct(n))}%)` });
+  // The edges stand outside the range, lo ending at its spot and hi starting at its own, so they never meet however narrow the
+  // range (bug: 26 and 45 ran together at the start). Near the bar's ends they slide back in like the rest.
+  const loShift = (p: number) => -100 * Math.min(1, p / 20);
+  const hiShift = (p: number) => -100 * Math.max(0, (p - 80) / 20);
+  // A tick hides under an edge's label: about 12 points of scale per digit at its size, plus a tick's half-width.
+  const covers = (v: number, s: (p: number) => number, tick: number) => {
+    const w = 12 * String(v).length, left = v + (s(pct(v)) / 100) * w;
+    return tick > left - 8 && tick < left + w + 8;
+  };
   const n = sum ?? 0;
   return (
     <div className={`hol-scale ${failed ? 'failed' : ''}`} aria-label={t('Sum {n}, forbidden range {lo} to {hi}', { n, lo, hi })}>
@@ -38,9 +44,9 @@ export function HolScale({ lo, hi, sum, failed }: { lo: number; hi: number; sum:
       <div className="bar">
         <div className="range" style={{ left: `${pct(lo)}%`, width: `${pct(hi) - pct(lo)}%` }} />
       </div>
-      {TICKS.filter(t => Math.abs(t - loAt) > 18 && Math.abs(t - hiAt) > 18).map(t => <span key={t} className="tick num" style={at(t)}>{t}</span>)}
-      <span className="edge num" style={at(loAt)}>{lo}</span>
-      <span className="edge num" style={at(hiAt)}>{hi}</span>
+      {TICKS.filter(k => !covers(lo, loShift, k) && !covers(hi, hiShift, k)).map(k => <span key={k} className="tick num" style={at(k)}>{k}</span>)}
+      <span className="edge num" style={at(lo, loShift)}>{lo}</span>
+      <span className="edge num" style={at(hi, hiShift)}>{hi}</span>
       <span className="legend">{t('Lose a life inside {lo}–{hi}', { lo, hi })}</span>
     </div>
   );
