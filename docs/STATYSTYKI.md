@@ -45,6 +45,8 @@ Postanowienia z grillingu z 2026-10-25 ([#4](https://github.com/jgoliszewski/ITD
 | 60+, 80+, 100+ | Liczba tur w przedziałach 60–79, 80–99 i od 100 w górę, każda tura liczy się raz. Od 2026-10-27 zamiast 100+, 140+, 180, pod poziom biura. Profil pokazuje główną liczbę jako **% tur** w przedziale, a sumę małym drukiem. Liczone z zapisanych tur, więc dotyczy też starszych meczów. |
 | Winrate, head-to-head | Wygrane ÷ mecze według zasad wyżej. |
 
+**Leg rozstrzygnięty [Limitem Tur](UI.md#limit-tur)** (od 2026-12-07) to wygrany leg zwycięzcy: wchodzi do wyniku meczu, legów i winrate. Jego Tury liczą się do wszystkich statystyk rzutowych, łącznie z próbami do Checkout % i tabeli double (to dokończony leg, tylko bez checkoutu). Best leg, Highest checkout i rekordy go nie widzą, bo żadna Tura nie ma checkoutu. W bazie nie ma osobnego pola: to leg ze zwycięzcą (`winner_position`) bez Tury z `checkout = 1`.
+
 **Tabela double** (profil X01, pod statystykami; nie ma jej w Compare ani w podsumowaniu meczu): kolumny Double, Hit, Attempts i %, sortowane po próbach. Próba to lotka rzucona przy wyniku do zamknięcia jedną lotką, przypisana do double, którego ten wynik wymagał (wynik ÷ 2, 50 to bull). Trafienie to lotka, która zamknęła leg. Liczą się tylko Tury z check-out „double” i tylko dokończone legi, czyli ta sama pętla co Checkout %. Dla gracza, który gra wyłącznie double out, suma prób z tabeli równa się liczbie prób w Checkout %. Bull to double jak inne (w API `double: 25`).
 
 Później (policzą się wstecz z zapisanych lotek): celność (% treble, sektory), ekran szczegółów meczu z historii, ranking ([#6](https://github.com/jgoliszewski/ITDarts/issues/6)).

@@ -152,7 +152,7 @@ describe('free throw module', () => {
 
 // The visit fact must be the one X01 reports for the same visit, so every rule of the visits fires the same.
 describe('free throw facts', () => {
-  const X01_OPTS: X01Options = { startScore: 501, checkIn: 'straight', checkOut: 'double', matchMode: { kind: 'legs', firstTo: 1 }, bullOff: 'off' };
+  const X01_OPTS: X01Options = { startScore: 501, checkIn: 'straight', checkOut: 'double', matchMode: { kind: 'legs', firstTo: 1 }, bullOff: 'off', maxRounds: 0 };
   const visitFact = (hs: { slot: string; fact: { kind: string } }[]) => hs.filter(h => h.fact.kind === 'visit');
   const cases: [string, string[], boolean][] = [
     ['180', ['T20', 'T20', 'T20'], false],
@@ -242,8 +242,8 @@ describe('free throw caller', () => {
 
   it('says the same as the X01 caller for a plain visit', () => {
     const log = [d('T20'), d('S19'), d('S3')];
-    const x = x01.happenings(log, 1, { startScore: 501, checkIn: 'straight', checkOut: 'double', matchMode: { kind: 'legs', firstTo: 1 }, bullOff: 'off' });
-    const cs = changes(x01.happenings(log.slice(0, -1), 1, { startScore: 501, checkIn: 'straight', checkOut: 'double', matchMode: { kind: 'legs', firstTo: 1 }, bullOff: 'off' }), x, 'other');
+    const x = x01.happenings(log, 1, { startScore: 501, checkIn: 'straight', checkOut: 'double', matchMode: { kind: 'legs', firstTo: 1 }, bullOff: 'off', maxRounds: 0 });
+    const cs = changes(x01.happenings(log.slice(0, -1), 1, { startScore: 501, checkIn: 'straight', checkOut: 'double', matchMode: { kind: 'legs', firstTo: 1 }, bullOff: 'off', maxRounds: 0 }), x, 'other');
     expect(callerLines(cs, { phase: 'matchWon' } as never, false)).toEqual(callerLinesFreethrow(fired(log)));
   });
 

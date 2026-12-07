@@ -73,7 +73,7 @@ describe('bull-off', () => {
   });
 
   it('standings put players with no dart yet last', () => {
-    expect(standings([{ ...at(10), player: 3, round: 0, mm: 10 }], 4)).toEqual([3, 0, 1, 2]);
+    expect(standings([{ ...at(10), player: 3, round: 0, mm: 10 }], [0, 1, 2, 3])).toEqual([3, 0, 1, 2]);
   });
 });
 

@@ -151,12 +151,18 @@ export class Hub {
       }
     };
     board.on('throw', safe('throw', (dart, coords) => {
-      const v = this.live?.view;
+      let v = this.live?.view;
       if (!v || this.bullOut || this.boardTest) return;
       if (v.phase === 'bulloff') {
         this.bullOut = true;
         this.apply({ t: 'bull', dart, coords, at: Date.now() });
         return;
+      }
+      // A leg won on the round limit leaves no darts to take out: the next leg starts with its first dart (docs/UI.md#limit-tur).
+      const l = this.live!;
+      if (v.phase === 'legWon' && l.rec.game === 'x01' && l.rec.options.matchMode.kind !== 'off' && 'lastLeg' in v && v.lastLeg?.checkout === null) {
+        this.apply({ t: 'next', at: Date.now() });
+        v = this.live!.view;
       }
       if (v.phase !== 'throwing' || v.visit.dartsLeft === 0) return;
       this.apply({ t: 'dart', dart, coords, at: Date.now() });

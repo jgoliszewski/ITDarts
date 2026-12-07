@@ -5,7 +5,7 @@ import { matchReport } from './report.ts';
 import type { TurnEvent } from './turns.ts';
 import type { X01Event, X01Options } from './x01/index.ts';
 
-const o: X01Options = { startScore: 101, checkIn: 'straight', checkOut: 'double', matchMode: { kind: 'off' }, bullOff: 'off' };
+const o: X01Options = { startScore: 101, checkIn: 'straight', checkOut: 'double', matchMode: { kind: 'off' }, bullOff: 'off', maxRounds: 0 };
 let clock = 0;
 const d = (s: string, coords = true): X01Event => ({ t: 'dart', dart: parseDart(s)!, ...(coords && { coords: { x: 0, y: 0.6 } }), at: ++clock });
 const next: X01Event = { t: 'next', at: 0 };

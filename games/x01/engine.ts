@@ -1,6 +1,6 @@
 // X01 match engine: replays the event log of one match into its state. Pure, no I/O.
 import type { BullDart, BullEvent, BullOffView } from '../bulloff.ts';
-import { beforeStart, bullView, fromStarter, undoStart } from '../bulloff.ts';
+import { beforeStart, bullOff, bullView, everyone, fromStarter, undoStart } from '../bulloff.ts';
 import type { Coords, Dart } from '../darts.ts';
 import { MISS } from '../darts.ts';
 import type { Happening } from '../effects.ts';
@@ -40,6 +40,10 @@ interface LegRec {
   set: number;
   starter: number;
   visits: VisitRec[];
+  /** Bull-off darts after a tie on the round limit (docs/UI.md#limit-tur). */
+  bull?: BullDart[];
+  /** The pilot's pick of the tie's winner. */
+  pick?: number;
 }
 
 export interface Raw {
@@ -74,11 +78,16 @@ export interface LegResult {
   visits: VisitResult[];
   scores: number[];
   winner: number | null;
+  /** The leg ended on the round limit, with no checkout. */
+  byRounds: boolean;
+  /** The bull-off between those tied on the round limit, or null. */
+  tie: BullOffView | null;
 }
 
 // ---------- analysis ----------
 
-export function analyzeLeg(leg: LegRec, players: number, o: X01Options): LegResult {
+/** `out(p)`: player p is removed from this leg and does not count for the round limit. */
+export function analyzeLeg(leg: LegRec, players: number, o: X01Options, out: (p: number) => boolean = () => false): LegResult {
   const scores = Array.from({ length: players }, () => o.startScore);
   const checkedIn = Array.from({ length: players }, () => o.checkIn === 'straight');
   let winner: number | null = null;
@@ -109,8 +118,29 @@ export function analyzeLeg(leg: LegRec, players: number, o: X01Options): LegResu
     const dartsCount = checkoutAt >= 0 ? checkoutAt + 1 : v.closed && !v.cut ? 3 : v.darts.length;
     return { player: v.player, darts: v.darts, start, scored: bust ? 0 : start - remaining, bust, checkoutAt, closed: v.closed, dartsCount, live, left };
   });
-  return { set: leg.set, starter: leg.starter, visits, scores, winner };
+  // Limit Tur: once everyone still in has closed N visits, the lowest score wins; a tie goes to a bull-off in leg order.
+  const inLeg = [...new Set(leg.visits.map(v => v.player))].filter(p => !out(p));
+  const closed = (p: number) => leg.visits.filter(v => v.player === p && v.closed).length;
+  const byRounds = winner === null && o.maxRounds > 0 && inLeg.length > 0
+    && everyone(players).every(p => out(p) || closed(p) >= o.maxRounds);
+  let tie: BullOffView | null = null;
+  if (byRounds) {
+    const low = Math.min(...inLeg.map(p => scores[p]));
+    const tied = inLeg.filter(p => scores[p] === low);
+    if (tied.length === 1) winner = tied[0];
+    else {
+      const b = bullOff(leg.bull ?? [], players, o.bullOff === 'pdc' ? 'pdc' : 'closest', tied);
+      winner = leg.pick !== undefined && tied.includes(leg.pick) ? leg.pick : b.winner;
+      tie = { ...b, winner, next: winner === null ? b.next : null, order: null, leg: true };
+    }
+  }
+  return { set: leg.set, starter: leg.starter, visits, scores, winner, byRounds, tie };
 }
+
+/** Every leg of the match, each knowing who is removed from it; a removal once the leg was decided does not change who won it. */
+const analyze = (raw: Raw, players: number, o: X01Options) =>
+  raw.legs.map((l, li) => analyzeLeg(l, players, o, p =>
+    raw.removed.some(x => x.player === p && (x.scope === 'match' ? x.at < li || (x.at === li && !x.late) : x.at === li))));
 
 interface Tally {
   legs: number[];
@@ -167,6 +197,7 @@ function nextInLeg(raw: Raw, li: number, p: number): number {
 
 function currentPlayer(raw: Raw, r: LegResult): number {
   if (r.winner !== null) return r.winner;
+  if (r.tie) return r.tie.next!;
   const li = raw.legs.length - 1;
   const last = r.visits.at(-1);
   if (last) return last.closed ? nextInLeg(raw, li, last.player) : last.player;
@@ -191,7 +222,7 @@ function startNextLeg(raw: Raw, results: LegResult[], players: number, o: X01Opt
 const mark = (raw: Raw) => {
   const leg = raw.legs.at(-1);
   const last = leg?.visits.at(-1);
-  return `${raw.legs.length}:${leg?.visits.length ?? 0}:${last?.darts.length ?? 0}:${last?.closed ?? true}`;
+  return `${raw.legs.length}:${leg?.visits.length ?? 0}:${last?.darts.length ?? 0}:${last?.closed ?? true}:${leg?.bull?.length ?? 0}:${leg?.pick ?? ''}`;
 };
 
 /** Closes the open visit: Next player fills in misses, unless the visit already ended with a bust. */
@@ -225,7 +256,7 @@ export function applyEvent(raw: Raw, e: X01Event, players: number, o: X01Options
     return;
   }
   const leg = raw.legs.at(-1)!;
-  const results = raw.legs.map(l => analyzeLeg(l, players, o));
+  const results = analyze(raw, players, o);
   const cur = results.at(-1)!;
   const t = tally(results, players, o);
   const open = leg.visits.at(-1)?.closed === false ? leg.visits.at(-1)! : null;
@@ -234,6 +265,21 @@ export function applyEvent(raw: Raw, e: X01Event, players: number, o: X01Options
   if (e.t === 'undo' && removal?.mark === mark(raw)) {
     raw.removed.pop();
     if (removal.closed) reopenLast(leg);
+    return;
+  }
+  // A tie on the round limit: only its bull-off, the pilot's pick and undo count until it is decided.
+  if (cur.tie && cur.winner === null) {
+    if (e.t === 'bull') (leg.bull ??= []).push({ dart: e.dart, coords: e.coords, at: e.at });
+    else if (e.t === 'start' && cur.tie.field.includes(e.starter)) leg.pick = e.starter;
+    else if (e.t === 'undo') {
+      if (leg.bull?.length) leg.bull.pop();
+      else reopenLast(leg);
+    }
+    return;
+  }
+  if (e.t === 'undo' && cur.tie) {
+    if (leg.pick !== undefined) delete leg.pick;
+    else leg.bull!.pop();
     return;
   }
 
@@ -249,7 +295,7 @@ export function applyEvent(raw: Raw, e: X01Event, players: number, o: X01Options
         open!.closed = true;
         open!.cut = true;
       }
-      raw.removed.push({ player: e.player, scope: e.scope, at: li, closed, cut: closed, mark: mark(raw) });
+      raw.removed.push({ player: e.player, scope: e.scope, at: li, closed, cut: closed, mark: mark(raw), late: cur.winner !== null || undefined });
       return;
     }
     case 'start':
@@ -277,7 +323,8 @@ export function applyEvent(raw: Raw, e: X01Event, players: number, o: X01Options
         reopenLast(leg);
       } else if (raw.legs.length > 1) {
         raw.legs.pop();
-        reopenLast(raw.legs.at(-1)!);
+        // Back to the end of the last leg; one won on the round limit already had its last visit closed.
+        if (!results.at(-2)!.byRounds) reopenLast(raw.legs.at(-1)!);
       } else if (o.bullOff !== 'off') {
         undoStart(raw.bull, players, o.bullOff);
         raw.order = null;
@@ -337,7 +384,8 @@ export interface X01View {
   checkout: string | null;
   /** Setup darts when the darts left can't finish (220 or less), or null. */
   setup: Setup | null;
-  lastLeg: { winner: number; checkout: Dart; darts: number; avg: number | null } | null;
+  /** `checkout` is null for a leg won on the round limit. */
+  lastLeg: { winner: number; checkout: Dart | null; darts: number; avg: number | null } | null;
   matchWinner: number | null;
   stats: PlayerMatchStats[];
   bullOff: BullOffView | null;
@@ -386,7 +434,7 @@ export function view(raw: Raw, players: number, o: X01Options): X01View {
       bullOff: bullView(raw.bull, players, o.bullOff), order: null, removed: Array(players).fill(null),
     };
   }
-  const results = raw.legs.map(l => analyzeLeg(l, players, o));
+  const results = analyze(raw, players, o);
   const cur = results.at(-1)!;
   const t = tally(results, players, o);
   const current = currentPlayer(raw, cur);
@@ -405,23 +453,23 @@ export function view(raw: Raw, players: number, o: X01Options): X01View {
   let lastLeg: X01View['lastLeg'] = null;
   const wonLeg = cur.winner !== null ? cur : null;
   if (wonLeg) {
-    const winVisit = wonLeg.visits.find(v => v.checkoutAt >= 0)!;
+    const winVisit = wonLeg.visits.find(v => v.checkoutAt >= 0);
     const mine = wonLeg.visits.filter(v => v.player === wonLeg.winner);
     const darts = mine.reduce((a, v) => a + v.dartsCount, 0);
     lastLeg = {
       winner: wonLeg.winner!,
-      checkout: winVisit.darts[winVisit.checkoutAt].dart,
+      checkout: winVisit ? winVisit.darts[winVisit.checkoutAt].dart : null,
       darts,
       avg: avg(o.startScore, darts),
     };
   }
 
   const remaining = cur.scores[current];
-  const hints = cur.winner === null && checkedIn[current] ? hintLines(remaining, dartsLeft, o.checkOut, total, visitDarts.slice(0, openVisit?.live ?? 0).map(d => d.dart)) : NO_HINT;
+  const hints = cur.winner === null && !cur.tie && checkedIn[current] ? hintLines(remaining, dartsLeft, o.checkOut, total, visitDarts.slice(0, openVisit?.live ?? 0).map(d => d.dart)) : NO_HINT;
   const legNo = o.matchMode.kind === 'sets' ? results.filter(r => r.set === cur.set).length : results.length;
 
   return {
-    phase: t.matchWinner !== null ? 'matchWon' : cur.winner !== null ? 'legWon' : 'throwing',
+    phase: t.matchWinner !== null ? 'matchWon' : cur.winner !== null ? 'legWon' : cur.tie ? 'bulloff' : 'throwing',
     current,
     set: cur.set,
     legNo,
@@ -441,7 +489,7 @@ export function view(raw: Raw, players: number, o: X01Options): X01View {
     lastLeg,
     matchWinner: t.matchWinner,
     stats: Array.from({ length: players }, (_, p) => playerStats(results, p)),
-    bullOff: bullView(raw.bull, players, o.bullOff),
+    bullOff: cur.tie ?? bullView(raw.bull, players, o.bullOff),
     order: raw.order,
     removed: Array.from({ length: players }, (_, p) => removedIn(raw, raw.legs.length - 1, p)),
   };
@@ -453,7 +501,7 @@ export function view(raw: Raw, players: number, o: X01Options): X01View {
 export function happenings(raw: Raw, players: number, o: X01Options): Happening[] {
   if (raw.order === null) return [];
   const out: Happening[] = [];
-  const results = raw.legs.map(l => analyzeLeg(l, players, o));
+  const results = analyze(raw, players, o);
   let sets = 0;
   results.forEach((r, li) => {
     const L = `L${li + 1}`;
@@ -509,7 +557,7 @@ export interface LegRecord {
 
 /** Compacts the match to the darts that stand, as stored in history (ADR 0004). */
 export function compact(raw: Raw, players: number, o: X01Options): LegRecord[] {
-  const results = raw.legs.map(l => analyzeLeg(l, players, o));
+  const results = analyze(raw, players, o);
   const perSet = new Map<number, number>();
   return results
     .map(r => {

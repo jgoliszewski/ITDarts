@@ -15,7 +15,7 @@ import { rematchSetup } from './hub.ts';
 import type { RosterEntry } from './protocol.ts';
 import { Stats } from './stats.ts';
 
-const OPTS: X01Options = { startScore: 101, checkIn: 'straight', checkOut: 'double', matchMode: { kind: 'legs', firstTo: 1 }, bullOff: 'off' };
+const OPTS: X01Options = { startScore: 101, checkIn: 'straight', checkOut: 'double', matchMode: { kind: 'legs', firstTo: 1 }, bullOff: 'off', maxRounds: 0 };
 const d = (s: string): X01Event => ({ t: 'dart', dart: parseDart(s)!, at: Date.now() });
 const next: X01Event = { t: 'next', at: Date.now() };
 

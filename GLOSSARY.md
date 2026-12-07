@@ -72,6 +72,10 @@ _Avoid_: pierścień (samo słowo), obwód, obrys celu
 Do trzech Rzutów jednego gracza, zakończonych Takeoutem. W angielskim UI: visit.
 _Avoid_: kolejka, runda
 
+**Limit Tur**:
+Opcja X01: każdy gracz ma w legu najwyżej N Tur (10, 15 albo 20). Po N-tej Turze ostatniego gracza leg wygrywa najmniejszy wynik do zejścia, a remis rozstrzyga bull-off ([UI.md](docs/UI.md#limit-tur)). W angielskim UI: „Max rounds”, w opisie meczu „15 rounds”.
+_Avoid_: limit rund, limit rzutów
+
 **Poprawka**:
 Podmiana jednego Rzutu w bieżącej Turze na inny segment, wybrany na Pilocie.
 _Avoid_: edycja, korekta

@@ -185,7 +185,9 @@ export class Board extends EventEmitter<BoardEvents> {
       this.seen.push(throwKey(t));
       const dart = toDart(t);
       const x = t.coords?.x ?? t.coordsX, y = t.coords?.y ?? t.coordsY;
-      const coords = typeof x === 'number' && typeof y === 'number' && Number.isFinite(x) && Number.isFinite(y) ? { x, y } : undefined;
+      // Board Manager sends 0,0 for a miss it could not place: that is the centre of the bull, so no coords instead.
+      const lost = dart.n === 0 && x === 0 && y === 0;
+      const coords = !lost && typeof x === 'number' && typeof y === 'number' && Number.isFinite(x) && Number.isFinite(y) ? { x, y } : undefined;
       this.event(`Throw detected · ${t.segment?.name ?? t.segmentName ?? ''}`.trim(), coords);
       this.emit('throw', dart, coords);
     }

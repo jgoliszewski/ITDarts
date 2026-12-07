@@ -15,7 +15,7 @@ export const QUICK_SLOTS = 3;
 
 export const QUICK_START: QuickGames = {
   solo: [{ game: '121', options: { visits: 4, refill: false } }, null, null],
-  multi: [{ game: 'x01', options: { startScore: 501, checkIn: 'straight', checkOut: 'double', matchMode: { kind: 'off' } } }, null, null],
+  multi: [{ game: 'x01', options: { startScore: 501, checkIn: 'straight', checkOut: 'double', matchMode: { kind: 'off' }, maxRounds: 0 } }, null, null],
 };
 
 export const quickSet = (players: number): QuickSet => (players === 1 ? 'solo' : 'multi');

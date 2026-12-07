@@ -39,6 +39,7 @@ interface VisitRow {
   match_id: number;
   ended_at: number;
   finished: number;
+  won: number;
   visit_no: number;
   score_before: number;
   scored: number;
@@ -92,7 +93,8 @@ export class Stats {
     if (!legs && to) where.push('v.at < ?'), args.push(to);
     if (matchIds) where.push(`m.id IN (${matchIds.map(() => '?').join(',') || 'NULL'})`), args.push(...matchIds);
     return this.db.sql.prepare(`
-      SELECT v.id, v.leg_id, l.match_id, m.ended_at, (l.winner_position IS NOT NULL) AS finished, v.visit_no, v.score_before, v.scored,
+      SELECT v.id, v.leg_id, l.match_id, m.ended_at, (l.winner_position IS NOT NULL) AS finished,
+        EXISTS (SELECT 1 FROM match_players mp WHERE mp.match_id = l.match_id AND mp.position = l.winner_position AND mp.player_id = v.player_id) AS won, v.visit_no, v.score_before, v.scored,
         v.bust, v.checkout, v.darts_count, m.options
       FROM visits v JOIN legs l ON l.id = v.leg_id JOIN matches m ON m.id = l.match_id
       WHERE ${where.join(' AND ')} ORDER BY v.id`).all(...args) as unknown as VisitRow[];
@@ -126,6 +128,7 @@ export class Stats {
         endedAt: r.ended_at,
         legId: r.leg_id,
         legFinished: !!r.finished,
+        legWon: !!r.won,
         startScore: opts.get(r.options)!.startScore,
         visitNo: r.visit_no,
         start: r.score_before,
