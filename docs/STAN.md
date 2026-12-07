@@ -297,6 +297,7 @@ Brak otwartych. Ostatnie cztery poprawione 2026-10-30 (wyżej, w „Gotowe”).
 2. Zagrać w minigierki na prawdziwej tarczy i poprawić teksty „How to play” po pierwszych grach.
 3. Z [MAPA.md](MAPA.md#do-zrobienia) zostaje podgląd ringu z symulatora.
 4. Otwarte issues (backlog minigierek z #7 zamknięty 2026-10-30):
+   - [#18](https://github.com/jgoliszewski/ITDarts/issues/18): statystyki do przerobienia. Grilling zamknięty 2026-12-07, postanowienia w [STATYSTYKI.md](STATYSTYKI.md#stats-v3-podsumowanie-i-profil-wszystkich-gier), kod jeszcze nie powstał. Kolejność: Podsumowanie meczu (w tym Higher or Lower, które dziś nie pokazuje żadnej liczby gry), potem profil i Compare.
    - [#6](https://github.com/jgoliszewski/ITDarts/issues/6): ranking.
    - [#15](https://github.com/jgoliszewski/ITDarts/issues/15): tryb turniejowy (turnieje lokalne).
    - [#16](https://github.com/jgoliszewski/ITDarts/issues/16): limit rund w legu X01 (w turniejach soft-tip zwykle 15 dla 301 i 501).

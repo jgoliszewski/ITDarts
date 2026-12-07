@@ -1,6 +1,6 @@
 # ITDarts: historia gier i statystyki (etap 2)
 
-Postanowienia z grillingu z 2026-10-25 ([#4](https://github.com/jgoliszewski/ITDarts/issues/4)). Przebudowa statystyk („stats v2”) z grillingu z 2026-11-13 i 2026-11-16 (sesja, bez issue): pytanie „czy się poprawiam” najpierw, „kto lepszy” potem, ciekawostki na dole. Pojęcia są zdefiniowane w [GLOSSARY.md](../GLOSSARY.md), model danych w [ADR 0004](adr/0004-log-zdarzen-i-sqlite.md), a UI w [UI.md](UI.md).
+Postanowienia z grillingu z 2026-10-25 ([#4](https://github.com/jgoliszewski/ITDarts/issues/4)). Przebudowa statystyk („stats v2”) z grillingu z 2026-11-13 i 2026-11-16 (sesja, bez issue): pytanie „czy się poprawiam” najpierw, „kto lepszy” potem, ciekawostki na dole. Postanowienia „stats v3” z 2026-12-07 ([#18](https://github.com/jgoliszewski/ITDarts/issues/18)) są w [osobnej sekcji](#stats-v3-podsumowanie-i-profil-wszystkich-gier) i czekają na wdrożenie. Pojęcia są zdefiniowane w [GLOSSARY.md](../GLOSSARY.md), model danych w [ADR 0004](adr/0004-log-zdarzen-i-sqlite.md), a UI w [UI.md](UI.md).
 
 ## Co zapisujemy
 
@@ -91,6 +91,64 @@ Każdy moduł gry w `games/` definiuje swoje statystyki liczone z zapisanych lot
 **Bob's 27** (od 2026-11-27) zapisuje `darts`, `hits` (lotki w double rundy), `points` (wynik końcowy, 0 dla gracza, który odpadł), `outAt` (runda, w której odpadł, 0 gdy nie) i `completed` (1, gdy gracz przetrwał wszystkie 21 rund). Profil: Score (średni wynik końcowy na mecz, główna, ze strzałką; odpadnięty liczy się jako 0, a gra zakończona „End match” z bieżącym wynikiem tych, którzy jeszcze grali), Double hit rate (`hits ÷ darts`) i Games completed jako suma z Okna. Winrate jak w innych grach versus (wygrana solo to ukończenie gry, odpadnięcie solo to mecz bez zwycięzcy). Rekord: najwyższy wynik, jeden wariant `bobs27`, tylko z gry, którą gracz dograł do końca rundy bull; tabela na `/stats` i kafelek w lobby jak w innych grach z rekordem.
 
 **Higher or Lower** (od 2026-11-16) zapisuje w `stats` gracza `visits` (ocenione Tury) i `survived` (Tury bez utraty życia), ze wszystkich gier meczu (First to powyżej 1). Statystyka „Visits survived” to `survived ÷ visits`. Tura urwana wycofaniem gracza nie jest oceniana, więc się nie liczy. Mecze zapisane wcześniej nie mają tych pól: to brak danych, nie zero, więc nie wchodzą ani do licznika, ani do mianownika.
+
+## Stats v3: Podsumowanie i profil wszystkich gier
+
+Postanowienia z grillingu z 2026-12-07 ([#18](https://github.com/jgoliszewski/ITDarts/issues/18)). **Jeszcze niewdrożone:** reszta tego dokumentu i [UI.md](UI.md#podsumowanie-meczu) opisują stan sprzed wdrożenia. Wdrożenie w dwóch krokach: najpierw Podsumowanie meczu, potem profil z Compare.
+
+### Podsumowanie meczu
+
+- **Mówi tylko o tym meczu.** Linia „vs your 30-day average” (Podsumowanie solo) i „Distance walked” wypadają. Zostają kolumny graczy w versus, heatmapa i „NEW PERSONAL BEST”, bo to zdarzenia tego meczu. Porównanie z historią jest tylko w profilu.
+- **Szkielet podsumowania:** każda gra wypełnia te same cztery miejsca, w tej kolejności i bez nagłówków: Wynik, Skuteczność, Najlepsza chwila, Objętość ([GLOSSARY.md](../GLOSSARY.md)). Puste miejsce znika.
+- **Procent zawsze z licznikami:** „25% · 1 / 4”.
+- **Goście** mają liczby na równi z Graczami, bez PB.
+- **Gracz wycofany z meczu** nie ma Miejsca, tylko „Left”.
+- **„End match” z „Save”** pokazuje liczby z tego, co rozegrano.
+
+| Gra | Wynik | Skuteczność | Najlepsza chwila | Objętość |
+|---|---|---|---|---|
+| X01 | Average, legi | Checkout %, First 9, Bust rate | Highest visit, Highest checkout, Best leg | Darts, 60+/80+/100+ |
+| 121 | Najwyższy cel | Attempts won, Darts per checkout | Highest checkout | Darts |
+| Catch 40 | Points, Points per target | Checkout %, Darts per checkout | Highest checkout, cele za 3 punkty | Darts |
+| Random Checkouts | Checkouts | Darts per checkout, First visit | Highest checkout | Darts |
+| ATC, Full Board | Darts do końca | Hit rate | Najdłuższa seria trafień | Darts |
+| Shanghai | Points | Hit rate | Shanghais, najlepsza runda | Darts |
+| Cricket | Points, zamknięte sektory | MPR | Najlepsza Tura w znacznikach | Darts |
+| Bob's 27 | Score, Out at albo Completed | Hit rate | Najdłuższa seria rund z trafieniem | Darts |
+| Killer | Miejsce | Hit rate w cudze double | Lives taken | Darts |
+| Knockout | Miejsce | Average visit | Highest visit | Tury |
+| Higher or Lower | Miejsce | Visits survived | Highest visit | Tury |
+| Gotcha | Miejsce | Average visit | Gotchas, Highest visit | Darts |
+| Football | Goals | Lotki na gola | Najszybszy gol | Darts |
+| Bullseye | Points | Bull hit rate | Najlepsza Tura | Darts |
+| Free throw | Average | 60+/80+/100+ jako % Tur | Highest visit | Darts |
+| Hare and Hounds | Rola i wynik | Hit rate | Najmniejszy i końcowy Gap | Darts |
+
+Nazwy wierszy w UI po angielsku ustalamy przy wdrożeniu.
+
+### Gra wspólna
+
+- **Podsumowanie:** liczby składu są główne (według tabeli wyżej), a pod nimi stoi Wkład każdego gracza:
+  - 121 i Random Checkouts: lotki, zamknięte checkouty, najwyższy własny checkout. Bez procentów na gracza, bo podejście jest wspólne.
+  - ATC i Full Board: lotki, trafienia, hit rate.
+- **Profil:** wskaźnik opisujący całe podejście („Attempts won” w 121, „Darts per checkout” w Random Checkouts) liczy się tylko z meczów solo. Mecz gry wspólnej dokłada do profilu własne liczniki gracza (lotki, zamknięte checkouty) i „Played”. Wynik składu żyje tylko w Rekordzie składu.
+- Gracz, który grał wyłącznie grę wspólną, widzi przy takim wskaźniku pusty stan z podpowiedzią, żeby zagrać solo.
+
+### Profil i Compare
+
+- **Profil** ma te same miejsca co Podsumowanie: Wynik i Skuteczność jako średnie z Okna, Najlepsza chwila jako maksimum z Okna. Wiersz „Darts” znika ze statystyk gry i zostaje w „Fun facts”. Sumy małym drukiem zostają.
+- **Główna statystyka ze strzałką** zostaje jak w „Częstości na mecz”, poza dwiema zmianami: 121 dostaje Najwyższy cel (średni z Okna), a ATC i Full Board Darts do końca (mniej znaczy lepiej).
+- **Compare** pokazuje te same wiersze co profil. Wskaźnik liczony tylko z solo znika, gdy któryś z graczy nie ma meczu solo w Oknie, a notka nad wierszami mówi dlaczego.
+
+### Skąd są liczby
+
+- **Silnik liczy nowe liczby na końcu meczu** z logu zdarzeń i zapisuje je w `stats` gracza (`match_players.stats`), jak dotąd. Nie budujemy odtwarzania zapisanych meczów: po zapisie nie ma w bazie ziarna losowania, numerów Killera, momentu wycofania gracza ani lotek Gości, więc dla większości gier wynik byłby niepełny.
+- **Mecze sprzed wdrożenia** nie mają nowych pól: to brak danych, nie zero, więc nie wchodzą ani do licznika, ani do mianownika (ta sama reguła co w Higher or Lower). Profil w Oknie „All” mówi, z ilu meczów liczba jest liczona. X01 liczy się z zapisanych Tur, więc jego to nie dotyczy.
+- **Ziarno losowania** (Random Checkouts, ATC Random, Cricket Random, Football na single) **i numery graczy w Killerze** zapisujemy w `options` meczu przy starcie, żeby mecz dało się kiedyś odtworzyć.
+
+### Poza zakresem
+
+Ekran szczegółów meczu z historii, zapis lotek Gości i momentu wycofania gracza, ranking ([#6](https://github.com/jgoliszewski/ITDarts/issues/6)).
 
 ## Rekordy biura X01
 
