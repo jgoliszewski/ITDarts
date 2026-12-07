@@ -108,6 +108,8 @@ export interface MiniView {
   scores: (number | null)[];
   /** Per-player totals kept in history, e.g. { darts, hits }. */
   stats: Record<string, number>[];
+  /** Co-op: the lineup's own numbers, shown above each player's share (docs/STATYSTYKI.md, Gra wspólna). Not kept in history. */
+  team?: Record<string, number>;
 }
 
 export const validCoords = (c: unknown): c is Coords =>
