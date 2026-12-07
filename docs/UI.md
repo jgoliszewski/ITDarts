@@ -31,6 +31,28 @@ Wzorce podpatrzone w Scolii (wynik i poprawka lotki), HomeDarts (minimalizm), Au
 - **Długie imiona** (od 2026-11-18) nie wychodzą poza swoje pole: w Summary nagłówki kolumn i tytuł zwycięzcy łamią się w środku słowa, karta gracza na `/stats` zawija imię, nagłówek profilu, nagłówek ekranu na telefonie i Players kończą się wielokropkiem (pełne imię w dymku), plakietka imienia na linii heatmapy pokazuje najwyżej 11 znaków z wielokropkiem, a w grach z sercami imię w hero kończy się przed sercami.
 - **Cele dotykowe i tekst:** każdy element do stukania ma co najmniej 44 × 44 px, także na kiosku przy 1280×720 (od 2026-11-27 także chipy graczy w Nowym meczu). Tekst na kiosku nie schodzi poniżej 16 px. Wspólne przyciski i pola mają zaokrąglenie Soft 14 px.
 
+### Język
+
+Postanowienia z grillingu z 2026-12-07 ([#17](https://github.com/jgoliszewski/ITDarts/issues/17)), **jeszcze niewdrożone**. Technika: [ADR 0006](adr/0006-angielski-tekst-kluczem-slownika.md).
+
+- **Dwa języki:** angielski (domyślny) i polski. Jeden język dla całej aplikacji: wartość leży na serwerze w `settings`, idzie w stanie do wszystkich urządzeń i zostaje po restarcie.
+- **Przełącznik:** wiersz „Language” (English | Polski) w menu obok Theme ([Menu Pilota](#menu-pilota)). Zmienia tylko Pilot, jak Sounds, Caller i LEDs. Działa od razu, także w trakcie meczu, bez potwierdzenia.
+- **Zakres:** wszystko, co widzi gracz: kiosk, Pilot, Nowy mecz, Podsumowanie, `/stats`, `/effects`, How to play, toasty i błędy z serwera, nazwy Reguł bazowych i Dźwięków wbudowanych. Poza zakresem: katalog komponentów, symulator ledów, fake board i log zdarzeń w Panelu tarczy.
+- **Zostaje po angielsku w polskiej wersji:**
+  - nazwy gier (X01, Cricket, Around the Clock, Bob's 27, Hare and Hounds…);
+  - żargon: bust, checkout, double out, leg, set, bull, treble, takeout, Co-op, Versus, PB, Caller;
+  - skróty lotek (T20, D16, S5);
+  - Caller (głos i nagrania bez zmian);
+  - dane wpisane przez ludzi: imiona, nazwy własnych Reguł i dźwięków, nazwa Reguły bazowej zmieniona ręcznie.
+- **Polskie nazwy:** Tura (Visit), Przejmij sterowanie (Take control), Skład (Lineup), Gość (Guest), Nowy mecz, Rewanż (Rematch), Próba rekordu (Record attempt), Rekord (Best), Rekord składu (Team best), Wycofany (Left), Zając, Ogar, Przewaga (Head start), Dystans (Gap), „Odpadł na D5”, Gracze, Efekty, Statystyki, Reguły, Dźwięki, Ledy, Trening (Practice), „Kto zaczyna: Losowo / Bliżej bulla / PDC”, Jak grać, Zgłoś błąd. Pełna lista to `pl.ts`.
+- **Forma:** tryb rozkazujący w 2. osobie („Wybierz graczy”), bez „proszę”. Bez form zależnych od płci („Anna wygrywa”, nie „wygrała”).
+- **Odmiana:** trzy polskie formy (1 gracz, 2 gracze, 5 graczy) przez jedną funkcję na `Intl.PluralRules`; każda liczba z rzeczownikiem przez nią przechodzi.
+- **Daty i liczby:** daty po polsku („4 gru”), ułamki z kropką w obu językach (52.3), jak w PDC i Autodarts.
+- **Długość tekstów:** gdy polski tekst się nie mieści, najpierw go skracamy; układ zmieniamy dopiero, gdy skrócić się nie da. Sprawdzamy zrzutami wszystkich ekranów po polsku na `dev:shot` przy 1280×720, 1920×1080 i 390 px; katalog (Screens) dostaje przełącznik języka.
+- **Zgłoszenia błędów** zapisują język UI z chwili zgłoszenia.
+- **Dokumenty** cytują angielskie napisy UI jako nazwy kanoniczne; polskich odpowiedników nie dopisujemy.
+- **Wdrożenie:** jedna gałąź, merge dopiero gdy wszystkie ekrany mają oba języki. Wtedy też CLAUDE.md zmienia „UI tylko po angielsku” na: nowy tekst po angielsku w `t()`, polski w `pl.ts` w tym samym commicie.
+
 ### Ikony gier
 
 Postanowienia z grillingu z 2026-10-30, żeby gry dało się szybciej rozpoznać wzrokiem.
@@ -341,6 +363,7 @@ Postanowienia z grillingu z 2026-10-28 (zgłoszenia: heatmapa, porównanie gracz
   - [heatmapa](#heatmapa) graczy z tego meczu.
 - **Solo** (jeden Gracz albo Gość, od 2026-11-18): bez porównania, więc liczby są kafelkami (na TV trzy w rzędzie), z „Distance walked” jako ostatnim, a heatmapa jest większa. Pod wynikiem Gracza (nie Gościa) stoi linia „▲ 24.2 vs your 30-day average”: główna statystyka gry z tego meczu (X01: Average) wobec średniej Gracza z ostatnich 30 dni **bez tego meczu** ([STATYSTYKI.md](STATYSTYKI.md#okna)). Gdy w 30 dniach nie ma innego meczu, linii nie ma.
 - Goście mają pełną kolumnę i heatmapę, bo podsumowanie liczy się z meczu, a nie z historii.
+- **Do zmiany** (grilling 2026-12-07, niewdrożone): „Distance walked” i linia „vs your 30-day average” wypadają, a liczby każdej gry układają się w Szkielet podsumowania ([STATYSTYKI.md](STATYSTYKI.md#stats-v3-podsumowanie-i-profil-wszystkich-gier)).
 - Na telefonie heatmapa jest pod porównaniem, a przyciski są przypięte na dole. Przy szerokości do 400 px „Rematch” zajmuje cały rząd, a dwa pozostałe przyciski stoją obok siebie.
 - **Kolory graczy** według miejsca w meczu albo w porównaniu: 1 różowy, 2 turkusowy, 3 żółty, 4 zielony, dalej od nowa (D2, od 2026-11-18; gracz 3 był pomarańczowy i zlewał się z akcentem, tekst na kolorach graczy jest czarny). Profil gracza ich nie zapisuje. Kolory są w CSS jako `--p1…--p4`, a Compare czyta je stamtąd. Ten sam kolor ma awatar gracza w meczu i po meczu ([Awatary graczy](#awatary-graczy)).
 
@@ -363,7 +386,6 @@ Postanowienia z grillingu z 2026-10-28 (zgłoszenia: heatmapa, porównanie gracz
 - **Które warianty i jak na stronach** (grilling 2026-11-26, makieta wariant H w `.scratch/lobby-groups/mockup.html`): **wszystkie** warianty z rekordem, bez limitu. Gry idą według liczby meczów z ostatnich 30 dni (suma jej wariantów), potem od zawsze, potem nazwy; warianty w grze tak samo, z etykietą na końcu (`Stats.lobbyTop()`). Od 2026-12-03 gry nie mają nagłówków nad grupą: każdy kafelek sam podaje ikonę i nazwę gry.
   - **Strona** to zawsze ta sama siatka 4×2, więc kafelek ma ten sam rozmiar na każdej stronie, także na stronie z małą grupą (puste miejsca zostają puste). Wyjątek: gdy rekordów jest łącznie 1–4 (jedna strona), kafelki rosną: 1 na całą stronę, 2 obok siebie albo 2×2 (gdy grupy się tak nie ułożą, np. 3 i 1 z dwóch gier, zostaje 4×2). Gra z 5–8 wariantami ma stronę dla siebie, a gra z ponad 8 dzieli się: pierwsze 8 na stronie „ATC”, reszta jako „ATC (cont.)” idzie dalej jak każda grupa: do 4 wariantów dopakowana first-fit, 5–8 na własnej stronie. Gry do 4 wariantów pakują się **first-fit** w rzędy po 4 kafelki (mniejsza grupa dopełnia pierwszy rząd z miejscem, bez dziur), dwa rzędy to strona. Strony dużych grup są pierwsze, kolejność gier jest więc przybliżona. Nic nie jest ucinane, strona nie przewija się nigdy (`recordPages` w `web/src/records.ts`).
   - **Pod siatką** są kropki stron (stuknięcie przełącza, cel 44 px; aktywna kropka rozszerza się i jaśnieje płynnie razem z ruchem strony), nazwy gier z bieżącej strony i „All records →”. Przy jednej stronie nie ma kropek, nazw, rotacji ani gestu.
-- **Do zmiany** (grilling 2026-12-07, niewdrożone): „Distance walked” i linia „vs your 30-day average” wypadają, a liczby każdej gry układają się w Szkielet podsumowania ([STATYSTYKI.md](STATYSTYKI.md#stats-v3-podsumowanie-i-profil-wszystkich-gier)).
   - **Gest:** przeciągnięcie w bok (pointer events, `touch-action: pan-y`). Do 10 px dotyk jest stuknięciem, potem oś się blokuje (poziom = strony, pion = nic), kafelek pod palcem traci stan wciśnięcia i nie dostaje kliknięcia, a strony idą za palcem 1:1 od miejsca blokady. Na krawędziach gumka `(o·d·0,55)/(d + 0,55·|o|)`, swipe nie zawija.
   - **Sprężyna zamiast czasu:** pasek stron porusza sprężyna krytycznie tłumiona na rAF (bez przestrzelenia, bez nowej zależności, tylko `transform`; krok `springStep`). Po puszczeniu startuje z prędkością palca, a cel to strona najbliższa punktowi, do którego zaniósłby pęd (`pozycja + v·0,998/(1−0,998)`, najwyżej o jedną stronę od startowej, `projectPage`). Szybki ruch leci więc na następną stronę nawet przy krótkim przeciągnięciu, a wraca tylko wolne, krótkie. Response 0,35 s po swipe i po kropce, 0,45 s w auto-rotacji.
   - **Przerywalność:** ruchomą stronę (auto-rotacja, dojazd po swipe) można złapać w każdej chwili, strony zatrzymują się tam, gdzie są (bez skoku), a śledzenie palca startuje z tej pozycji; puszczenie bez przeciągnięcia dojeżdża do najbliższej strony i nie otwiera kafelka.

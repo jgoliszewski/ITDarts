@@ -1,11 +1,11 @@
 # ITDarts: stan prac
 
-Stan na 2026-12-04. Aktualizuj przy każdym większym kroku.
+Stan na 2026-12-07. Aktualizuj przy każdym większym kroku.
 
 ## Gałęzie
 
 - **`main`:** cała aplikacja v1, minigierki i efekty. `feat/v1` jest w niej w całości wmergowana.
-- **`feat/ui-overhaul`:** przeróbka UI/UX (wpis niżej), jeszcze niewmergowana.
+- **`feat/ui-overhaul`:** przeróbka UI/UX (wpis niżej), wmergowana do `main`.
 - **`jgoliszewskiitboom/game-screens`** (od 2026-12-04, z `jgoliszewskiitboom/bobs27-singles`): nowy Ekran wyników w trzech kolumnach, wmergowana do `main` 2026-12-04.
 
 ## Gotowe
@@ -301,7 +301,7 @@ Brak otwartych. Ostatnie cztery poprawione 2026-10-30 (wyżej, w „Gotowe”).
    - [#6](https://github.com/jgoliszewski/ITDarts/issues/6): ranking.
    - [#15](https://github.com/jgoliszewski/ITDarts/issues/15): tryb turniejowy (turnieje lokalne).
    - [#16](https://github.com/jgoliszewski/ITDarts/issues/16): limit rund w legu X01 (w turniejach soft-tip zwykle 15 dla 301 i 501).
-   - [#17](https://github.com/jgoliszewski/ITDarts/issues/17): polska wersja językowa przełączana w ustawieniach.
+   - [#17](https://github.com/jgoliszewski/ITDarts/issues/17): polska wersja językowa. Grilling zamknięty 2026-12-07: decyzje w [UI.md](UI.md#język) i [ADR 0006](adr/0006-angielski-tekst-kluczem-slownika.md), wdrożenie przed nami (jedna gałąź).
 5. Hosting w internecie, gdy się zdecydujemy: plan i kolejność prac w [HOSTING.md](HOSTING.md), zaczynając od prototypu kiosku jako przekaźnika.
 
 ## Materiały poza repo
