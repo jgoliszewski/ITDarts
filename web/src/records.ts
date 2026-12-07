@@ -85,14 +85,16 @@ export interface AxisRow {
 export const AXIS_AHEAD = 5;
 
 /**
- * 121: the last target cleared, the current one and five ahead. A record flag sits on its target, hangs on the last row with
- * an arrow while the record is further, and is ticked once the game has cleared it (then it leaves with its row).
+ * 121: the last target cleared, the current one and five ahead. At the start the target before the first one stands in for
+ * the last cleared (green, so the axis starts at the left edge rather than with an empty column). A record flag sits on its
+ * target, hangs on the last row with an arrow while the record is further, and is ticked once the game has cleared it (then
+ * it leaves with its row).
  */
 export function axis121(target: number, marks: LadderMark[], start: number): AxisRow[] {
   const rows: AxisRow[] = [];
   for (let t = target - 1; t <= target + AXIS_AHEAD; t++) {
-    const shown = t >= start;
-    const flags = shown ? marks.filter(m => m.value === t).map(m => ({ kind: m.kind, label: m.label, beaten: t < target, far: false })) : [];
+    const shown = t >= start - 1;
+    const flags = t >= start ? marks.filter(m => m.value === t).map(m => ({ kind: m.kind, label: m.label, beaten: t < target, far: false })) : [];
     rows.push({ t: shown ? t : null, state: t < target ? 'done' : t === target ? 'cur' : 'next', note: null, flags });
   }
   rows[rows.length - 1].flags.push(...marks.filter(m => m.value > target + AXIS_AHEAD).map(m => ({ kind: m.kind, label: m.label, beaten: false, far: true })));

@@ -182,7 +182,7 @@ function AttemptScene({ m, onRecords }: { m: Extract<MiniMatch, { game: '121' | 
   const rows = c40 ? axisCatch40(FIRST_TARGET, m.view.history ?? [], m.view.targets) : axis121(v.target, ladderMarks(m.record, m.roster), START_TARGET);
   const ghost = c40
     ? (rows[0]?.t !== null && rows[0].t! > FIRST_TARGET ? { t: rows[0].t! - 1, state: 'done' as const, note: null, flags: [] } : null)
-    : v.target - 2 >= START_TARGET ? { t: v.target - 2, state: 'done' as const, note: null, flags: [] } : null;
+    : v.target - 2 >= START_TARGET - 1 ? { t: v.target - 2, state: 'done' as const, note: null, flags: [] } : null;
   return <>
     <RouteHint key={`${v.current}:${v.target}`} checkout={v.checkout} setup={v.setup} thrown={thrownOf(v.visit)} bust={v.visit.bust} done={v.visit.checkout} />
     <AttemptBar label={c40 ? t('Checkout now') : t('Darts left')} value={c40 ? (v.attemptLeft ? checkoutPoints(used + 1) : 0) : v.attemptLeft} unit={c40 ? t('pts') : undefined}

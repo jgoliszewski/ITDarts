@@ -97,7 +97,7 @@ Od 2026-11-18, z przeróbki UI ([DESIGN.md](../DESIGN.md#ruch) ma tokeny, czasy 
   - przejścia ekranów: krótki crossfade około 200 ms wszędzie (decyzja użytkownika), też między `/stats` i `/effects`;
   - stan wciśnięcia przycisków i wierszy.
 - **Wyjścia są krótsze niż wejścia** i animują się przy każdym oknie i nakładce (od 2026-12-02 także How to play na TV, bull-off, okno rekordów, QR na dużym ekranie i edytor reguły na `/effects`; przez `Presence`, który trzyma okno do końca wyjścia). Potwierdzenie w panelu tarczy zamyka się od razu.
-- **Czego nie animujemy:** liczb wyniku (wynik, średnie, suma Tury), kafelków lotek, wejścia karty Tury, zmiany aktywnego gracza, hoverów, list na `/stats`, Players i w podsumowaniu, rozwijania grup, banerów ostrzegawczych ani zmiany Okna na `/stats`. Wyjątek to drabinka i odometr w 121 ([GRY.md](GRY.md#121)).
+- **Czego nie animujemy:** liczb wyniku (wynik, średnie, suma Tury), kafelków lotek, wejścia karty Tury, zmiany aktywnego gracza, hoverów, list na `/stats`, Players i w podsumowaniu, rozwijania grup, banerów ostrzegawczych ani zmiany Okna na `/stats`. Wyjątek to oś celów w 121 i Catch 40 ([GRY.md](GRY.md#121)).
 - **Klawiatura i fokus:** każde okno zaczyna fokus na pierwszej bezpiecznej akcji (menu na „How to play”, wycofanie gracza na „Cancel”), Esc zamyka najwyższe okno i oddaje fokus przyciskowi, który je otworzył. Lista rozwijana (np. wybór gracza w Compare) i zakładki Poprawki obsługują strzałki, Home i End.
 - **Ustawienie systemowe.** Od 2026-12-01 animacje interfejsu i [Momenty](EFEKTY.md#animacje-na-ekranie-wyników) działają także przy `prefers-reduced-motion: reduce`.
 
@@ -167,7 +167,7 @@ Od 2026-12-04 wszystkie gry mają jeden układ w trzech kolumnach ([ADR 0005](ad
     - W Catch 40 prostokąty pokazują punkty, które da checkout tą lotką.
     - Prostokątów jest 9 albo 12 (121 z 3 albo 4 Turami) i 6 (Catch 40).
   - **pozioma oś celów** (200 u) wzdłuż dolnej krawędzi karty, równe kolumny: kółko na linii, pod nim cel, niżej punkty (Catch 40) i flagi jedna pod drugą. Od 2026-12-07 pozioma zamiast pionowej przy prawej krawędzi, bo pionowa zabierała blokowi trasy 240 u szerokości i checkouty wychodziły za małe; blok trasy ma teraz całą szerokość karty, jak w X01.
-    - 121: ostatni zaliczony cel, bieżący i 5 następnych, z flagami PB i Best (flaga dalszego rekordu wisi na ostatniej kolumnie ze strzałką „→”);
+    - 121: ostatni zaliczony cel (na starcie 120 na zielono, żeby oś zaczynała się od lewej krawędzi, a nie od pustej kolumny), bieżący i 5 następnych, z flagami PB i Best (flaga dalszego rekordu wisi na ostatniej kolumnie ze strzałką „→”);
     - Catch 40: rozegrane cele z punktami, bieżący i 2 następne.
     - Po zmianie celu kolumny przesuwają się o jedną w lewo, stara wychodzi z lewej, nowa wchodzi z prawej, a tekst się przenika (600 ms, `cubic-bezier(0.65, 0, 0.35, 1)`). Undo i Poprawka cofają bez animacji.
 - **Pozostałe gry z liczbami** (Random Checkouts, Gotcha, Knockout, Higher or Lower) dostają ten sam układ: duża liczba i statystyki po lewej, ich dotychczasowa treść hero w środku, pasek lotek pod nią, kafelki po prawej. Knockout i Killer mają serca jak 121.

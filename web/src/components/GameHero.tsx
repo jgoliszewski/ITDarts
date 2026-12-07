@@ -202,7 +202,7 @@ export function TargetAxis({ rows, ghost, target, onOpen }: { rows: AxisRow[]; g
     </div>
   );
   return (
-    <div className={`vl ${moving ? 'moving' : ''}`} style={{ '--rows': rows.length } as CSSProperties}
+    <div className={`vl ${moving ? 'moving' : ''}`} style={{ '--cols': rows.length } as CSSProperties}
       aria-label={`${t('Target {n}', { n: target })}${rows.flatMap(r => r.flags.map(f => `, ${f.label} ${r.t ?? ''}`)).join('')}`}>
       <div ref={track} className="track">
         {ghost ? row(ghost, 'ghost', 'ghost') : <div className="r ghost blank" />}
