@@ -5,6 +5,7 @@ import { CompareTable, playerColor, x01Rows } from '../components/Compare.tsx';
 import { Heatmap } from '../components/Heatmap.tsx';
 import { useFaces } from '../components/Avatar.tsx';
 import { Button, act } from '../components/ui.tsx';
+import { t, tn, tr } from '../i18n.ts';
 import { summaryRows } from '../summary.ts';
 import { PhoneHeader } from './Phone.tsx';
 import { BigHeader } from './Scoreboard.tsx';
@@ -24,10 +25,10 @@ function Checkouts({ r }: { r: MatchReport }) {
             <span className="co-no">{i + 1}</span>
             <b className="co-num">{c.number}</b>
             {/* The player's colour as a dot: the name stays in text colour, readable on the card. */}
-            <span className="co-who">{c.closer === null ? 'Not closed' : <><i style={{ background: playerColor(c.closer) }} />{r.names[c.closer]}</>}</span>
-            <span className="co-stat">{c.closer !== null && <>{c.darts} {c.darts === 1 ? 'dart' : 'darts'} · </>}{c.visits} {c.visits === 1 ? 'visit' : 'visits'}{c.busts > 0 && <> · {c.busts} {c.busts === 1 ? 'bust' : 'busts'}</>}</span>
+            <span className="co-who">{c.closer === null ? t('Not closed') : <><i style={{ background: playerColor(c.closer) }} />{r.names[c.closer]}</>}</span>
+            <span className="co-stat">{c.closer !== null && <>{tn(c.darts, '{n} dart', '{n} darts')} · </>}{tn(c.visits, '{n} visit', '{n} visits')}{c.busts > 0 && <> · {tn(c.busts, '{n} bust', '{n} busts')}</>}</span>
             <span className="co-finish">{c.finish}</span>
-            {c.firstVisit && <em>1st visit</em>}
+            {c.firstVisit && <em>{t('1st visit')}</em>}
           </li>
         ))}
       </ol>
@@ -41,7 +42,7 @@ function Tiles({ rows }: { rows: Row[] }) {
     <div className="solo-tiles">
       {rows.map(row => (
         <div key={row.label} className="solo-tile">
-          <span className="l">{row.label}</span>
+          <span className="l">{tr(row.label)}</span>
           <span className="num">{row.values[0]}{row.subs?.[0] && <small>{row.subs[0]}</small>}</span>
         </div>
       ))}
@@ -55,10 +56,11 @@ export function Summary({ s, wide, onNew, onMenu }: { s: ClientState; wide: bool
   const pilot = s.you.isPilot;
   const solo = r.names.length === 1;
   const faces = useFaces(r.ids.map((playerId, i) => ({ playerId, name: r.names[i] })));
-  const won = r.kicker === 'WINNER' || r.kicker === 'SHARED WIN';
+  // The kicker comes from the report in the server's language.
+  const won = ['WINNER', 'SHARED WIN'].some(k => r.kicker === k || r.kicker === tr(k));
   const title = (
     <section className={`summary-title ${won ? 'won' : ''}`}>
-      <div className="kicker">{r.kicker}</div>
+      <div className="kicker">{tr(r.kicker)}</div>
       <h1>{r.title}</h1>
       {/* Solo X01: the line is the legs won, a bare “1” that says nothing on its own. */}
       {r.line && !(solo && r.x01) && <div className="line">{r.line}</div>}
@@ -71,10 +73,10 @@ export function Summary({ s, wide, onNew, onMenu }: { s: ClientState; wide: bool
     {r.checkouts && <Checkouts r={r} />}
   </>;
   const heat = <Heatmap players={r.names.map((name, i) => ({ name, color: playerColor(i), heat: r.heat[i] }))} />;
-  const rematch = <Button onClick={() => act({ type: 'rematch' })}>Rematch</Button>;
-  const next = <Button onClick={onNew}>New match</Button>;
-  const lobby = <Button variant="primary" onClick={() => act({ type: 'closeSummary' })}>Back to lobby</Button>;
-  const watcher = <div className="summary-note muted">Rematch, new match or lobby: choose on the pilot.</div>;
+  const rematch = <Button onClick={() => act({ type: 'rematch' })}>{t('Rematch')}</Button>;
+  const next = <Button onClick={onNew}>{t('New match')}</Button>;
+  const lobby = <Button variant="primary" onClick={() => act({ type: 'closeSummary' })}>{t('Back to lobby')}</Button>;
+  const watcher = <div className="summary-note muted">{t('Rematch, new match or lobby: choose on the pilot.')}</div>;
   const cls = `summary ${solo ? 'solo' : ''} ${r.names.length > 2 ? 'many' : ''}`;
 
   // The TV: the scoreboard's header and cards, the actions at the foot of the right column as in a match.

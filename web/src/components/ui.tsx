@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import type { ClientState, Command } from '../../../server/protocol.ts';
 import type { Result } from '../net.ts';
+import { tr } from '../i18n.ts';
 import { send } from '../net.ts';
 import { toast } from './primitives.tsx';
 
@@ -11,7 +12,7 @@ export * from './controls.tsx';
 /** Sends a command and shows the server's error, if any. */
 export async function act(cmd: Command): Promise<Result> {
   const r = await send(cmd);
-  if (!r.ok) toast({ text: r.error ?? 'Something went wrong', kind: 'error' });
+  if (!r.ok) toast({ text: tr(r.error ?? 'Something went wrong'), kind: 'error' });
   return r;
 }
 

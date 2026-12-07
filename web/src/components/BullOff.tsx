@@ -3,6 +3,7 @@ import type { BullOffView, BullThrow } from '../../../games/bulloff.ts';
 import { standings } from '../../../games/bulloff.ts';
 import { BOARD_ORDER, label } from '../../../games/darts.ts';
 import type { LiveMatch } from '../../../server/protocol.ts';
+import { t } from '../i18n.ts';
 import { act } from './ui.tsx';
 import { BOARD_RING as RING, BOARD_SINGLE as SINGLE, arc } from './Dartboard.tsx';
 
@@ -15,7 +16,7 @@ const mmText = (mm: number | null) => (mm === null ? '–' : `${mm.toFixed(1)} m
 const byMm = (a: BullThrow, z: BullThrow) => (a.mm ?? Infinity) - (z.mm ?? Infinity);
 const names = (m: LiveMatch, ps: number[]) => {
   const n = ps.map(p => m.roster[p].name);
-  return n.length > 1 ? `${n.slice(0, -1).join(', ')} and ${n.at(-1)}` : n[0];
+  return n.length > 1 ? t('{list} and {last}', { list: n.slice(0, -1).join(', '), last: n.at(-1)! }) : n[0];
 };
 
 /**
@@ -44,19 +45,19 @@ function tieText(b: BullOffView, round: number, ties: number[]) {
 export function bullStatus(m: LiveMatch, b: BullOffView): { tone: '' | 'tie' | 'done'; main: string; sub: string } {
   const name = (p: number) => m.roster[p].name;
   const s = scene(m, b);
-  if (b.winner !== null) return { tone: 'done', main: `${name(b.winner)} ${b.leg ? 'wins the leg' : 'starts'}`, sub: m.bullTakeout ? 'Take out the dart' : '' };
+  if (b.winner !== null) return { tone: 'done', main: b.leg ? t('{name} wins the leg', { name: name(b.winner) }) : t('{name} starts', { name: name(b.winner) }), sub: m.bullTakeout ? t('Take out the dart') : '' };
   if (s.tie) {
     const { gap, bed } = tieText(b, s.round, s.tied);
-    return { tone: 'tie', main: bed ? `Tie in the ${bed}` : gap !== null && gap > 0 ? `Too close: ${gap.toFixed(1)} mm` : 'Tie', sub: `${names(m, s.tied)} throw again · take out the dart` };
+    return { tone: 'tie', main: bed ? t('Tie in the {bed}', { bed }) : gap !== null && gap > 0 ? t('Too close: {gap} mm', { gap: gap.toFixed(1) }) : t('Tie'), sub: t('{names} throw again · take out the dart', { names: names(m, s.tied) }) };
   }
-  if (m.bullTakeout) return { tone: '', main: 'Take out the dart', sub: `${name(b.next!)} next` };
+  if (m.bullTakeout) return { tone: '', main: t('Take out the dart'), sub: t('{name} next', { name: name(b.next!) }) };
   let sub = '';
   if (b.round > 0) {
     const { gap, bed } = tieText(b, b.round - 1, b.contenders);
     const vs = b.contenders.map(name).join(' vs ');
-    sub = bed ? `Rethrow: ${vs} were both in the ${bed}` : gap !== null ? `Rethrow: ${vs} were ${gap.toFixed(1)} mm apart` : `Rethrow: ${vs}`;
+    sub = bed ? t('Rethrow: {vs} were both in the {bed}', { vs, bed }) : gap !== null ? t('Rethrow: {vs} were {gap} mm apart', { vs, gap: gap.toFixed(1) }) : t('Rethrow: {vs}', { vs });
   }
-  return { tone: '', main: `${name(b.next!)}, throw at the bull`, sub };
+  return { tone: '', main: t('{name}, throw at the bull', { name: name(b.next!) }), sub };
 }
 
 interface Box { x0: number; y0: number; x1: number; y1: number }
@@ -98,7 +99,7 @@ export function BullZoom({ m, b }: { m: LiveMatch; b: BullOffView }) {
   const darts = shown.filter(t => t.coords).map(t => ({ t, x: t.coords!.x * 170, y: -t.coords!.y * 170, name: m.roster[t.player].name }));
   const labels = placeLabels(darts, R, fs, dot);
   return (
-    <svg className="bull-zoom" viewBox={`${-R} ${-R} ${2 * R} ${2 * R}`} role="img" aria-label="Bull-off darts around the bull">
+    <svg className="bull-zoom" viewBox={`${-R} ${-R} ${2 * R} ${2 * R}`} role="img" aria-label={t('Bull-off darts around the bull')}>
       <clipPath id={clip}><rect x={-R} y={-R} width={2 * R} height={2 * R} /></clipPath>
       <g clipPath={`url(#${clip})`}>
         <rect x={-R} y={-R} width={2 * R} height={2 * R} fill="#141416" />
@@ -133,7 +134,7 @@ function BullRows({ m, b }: { m: LiveMatch; b: BullOffView }) {
       <div className="bull-rows">
         {b.order.map((p, i) => (
           <div key={p} className={`bull-row ${i === 0 ? 'lead' : ''}`}>
-            <span className="pl num">{i + 1}.</span><span className="who">{name(p)}</span><span className="fd">{i === 0 ? 'starts' : ''}</span><span className="mm num">&nbsp;</span>
+            <span className="pl num">{i + 1}.</span><span className="who">{name(p)}</span><span className="fd">{i === 0 ? t('starts') : ''}</span><span className="mm num">&nbsp;</span>
           </div>
         ))}
       </div>
@@ -158,7 +159,7 @@ function BullRows({ m, b }: { m: LiveMatch; b: BullOffView }) {
       ))}
       {earlier.map(p => (
         <div key={p} className="bull-row out">
-          <span className="pl" /><span className="who">{name(p)}</span><span className="fd">round {last(p).round + 1}</span><span className="mm num">{mmText(last(p).mm)}</span>
+          <span className="pl" /><span className="who">{name(p)}</span><span className="fd">{t('round {n}', { n: last(p).round + 1 })}</span><span className="mm num">{mmText(last(p).mm)}</span>
         </div>
       ))}
     </div>
@@ -171,21 +172,21 @@ export function BullOffPanel({ m, b, picks }: { m: LiveMatch; b: BullOffView; pi
   const { round } = scene(m, b);
   return (
     <div className="bulloff">
-      <div className="bo-kicker">BULL-OFF{round > 0 ? ` · ROUND ${round + 1}` : ''}</div>
+      <div className="bo-kicker">{round > 0 ? t('BULL-OFF · ROUND {n}', { n: round + 1 }) : t('BULL-OFF')}</div>
       <div className={`bo-status ${st.tone}`}>
         <div className={`main ${st.main.length > 24 ? 'long' : ''}`}>{st.main}</div>
         <div className={`sub ${st.sub.length > 48 ? 'long' : ''}`}>{st.sub}</div>
       </div>
       <div className="bo-board"><BullZoom m={m} b={b} /></div>
       <div className="bo-list">
-        <div className="bo-caption">{b.order ? 'PLAYING ORDER' : ''}</div>
+        <div className="bo-caption">{b.order ? t('PLAYING ORDER') : ''}</div>
         <BullRows m={m} b={b} />
       </div>
       {picks && b.winner === null && (
         <div className="bo-picks">
-          <span className="hint">Detection wrong? Pick who {b.leg ? 'wins the leg' : 'starts'}:</span>
+          <span className="hint">{b.leg ? t('Detection wrong? Pick who wins the leg:') : t('Detection wrong? Pick who starts:')}</span>
           {b.field.map(i => (
-            <button key={i} className="btn" onClick={() => act({ type: 'bullOff', starter: i })}>{m.roster[i].name}<span className="starts"> {b.leg ? 'wins' : 'starts'}</span></button>
+            <button key={i} className="btn" onClick={() => act({ type: 'bullOff', starter: i })}>{m.roster[i].name}<span className="starts"> {b.leg ? t('wins') : t('starts')}</span></button>
           ))}
         </div>
       )}

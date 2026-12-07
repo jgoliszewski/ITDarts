@@ -1,4 +1,4 @@
-import { plural } from '../../../games/turns.ts';
+import { t, tn } from '../i18n.ts';
 import type { ClientState, LiveMatch } from '../../../server/protocol.ts';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
@@ -27,9 +27,9 @@ export function PhoneHeader({ s, title, onMenu, onBoard }: { s: ClientState; tit
     <header className="phone-header">
       <div className="title">{title}</div>
       {onBoard
-        ? <button className="pill board-pill" aria-label={`Board panel: ${pill.text}`} onClick={onBoard}>{inner}{Icon.board(18)}</button>
+        ? <button className="pill board-pill" aria-label={t('Board panel: {text}', { text: pill.text })} onClick={onBoard}>{inner}{Icon.board(18)}</button>
         : <div className="pill">{inner}</div>}
-      <button className="icon-btn" aria-label="Menu" onClick={onMenu}>{Icon.menu()}</button>
+      <button className="icon-btn" aria-label={t('Menu')} onClick={onMenu}>{Icon.menu()}</button>
     </header>
   );
 }
@@ -43,12 +43,12 @@ function Roster({ m, onPick }: { m: LiveMatch; onPick?: (i: number) => void }) {
 /** Killer's numbers before the first dart: avatar and number per player. */
 function KillerNumbers({ m }: { m: Extract<LiveMatch, { game: 'killer' }> }) {
   const faces = useFaces(m.roster);
-  return <div className="av-chips"><span className="muted" style={{ fontSize: 'var(--fs-ui-sm)' }}>Numbers:</span>{m.roster.map((r, i) => <AvatarChip key={i} a={faces[i]} name={r.name} value={m.view.numbers[i]} left={!!removedNote(m, i)} />)}</div>;
+  return <div className="av-chips"><span className="muted" style={{ fontSize: 'var(--fs-ui-sm)' }}>{t('Numbers:')}</span>{m.roster.map((r, i) => <AvatarChip key={i} a={faces[i]} name={r.name} value={m.view.numbers[i]} left={!!removedNote(m, i)} />)}</div>;
 }
 
 function Players({ m, onPick }: { m: LiveMatch; onPick?: (i: number) => void }) {
   const v = m.view;
-  const legsWord = (n: number) => `${n} ${n === 1 ? 'leg' : 'legs'}`;
+  const legsWord = (n: number) => tn(n, '{n} leg', '{n} legs');
   const faces = useFaces(m.roster);
   return (
     <div className="p-players">
@@ -59,17 +59,17 @@ function Players({ m, onPick }: { m: LiveMatch; onPick?: (i: number) => void }) 
         if (isX01(m)) {
           // Legs as dots toward the target, like the rows on the scoreboard.
           const target = legTarget(m);
-          const sets = m.options.matchMode.kind === 'sets' ? `${m.view.sets[i]} sets · ` : '';
-          const avg = `avg ${fmtAvg(m.view.stats[i].matchAvg)}`;
+          const sets = m.options.matchMode.kind === 'sets' ? `${tn(m.view.sets[i], '{n} set', '{n} sets')} · ` : '';
+          const avg = t('avg {n}', { n: fmtAvg(m.view.stats[i].matchAvg) });
           meta = target ? <>{sets}<Pips won={m.view.legs[i]} of={target} />{avg}</> : `${sets}${legsWord(m.view.legs[i])} · ${avg}`;
           big = String(m.view.scores[i]);
         } else {
           ({ meta, value: big, out } = m.view.rows[i]);
           // The active player's line shows what the hero shows on the big screen.
           // Free throw: the number on the line is the average, the hero's caption names the visit total.
-          if (active) meta = [m.game === 'freethrow' ? 'Average' : m.view.hero.caption, m.view.hero.note].filter(Boolean).join(' · ');
-          if (active && m.game === '121') meta += ` · ${m.view.attemptLeft} darts left in attempt · ${'♡'.repeat(m.view.lives)}`;
-          if (active && m.game === 'catch40' && m.view.phase === 'throwing') meta = `Target ${m.view.target} · ${m.view.remaining} left · ${plural(m.view.attemptLeft, 'dart')} left`;
+          if (active) meta = [m.game === 'freethrow' ? t('Average') : m.view.hero.caption, m.view.hero.note].filter(Boolean).join(' · ');
+          if (active && m.game === '121') meta += ` · ${tn(m.view.attemptLeft, '{n} dart left in attempt', '{n} darts left in attempt')} · ${'♡'.repeat(m.view.lives)}`;
+          if (active && m.game === 'catch40' && m.view.phase === 'throwing') meta = t('Target {target} · {left} left · {darts} left', { target: m.view.target, left: m.view.remaining, darts: tn(m.view.attemptLeft, '{n} dart', '{n} darts') });
         }
         const note = removedNote(m, i);
         if (note) meta = note;
@@ -89,7 +89,7 @@ function Players({ m, onPick }: { m: LiveMatch; onPick?: (i: number) => void }) 
 function checkoutHint(m: LiveMatch): string | null {
   if (m.view.phase !== 'throwing') return null;
   if (!isX01(m) && m.game !== '121' && m.game !== 'randomco' && m.game !== 'catch40') return null;
-  return m.view.checkout ? `Checkout ${m.view.checkout}` : null;
+  return m.view.checkout ? t('Checkout {route}', { route: m.view.checkout }) : null;
 }
 
 function Darts({ m, editable, onDart }: { m: LiveMatch; editable: boolean; onDart: (i: number) => void }) {
@@ -118,7 +118,7 @@ function Turn({ m, editable, onDart, hint }: { m: LiveMatch; editable: boolean; 
   return (
     <div className="section p-turn">
       <div className="p-turn-head">
-        <span className="caps">{m.roster[m.view.current].name} · this turn</span>
+        <span className="caps">{t('{name} · this turn', { name: m.roster[m.view.current].name })}</span>
         <span className={`num ${head.tone}`}>{head.text}</span>
       </div>
       <Darts m={m} editable={editable} onDart={onDart} />
@@ -138,19 +138,19 @@ function PhaseCard({ s, m }: { s: ClientState; m: LiveMatch }) {
   }
   if (isX01(m) && m.view.phase === 'legWon' && m.view.lastLeg) return <ResultCard layout="pilot" {...legEnd(m)} />;
   if (v.phase === 'matchWon') {
-    const summary = <Button variant="primary" className="block" onClick={() => act({ type: 'closeMatch', then: 'summary' })}>Summary</Button>;
+    const summary = <Button variant="primary" className="block" onClick={() => act({ type: 'closeMatch', then: 'summary' })}>{t('Summary')}</Button>;
     return isX01(m)
       ? <ResultCard layout="pilot" {...matchEnd(m)} actions={summary} />
       : <ResultCard layout="pilot" {...miniEnd(m)} banner={m.newRecord && <RecordBanner n={m.newRecord} />} actions={summary} />;
   }
   if (s.board.takeout.active) {
-    return <div className="banner info" style={{ borderRadius: 16 }}>Removing darts… don't throw yet</div>;
+    return <div className="banner info" style={{ borderRadius: 16 }}>{t("Removing darts… don't throw yet")}</div>;
   }
   if (m.game === 'killer' && m.view.canReroll) {
     return (
       <div className="box">
         <KillerNumbers m={m} />
-        <button className="btn block" onClick={() => act({ type: 'reroll' })}>Reroll numbers</button>
+        <button className="btn block" onClick={() => act({ type: 'reroll' })}>{t('Reroll numbers')}</button>
       </div>
     );
   }
@@ -169,20 +169,20 @@ export function PhonePilot({ s, onMenu, onBoard, onFix, onEnd, onPlayer }: {
   return (
     <div className="phone">
       <PhoneHeader s={s} title={shortDescription(m)} onMenu={onMenu} onBoard={onBoard} />
-      {offline && <div className="banner">Board offline · enter darts by hand</div>}
+      {offline && <div className="banner">{t('Board offline · enter darts by hand')}</div>}
       <div className="phone-body">
         <Roster m={m} onPick={onPlayer} />
         <PhaseCard s={s} m={m} />
         {!inBull && <Turn m={m} editable onDart={onFix} hint={checkoutHint(m) ?? aimHint(m) ?? c.hint} />}
         {offline && !inBull && v.phase === 'throwing' && v.visit.dartsLeft > 0 && (
           <div className="section">
-            <span className="caps">Enter dart {v.visit.darts.length + 1}</span>
+            <span className="caps">{t('Enter dart {n}', { n: v.visit.darts.length + 1 })}</span>
             <Keypad cur={null} onPick={addDart} />
           </div>
         )}
       </div>
       <GameActions layout="pilot" onUndo={c.canUndo ? () => act({ type: 'undo' }) : undefined}
-        extra={c.endInstead ? { label: 'End match', onClick: onEnd } : c.finish ? { label: 'Finish', onClick: () => act({ type: 'endMatch', save: true }) } : undefined}
+        extra={c.endInstead ? { label: t('End match'), onClick: onEnd } : c.finish ? { label: t('Finish'), onClick: () => act({ type: 'endMatch', save: true }) } : undefined}
         primary={c.primary ? { label: c.primary.label, onClick: () => act(c.primary!.cmd) } : undefined} />
     </div>
   );
@@ -202,15 +202,15 @@ export function PhoneWatch({ s, onMenu }: { s: ClientState; onMenu: () => void }
           </>
         ) : (
           <div className="center-msg">
-            <h2>No match right now</h2>
-            <p>Take control to start one, or look at the stats.</p>
+            <h2>{t('No match right now')}</h2>
+            <p>{t('Take control to start one, or look at the stats.')}</p>
           </div>
         )}
-        <div className="p-hint">{s.pilot ? `Pilot: ${s.pilot.deviceName}` : 'Nobody is the pilot yet'}</div>
+        <div className="p-hint">{s.pilot ? t('Pilot: {name}', { name: s.pilot.deviceName }) : t('Nobody is the pilot yet')}</div>
       </div>
       <div className="p-actions lead">
-        <a className="btn" href="/stats" style={{ textDecoration: 'none' }}>Players</a>
-        <button className="btn primary" onClick={() => act({ type: 'takeControl' })}>Take control</button>
+        <a className="btn" href="/stats" style={{ textDecoration: 'none' }}>{t('Players')}</a>
+        <button className="btn primary" onClick={() => act({ type: 'takeControl' })}>{t('Take control')}</button>
       </div>
     </div>
   );

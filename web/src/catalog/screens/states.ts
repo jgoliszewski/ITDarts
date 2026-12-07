@@ -225,6 +225,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
      null
     ]
    },
+   "lang": "en",
    "you": {
     "clientId": "kiosk",
     "isPilot": true,
@@ -569,6 +570,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
      null
     ]
    },
+   "lang": "en",
    "you": {
     "clientId": "kiosk",
     "isPilot": true,
@@ -945,6 +947,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
      null
     ]
    },
+   "lang": "en",
    "you": {
     "clientId": "kiosk",
     "isPilot": true,
@@ -1328,6 +1331,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
      null
     ]
    },
+   "lang": "en",
    "you": {
     "clientId": "kiosk",
     "isPilot": true,
@@ -1789,6 +1793,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
      null
     ]
    },
+   "lang": "en",
    "you": {
     "clientId": "kiosk",
     "isPilot": true,
@@ -2222,6 +2227,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
      null
     ]
    },
+   "lang": "en",
    "you": {
     "clientId": "kiosk",
     "isPilot": true,
@@ -2598,6 +2604,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
      null
     ]
    },
+   "lang": "en",
    "you": {
     "clientId": "kiosk",
     "isPilot": true,
@@ -2988,6 +2995,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
      null
     ]
    },
+   "lang": "en",
    "you": {
     "clientId": "kiosk",
     "isPilot": true,
@@ -3391,6 +3399,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
      null
     ]
    },
+   "lang": "en",
    "you": {
     "clientId": "kiosk",
     "isPilot": true,
@@ -3794,6 +3803,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
      null
     ]
    },
+   "lang": "en",
    "you": {
     "clientId": "kiosk",
     "isPilot": true,
@@ -4233,6 +4243,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
      null
     ]
    },
+   "lang": "en",
    "you": {
     "clientId": "kiosk",
     "isPilot": true,
@@ -4631,6 +4642,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
      null
     ]
    },
+   "lang": "en",
    "you": {
     "clientId": "kiosk",
     "isPilot": true,
@@ -5045,6 +5057,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
      null
     ]
    },
+   "lang": "en",
    "you": {
     "clientId": "kiosk",
     "isPilot": true,
@@ -5421,6 +5434,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
      null
     ]
    },
+   "lang": "en",
    "you": {
     "clientId": "kiosk",
     "isPilot": true,
@@ -5791,6 +5805,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
      null
     ]
    },
+   "lang": "en",
    "you": {
     "clientId": "kiosk",
     "isPilot": true,
@@ -6184,6 +6199,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
      null
     ]
    },
+   "lang": "en",
    "you": {
     "clientId": "kiosk",
     "isPilot": true,
@@ -6556,6 +6572,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
      null
     ]
    },
+   "lang": "en",
    "you": {
     "clientId": "kiosk",
     "isPilot": true,

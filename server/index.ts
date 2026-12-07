@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path';
 import fastifyStatic from '@fastify/static';
 import fastifyWebsocket from '@fastify/websocket';
 import Fastify from 'fastify';
+import { t } from '../games/i18n.ts';
 import { isGameId } from '../games/index.ts';
 import { Board } from './board.ts';
 import { fakeBoardPort, loadConfig } from './config.ts';
@@ -80,7 +81,7 @@ app.get<{ Params: { id: string }; Querystring: { window?: string; game?: string 
   const r = isGameId(game) && game !== 'x01'
     ? stats.game(Number(req.params.id), game, parseWindow(req.query.window))
     : stats.player(Number(req.params.id), parseWindow(req.query.window));
-  return r ?? reply.code(404).send({ error: 'No such player' });
+  return r ?? reply.code(404).send({ error: t('No such player') });
 });
 
 app.get<{ Querystring: { game?: string } }>('/api/stats/records', async req => (isGameId(req.query.game) ? stats.records(req.query.game) : []));
@@ -92,7 +93,7 @@ app.get<{ Querystring: { ids?: string; game?: string; window?: string } }>('/api
 
 app.get<{ Querystring: { a?: string; b?: string; window?: string } }>('/api/stats/h2h', async (req, reply) => {
   const r = stats.h2h(Number(req.query.a), Number(req.query.b), parseWindow(req.query.window));
-  return r ?? reply.code(404).send({ error: 'Pick two players' });
+  return r ?? reply.code(404).send({ error: t('Pick two players') });
 });
 
 // The caller's recordings are part of the app, not of the effects setup (docs/EFEKTY.md#caller).
@@ -102,7 +103,7 @@ const webRoot = cfg.webDir;
 if (existsSync(join(webRoot, 'index.html'))) {
   await app.register(fastifyStatic, { root: webRoot });
   // Client-side routes (/stats) fall back to the SPA.
-  app.setNotFoundHandler((req, reply) => (req.url.startsWith('/api') ? reply.code(404).send({ error: 'Not found' }) : reply.sendFile('index.html')));
+  app.setNotFoundHandler((req, reply) => (req.url.startsWith('/api') ? reply.code(404).send({ error: t('Not found') }) : reply.sendFile('index.html')));
 } else {
   app.get('/', async (_req, reply) => reply.type('text/plain').send('Web build missing. Run "npm run build", or use "npm run dev" and open http://localhost:5173'));
 }

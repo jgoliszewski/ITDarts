@@ -1,6 +1,7 @@
 // WLED client: the server is its only user (docs/EFEKTY.md), over the JSON API.
 // An effect is a one-item playlist with "end", so WLED goes back to the base preset by itself. It fades in over FADE_IN;
 // the fade back is the base preset's own transition (server/effects/leds.ts).
+import { t } from '../../games/i18n.ts';
 import { FADE_IN, LED_COUNT, SPLIT_AT } from './leds.ts';
 import type { Rgb } from './leds.ts';
 
@@ -43,7 +44,7 @@ export class Wled {
 
   private async call(path: string, body?: unknown): Promise<unknown> {
     const addr = this.address();
-    if (!addr) throw new Error('No WLED address set');
+    if (!addr) throw new Error(t('No WLED address set'));
     try {
       const r = await fetch(`http://${addr}${path}`, {
         method: body === undefined ? 'GET' : 'POST',
@@ -51,19 +52,19 @@ export class Wled {
         body: body === undefined ? undefined : JSON.stringify(body),
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
-      if (!r.ok) throw new Error(`WLED answered ${r.status}`);
+      if (!r.ok) throw new Error(t('WLED answered {status}', { status: r.status }));
       const text = await r.text();
       let json: unknown;
       try {
         json = JSON.parse(text);
       } catch {
         // Something else answers at this address (a router page, a captive portal, the wrong device).
-        throw new Error(`${addr} answers with a web page, not WLED: check the address`);
+        throw new Error(t('{addr} answers with a web page, not WLED: check the address', { addr }));
       }
       this.error = null;
       return json;
     } catch (e) {
-      const text = e instanceof Error && e.name === 'TimeoutError' ? `WLED at ${addr} did not answer` : e instanceof Error ? e.message : String(e);
+      const text = e instanceof Error && e.name === 'TimeoutError' ? t('WLED at {addr} did not answer', { addr }) : e instanceof Error ? e.message : String(e);
       this.error = { text, at: Date.now() };
       throw new Error(text);
     }

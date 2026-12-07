@@ -2,6 +2,7 @@
 import type { O121, View121 } from '../games/121.ts';
 import type { CricketOptions, CricketView } from '../games/cricket.ts';
 import type { Coords, Dart } from '../games/darts.ts';
+import type { Lang } from '../games/i18n.ts';
 import type { Fx } from './effects/index.ts';
 import type { MatchReport, PlayerHeat } from '../games/report.ts';
 import type { FreethrowOptions, FreethrowView } from '../games/freethrow.ts';
@@ -160,7 +161,11 @@ export interface ClientState {
   effects: { sounds: boolean; caller: boolean; leds: boolean; master: number; muted: boolean; volume: number; rev: number };
   /** Quick start on the Players step of New match: three slots for solo and three for 2+, the same on every device. */
   quickGames: QuickGames;
+  /** The language of every screen (docs/UI.md, Język): the Pilot sets it; the games' texts in this state are already in it. */
+  lang: Lang;
 }
+
+export type { Lang };
 
 export type PlayerCommand =
   /** `color` one of the 18 or null for grey. */
@@ -199,6 +204,7 @@ export type Command =
   | { type: 'boardTest'; on: boolean }
   | { type: 'showQr'; show: boolean }
   | { type: 'boardRotated' }
+  | { type: 'lang'; lang: Lang }
   /** Saves a quick game in its slot, or empties the slot with null. */
   | { type: 'setQuickGame'; set: QuickSet; index: number; slot: { game: GameId; options: unknown } | null }
   | { type: 'player'; cmd: PlayerCommand }

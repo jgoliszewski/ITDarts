@@ -1,7 +1,7 @@
 # ITDarts: wskazówki dla Claude
 
 - Zacznij od [docs/STAN.md](docs/STAN.md): co jest gotowe, co niesprawdzone i co dalej. Aktualizuj go przy większych krokach.
-- **Rozmowa i dokumentacja** po polsku. **UI aplikacji** tylko po angielsku.
+- **Rozmowa i dokumentacja** po polsku. **UI aplikacji** ma dwa języki: nowy tekst piszesz po angielsku w `t()` (`games/i18n.ts`), a polski dopisujesz do `games/pl.ts` w tym samym commicie ([UI.md](docs/UI.md#język), [ADR 0006](docs/adr/0006-angielski-tekst-kluczem-slownika.md)). Tekst na poziomie modułu oznacz `m()` i wyświetl przez `tr()`.
 - **Pojęcia** bierz z [GLOSSARY.md](GLOSSARY.md), łącznie z listami „Avoid”.
 - **Decyzje** są w `docs/` (WIZJA, UI, STATYSTYKI, EFEKTY), a trudne do odwrócenia w `docs/adr/`.
 - **Nowe tematy** przechodzą grilling (skill `grilling`), zanim trafią do kodu. Wynik grillingu spisujemy w `docs/` i zamykamy issue z podsumowaniem.

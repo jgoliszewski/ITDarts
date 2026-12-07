@@ -15,6 +15,7 @@ import { HowToButton, HowToCard, HowToScreen } from '../components/HowTo.tsx';
 import { facesOf, fits, lineupBlock, lineupHint, maxOf, startLabel, tapPlayer, throwOrder } from '../match.ts';
 import { Icon, Presence, SegmentedControl, act, toast } from '../components/ui.tsx';
 import { store, useWide } from '../util.ts';
+import { t, tn, tr } from '../i18n.ts';
 
 const LAST_GAME_KEY = 'itdarts.lastGame';
 // One bull-off for every game, picked on the Players step (docs/UI.md, Start i koniec meczu).
@@ -41,24 +42,24 @@ function loadBullOff(): BullOff {
   return b === 'closest' || b === 'pdc' ? b : 'off';
 }
 
-const blockText = (g: { name: string; minPlayers: number; maxPlayers?: number }) => (g.maxPlayers === 1 ? `${g.name} is for 1 player` : g.maxPlayers === g.minPlayers ? `${g.name} is for ${g.minPlayers} players` : `${g.name} needs ${g.minPlayers} or more players`);
-const andList = (l: string[]) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}` : l[0]);
+const blockText = (g: { name: string; minPlayers: number; maxPlayers?: number }) => (g.maxPlayers === 1 ? t('{game} is for 1 player', { game: g.name }) : g.maxPlayers === g.minPlayers ? tn(g.minPlayers, '{game} is for {n} player', '{game} is for {n} players', { game: g.name }) : t('{game} needs {n} or more players', { game: g.name, n: g.minPlayers }));
+const andList = (l: string[]) => (l.length > 1 ? t('{a} and {b}', { a: l.slice(0, -1).join(', '), b: l[l.length - 1] }) : l[0]);
 const playersText = (g: GameId) => {
   const lo = GAMES[g].minPlayers, hi = maxOf(GAMES[g]);
-  return lo === hi ? `${lo} ${lo === 1 ? 'player' : 'players'}` : `${lo}–${hi} players`;
+  return lo === hi ? tn(lo, '{n} player', '{n} players') : t('{lo}–{hi} players', { lo, hi });
 };
 const groupTitle = (g: GameId) => GAME_GROUPS.find(x => x.ids.includes(g))!.title;
 
 /** An option: its name, the module's sentence about it, and its control. */
 function Opt({ label, info, full, children }: { label: string; info?: string; full?: boolean; children: ReactNode }) {
-  return <div className={`ns-opt ${full ? 'full' : ''}`}><div className="ns-opt-l"><b>{label}</b>{info && <span>{info}</span>}</div><div className="ns-opt-c">{children}</div></div>;
+  return <div className={`ns-opt ${full ? 'full' : ''}`}><div className="ns-opt-l"><b>{tr(label)}</b>{info && <span>{tr(info)}</span>}</div><div className="ns-opt-c">{children}</div></div>;
 }
 
 /** A module's option as a SegmentedControl; the choices' values may be numbers or strings, so it picks by index. */
 function OptSeg<O>({ def, value, onChange }: { def: OptionDef<O>; value: unknown; onChange: (v: unknown) => void }) {
   return (
     <Opt label={def.label} info={def.info}>
-      <SegmentedControl label={def.label} value={def.choices.findIndex(([v]) => v === value)} options={def.choices.map(([, l], k) => ({ value: k, label: l }))}
+      <SegmentedControl label={tr(def.label)} value={def.choices.findIndex(([v]) => v === value)} options={def.choices.map(([, l], k) => ({ value: k, label: tr(l) }))}
         onChange={k => onChange(def.choices[k][0])} />
     </Opt>
   );
@@ -73,19 +74,19 @@ function X01Section({ options, setOptions }: { options: X01Options; setOptions: 
   return (
     <>
       <OptSeg def={x01Def('startScore')} value={options.startScore} onChange={set('startScore')} />
-      <Opt label="Match mode" info={x01Def('Match mode').info}>
+      <Opt label={t('Match mode')} info={x01Def('Match mode').info}>
         <div className="ns-mm">
-          <SegmentedControl label="Match mode" value={mm.kind}
-            options={[{ value: 'off', label: 'Off' }, { value: 'legs', label: 'Legs' }, { value: 'sets', label: 'Sets' }]}
+          <SegmentedControl label={t('Match mode')} value={mm.kind}
+            options={[{ value: 'off', label: t('Off') }, { value: 'legs', label: t('Legs') }, { value: 'sets', label: t('Sets') }]}
             onChange={k => setOptions({ ...options, matchMode: k === 'off' ? { kind: 'off' } : k === 'legs' ? { kind: 'legs', firstTo: 3 } : { kind: 'sets', firstTo: 2, legsPerSet: 3 } })} />
           {mm.kind === 'off'
-            ? <div className="ns-step-row"><span className="muted">After each leg you choose: next leg or end the match.</span></div>
-            : <StepperRow label={mm.kind} value={mm.firstTo} min={1} max={mm.kind === 'legs' ? 21 : 11} onChange={v => setOptions({ ...options, matchMode: { ...mm, firstTo: v } })}>
-              {mm.kind === 'legs' ? 'Legs' : 'Sets'} to win the match
+            ? <div className="ns-step-row"><span className="muted">{t('After each leg you choose: next leg or end the match.')}</span></div>
+            : <StepperRow label={mm.kind === 'legs' ? t('legs') : t('sets')} value={mm.firstTo} min={1} max={mm.kind === 'legs' ? 21 : 11} onChange={v => setOptions({ ...options, matchMode: { ...mm, firstTo: v } })}>
+              {mm.kind === 'legs' ? t('Legs to win the match') : t('Sets to win the match')}
             </StepperRow>}
           {mm.kind === 'sets' && (
-            <StepperRow label="legs per set" value={mm.legsPerSet} min={1} max={7} onChange={v => setOptions({ ...options, matchMode: { ...mm, legsPerSet: v } })}>
-              Legs to win a set
+            <StepperRow label={t('legs per set')} value={mm.legsPerSet} min={1} max={7} onChange={v => setOptions({ ...options, matchMode: { ...mm, legsPerSet: v } })}>
+              {t('Legs to win a set')}
             </StepperRow>
           )}
         </div>
@@ -105,7 +106,7 @@ function RangeField({ label, value, onChange }: { label: string; value: number; 
   const [text, setText] = useState<string | null>(null);
   return (
     <label>{label}
-      <input className="field num" type="number" inputMode="numeric" value={text ?? value} aria-label={`${label} number`}
+      <input className="field num" type="number" inputMode="numeric" value={text ?? value} aria-label={t('{label} number', { label })}
         onFocus={() => setText(String(value))}
         onChange={e => {
           setText(e.target.value);
@@ -123,9 +124,9 @@ function RangeSection({ options, setOptions }: { options: RcOptions; setOptions:
   const at = presets.findIndex(([, min, max]) => min === options.min && max === options.max);
   const field = (k: 'min' | 'max', label: string) => <RangeField label={label} value={options[k]} onChange={n => setOptions({ ...options, [k]: n })} />;
   return (
-    <Opt label="Range" info={GAMES.randomco.options.find(d => d.label === 'Range')?.info} full>
-      <SegmentedControl label="Range" value={at} options={presets.map(([l], k) => ({ value: k, label: l }))} onChange={k => setOptions({ ...options, min: presets[k][1], max: presets[k][2] })} />
-      <div className="range-row">{field('min', 'Min')}{field('max', 'Max')}</div>
+    <Opt label={t('Range')} info={GAMES.randomco.options.find(d => d.label === 'Range')?.info} full>
+      <SegmentedControl label={t('Range')} value={at} options={presets.map(([l], k) => ({ value: k, label: tr(l) }))} onChange={k => setOptions({ ...options, min: presets[k][1], max: presets[k][2] })} />
+      <div className="range-row">{field('min', t('Min'))}{field('max', t('Max'))}</div>
     </Opt>
   );
 }
@@ -134,16 +135,16 @@ function RangeSection({ options, setOptions }: { options: RcOptions; setOptions:
 function MiniSection({ game, options, players, setOptions: save }: { game: GameId; options: Record<string, unknown>; players: number; setOptions: (o: Record<string, unknown>) => void }) {
   const keyed = GAMES[game].options.filter(d => d.key && d.key !== 'bullOff');
   const defs = keyed.filter(d => !d.when || d.when(options, players));
-  const later = players === 1 ? keyed.filter(d => d.when && !d.when(options, 1) && d.when(options, 2)).map(d => d.label) : [];
+  const later = players === 1 ? keyed.filter(d => d.when && !d.when(options, 1) && d.when(options, 2)).map(d => tr(d.label)) : [];
   // The module keeps related options in step, e.g. the Random Checkouts range when the check-out changes.
   const setOptions = (o: Record<string, unknown>) => save(GAMES[game].normalizeOptions(o));
   return (
     <>
       {game === 'randomco' && <RangeSection options={options as unknown as RcOptions} setOptions={o => setOptions(o as unknown as Record<string, unknown>)} />}
       {defs.map(d => <OptSeg key={d.key} def={d} value={options[d.key!]} onChange={v => setOptions({ ...options, [d.key!]: v })} />)}
-      {later.length > 0 && <div className="opt-note full"><b>Solo:</b> {andList(later)} {later.length > 1 ? 'appear' : 'appears'} with 2 or more players.</div>}
-      {game === '121' && players > 1 && <div className="opt-note full">With 2 or more players 121 is played in Co-op: one shared target.</div>}
-      {game === 'killer' && <div className="opt-note full">Numbers are drawn at the start. Reroll them before the first dart.</div>}
+      {later.length > 0 && <div className="opt-note full"><b>{t('Solo:')}</b> {tn(later.length, '{list} appears with 2 or more players.', '{list} appear with 2 or more players.', { list: andList(later) })}</div>}
+      {game === '121' && players > 1 && <div className="opt-note full">{t('With 2 or more players 121 is played in Co-op: one shared target.')}</div>}
+      {game === 'killer' && <div className="opt-note full">{t('Numbers are drawn at the start. Reroll them before the first dart.')}</div>}
     </>
   );
 }
@@ -197,7 +198,7 @@ export function Setup({ s, preset, start, onClose }: {
   const submitGuest = () => {
     const nm = name.trim();
     if (!nm) return;
-    if (roster.some(r => r.name.toLowerCase() === nm.toLowerCase())) return toast({ text: `${nm} is already in`, kind: 'error' });
+    if (roster.some(r => r.name.toLowerCase() === nm.toLowerCase())) return toast({ text: t('{name} is already in', { name: nm }), kind: 'error' });
     toggle({ playerId: null, name: nm });
     setName('');
     setAdding(false);
@@ -205,7 +206,7 @@ export function Setup({ s, preset, start, onClose }: {
 
   const startGuest = () => {
     setAdding(true);
-    setName(`Guest ${roster.filter(r => r.playerId === null).length + 1}`);
+    setName(t('Guest {n}', { n: roster.filter(r => r.playerId === null).length + 1 }));
   };
 
   /** Starts the match with the lineup and the bull-off from the Players step; Random shuffles the throwing order here. */
@@ -235,9 +236,9 @@ export function Setup({ s, preset, start, onClose }: {
 
   const header = (
     <header className="ns-head">
-      <button className="ns-back" aria-label={step === 'game' ? 'Close' : 'Back'} onClick={back}>{Icon.back(22)}</button>
-      <h1>New match</h1>
-      <Steps steps={ORDER.map(st => ({ label: st[0].toUpperCase() + st.slice(1) }))} at={ORDER.indexOf(step)} onGo={i => setStep(ORDER[i])} />
+      <button className="ns-back" aria-label={step === 'game' ? t('Close') : t('Back')} onClick={back}>{Icon.back(22)}</button>
+      <h1>{t('New match')}</h1>
+      <Steps steps={ORDER.map(st => ({ label: st === 'game' ? t('Game') : st === 'players' ? t('Players') : t('Options') }))} at={ORDER.indexOf(step)} onGo={i => setStep(ORDER[i])} />
     </header>
   );
 
@@ -265,7 +266,7 @@ export function Setup({ s, preset, start, onClose }: {
           <div className="ns-games">
             {GAME_GROUPS.map(({ group, title, ids }) => (
               <section key={group} className="ns-grp">
-                <h3 className="caps">{title}</h3>
+                <h3 className="caps">{tr(title)}</h3>
                 <div className="ns-pills">{ids.map(id => <GamePill key={id} game={id} name={GAMES[id].name} on={id === game} onPick={() => pickGame(id)} />)}</div>
               </section>
             ))}
@@ -273,13 +274,13 @@ export function Setup({ s, preset, start, onClose }: {
           <article className="ns-preview" key={game}>
             <div className="ns-pv-top">
               <span className="ns-pv-ic"><GameIcon game={game} stroke={1.5} /></span>
-              <div><h2>{g.name}</h2><div className="ns-facts"><span>{playersText(game)}</span><span>{groupTitle(game)}</span></div></div>
+              <div><h2>{g.name}</h2><div className="ns-facts"><span>{playersText(game)}</span><span>{tr(groupTitle(game))}</span></div></div>
             </div>
-            <p className="ns-blurb">{g.blurb}</p>
-            <dl className="ns-how"><dt>Goal</dt><dd>{g.howTo.goal}</dd><dt>Win</dt><dd>{g.howTo.win}</dd></dl>
+            <p className="ns-blurb">{tr(g.blurb)}</p>
+            <dl className="ns-how"><dt>{t('Goal|howto')}</dt><dd>{tr(g.howTo.goal)}</dd><dt>{t('Win')}</dt><dd>{tr(g.howTo.win)}</dd></dl>
             <div className="ns-pv-foot">
               <HowToButton onClick={() => setHowTo(true)} />
-              <button className="btn primary ns-next" onClick={() => setStep('players')}>Next · Players</button>
+              <button className="btn primary ns-next" onClick={() => setStep('players')}>{t('Next · Players')}</button>
             </div>
           </article>
         </div>
@@ -302,21 +303,21 @@ export function Setup({ s, preset, start, onClose }: {
                 const on = roster.some(x => same(x, r));
                 return <PlayerCard key={key(r)} name={r.name} face={faces[k]} guest={r.playerId === null} on={on} locked={!on && full} onToggle={() => toggle(r)} />;
               })}
-              {!adding && <button className={`ns-card dash ${full ? 'locked' : ''}`} aria-disabled={full || undefined} onClick={() => !full && startGuest()}>+ Guest</button>}
+              {!adding && <button className={`ns-card dash ${full ? 'locked' : ''}`} aria-disabled={full || undefined} onClick={() => !full && startGuest()}>{t('+ Guest')}</button>}
             </div>
             {adding && <>
               <form className="option-row guest-form" onSubmit={e => { e.preventDefault(); submitGuest(); }}>
-                <input className="field" autoFocus value={name} maxLength={24} onChange={e => setName(e.target.value)} placeholder="Guest name" aria-label="Guest name" />
-                <button className="btn primary" type="submit">Add</button>
-                <button className="btn" type="button" onClick={() => setAdding(false)}>Cancel</button>
+                <input className="field" autoFocus value={name} maxLength={24} onChange={e => setName(e.target.value)} placeholder={t('Guest name')} aria-label={t('Guest name')} />
+                <button className="btn primary" type="submit">{t('Add')}</button>
+                <button className="btn" type="button" onClick={() => setAdding(false)}>{t('Cancel')}</button>
               </form>
-              <div className="muted guest-note">Guests play this match only. No stats or records are kept for them.</div>
+              <div className="muted guest-note">{t('Guests play this match only. No stats or records are kept for them.')}</div>
             </>}
           </div>
           <aside className="ns-side">
             {lineup}
             {hasBullOff(game) && <div className="ns-throw"><ThrowFirstHead off={n < 2} /><ThrowFirst value={bullOff} options={THROW_FIRST} disabled={n < 2} onChange={setBullOff} /></div>}
-            <button className="btn primary ns-next" disabled={!!block} onClick={() => setStep('options')}>{block ?? 'Next · Options'}</button>
+            <button className="btn primary ns-next" disabled={!!block} onClick={() => setStep('options')}>{block ?? t('Next · Options')}</button>
           </aside>
         </div>
       </div>
@@ -324,7 +325,7 @@ export function Setup({ s, preset, start, onClose }: {
   }
 
   // ---------- Options ----------
-  const blocked = s.match ? 'A match is in progress' : !fits(g, n) ? blockText(g) : null;
+  const blocked = s.match ? t('A match is in progress') : !fits(g, n) ? blockText(g) : null;
   return (
     <div className="phone ns s-options">
       {header}
@@ -333,7 +334,7 @@ export function Setup({ s, preset, start, onClose }: {
           <div className="ns-gamecard">
             <GameIcon game={game} className="ns-gamecard-ic" stroke={1.2} />
             <h2>{g.name}</h2>
-            <p>{g.blurb}</p>
+            <p>{tr(g.blurb)}</p>
             <HowToButton onClick={() => setHowTo(true)} />
           </div>
           {lineup}
@@ -345,8 +346,8 @@ export function Setup({ s, preset, start, onClose }: {
         </div>
       </div>
       <footer className="ns-foot">
-        <button className="btn" onClick={back}>Back</button>
-        <span className="ns-sum"><b>{g.name}</b> · {slotLabel(game, options, n)}{n >= 2 && hasBullOff(game) ? ` · ${THROW_FIRST.find(t => t.value === bullOff)!.label} throws first` : ''}</span>
+        <button className="btn" onClick={back}>{t('Back')}</button>
+        <span className="ns-sum"><b>{g.name}</b> · {slotLabel(game, options, n)}{n >= 2 && hasBullOff(game) ? ` · ${t('{how} throws first', { how: tr(THROW_FIRST.find(o => o.value === bullOff)!.label) })}` : ''}</span>
         <button className="btn primary ns-next" disabled={!!blocked || busy} onClick={() => void startMatch()}>{blocked ?? startLabel(g.name, n)}</button>
       </footer>
       {howToCard}

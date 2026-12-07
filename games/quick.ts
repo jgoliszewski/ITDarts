@@ -1,5 +1,6 @@
 // Quick games (GLOSSARY: Szybka gra): three saved games per set, once started from New match with one tap (no UI since 2026-11-27).
 // The server keeps them for every device; the setup and the hub share these rules.
+import { t, tn, tr } from './i18n.ts';
 import { GAMES, MAX_PLAYERS, isGameId } from './index.ts';
 import type { GameId } from './turns.ts';
 import { choiceLabel } from './turns.ts';
@@ -63,15 +64,15 @@ export function slotLabel(game: GameId, input: unknown, players: number): string
       String(x.startScore),
       ...(x.checkIn === 'double' ? ['Double in'] : []),
       `${choiceLabel(g.options, o, 'checkOut')} out`,
-      mm.kind === 'off' ? 'No match mode' : `First to ${mm.firstTo} ${mm.kind === 'legs' ? 'leg' : 'set'}${mm.firstTo === 1 ? '' : 's'}`,
+      mm.kind === 'off' ? t('No match mode') : mm.kind === 'legs' ? tn(mm.firstTo, 'First to {n} leg', 'First to {n} legs') : tn(mm.firstTo, 'First to {n} set', 'First to {n} sets'),
     ].join(' · ');
   }
-  const parts = game === 'randomco' ? [`Range ${o.min}–${o.max}`] : [];
+  const parts = game === 'randomco' ? [t('Range {min}–{max}', { min: o.min as number, max: o.max as number })] : [];
   for (const d of g.options) {
     if (!d.key || d.key === 'bullOff' || (d.when && !d.when(o, players))) continue;
     const v = o[d.key];
-    if (typeof v === 'boolean') v && parts.push(d.label);
-    else parts.push(d.key === 'mode' ? choiceLabel(g.options, o, d.key) : `${d.label} ${choiceLabel(g.options, o, d.key)}`);
+    if (typeof v === 'boolean') v && parts.push(tr(d.label));
+    else parts.push(d.key === 'mode' ? choiceLabel(g.options, o, d.key) : `${tr(d.label)} ${choiceLabel(g.options, o, d.key)}`);
   }
   return parts.join(' · ');
 }

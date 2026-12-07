@@ -4,6 +4,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { LIVES } from '../../../games/121.ts';
+import { t } from '../i18n.ts';
 import type { AttemptDart, AxisRow, PanelCell } from '../records.ts';
 import type { Cell } from '../tiles.ts';
 import { stepOf } from './interaction.ts';
@@ -24,7 +25,7 @@ export function Hearts({ lives, max = LIVES, losing = false }: { lives: number; 
   const gained = lives > prev.current ? prev.current : lives;
   prev.current = lives;
   return (
-    <div className="hearts" aria-label={`${lives} of ${max} lives`}>
+    <div className="hearts" aria-label={t('{lives} of {max} lives', { lives, max })}>
       {Array.from({ length: max }, (_, i) => {
         const gain = i >= gained && i < lives;
         return (
@@ -68,7 +69,7 @@ export function RouteHint({ checkout, setup = null, alt = null, thrown, bust = f
 export function TurnStrip({ turn, children }: { turn: { text: string; tone: string }; children: ReactNode }) {
   return (
     <div className="strip">
-      <div className={`slot sum ${turn.tone}`}><span className="caps">This turn</span><span className="num">{turn.text}</span></div>
+      <div className={`slot sum ${turn.tone}`}><span className="caps">{t('This turn')}</span><span className="num">{turn.text}</span></div>
       {children}
     </div>
   );
@@ -110,7 +111,7 @@ export function PlayerTile({ name, avatar, score, cells, keys, progress, line, a
         {bar}</span>;
   const cls = `pt ${active ? 'on' : ''} ${out ? 'out' : ''} ${line ? 'line' : ''}`;
   return onRemove
-    ? <button type="button" className={cls} aria-current={active || undefined} aria-label={`${name}: remove`} onClick={onRemove}>{content}</button>
+    ? <button type="button" className={cls} aria-current={active || undefined} aria-label={t('{name}: remove', { name })} onClick={onRemove}>{content}</button>
     : <div className={cls} aria-current={active || undefined}>{content}</div>;
 }
 
@@ -122,9 +123,9 @@ const IC = {
 
 /** The record panel (docs/UI.md, Panel rekordu): this game's number, the PB (Team) and the office best; one button for the records modal. */
 export function RecordPanel({ cells, onOpen }: { cells: PanelCell[]; onOpen?: () => void }) {
-  const text = cells.map(c => `${c.label} ${c.value ?? 'none'}${c.out ? ' out of reach' : ''}`).join(', ');
+  const text = cells.map(c => `${c.label} ${c.value ?? t('none')}${c.out ? ` ${t('out of reach')}` : ''}`).join(', ');
   return (
-    <button type="button" className="rec3" aria-label={`Records: ${text}`} onClick={onOpen}>
+    <button type="button" className="rec3" aria-label={t('Records: {text}', { text })} onClick={onOpen}>
       {cells.map(c => (
         <span key={c.kind} className={`${c.kind} ${c.out ? 'out' : ''}`}>
           {c.kind === 'now' ? IC.now : c.kind === 'pb' ? IC.pb : IC.best}
@@ -148,7 +149,7 @@ export function AttemptBar({ label, value, unit, visits, now, end, attempt }: { 
         {visits.map((v, k) => (
           <div key={k} className={`sv ${k === now ? 'now' : k < now ? 'done' : ''}`}>
             <div className="ss">{v.map((d, i) => <i key={i} className={`num ${d.state}`}>{d.pts ?? ''}</i>)}</div>
-            <em>Visit {k + 1}</em>
+            <em>{t('Visit {n}', { n: k + 1 })}</em>
           </div>
         ))}
       </div>
@@ -202,7 +203,7 @@ export function TargetAxis({ rows, ghost, target, onOpen }: { rows: AxisRow[]; g
   );
   return (
     <div className={`vl ${moving ? 'moving' : ''}`} style={{ '--rows': rows.length } as CSSProperties}
-      aria-label={`Target ${target}${rows.flatMap(r => r.flags.map(f => `, ${f.label} ${r.t ?? ''}`)).join('')}`}>
+      aria-label={`${t('Target {n}', { n: target })}${rows.flatMap(r => r.flags.map(f => `, ${f.label} ${r.t ?? ''}`)).join('')}`}>
       <div ref={track} className="track">
         {ghost ? row(ghost, 'ghost', 'ghost') : <div className="r ghost blank" />}
         {rows.map((r, i) => row(r, r.t ?? `blank-${i}`))}
@@ -216,7 +217,7 @@ export function VisitBars({ visits, current }: { visits: (number | null)[]; curr
   const all = [...visits.map(v => ({ v, cur: false })), ...(current !== null ? [{ v: current, cur: true }] : [])].slice(-8);
   return (
     <div className="bars">
-      <span className="caps">This leg</span>
+      <span className="caps">{t('This leg')}</span>
       <div className="bw">
         {all.map((b, i) => (
           <div key={i} className={`bx ${b.cur ? 'cur' : ''} ${b.v === null ? 'bust' : ''}`}>

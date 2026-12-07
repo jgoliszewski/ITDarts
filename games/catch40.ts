@@ -1,12 +1,13 @@
 // Catch 40: check out the targets from 61 (5 to 40 of them) in two visits each, the faster the more points (docs/GRY.md). 1-8 players on their own targets. Pure, no I/O.
 import { attemptVisit } from './attempt.ts';
 import type { Happening } from './effects.ts';
+import { m, t, tn } from './i18n.ts';
 import type { Setup } from './x01/checkout.ts';
 import { hintLines, NO_HINT } from './x01/checkout.ts';
 import type { BullOff } from './x01/rules.ts';
 import type { GameModule, MiniView, OptionDef, Turn, TurnEvent } from './turns.ts';
 import type { Turns } from './turns.ts';
-import { BULL_OFF, compactTurns, cutShort, frame, isGone, isValidTurnEvent, nextUp, normalizeByDefs, plural, replayTurns, turnHappenings } from './turns.ts';
+import { BULL_OFF, compactTurns, cutShort, frame, isGone, isValidTurnEvent, nextUp, normalizeByDefs, replayTurns, turnHappenings } from './turns.ts';
 
 export interface Catch40Options {
   bullOff: BullOff;
@@ -145,12 +146,14 @@ export interface Catch40View extends MiniView {
   setup: Setup | null;
 }
 
+const points = (n: number) => tn(n, '{n} point', '{n} points');
+
 function view(events: TurnEvent[], players: number, o: Catch40Options): Catch40View {
-  const t = replayTurns(events, players, o.bullOff, x => play(x, players, o.targets));
-  const s = play(t, players, o.targets);
-  const f = frame(t, s);
+  const turns = replayTurns(events, players, o.bullOff, x => play(x, players, o.targets));
+  const s = play(turns, players, o.targets);
+  const f = frame(turns, s);
   // The verdict of a failed attempt says so, not "Life lost"; a checkout shows the points it gave.
-  if (f.visit.verdict?.text === 'Life lost') f.visit.verdict = { text: 'Attempt failed', tone: 'bad' };
+  if (f.visit.verdict?.text === t('Life lost')) f.visit.verdict = { text: t('Attempt failed'), tone: 'bad' };
   if (f.visit.verdict?.text === 'Checkout') f.visit.verdict = { text: `+${s.gain}`, tone: 'good' };
   const c = f.current;
   const shown = s.held ?? { player: c, progress: s.progress[c], remaining: s.remaining[c], attemptLeft: s.attemptLeft[c], visitNo: s.visitNo[c] };
@@ -163,15 +166,15 @@ function view(events: TurnEvent[], players: number, o: Catch40Options): Catch40V
     winners: s.winners,
     hero: {
       big: done ? '-' : String(shown.remaining),
-      caption: done ? 'Finished' : `Target ${FIRST_TARGET + shown.progress}`,
-      note: done ? `All ${o.targets} targets done` : `Visit ${shown.visitNo} of ${VISITS}`,
+      caption: done ? t('Finished') : t('Target {n}', { n: FIRST_TARGET + shown.progress }),
+      note: done ? t('All {n} targets done', { n: o.targets }) : t('Visit {n} of {of}', { n: shown.visitNo, of: VISITS }),
     },
     rows: s.points.map((pts, i) => {
       // The player whose finished visit is still on screen keeps the target he just played.
       const at = s.held?.player === i ? s.held.progress : s.progress[i];
-      return { value: String(pts), meta: at >= o.targets ? 'Finished' : `Target ${FIRST_TARGET + at}`, out: false };
+      return { value: String(pts), meta: at >= o.targets ? t('Finished') : t('Target {n}', { n: FIRST_TARGET + at }), out: false };
     }),
-    result: !s.over ? '' : s.winners.length === 0 ? 'No points scored' : s.winners.length > 1 ? `Shared win · ${plural(s.points[s.winners[0]], 'point')}` : plural(s.points[s.winners[0]], 'point'),
+    result: !s.over ? '' : s.winners.length === 0 ? t('No points scored') : s.winners.length > 1 ? t('Shared win · {value}', { value: points(s.points[s.winners[0]]) }) : points(s.points[s.winners[0]]),
     // Only a game played through all the targets counts for the record.
     scores: s.points.map(pts => (s.over && !s.ended ? pts : null)),
     stats: s.points.map((pts, i) => ({ points: pts, attempts: s.attempts[i], checkouts: s.checkouts[i], checkoutDarts: s.checkoutDarts[i], threes: s.threes[i], darts: s.darts[i], ...(s.best[i] !== null && { best: s.best[i] }) })),
@@ -189,30 +192,30 @@ function view(events: TurnEvent[], players: number, o: Catch40Options): Catch40V
 
 const OPTIONS: OptionDef<Catch40Options>[] = [
   BULL_OFF as OptionDef<Catch40Options>,
-  { key: 'targets', label: 'Targets', info: 'Targets in order from 61: 5 is 61–65, 10 is 61–70, 20 is 61–80, 40 is 61–100.', choices: [[5, '5'], [10, '10'], [20, '20'], [40, '40']] },
+  { key: 'targets', label: m('Targets'), info: m('Targets in order from 61: 5 is 61–65, 10 is 61–70, 20 is 61–80, 40 is 61–100.'), choices: [[5, '5'], [10, '10'], [20, '20'], [40, '40']] },
 ];
 const DEFAULTS: Catch40Options = { bullOff: 'off', targets: 5 };
-const describe = (o: Catch40Options) => `Catch 40 · ${o.targets} targets`;
+const describe = (o: Catch40Options) => `Catch 40 · ${tn(o.targets, '{n} target', '{n} targets')}`;
 
 export const catch40: GameModule<Catch40Options, Catch40View> = {
   id: 'catch40',
   name: 'Catch 40',
-  blurb: 'Check out 61 and up, fast. Points for speed.',
+  blurb: m('Check out 61 and up, fast. Points for speed.'),
   group: 'practice',
   minPlayers: 1,
   defaults: DEFAULTS,
   options: OPTIONS,
   howTo: {
-    goal: 'Check out the targets in order from 61, as many as you chose (5, 10, 20 or 40), with as few darts as you can.',
-    turn: 'Each target gets 2 visits. Win or lose, you then move on to the next target. With more players you take turns, each on your own target.',
-    counts: 'Like X01 with double out. A bust puts the score back to where the visit started. Checkout in 2 darts is 3 points, in 3 darts 2 points, in 4 to 6 darts 1 point, no checkout 0.',
-    win: 'The game ends when everyone has played all the targets. Most points wins, then fewer darts; still level, you share the win.',
+    goal: m('Check out the targets in order from 61, as many as you chose (5, 10, 20 or 40), with as few darts as you can.'),
+    turn: m('Each target gets 2 visits. Win or lose, you then move on to the next target. With more players you take turns, each on your own target.'),
+    counts: m('Like X01 with double out. A bust puts the score back to where the visit started. Checkout in 2 darts is 3 points, in 3 darts 2 points, in 4 to 6 darts 1 point, no checkout 0.'),
+    win: m('The game ends when everyone has played all the targets. Most points wins, then fewer darts; still level, you share the win.'),
   },
   record: {
     // 40 targets keep the key the record had before the option existed.
     variant: o => ({ key: o.targets === 40 ? 'catch40' : `catch40:${o.targets}`, label: describe(o) }),
     better: 'higher',
-    format: v => plural(v, 'point'),
+    format: points,
     // Every target left can still give the maximum.
     bound: (v, p) => v.points[p] + MAX_POINTS * (v.targets - v.progress[p]),
   },

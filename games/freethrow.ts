@@ -1,8 +1,9 @@
 // Free throw: practice throws with no target and no winner; the visit total is what counts (docs/GRY.md). Pure, no I/O.
 import { value } from './darts.ts';
 import type { Change, Happening } from './effects.ts';
+import { m, t, tn } from './i18n.ts';
 import type { GameModule, MiniView, OptionDef, Turn, TurnEvent, Turns } from './turns.ts';
-import { compactTurns, frame, isValidTurnEvent, nextUp, normalizeByDefs, plural, replayTurns, turnHappenings, walk } from './turns.ts';
+import { compactTurns, frame, isValidTurnEvent, nextUp, normalizeByDefs, replayTurns, turnHappenings, walk } from './turns.ts';
 
 export interface FreethrowOptions {
   /** Visits that end the game, 0 for no limit. */
@@ -61,19 +62,19 @@ export interface FreethrowView extends MiniView {
 const fmtAvg = (a: number | null) => (a === null ? '–' : a.toFixed(1));
 
 function view(events: TurnEvent[], players: number, o: FreethrowOptions): FreethrowView {
-  const t = replayTurns(events, players, 'off', x => play(x, o));
-  const s = play(t, o);
-  const f = frame(t, s);
+  const turns = replayTurns(events, players, 'off', x => play(x, o));
+  const s = play(turns, o);
+  const f = frame(turns, s);
   const average = s.darts ? (s.points / s.darts) * 3 : null;
   const shown = f.visit.darts.length > 0;
-  const visitNo = o.visits ? Math.min(o.visits, shown ? t.visits.length : t.visits.length + 1) : shown ? t.visits.length : t.visits.length + 1;
+  const visitNo = o.visits ? Math.min(o.visits, shown ? turns.visits.length : turns.visits.length + 1) : shown ? turns.visits.length : turns.visits.length + 1;
   const visitTotal = sum(f.visit);
   return {
     ...f,
     winners: [],
-    hero: { big: String(visitTotal), caption: 'This visit', note: o.visits ? `Visit ${visitNo} of ${o.visits}` : '' },
-    rows: [{ value: fmtAvg(average), meta: `average · ${plural(s.darts, 'dart')}`, out: false }],
-    result: s.over ? `${plural(s.visits, 'visit')} · average ${fmtAvg(average)}` : '',
+    hero: { big: String(visitTotal), caption: t('This visit'), note: o.visits ? t('Visit {n} of {of}', { n: visitNo, of: o.visits }) : '' },
+    rows: [{ value: fmtAvg(average), meta: t('average · {darts}', { darts: tn(s.darts, '{n} dart', '{n} darts') }), out: false }],
+    result: s.over ? t('{visits} · average {avg}', { visits: tn(s.visits, '{n} visit', '{n} visits'), avg: fmtAvg(average) }) : '',
     scores: [null],
     stats: [{ darts: s.darts, points: s.points, visits: s.visits, best: s.best, v60: s.v60, v80: s.v80, v100: s.v100 }],
     visitTotal,
@@ -90,9 +91,9 @@ export const callerLinesFreethrow = (cs: Change[]): string[] =>
 const OPTIONS: OptionDef<FreethrowOptions>[] = [
   {
     key: 'visits',
-    label: 'Visits',
-    info: 'Visits after which the game ends by itself. Unlimited: play until you tap Finish.',
-    choices: [[0, 'Unlimited'], [10, '10'], [20, '20'], [30, '30']],
+    label: m('Visits'),
+    info: m('Visits after which the game ends by itself. Unlimited: play until you tap Finish.'),
+    choices: [[0, m('Unlimited')], [10, '10'], [20, '20'], [30, '30']],
   },
 ];
 
@@ -101,20 +102,20 @@ const DEFAULTS: FreethrowOptions = { visits: 0 };
 export const freethrow: GameModule<FreethrowOptions, FreethrowView> = {
   id: 'freethrow',
   name: 'Free throw',
-  blurb: 'Practice darts with no target. Just the visit totals.',
+  blurb: m('Practice darts with no target. Just the visit totals.'),
   group: 'practice',
   minPlayers: 1,
   maxPlayers: 1,
   defaults: DEFAULTS,
   options: OPTIONS,
   howTo: {
-    goal: 'Practice: there is no target and nobody wins.',
-    turn: 'Three darts per visit, then Takeout. Alone only.',
-    counts: 'Every dart counts at face value, as in X01. The screen shows the total of the visit, your average of 3 darts and your best visit.',
-    win: 'The game has no winner. With a limit it ends when the darts of the last visit are pulled; Finish ends it at any time, so Unlimited plays until you tap Finish.',
+    goal: m('Practice: there is no target and nobody wins.'),
+    turn: m('Three darts per visit, then Takeout. Alone only.'),
+    counts: m('Every dart counts at face value, as in X01. The screen shows the total of the visit, your average of 3 darts and your best visit.'),
+    win: m('The game has no winner. With a limit it ends when the darts of the last visit are pulled; Finish ends it at any time, so Unlimited plays until you tap Finish.'),
   },
   normalizeOptions: input => normalizeByDefs(OPTIONS, DEFAULTS, input),
-  describe: o => (o.visits ? `Free throw · ${o.visits} visits` : 'Free throw'),
+  describe: o => (o.visits ? `Free throw · ${tn(o.visits, '{n} visit', '{n} visits')}` : 'Free throw'),
   view,
   compact: (events, players, o) => {
     const t = replayTurns(events, players, 'off', x => play(x, o));

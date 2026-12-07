@@ -3,9 +3,10 @@ import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import type { Sound } from '../../../../server/effects/store.ts';
 import { Dialog, Icon, toast } from '../../components/ui.tsx';
+import { t, tn, tr } from '../../i18n.ts';
 import { playFile, playSound } from '../../sound.ts';
 import type { EffectsData } from './api.ts';
-import { call } from './api.ts';
+import { call, ruleName, soundName } from './api.ts';
 import { slug } from '../../../../server/effects/slug.ts';
 import { builtinSections, fileSections } from './groups.ts';
 import { GroupList, SearchField, Sheet, matchesQuery } from './parts.tsx';
@@ -39,7 +40,7 @@ function GroupField({ d, value, onChange }: { d: EffectsData; value: string; onC
   const existing = fileSections(d.sounds.filter(s => !s.builtin)).filter(s => s.id !== '').map(s => s.title);
   return (
     <div className="section">
-      <span className="caps">Group</span>
+      <span className="caps">{t('Group')}</span>
       {existing.length > 0 && (
         <div className="chip-row">
           {existing.map(g => (
@@ -47,7 +48,7 @@ function GroupField({ d, value, onChange }: { d: EffectsData; value: string; onC
           ))}
         </div>
       )}
-      <input className="field" aria-label="Group" maxLength={MAX_GROUP} value={value} placeholder="New group, or empty for Other" onChange={e => onChange(e.target.value)} />
+      <input className="field" aria-label={t('Group')} maxLength={MAX_GROUP} value={value} placeholder={t('New group, or empty for Other')} onChange={e => onChange(e.target.value)} />
     </div>
   );
 }
@@ -86,10 +87,10 @@ function NameNewSound({ d, picked, wide, onClose }: { d: EffectsData; picked: Pi
         method: 'POST', headers: { 'content-type': picked.file.type.startsWith('audio/') ? picked.file.type : 'application/octet-stream' }, body: picked.file,
       });
       if (!r.ok) {
-        toast({ text: ((await r.json().catch(() => ({}))) as { error?: string }).error ?? 'Upload failed', kind: 'error' });
+        toast({ text: ((await r.json().catch(() => ({}))) as { error?: string }).error ?? t('Upload failed'), kind: 'error' });
         return;
       }
-      toast({ text: `Added “${clean}”` });
+      toast({ text: t('Added “{name}”', { name: clean }) });
       d.reload();
       onClose();
     } finally {
@@ -97,25 +98,25 @@ function NameNewSound({ d, picked, wide, onClose }: { d: EffectsData; picked: Pi
     }
   };
   return (
-    <Sheet title="Name the new sound" wide={wide} onClose={onClose}>
+    <Sheet title={t('Name the new sound')} wide={wide} onClose={onClose}>
       <div className="fx-variant">
-        <button className="icon-btn" aria-label="Play the new sound" onClick={() => playFile(picked.url, d.settings.volume / 100)}>{Icon.play(16)}</button>
+        <button className="icon-btn" aria-label={t('Play the new sound')} onClick={() => playFile(picked.url, d.settings.volume / 100)}>{Icon.play(16)}</button>
         <span className="grow">{picked.file.name}</span>
         <span className="muted">{picked.seconds.toFixed(1)} s</span>
       </div>
       <label className="section">
-        <span className="caps">Name</span>
-        <input ref={field} className="field" maxLength={40} value={name} placeholder="e.g. Crowd roar"
+        <span className="caps">{t('Name|fx')}</span>
+        <input ref={field} className="field" maxLength={40} value={name} placeholder={t('e.g. Crowd roar')}
           onChange={e => setName(e.target.value)} onKeyDown={e => e.key === 'Enter' && upload()} />
       </label>
       <GroupField d={d} value={group} onChange={setGroup} />
       <p className="muted" style={{ margin: 0, fontSize: 13 }}>
-        {clean ? <>File in the repo: <b>effects/sounds/{slug(clean)}.{extOf(picked.file)}</b>. Renaming later keeps this file name.</> : 'Give it a name people will find.'}
-        {taken && ' A sound with this name already exists.'}
+        {clean ? <>{t('File in the repo:')} <b>effects/sounds/{slug(clean)}.{extOf(picked.file)}</b>. {t('Renaming later keeps this file name.')}</> : t('Give it a name people will find.')}
+        {taken && ` ${t('A sound with this name already exists.')}`}
       </p>
       <div className="chip-row" style={{ justifyContent: 'flex-end' }}>
-        <button className="btn" onClick={onClose}>Cancel</button>
-        <button className="btn primary" disabled={!clean || busy} onClick={upload}>{busy ? 'Uploading…' : 'Add sound'}</button>
+        <button className="btn" onClick={onClose}>{t('Cancel')}</button>
+        <button className="btn primary" disabled={!clean || busy} onClick={upload}>{busy ? t('Uploading…') : t('Add sound')}</button>
       </div>
     </Sheet>
   );
@@ -125,20 +126,20 @@ function Upload({ d, wide }: { d: EffectsData; wide: boolean }) {
   const [picked, setPicked] = useState<Picked | null>(null);
   useEffect(() => () => { if (picked) URL.revokeObjectURL(picked.url); }, [picked]);
   const pick = async (file: File) => {
-    if (file.size > MAX_BYTES) return toast({ text: 'File is larger than 2 MB', kind: 'error' });
+    if (file.size > MAX_BYTES) return toast({ text: t('File is larger than 2 MB'), kind: 'error' });
     let seconds: number;
     try {
       seconds = await duration(file);
     } catch {
-      return toast({ text: 'This browser cannot read that file. Use mp3, wav or ogg.', kind: 'error' });
+      return toast({ text: t('This browser cannot read that file. Use mp3, wav or ogg.'), kind: 'error' });
     }
-    if (!(seconds > 0) || seconds > MAX_SECONDS) return toast({ text: 'Sound is longer than 30 s', kind: 'error' });
+    if (!(seconds > 0) || seconds > MAX_SECONDS) return toast({ text: t('Sound is longer than 30 s'), kind: 'error' });
     setPicked({ file, seconds, url: URL.createObjectURL(file) });
   };
   return (
     <>
-      <label className="btn primary" title="mp3, wav or ogg · up to 2 MB and 30 s">
-        {Icon.plus()}Upload
+      <label className="btn primary" title={t('mp3, wav or ogg · up to 2 MB and 30 s')}>
+        {Icon.plus()}{t('Upload')}
         <input type="file" accept="audio/mpeg,audio/wav,audio/ogg,.mp3,.wav,.ogg" hidden
           onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void pick(f); }} />
       </label>
@@ -151,7 +152,7 @@ function SoundMenu({ d, s, wide, onClose }: { d: EffectsData; s: Sound; wide: bo
   const [name, setName] = useState(s.name);
   const [group, setGroup] = useState(s.group);
   const [askDelete, setAskDelete] = useState(false);
-  const users = d.rules.filter(r => r.sounds.includes(s.id)).map(r => r.name || 'Unnamed rule');
+  const users = d.rules.filter(r => r.sounds.includes(s.id)).map(r => (r.name ? ruleName(r) : t('Unnamed rule')));
   const save = async () => {
     const patch = { ...(name.trim() && name.trim() !== s.name && { name }), ...(group.trim() !== s.group && { group }) };
     if (Object.keys(patch).length > 0 && !(await call('PUT', `/api/sounds/${s.id}`, patch))) return;
@@ -160,24 +161,24 @@ function SoundMenu({ d, s, wide, onClose }: { d: EffectsData; s: Sound; wide: bo
   };
   if (askDelete) {
     return (
-      <Dialog title={`Delete “${s.name}”?`} onClose={onClose} actions={<>
-        <button className="btn" onClick={onClose}>Keep</button>
-        <button className="btn danger" onClick={() => call('DELETE', `/api/sounds/${s.id}`).then(() => { d.reload(); onClose(); })}>Delete</button>
+      <Dialog title={t('Delete “{name}”?', { name: s.name })} onClose={onClose} actions={<>
+        <button className="btn" onClick={onClose}>{t('Keep')}</button>
+        <button className="btn danger" onClick={() => call('DELETE', `/api/sounds/${s.id}`).then(() => { d.reload(); onClose(); })}>{t('Delete')}</button>
       </>}>
-        <p>The file is removed from the library and from the laptop.</p>
+        <p>{t('The file is removed from the library and from the laptop.')}</p>
       </Dialog>
     );
   }
   return (
     <Sheet title={s.name} wide={wide} onClose={onClose}>
       <label className="section">
-        <span className="caps">Name</span>
+        <span className="caps">{t('Name|fx')}</span>
         <input className="field" value={name} maxLength={40} onChange={e => setName(e.target.value)} onKeyDown={e => e.key === 'Enter' && save()} />
       </label>
       <GroupField d={d} value={group} onChange={setGroup} />
-      <button className="btn primary block" onClick={save}>Save</button>
-      <button className="btn danger block" disabled={users.length > 0} onClick={() => setAskDelete(true)}>Delete</button>
-      {users.length > 0 && <p className="muted" style={{ margin: 0, fontSize: 14 }}>Used by {users.join(', ')}. Take it out of {users.length === 1 ? 'that rule' : 'those rules'} to delete it.</p>}
+      <button className="btn primary block" onClick={save}>{t('Save')}</button>
+      <button className="btn danger block" disabled={users.length > 0} onClick={() => setAskDelete(true)}>{t('Delete')}</button>
+      {users.length > 0 && <p className="muted" style={{ margin: 0, fontSize: 14 }}>{users.length === 1 ? t('Used by {names}. Take it out of that rule to delete it.', { names: users.join(', ') }) : t('Used by {names}. Take it out of those rules to delete it.', { names: users.join(', ') })}</p>}
     </Sheet>
   );
 }
@@ -187,19 +188,19 @@ function SoundRow({ d, s, wide, onMenu }: { d: EffectsData; s: Sound; wide: bool
   const [volume, setVolume] = useState(s.volume);
   useEffect(() => setVolume(s.volume), [s.volume]);
   const commit = () => volume !== s.volume && call('PUT', `/api/sounds/${s.id}`, { volume }).then(d.reload);
-  const used = s.usedBy ? `${s.usedBy} ${s.usedBy === 1 ? 'rule' : 'rules'}` : 'not used';
-  const info = s.builtin ? s.builtin.info : `${(s.durationMs / 1000).toFixed(1)} s`;
+  const used = s.usedBy ? tn(s.usedBy, '{n} rule', '{n} rules') : t('not used');
+  const info = s.builtin ? tr(s.builtin.info) : `${(s.durationMs / 1000).toFixed(1)} s`;
   return (
     <div className="fx-srow">
-      <button className="icon-btn fx-play" aria-label={`Play ${s.name}`} onClick={() => playSound(s.url, (d.settings.volume / 100) * (volume / 100))}>{Icon.play(16)}</button>
-      <span className="grow"><b>{s.name}</b><span className="muted">{wide ? info : `${info} · ${used}`}</span></span>
+      <button className="icon-btn fx-play" aria-label={t('Play {name}', { name: soundName(s) })} onClick={() => playSound(s.url, (d.settings.volume / 100) * (volume / 100))}>{Icon.play(16)}</button>
+      <span className="grow"><b>{soundName(s)}</b><span className="muted">{wide ? info : `${info} · ${used}`}</span></span>
       {wide && <span className="muted fx-used">{used}</span>}
       <label className="fx-svol">
-        <input type="range" aria-label={`${s.name} volume`} min={0} max={200} step={5} value={volume} onChange={e => setVolume(Number(e.target.value))} onPointerUp={commit} onKeyUp={commit} />
+        <input type="range" aria-label={t('{name} volume', { name: soundName(s) })} min={0} max={200} step={5} value={volume} onChange={e => setVolume(Number(e.target.value))} onPointerUp={commit} onKeyUp={commit} />
         <span className="muted">{volume}%</span>
       </label>
       {onMenu ? (
-        <button className="icon-btn fx-more" aria-label={`More for ${s.name}`} onClick={onMenu}>
+        <button className="icon-btn fx-more" aria-label={t('More for {name}', { name: soundName(s) })} onClick={onMenu}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>
         </button>
       ) : <span className="fx-more" />}
@@ -218,10 +219,10 @@ export function SoundGroups({ sounds, q, persist, row, listClass = 'fx-list' }: 
   const list = (items: Sound[]) => <div className={listClass}>{items.map(row)}</div>;
   return (
     <>
-      {files.length > 0 && <span className="caps">Your sounds</span>}
-      <GroupList sections={fileSections(files)} noun={['sound', 'sounds']} storeKey={persist ? 'itdarts.fx.groups.sounds' : undefined} searching={!!q} shutByDefault={shut(false)} render={list} />
-      {builtin.length > 0 && <span className="caps">Built-in</span>}
-      <GroupList sections={builtinSections(builtin)} noun={['sound', 'sounds']} storeKey={persist ? 'itdarts.fx.groups.builtin' : undefined} searching={!!q} shutByDefault={shut(true)} render={list} />
+      {files.length > 0 && <span className="caps">{t('Your sounds')}</span>}
+      <GroupList sections={fileSections(files)} noun={['{n} sound', '{n} sounds']} storeKey={persist ? 'itdarts.fx.groups.sounds' : undefined} searching={!!q} shutByDefault={shut(false)} render={list} />
+      {builtin.length > 0 && <span className="caps">{t('Built-in')}</span>}
+      <GroupList sections={builtinSections(builtin)} noun={['{n} sound', '{n} sounds']} storeKey={persist ? 'itdarts.fx.groups.builtin' : undefined} searching={!!q} shutByDefault={shut(true)} render={list} />
     </>
   );
 }
@@ -232,17 +233,17 @@ export function SoundsTab({ d, wide }: { d: EffectsData; wide: boolean }) {
   const files = d.sounds.filter(s => !s.builtin);
   const builtin = d.sounds.filter(s => s.builtin);
   const open = files.find(s => s.id === menu);
-  const shown = d.sounds.filter(s => matchesQuery(q, s.name, s.file, s.builtin?.info ?? '', s.builtin ? '' : s.group));
+  const shown = d.sounds.filter(s => matchesQuery(q, soundName(s), s.file, tr(s.builtin?.info ?? ''), s.builtin ? '' : s.group));
   return (
     <div className="fx-col">
       <div className="fx-rules-head">
-        {wide && <h2 className="fx-h">Sounds</h2>}
-        <SearchField value={q} onChange={setQ} placeholder="Search sounds" />
+        {wide && <h2 className="fx-h">{t('Sounds')}</h2>}
+        <SearchField value={q} onChange={setQ} placeholder={t('Search sounds')} />
         <Upload d={d} wide={wide} />
       </div>
-      <p className="muted fx-hint">{files.length} {files.length === 1 ? 'file' : 'files'} · {builtin.length} built-in · ▶ plays on this device · Upload takes mp3, wav or ogg up to 2 MB and 30 s</p>
-      {files.length === 0 && <p className="muted" style={{ margin: 0 }}>No files yet. Rules pick their sounds from here and from the built-in ones below.</p>}
-      {q && shown.length === 0 && <p className="muted" style={{ margin: 0 }}>No sound matches “{q}”.</p>}
+      <p className="muted fx-hint">{tn(files.length, '{n} file', '{n} files')} · {t('{n} built-in', { n: builtin.length })} · {t('▶ plays on this device · Upload takes mp3, wav or ogg up to 2 MB and 30 s')}</p>
+      {files.length === 0 && <p className="muted" style={{ margin: 0 }}>{t('No files yet. Rules pick their sounds from here and from the built-in ones below.')}</p>}
+      {q && shown.length === 0 && <p className="muted" style={{ margin: 0 }}>{t('No sound matches “{q}”.', { q })}</p>}
       <SoundGroups sounds={shown} q={q} persist listClass="fx-table"
         row={s => <SoundRow key={s.id} d={d} s={s} wide={wide} onMenu={s.builtin ? undefined : () => setMenu(s.id)} />} />
       {open && <SoundMenu key={open.id} d={d} s={open} wide={wide} onClose={() => setMenu(null)} />}

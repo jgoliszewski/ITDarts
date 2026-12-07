@@ -3,6 +3,7 @@ import type { LobbyRecord } from '../../../server/protocol.ts';
 import { splitValue } from '../records.ts';
 import { GameIcon } from './GameIcon.tsx';
 import { HolderAvatars } from './ResultCard.tsx';
+import { t } from '../i18n.ts';
 
 /** “Any · Skips · Clockwise” with each option kept whole when the line wraps. */
 function OptionLabel({ text }: { text: string }) {
@@ -30,16 +31,16 @@ export function RecordTile({ r, layout = 'scoreboard', tab = true, onPick }: Rec
   const val = <span className="val"><span className="num">{num}</span>{unit && <span className="unit">{unit}</span>}</span>;
   if (layout === 'pilot') {
     return (
-      <button className="record-tile" onClick={() => onPick(r)} aria-label={`New match: ${r.label}`}>
+      <button className="record-tile" onClick={() => onPick(r)} aria-label={t('New match: {label}', { label: r.label })}>
         {game}{what}{val}{who}
       </button>
     );
   }
   return (
-    <button className="rec-tile" tabIndex={tab ? 0 : -1} onClick={() => onPick(r)} aria-label={`Record attempt: ${r.label}, record ${r.value} by ${r.who}`}>
+    <button className="rec-tile" tabIndex={tab ? 0 : -1} onClick={() => onPick(r)} aria-label={t('Record attempt: {label}, record {value} by {who}', { label: r.label, value: r.value, who: r.who })}>
       {game}{what}{val}{who}
       <span className="chase">
-        {r.chase.length === 0 && <span className="row none">Nobody close yet</span>}
+        {r.chase.length === 0 && <span className="row none">{t('Nobody close yet')}</span>}
         {r.chase.map((c, i) => (
           <span key={i} className="row" title={`${i + 2}. ${c.who} ${c.value}`}>
             <span className={`pl ${i === 1 ? 'bronze' : ''}`}>{i + 2}</span><span className="nm">{c.who}</span><span className="v">{splitValue(c.value)[0]}</span>
@@ -52,5 +53,5 @@ export function RecordTile({ r, layout = 'scoreboard', tab = true, onPick }: Rec
 
 /** No minigame record yet: a dashed tile in the records' place. */
 export function NoRecords({ layout = 'scoreboard' }: { layout?: 'scoreboard' | 'pilot' }) {
-  return <div className={`${layout === 'pilot' ? 'record-tile' : 'rec-tile'} empty`}><b>No records yet</b><span>Play a minigame to set one</span></div>;
+  return <div className={`${layout === 'pilot' ? 'record-tile' : 'rec-tile'} empty`}><b>{t('No records yet')}</b><span>{t('Play a minigame to set one')}</span></div>;
 }

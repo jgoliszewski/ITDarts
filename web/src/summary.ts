@@ -1,12 +1,14 @@
 // Match summary figures of the minigames, in the order Result, Efficiency, Best moment, Volume (docs/STATYSTYKI.md, Stats v3). Pure.
 import type { GameId } from '../../games/index.ts';
 import type { Row } from './components/Compare.tsx';
+import type { Key } from './i18n.ts';
+import { getLang, t as tl } from './i18n.ts';
 
 type T = Record<string, number>;
 /** A value with its small print, e.g. a percentage and its counts. */
 type Val = string | [value: string, sub: string];
 /** A row's value from one player's totals; null when the match has no data for it, so the row can go. */
-type Def = [label: string, value: (t: T) => Val | null, better?: 'higher' | 'lower', unless?: string];
+type Def = [label: Key, value: (t: T) => Val | null, better?: 'higher' | 'lower', unless?: string];
 
 const has = (v: number | undefined): v is number => v !== undefined && Number.isFinite(v);
 const num = (k: string) => (t: T) => (has(t[k]) ? String(t[k]) : null);
@@ -14,7 +16,7 @@ const num = (k: string) => (t: T) => (has(t[k]) ? String(t[k]) : null);
 export const rate = (a: number | undefined, b: number | undefined): Val | null =>
   (has(b) && b > 0 ? [`${Math.round(((a ?? 0) / b) * 1000) / 10}%`, `${a ?? 0} / ${b}`] : null);
 const ratio = (a: number | undefined, b: number | undefined, digits: number) => (has(a) && has(b) && b > 0 ? (a / b).toFixed(digits) : null);
-export const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
+export const ordinal = (n: number) => (getLang() === 'pl' ? `${n}.` : `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`);
 
 const DARTS: Def = ['Darts', num('darts')];
 const HIT_RATE: Def = ['Hit rate', t => rate(t.hits, t.darts), 'higher'];
@@ -23,7 +25,7 @@ const HIGH_VISIT: Def = ['Highest visit', num('best'), 'higher'];
 const HIGH_CHECKOUT: Def = ['Highest checkout', num('best'), 'higher'];
 const PER_CHECKOUT: Def = ['Darts per checkout', t => ratio(t.checkoutDarts, t.checkouts, 1), 'lower'];
 const AVG_VISIT: Def = ['Average visit', t => ratio(t.points, t.visits, 1), 'higher'];
-const band = (label: string, key: string): Def => [label, t => rate(t[key], t.visits), 'higher'];
+const band = (label: Key, key: string): Def => [label, t => rate(t[key], t.visits), 'higher'];
 /** Bob's 27 rounds: D1–D20, then the bull. */
 const bobRound = (n: number) => (n > 20 ? 'Bull' : `D${n}`);
 
@@ -73,7 +75,7 @@ const DEFS: Partial<Record<GameId, Def[]>> = {
   ],
   bobs27: [
     ['Score', num('points'), 'higher'],
-    ['Finish', t => (t.completed ? 'Completed' : t.outAt ? `Out at ${bobRound(t.outAt)}` : null)],
+    ['Finish', t => (t.completed ? tl('Completed') : t.outAt ? tl('Out at {round}', { round: bobRound(t.outAt) }) : null)],
     HIT_RATE,
     ['Longest streak (rounds)', num('bestStreak'), 'higher'],
     DARTS,
@@ -98,7 +100,7 @@ const DEFS: Partial<Record<GameId, Def[]>> = {
     DARTS,
   ],
   hare: [
-    ['Role', t => (has(t.hare) ? (t.hare ? 'Hare' : 'Hound') : null)],
+    ['Role', t => (has(t.hare) ? (t.hare ? tl('Hare') : tl('Hound')) : null)],
     HIT_RATE,
     ['Closest gap', num('minGap')],
     ['Final gap', num('endGap')],

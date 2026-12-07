@@ -5,15 +5,22 @@ import { DOT, coordsSpot } from '../components/Dartboard.tsx';
 import { TargetBoard } from '../components/HeroBoard.tsx';
 import { Dialog, Icon, act, useModal } from '../components/ui.tsx';
 import { usePopupFit } from '../components/popupFit.ts';
+import { getLang, m, t, tr } from '../i18n.ts';
 import { ago, useNow } from '../util.ts';
 import { Switch } from './effects/parts.tsx';
 
 const CONFIRM: Partial<Record<BoardAction, { title: string; text: string; go: string }>> = {
-  calibrate: { title: 'Calibrate the board?', text: 'Takes about 60 s. Pull all darts out first. Detection pauses; the match stays where it is.', go: 'Calibrate' },
-  restart: { title: 'Restart Board Manager?', text: 'The board is offline for about a minute. The match stays where it is; you can enter darts by hand meanwhile.', go: 'Restart' },
+  calibrate: { title: m('Calibrate the board?'), text: m('Takes about 60 s. Pull all darts out first. Detection pauses; the match stays where it is.'), go: m('Calibrate') },
+  restart: { title: m('Restart Board Manager?'), text: m('The board is offline for about a minute. The match stays where it is; you can enter darts by hand meanwhile.'), go: m('Restart') },
 };
 
-const clock = (at: number) => new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+/** How long a busy action has run, in the units of the log: seconds, then minutes. */
+const elapsed = (since: number, now: number) => {
+  const s = Math.max(0, Math.round((now - since) / 1000));
+  return s < 60 ? `${s} s` : `${Math.round(s / 60)} min`;
+};
+
+const clock = (at: number) => new Date(at).toLocaleTimeString(getLang() === 'pl' ? 'pl-PL' : [], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
 function prettyRaw(raw: string) {
   try {
@@ -70,35 +77,35 @@ export function BoardPanel({ s, wide, onClose, onShowQr }: { s: ClientState; wid
     <div className={`board-status ${tone}`}>
       <span className={`dot ${{ ok: 'green', bad: 'red', busy: 'amber' }[tone]}`} />
       <div>
-        <b>{!b.connected ? 'Offline' : b.busy ? `${b.busy.action === 'calibrate' ? 'Calibrating' : 'Restarting'} · ${ago(b.busy.since, now).replace(' ago', '')}` : b.detecting ? 'Connected' : 'Detection off'}</b>
-        <small>{!b.connected ? `Board Manager does not answer on ${b.address}` : b.busy ? 'Detection pauses until it is done' : !b.detecting ? 'The cameras do not see darts' : b.takeout.active ? 'Removing darts' : 'Detecting darts'}</small>
+        <b>{!b.connected ? t('Offline') : b.busy ? t(b.busy.action === 'calibrate' ? 'Calibrating · {time}' : 'Restarting · {time}', { time: elapsed(b.busy.since, now) }) : b.detecting ? t('Connected') : t('Detection off')}</b>
+        <small>{!b.connected ? t('Board Manager does not answer on {address}', { address: b.address }) : b.busy ? t('Detection pauses until it is done') : !b.detecting ? t('The cameras do not see darts') : b.takeout.active ? t('Removing darts') : t('Detecting darts')}</small>
       </div>
     </div>
   );
   const facts = (
     <dl className="board-facts">
-      <div><dt>Address</dt><dd>{b.address}</dd></div>
+      <div><dt>{t('Address')}</dt><dd>{b.address}</dd></div>
       <div><dt>Board Manager</dt><dd>{b.version ? `v${b.version}` : '–'}</dd></div>
-      <div><dt>Last event</dt><dd>{b.lastEvent ? `${b.lastEvent.text} · ${ago(b.lastEvent.at, now)}` : '–'}</dd></div>
-      <div><dt>Last frame</dt><dd>{b.frameAt ? ago(b.frameAt, now) : 'Nothing yet'}</dd></div>
+      <div><dt>{t('Last event')}</dt><dd>{b.lastEvent ? `${b.lastEvent.text} · ${ago(b.lastEvent.at, now)}` : '–'}</dd></div>
+      <div><dt>{t('Last frame')}</dt><dd>{b.frameAt ? ago(b.frameAt, now) : t('Nothing yet')}</dd></div>
     </dl>
   );
 
   const tiles: Tile[] = [
-    { key: 'reset', title: 'Reset', sub: 'Clears darts on the board', icon: Icon.reset(26), run: () => run('reset'), off: disabled },
+    { key: 'reset', title: t('Reset'), sub: t('Clears darts on the board'), icon: Icon.reset(26), run: () => run('reset'), off: disabled },
     b.detecting
-      ? { key: 'stop', title: 'Stop detection', sub: 'Cameras pause', icon: Icon.eye(26), run: () => run('stop'), off: disabled }
-      : { key: 'start', title: 'Start detection', sub: 'Cameras resume', icon: Icon.eye(26), run: () => run('start'), off: disabled },
-    { key: 'calibrate', title: 'Calibrate…', sub: '~60 s · asks first', icon: Icon.board(26), run: () => setConfirm('calibrate'), off: disabled },
-    { key: 'leds', title: 'LEDs to white', sub: 'Warm white on both rings', icon: Icon.bulb(26), run: () => void act({ type: 'ledsWhite' }) },
-    { key: 'restart', title: 'Restart…', sub: 'Offline ~1 min · asks first', icon: Icon.restart(26), run: () => setConfirm('restart'), off: disabled, danger: true },
-    { key: 'fake', title: 'Fake board', sub: b.fake ? 'On · darts from a browser' : 'Off', icon: Icon.flask(26), run: () => void act({ type: 'fakeBoard', on: !b.fake }), pressed: b.fake },
+      ? { key: 'stop', title: t('Stop detection'), sub: t('Cameras pause'), icon: Icon.eye(26), run: () => run('stop'), off: disabled }
+      : { key: 'start', title: t('Start detection'), sub: t('Cameras resume'), icon: Icon.eye(26), run: () => run('start'), off: disabled },
+    { key: 'calibrate', title: t('Calibrate…'), sub: t('~60 s · asks first'), icon: Icon.board(26), run: () => setConfirm('calibrate'), off: disabled },
+    { key: 'leds', title: t('LEDs to white'), sub: t('Warm white on both rings'), icon: Icon.bulb(26), run: () => void act({ type: 'ledsWhite' }) },
+    { key: 'restart', title: t('Restart…'), sub: t('Offline ~1 min · asks first'), icon: Icon.restart(26), run: () => setConfirm('restart'), off: disabled, danger: true },
+    { key: 'fake', title: t('Fake board'), sub: b.fake ? t('On · darts from a browser') : t('Off'), icon: Icon.flask(26), run: () => void act({ type: 'fakeBoard', on: !b.fake }), pressed: b.fake },
   ];
   const controls = (
     <div className="board-tiles">
-      {tiles.map(t => (
-        <button key={t.key} className={`board-tile ${t.danger ? 'danger' : ''} ${t.pressed ? 'on' : ''}`} disabled={t.off} aria-pressed={t.pressed} onClick={t.run}>
-          {t.icon}<b>{t.title}</b><small>{t.sub}</small>
+      {tiles.map(tile => (
+        <button key={tile.key} className={`board-tile ${tile.danger ? 'danger' : ''} ${tile.pressed ? 'on' : ''}`} disabled={tile.off} aria-pressed={tile.pressed} onClick={tile.run}>
+          {tile.icon}<b>{tile.title}</b><small>{tile.sub}</small>
         </button>
       ))}
     </div>
@@ -109,11 +116,11 @@ export function BoardPanel({ s, wide, onClose, onShowQr }: { s: ClientState; wid
     <div className="board-face">
       {/* The Test board switch sits by the tag, not in a row of its own, so the board keeps the height. */}
       <div className="board-face-top">
-        <div className={`board-tag ${testing ? 'test' : ''}`}>{testing ? 'Test · darts here do not count' : 'Live · darts on the board'}</div>
-        <div className="board-test"><span>Test board</span><Switch on={testing} label="Test board" disabled={!b.connected && !testing} onChange={on => void act({ type: 'boardTest', on })} /></div>
+        <div className={`board-tag ${testing ? 'test' : ''}`}>{testing ? t('Test · darts here do not count') : t('Live · darts on the board')}</div>
+        <div className="board-test"><span>{t('Test board')}</span><Switch on={testing} label={t('Test board')} disabled={!b.connected && !testing} onChange={on => void act({ type: 'boardTest', on })} /></div>
       </div>
       <div className="board-face-board">
-        <TargetBoard label={testing ? 'Darts thrown in the test' : 'Darts on the board'}>
+        <TargetBoard label={testing ? t('Darts thrown in the test') : t('Darts on the board')}>
           {darts.map((e, i) => {
             const [x, y] = coordsSpot(e.coords!.x, e.coords!.y);
             const last = i === darts.length - 1;
@@ -127,14 +134,14 @@ export function BoardPanel({ s, wide, onClose, onShowQr }: { s: ClientState; wid
   const port = b.address.split(':')[1] ?? '3180';
   const note = (
     <p className="board-note">
-      Camera and detection settings stay in Board Manager (:{port}).
-      {!b.fake && !s.you.isLocal && <> <a href={`http://${b.address}/`} target="_blank" rel="noreferrer">Open Board Manager {Icon.link(14)}</a></>}
-      {b.fake && !s.you.isLocal && <> <a href={`http://${location.hostname}:${port}/`} target="_blank" rel="noreferrer">Open fake board {Icon.link(14)}</a></>}
+      {t('Camera and detection settings stay in Board Manager (:{port}).', { port })}
+      {!b.fake && !s.you.isLocal && <> <a href={`http://${b.address}/`} target="_blank" rel="noreferrer">{t('Open Board Manager')} {Icon.link(14)}</a></>}
+      {b.fake && !s.you.isLocal && <> <a href={`http://${location.hostname}:${port}/`} target="_blank" rel="noreferrer">{t('Open fake board')} {Icon.link(14)}</a></>}
     </p>
   );
   const events = (
     <details className="board-events">
-      <summary>Events</summary>
+      <summary>{t('Events')}</summary>
       {b.log.length ? (
         <ol className="board-log">
           {b.log.map((e, i) => (
@@ -144,20 +151,20 @@ export function BoardPanel({ s, wide, onClose, onShowQr }: { s: ClientState; wid
             </li>
           ))}
         </ol>
-      ) : <span className="muted">No events yet</span>}
+      ) : <span className="muted">{t('No events yet')}</span>}
       <details>
-        <summary className="muted">Raw</summary>
-        <pre className="board-raw">{b.raw ? prettyRaw(b.raw) : 'Nothing received yet'}</pre>
+        <summary className="muted">{t('Raw')}</summary>
+        <pre className="board-raw">{b.raw ? prettyRaw(b.raw) : t('Nothing received yet')}</pre>
       </details>
     </details>
   );
 
   const dialog = confirm && CONFIRM[confirm] && (
-    <Dialog title={CONFIRM[confirm]!.title} onClose={() => setConfirm(null)} actions={<>
-      <button className="btn" onClick={() => setConfirm(null)}>Cancel</button>
-      <button className={`btn ${confirm === 'restart' ? 'danger' : 'primary'}`} onClick={() => run(confirm)}>{CONFIRM[confirm]!.go}</button>
+    <Dialog title={tr(CONFIRM[confirm]!.title)} onClose={() => setConfirm(null)} actions={<>
+      <button className="btn" onClick={() => setConfirm(null)}>{t('Cancel')}</button>
+      <button className={`btn ${confirm === 'restart' ? 'danger' : 'primary'}`} onClick={() => run(confirm)}>{tr(CONFIRM[confirm]!.go)}</button>
     </>}>
-      <p>{CONFIRM[confirm]!.text}</p>
+      <p>{tr(CONFIRM[confirm]!.text)}</p>
     </Dialog>
   );
 
@@ -165,11 +172,11 @@ export function BoardPanel({ s, wide, onClose, onShowQr }: { s: ClientState; wid
     return (
       <>
         <div className="scrim" onClick={close} />
-        <div ref={box} tabIndex={-1} className="dialog board-panel" role="dialog" aria-modal="true" aria-label="Board panel">
+        <div ref={box} tabIndex={-1} className="dialog board-panel" role="dialog" aria-modal="true" aria-label={t('Board panel')}>
           <section className="board-face-col">{face}</section>
           <section className="board-side">
             {/* Focus starts on Close, not on the Test board switch that comes first in the box. */}
-            <header><h2>Board</h2><button className="icon-btn" aria-label="Close" autoFocus onClick={close}>{Icon.close(22)}</button></header>
+            <header><h2>{t('Board')}</h2><button className="icon-btn" aria-label={t('Close')} autoFocus onClick={close}>{Icon.close(22)}</button></header>
             {status}
             {facts}
             {controls}
@@ -184,8 +191,8 @@ export function BoardPanel({ s, wide, onClose, onShowQr }: { s: ClientState; wid
   return (
     <div className="phone">
       <header className="phone-header" style={{ padding: '0 8px' }}>
-        <button className="icon-btn" style={{ background: 'transparent' }} aria-label="Back to the match" onClick={close}>{Icon.back(22)}</button>
-        <h1>Board</h1>
+        <button className="icon-btn" style={{ background: 'transparent' }} aria-label={t('Back to the match')} onClick={close}>{Icon.back(22)}</button>
+        <h1>{t('Board')}</h1>
       </header>
       <div className="phone-body board-phone">
         {status}
@@ -193,9 +200,9 @@ export function BoardPanel({ s, wide, onClose, onShowQr }: { s: ClientState; wid
         {facts}
         {controls}
         <section className="box">
-          <div className="caps" style={{ fontSize: 'var(--fs-ui-sm)' }}>This device</div>
-          <div style={{ fontSize: 'var(--fs-ui-md)', color: 'var(--soft)' }}>You are the pilot. The laptop shows the scoreboard only.</div>
-          <button className="btn" onClick={onShowQr}>Show QR on the big screen</button>
+          <div className="caps" style={{ fontSize: 'var(--fs-ui-sm)' }}>{t('This device')}</div>
+          <div style={{ fontSize: 'var(--fs-ui-md)', color: 'var(--soft)' }}>{t('You are the pilot. The laptop shows the scoreboard only.')}</div>
+          <button className="btn" onClick={onShowQr}>{t('Show QR on the big screen')}</button>
         </section>
         {note}
         {events}

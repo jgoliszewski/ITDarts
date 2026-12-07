@@ -1,4 +1,5 @@
 // Shared dart vocabulary for all game modules. Pure, no I/O.
+import { t } from './i18n.ts';
 
 /** One dart: n is 0 (miss), 1–20 or 25; m is the multiplier. Bull is { n: 25, m: 2 }. */
 export interface Dart {
@@ -30,7 +31,7 @@ export const BOARD_ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8,
 export const value = (d: Dart) => d.n * d.m;
 
 export function label(d: Dart): string {
-  if (d.n === 0) return 'Miss';
+  if (d.n === 0) return t('Miss');
   if (d.n === 25) return d.m === 2 ? 'Bull' : '25';
   return (d.m === 3 ? 'T' : d.m === 2 ? 'D' : 'S') + d.n;
 }

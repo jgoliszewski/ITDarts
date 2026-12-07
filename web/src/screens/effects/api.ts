@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import type { EffectsResponse } from '../../../../server/effects/routes.ts';
 import type { WledPreset } from '../../../../server/effects/wled.ts';
 import { toast } from '../../components/ui.tsx';
+import { t, tr } from '../../i18n.ts';
 import { useSnapshot } from '../../net.ts';
 
 /** JSON call with the server's error as a toast; null on failure. */
@@ -15,19 +16,19 @@ export async function call<T = unknown>(method: string, url: string, body?: unkn
     });
     const data = await r.json().catch(() => ({}));
     if (!r.ok) {
-      toast({ text: (data as { error?: string }).error ?? 'Something went wrong', kind: 'error' });
+      toast({ text: (data as { error?: string }).error ?? t('Something went wrong'), kind: 'error' });
       return null;
     }
     return data as T;
   } catch {
-    toast({ text: 'ITDarts did not answer', kind: 'error' });
+    toast({ text: t('ITDarts did not answer'), kind: 'error' });
     return null;
   }
 }
 
 /** Plays a preset on the LEDs for a while, then WLED goes back to the base state. */
 export async function tryLed(preset: number, seconds = 3, name?: string) {
-  if (await call('POST', '/api/wled/preview', { preset, seconds })) toast({ text: `LEDs: ${name ?? `preset ${preset}`} for ${seconds} s` });
+  if (await call('POST', '/api/wled/preview', { preset, seconds })) toast({ text: t('LEDs: {name} for {seconds} s', { name: name ?? t('preset {n}', { n: preset }), seconds }) });
 }
 
 export interface Presets {
@@ -62,7 +63,7 @@ export function useEffectsData(): EffectsData | null {
         const body = await r.json();
         if (alive) setPresets(r.ok ? { list: body, error: null } : { list: null, error: (body as { error: string }).error });
       })
-      .catch(() => alive && setPresets({ list: null, error: 'ITDarts did not answer' }));
+      .catch(() => alive && setPresets({ list: null, error: t('ITDarts did not answer') }));
     return () => { alive = false; };
   }, [address]);
 
@@ -73,7 +74,7 @@ export function useEffectsData(): EffectsData | null {
 export const saveSettings = (d: EffectsData, patch: object) => call('PUT', '/api/effects/settings', patch).then(d.reload);
 
 export const presetOf = (d: EffectsData, id: number | null | undefined) => (id == null ? null : d.presets.list?.find(p => p.id === id) ?? null);
-export const presetName = (d: EffectsData, id: number) => presetOf(d, id)?.name ?? `Preset ${id}`;
+export const presetName = (d: EffectsData, id: number) => presetOf(d, id)?.name ?? t('Preset {n}', { n: id });
 
 // ---------- navigation with a guard for unsaved changes ----------
 
@@ -135,3 +136,7 @@ export function useNav(): { path: string; asking: boolean } {
   const asking = useSyncExternalStore(l => (listeners.add(l), () => listeners.delete(l)), () => pending !== null);
   return { path: p, asking };
 }
+
+// A name somebody typed stays as typed; only a built-in name that was not changed is translated (docs/UI.md, Język).
+export const soundName = (s: { name: string; builtin: unknown }) => (s.builtin ? tr(s.name) : s.name);
+export const ruleName = (r: { name: string; base?: { name: string } | null }) => (r.base && r.name === r.base.name ? tr(r.name) : r.name);

@@ -4,7 +4,8 @@ import { value } from './darts.ts';
 import type { Happening } from './effects.ts';
 import type { BullOff } from './x01/rules.ts';
 import type { GameModule, MiniView, OptionDef, Turn, TurnEvent, Turns } from './turns.ts';
-import { BULL_OFF, compactTurns, cutShort, frame, goneAt, isValidTurnEvent, livesLabel, normalizeByDefs, plural, replayTurns, rotate, turnHappenings, walk } from './turns.ts';
+import { m, t as tl, tn } from './i18n.ts';
+import { BULL_OFF, compactTurns, cutShort, frame, goneAt, isValidTurnEvent, normalizeByDefs, replayTurns, rotate, turnHappenings, walk } from './turns.ts';
 
 export interface HolOptions {
   firstTo: number;
@@ -177,11 +178,11 @@ function view(events: TurnEvent[], players: number, o: HolOptions): HolView {
   const lost = f.visit.dartsLeft === 0 && f.visit.darts.length > 0 && s.failed;
   return {
     ...f,
-    visit: { ...f.visit, verdict: f.visit.verdict ?? (lost ? { text: 'Life lost', tone: 'bad' } : null) },
+    visit: { ...f.visit, verdict: f.visit.verdict ?? (lost ? { text: tl('Life lost'), tone: 'bad' } : null) },
     winners: s.winners,
-    hero: { big: String(s.sum ?? 0), caption: `Range ${s.lo}–${s.hi}`, note: `Above ${s.hi} or below ${s.lo}` },
-    rows: s.points.map((p, i) => ({ value: String(p), meta: s.out[i] ? 'Out' : `${livesLabel(s.lives[i])} · ${plural(p, 'point')}`, out: s.out[i] })),
-    result: s.winners.length ? `Points ${[...s.points].sort((a, b) => b - a).join('–')}` : '',
+    hero: { big: String(s.sum ?? 0), caption: tl('Range {lo}–{hi}', { lo: s.lo, hi: s.hi }), note: tl('Above {hi} or below {lo}', { hi: s.hi, lo: s.lo }) },
+    rows: s.points.map((p, i) => ({ value: String(p), meta: s.out[i] ? tl('Out|elimination') : `${tn(s.lives[i], '{n} life', '{n} lives')} · ${tn(p, '{n} point', '{n} points')}`, out: s.out[i] })),
+    result: s.winners.length ? tl('Points {scores}', { scores: [...s.points].sort((a, b) => b - a).join('–') }) : '',
     scores: s.points.map(() => null),
     stats: s.judged.map((visits, i) => ({ visits, survived: s.survived[i], ...(s.places[i] !== null && { place: s.places[i] }), ...(s.best[i] !== null && { best: s.best[i] }) })),
     lo: s.lo,
@@ -200,14 +201,14 @@ function view(events: TurnEvent[], players: number, o: HolOptions): HolView {
 const OPTIONS: OptionDef<HolOptions>[] = [
   {
     key: 'firstTo',
-    label: 'First to',
-    info: 'Games to win the match. Each game starts again from 26–45 with everyone in and full lives.',
+    label: m('First to'),
+    info: m('Games to win the match. Each game starts again from 26–45 with everyone in and full lives.'),
     choices: [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']],
   },
   {
     key: 'lives',
-    label: 'Lives',
-    info: 'Lives each player starts every game with. A failed visit costs one.',
+    label: m('Lives'),
+    info: m('Lives each player starts every game with. A failed visit costs one.'),
     choices: [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']],
   },
   BULL_OFF as OptionDef<HolOptions>,
@@ -218,20 +219,20 @@ const DEFAULTS: HolOptions = { firstTo: 1, lives: 3, bullOff: 'off' };
 export const hol: GameModule<HolOptions, HolView> = {
   id: 'hol',
   name: 'Higher or Lower',
-  blurb: 'Throw above or below the red range. It only grows.',
+  blurb: m('Throw above or below the red range. It only grows.'),
   group: 'versus',
   minPlayers: 2,
   defaults: DEFAULTS,
   options: OPTIONS,
   howTo: {
-    goal: 'Stay in the game longest: every visit must land outside the forbidden range.',
-    turn: 'Three darts per visit; what counts is their sum. The range starts at 26–45.',
-    counts: 'Above the range moves its top up to your sum; below moves its bottom down. A sum equal to an edge is inside. T1 always counts as zero. Any dart outside the scoring area fails the visit.',
-    win: 'A failed visit costs a life and leaves the range as it is; with no lives left you are out. The last player in wins the game at once; first to the set number of games wins the match.',
+    goal: m('Stay in the game longest: every visit must land outside the forbidden range.'),
+    turn: m('Three darts per visit; what counts is their sum. The range starts at 26–45.'),
+    counts: m('Above the range moves its top up to your sum; below moves its bottom down. A sum equal to an edge is inside. T1 always counts as zero. Any dart outside the scoring area fails the visit.'),
+    win: m('A failed visit costs a life and leaves the range as it is; with no lives left you are out. The last player in wins the game at once; first to the set number of games wins the match.'),
   },
   points: { of: v => v.points, show: () => true },
   normalizeOptions: input => normalizeByDefs(OPTIONS, DEFAULTS, input),
-  describe: o => `Higher or Lower · First to ${o.firstTo} · ${livesLabel(o.lives)}`,
+  describe: o => `Higher or Lower · ${tl('First to {n}', { n: o.firstTo })} · ${tn(o.lives, '{n} life', '{n} lives')}`,
   view,
   compact: (events, players, o) => {
     const t = replayTurns(events, players, o.bullOff, x => play(x, players, o));

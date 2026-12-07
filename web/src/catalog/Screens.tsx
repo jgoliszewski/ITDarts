@@ -1,10 +1,11 @@
 // Catalog tab: whole screens. Each frame is the real app (App.tsx) on a state saved from a real hub (screens/capture.ts),
 // at the kiosk's and the phone's own size, scaled down to fit.
 import { useLayoutEffect, useRef, useState } from 'react';
-import type { Command } from '../../../server/protocol.ts';
+import type { Command, Lang } from '../../../server/protocol.ts';
 import type { GameId } from '../../../games/index.ts';
 import { GAMES } from '../../../games/index.ts';
 import { App } from '../App.tsx';
+import { SegmentedControl } from '../components/controls.tsx';
 import { toast } from '../components/primitives.tsx';
 import { showState } from '../net.ts';
 import type { Step } from '../screens/Setup.tsx';
@@ -25,10 +26,10 @@ const SETUP: { id: string; label: string; game: GameId; step: Step; picked: numb
 ];
 const ALL = [...SCREENS, ...SETUP];
 
-const frameUrl = (id: string, theme: string) => `?screen=${id}&theme=${theme}`;
+const frameUrl = (id: string, theme: string, lang: Lang) => `?screen=${id}&theme=${theme}&lang=${lang}`;
 
 /** The frame's page: the app on one saved state. Commands only say what they would send; the lobby's fetches get the saved answers. */
-export function screenPage(id: string, theme: string) {
+export function screenPage(id: string, theme: string, lang: Lang) {
   const setup = SETUP.find(s => s.id === id);
   const screen = SCREENS.find(s => s.id === (setup ? 'lobby' : id)) ?? SCREENS[0];
   document.documentElement.dataset.theme = theme;
@@ -37,7 +38,8 @@ export function screenPage(id: string, theme: string) {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.pathname + input.search : input.url;
     return url in API ? Promise.resolve(new Response(JSON.stringify(API[url]))) : real(input, init);
   };
-  showState(screen.state, (cmd: Command) => toast({ text: `Sends ${cmd.type}` }));
+  // The saved state holds the games' sentences in English; only the client's own texts follow the switch.
+  showState({ ...screen.state, lang }, (cmd: Command) => toast({ text: `Sends ${cmd.type}` }));
   if (!setup) return <App />;
   const roster = screen.state.players.slice(0, setup.picked).map(p => ({ playerId: p.id, name: p.name }));
   return <Setup s={screen.state} preset={{ game: setup.game, options: GAMES[setup.game].defaults }} start={{ step: setup.step, roster }} onClose={() => toast({ text: 'Closes New match' })} />;
@@ -62,10 +64,12 @@ export function Frame({ src, w, h, title }: { src: string; w: number; h: number;
 
 export function ScreensTab({ theme }: { theme: string }) {
   const [shown, setShown] = useState<(typeof ALL)[number]>(SCREENS[0]);
-  const src = frameUrl(shown.id, theme);
+  const [lang, setLang] = useState<Lang>('en');
+  const src = frameUrl(shown.id, theme, lang);
   return (
     <CatalogCard title={shown.label} wide note={<>The app itself on a state from a real match. Taps say what they would send. <a href={src} target="_blank" rel="noreferrer">Open full size</a></>}>
       <Examples label="Screens" items={ALL} shown={shown} onPick={setShown} />
+      <SegmentedControl<Lang> label="Language" value={lang} options={[{ value: 'en', label: 'English' }, { value: 'pl', label: 'Polski' }]} onChange={setLang} />
       <div className="screen-pair">
         <Frame key={`k-${src}`} src={src} w={1920} h={1080} title={`${shown.label} · scoreboard`} />
         <Frame key={`p-${src}`} src={src} w={390} h={844} title={`${shown.label} · pilot`} />

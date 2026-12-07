@@ -1,6 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import type { Coords, Dart } from '../../../games/darts.ts';
 import { label } from '../../../games/darts.ts';
+import { t } from '../i18n.ts';
 import { Dartboard, dartboardFieldColors } from './Dartboard.tsx';
 import { NearbyDarts } from './NearbyDarts.tsx';
 import { IconButton, SegmentedControl, SegmentedTabs } from './controls.tsx';
@@ -30,6 +31,7 @@ function Key({ n, m, cur, onPick, bare, fieldColor }: {
   );
 }
 
+// Single, Double and Triple are darts jargon and stay English.
 const multipliers = [{ value: 1, label: 'Single' }, { value: 2, label: 'Double' }, { value: 3, label: 'Triple' }] as const;
 
 /** The keypad from the “All numbers” tab: Single/Double/Triple and 1–20. */
@@ -37,7 +39,7 @@ export function Keypad({ cur, onPick, withMiss = true }: { cur: Dart | null; onP
   const [mult, setMult] = useState<1 | 2 | 3>(cur && cur.n > 0 && cur.n <= 20 ? cur.m : 1);
   return (
     <>
-      <SegmentedControl label="Multiplier" options={multipliers} value={mult} onChange={setMult} />
+      <SegmentedControl label={t('Multiplier')} options={multipliers} value={mult} onChange={setMult} />
       <div className="num-grid">
         {Array.from({ length: 20 }, (_, i) => <Key key={i} n={i + 1} m={mult} cur={cur} onPick={onPick} bare />)}
       </div>
@@ -59,7 +61,7 @@ function BullKeys({ cur, onPick, withMiss = false, nearby = false }: {
 }
 
 type FixTab = 'nearby' | 'all' | 'board';
-const TAB_LABELS = { nearby: 'Nearby', all: 'All numbers', board: 'Board' } as const;
+const tabLabel = (tab: FixTab) => ({ nearby: t('Nearby'), all: t('All numbers'), board: t('Board') })[tab];
 
 export function FixSheet({ target, visit, wide, who, onPick, onClose }: {
   target: FixTarget;
@@ -92,7 +94,7 @@ export function FixSheet({ target, visit, wide, who, onPick, onClose }: {
   }, [tab]);
   useLayoutEffect(() => () => resize.current?.cancel(), []);
 
-  const title = `${dart ? 'Fix' : 'Add'} dart ${target.index + 1}`;
+  const title = dart ? t('Fix dart {n}', { n: target.index + 1 }) : t('Add dart {n}', { n: target.index + 1 });
   const tabs: FixTab[] = dart ? ['nearby', 'all'] : ['all'];
   if (!wide) tabs.push('board');
   const showTabs = tabs.length > 1;
@@ -108,17 +110,17 @@ export function FixSheet({ target, visit, wide, who, onPick, onClose }: {
   const board = (
     <div className="fix-board" {...(wide ? {} : panel('board'))}>
       <Dartboard marks={visit} hot={dart ? target.index : undefined} selected={dart} onPick={onPick} />
-      <p>Tap the field where the dart landed. Tap the rim for a miss.</p>
+      <p>{t('Tap the field where the dart landed. Tap the rim for a miss.')}</p>
     </div>
   );
   // The big screen says only what the window does; the keypad and the board mark the field being fixed.
   const heading = (
     <div className="fix-heading">
-      <h2 id={`${id}-title`}>{wide ? `${dart ? 'Fix' : 'Add'} dart` : title}</h2>
-      {!wide && <p id={`${id}-context`}>{dart ? <>Read as <strong>{label(dart)}</strong></> : who}</p>}
+      <h2 id={`${id}-title`}>{wide ? (dart ? t('Fix dart') : t('Add dart')) : title}</h2>
+      {!wide && <p id={`${id}-context`}>{dart ? <>{t('Read as')} <strong>{label(dart)}</strong></> : who}</p>}
     </div>
   );
-  const close = <IconButton className="fix-close" label="Close" onClick={onClose}>{Icon.close(24)}</IconButton>;
+  const close = <IconButton className="fix-close" label={t('Close')} onClick={onClose}>{Icon.close(24)}</IconButton>;
   return (
     <>
       <div className="scrim" aria-hidden="true" onClick={onClose} />
@@ -130,8 +132,8 @@ export function FixSheet({ target, visit, wide, who, onPick, onClose }: {
           <div className="fix-entry">
             {wide && heading}
             {showTabs && (
-              <SegmentedTabs id={id} label="Dart entry" value={tab} onChange={switchTab}
-                options={tabs.map(value => ({ value, label: value === 'all' && !dart ? 'Numbers' : TAB_LABELS[value] }))} />
+              <SegmentedTabs id={id} label={t('Dart entry')} value={tab} onChange={switchTab}
+                options={tabs.map(value => ({ value, label: value === 'all' && !dart ? t('Numbers') : tabLabel(value) }))} />
             )}
             {dart && <div className="fix-panel" {...panel('nearby')}>
               <NearbyDarts cur={dart} onPick={onPick} />

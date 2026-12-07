@@ -1,11 +1,11 @@
 import type { CSSProperties } from 'react';
 import type { GameId } from '../../../games/index.ts';
 import type { X01Stats } from '../../../games/x01/stats.ts';
-import { plural } from '../../../games/turns.ts';
 import type { AvatarSpec } from '../../../server/avatar.ts';
 import { Avatar } from './Avatar.tsx';
 import type { GameStatsResponse } from '../../../server/protocol.ts';
-import { BAND_BETTER, METRICS, X01_BANDS, X01_METRICS, fmtPct, metricValue, sharedBestLeg, soloGaps, visitShare } from '../stats.ts';
+import { m, t, tn, tr } from '../i18n.ts';
+import { BAND_BETTER, METRICS, X01_BANDS, X01_METRICS, dartsOf, fmtPct, metricValue, sharedBestLeg, soloGaps, visitShare } from '../stats.ts';
 
 /** Fixed player colours by place in the match or comparison (docs/UI.md, Podsumowanie meczu): the --p1…--p4 tokens. */
 export const playerColor = (i: number) => `var(--p${(i % 4) + 1})`;
@@ -13,37 +13,37 @@ export const playerColor = (i: number) => `var(--p${(i % 4) + 1})`;
 const pct = (a: number | undefined, b: number | undefined) => (b ? `${Math.round(((a ?? 0) / b) * 1000) / 10}%` : '–');
 
 /** The game's own numbers on the live card, from the totals the module keeps per match. */
-export function gameStats(game: GameId, t: Record<string, number>): [string, string, string?][] {
+export function gameStats(game: GameId, v: Record<string, number>): [string, string, string?][] {
   switch (game) {
     case 'atc':
-    case 'fullboard': return [['Hit rate', pct(t.hits, t.darts), `${t.hits ?? 0} / ${t.darts ?? 0} darts`], ['Darts', String(t.darts ?? 0)]];
-    case 'gotcha': return [['Gotchas', String(t.gotchas ?? 0), 'rivals sent back to 0']];
-    case 'knockout': return [['Average visit', t.visits ? (t.points / t.visits).toFixed(1) : '–', plural(t.visits ?? 0, 'visit')]];
-    case 'football': return [['Goals', String(t.goals ?? 0)]];
+    case 'fullboard': return [[m('Hit rate'), pct(v.hits, v.darts), dartsOf(v)], [m('Darts'), String(v.darts ?? 0)]];
+    case 'gotcha': return [[m('Gotchas'), String(v.gotchas ?? 0), t('rivals sent back to 0')]];
+    case 'knockout': return [[m('Average visit'), v.visits ? (v.points / v.visits).toFixed(1) : '–', tn(v.visits ?? 0, '{n} visit', '{n} visits')]];
+    case 'football': return [[m('Goals'), String(v.goals ?? 0)]];
     case 'freethrow': return [
-      ['Average', t.darts ? ((t.points / t.darts) * 3).toFixed(1) : '–', 'per 3 darts'],
-      ['Darts', String(t.darts ?? 0)],
-      ['Highest visit', String(t.best ?? 0)],
-      ['60+', String(t.v60 ?? 0)],
-      ['80+', String(t.v80 ?? 0)],
-      ['100+', String(t.v100 ?? 0)],
+      [m('Average'), v.darts ? ((v.points / v.darts) * 3).toFixed(1) : '–', t('per 3 darts')],
+      [m('Darts'), String(v.darts ?? 0)],
+      [m('Highest visit'), String(v.best ?? 0)],
+      [m('60+'), String(v.v60 ?? 0)],
+      [m('80+'), String(v.v80 ?? 0)],
+      [m('100+'), String(v.v100 ?? 0)],
     ];
-    case 'bullseye': return [['Points', String(t.points ?? 0)]];
-    case 'hare': return [['Hits', String(t.hits ?? 0)], ['Darts', String(t.darts ?? 0)], ['Hit rate', pct(t.hits, t.darts), `${t.hits ?? 0} / ${t.darts ?? 0} darts`]];
+    case 'bullseye': return [[m('Points'), String(v.points ?? 0)]];
+    case 'hare': return [[m('Hits'), String(v.hits ?? 0)], [m('Darts'), String(v.darts ?? 0)], [m('Hit rate'), pct(v.hits, v.darts), dartsOf(v)]];
     case 'catch40': return [
-      ['Points', String(t.points ?? 0)],
-      ['Checkout %', pct(t.checkouts, t.attempts), `${t.checkouts ?? 0} / ${t.attempts ?? 0}`],
-      ['Darts per checkout', t.checkouts ? (t.checkoutDarts / t.checkouts).toFixed(1) : '–'],
+      [m('Points'), String(v.points ?? 0)],
+      [m('Checkout %'), pct(v.checkouts, v.attempts), `${v.checkouts ?? 0} / ${v.attempts ?? 0}`],
+      [m('Darts per checkout'), v.checkouts ? (v.checkoutDarts / v.checkouts).toFixed(1) : '–'],
     ];
-    case 'bobs27': return [['Score', String(t.points ?? 0)], ['Hit rate', pct(t.hits, t.darts), `${t.hits ?? 0} / ${t.darts ?? 0} darts`]];
-    case 'shanghai': return [['Hit rate', pct(t.hits, t.darts), `${t.hits ?? 0} / ${t.darts ?? 0} darts`], ['Shanghais', String(t.shanghais ?? 0)]];
-    case 'cricket': return [['MPR', t.darts ? ((t.marks / t.darts) * 3).toFixed(2) : '–', 'marks per round'], ['Darts', String(t.darts ?? 0)]];
-    case '121': return [['Attempts won', pct(t.checkouts, t.attempts), `${t.checkouts ?? 0} / ${t.attempts ?? 0}`]];
-    case 'killer': return [['Lives taken', String(t.taken ?? 0)]];
+    case 'bobs27': return [[m('Score'), String(v.points ?? 0)], [m('Hit rate'), pct(v.hits, v.darts), dartsOf(v)]];
+    case 'shanghai': return [[m('Hit rate'), pct(v.hits, v.darts), dartsOf(v)], [m('Shanghais'), String(v.shanghais ?? 0)]];
+    case 'cricket': return [[m('MPR'), v.darts ? ((v.marks / v.darts) * 3).toFixed(2) : '–', t('marks per round')], [m('Darts'), String(v.darts ?? 0)]];
+    case '121': return [[m('Attempts won'), pct(v.checkouts, v.attempts), `${v.checkouts ?? 0} / ${v.attempts ?? 0}`]];
+    case 'killer': return [[m('Lives taken'), String(v.taken ?? 0)]];
     case 'randomco': return [
-      ['Checkouts', String(t.checkouts ?? 0)],
-      ['Darts per checkout', t.checkouts ? (t.checkoutDarts / t.checkouts).toFixed(1) : '–'],
-      ['First visit', pct(t.firstVisit, t.checkouts), 'checkouts in the first visit'],
+      [m('Checkouts'), String(v.checkouts ?? 0)],
+      [m('Darts per checkout'), v.checkouts ? (v.checkoutDarts / v.checkouts).toFixed(1) : '–'],
+      [m('First visit'), pct(v.firstVisit, v.checkouts), t('checkouts in the first visit')],
     ];
     default: return [];
   }
@@ -66,7 +66,7 @@ const metricRow = (xs: X01Stats[], key: keyof typeof X01_METRICS): Row => {
 };
 
 const COMMON = ['avg', 'first9', 'checkoutPct', 'bustRate', 'highestVisit', 'highestCheckout'] as const;
-const dartsRow = (xs: X01Stats[]): Row => ({ label: 'Darts', values: xs.map(x => String(x.darts)) });
+const dartsRow = (xs: X01Stats[]): Row => ({ label: m('Darts'), values: xs.map(x => String(x.darts)) });
 
 /** One match (podsumowanie): the bands are counts and Best leg has no start score, a match has one. */
 export const x01Rows = (xs: X01Stats[]): Row[] => [
@@ -85,10 +85,10 @@ export function x01CompareRows(xs: X01Stats[], between: Row[] = []): Row[] {
   const bestNums = shared?.best ?? xs.map(() => null);
   return [
     ...COMMON.map(k => metricRow(xs, k)),
-    { label: shared ? `${X01_METRICS.bestLeg.label} · ${shared.startScore}` : X01_METRICS.bestLeg.label, values: bestNums.map(X01_METRICS.bestLeg.fmt), nums: bestNums, better: X01_METRICS.bestLeg.better },
+    { label: shared ? `${tr(X01_METRICS.bestLeg.label)} · ${shared.startScore}` : X01_METRICS.bestLeg.label, values: bestNums.map(X01_METRICS.bestLeg.fmt), nums: bestNums, better: X01_METRICS.bestLeg.better },
     ...X01_BANDS.map(({ label, key }) => {
       const nums = xs.map(x => visitShare(x[key], x));
-      return { label: `${label} (% of visits)`, values: nums.map(fmtPct), nums, better: BAND_BETTER };
+      return { label: t('{label} (% of visits)', { label: tr(label) }), values: nums.map(fmtPct), nums, better: BAND_BETTER };
     }),
     ...between,
     dartsRow(xs),
@@ -98,16 +98,16 @@ export function x01CompareRows(xs: X01Stats[], between: Row[] = []): Row[] {
 /** Minigame rows for Compare: the profile's figures, the direction of each from its definition; without those of `soloGaps`. */
 export function gameCompareRows(game: GameId, gs: Pick<GameStatsResponse, 'totals' | 'matches' | 'having' | 'played' | 'versus'>[]): Row[] {
   const gaps = soloGaps(game, gs);
-  const metrics = (METRICS[game] ?? []).filter(m => !gaps.includes(m)).map(m => {
-    const nums = gs.map(g => metricValue(m, g));
-    return { label: m.perMatch ? `${m.label} / match` : m.label, values: nums.map(m.fmt), nums, better: m.better };
+  const metrics = (METRICS[game] ?? []).filter(x => !gaps.includes(x)).map(x => {
+    const nums = gs.map(g => metricValue(x, g));
+    return { label: x.perMatch ? t('{label} / match', { label: tr(x.label) }) : x.label, values: nums.map(x.fmt), nums, better: x.better };
   });
   const winrate = gs.map(g => g.versus.winrate);
   return [
     ...metrics,
-    { label: 'Played', values: gs.map(g => String(g.played)) },
+    { label: m('Played'), values: gs.map(g => String(g.played)) },
     // Winrate only when somebody has versus matches; a game with solo matches only has none.
-    ...(gs.some(g => g.versus.played > 0) ? [{ label: 'Winrate', values: winrate.map(fmtPct), nums: winrate, better: 'higher' as const }] : []),
+    ...(gs.some(g => g.versus.played > 0) ? [{ label: m('Winrate'), values: winrate.map(fmtPct), nums: winrate, better: 'higher' as const }] : []),
   ];
 }
 
@@ -156,13 +156,13 @@ export function CompareTable({ names, rows, left = [], hideNames = false, faces 
         ? <div className={`cmp-names ${faces.length ? 'faces' : ''}`}>{names.map((n, i) => (
           <span key={i} className={left[i] ? 'left' : ''} style={left[i] ? undefined : { color: playerColor(i) }}>
             {faces[i] && <Avatar a={faces[i]} name={n} left={left[i]} size="var(--cmp-av-big)" decorative />}
-            <span className="nm">{n}</span>{left[i] && <small>Left</small>}
+            <span className="nm">{n}</span>{left[i] && <small>{t('Left')}</small>}
           </span>))}</div>
         // From 3 players a column is narrow: the avatar over the name, the name in one line with an ellipsis.
         : <div className="cmp-names avatars">{names.map((n, i) => (
           <span key={i} className={left[i] ? 'left' : ''} style={left[i] ? undefined : { color: playerColor(i) }} title={n}>
             {faces[i] && <Avatar a={faces[i]} name={n} left={left[i]} size="var(--cmp-av)" decorative />}
-            <span className="nm">{n}</span>{left[i] && <small>Left</small>}
+            <span className="nm">{n}</span>{left[i] && <small>{t('Left')}</small>}
           </span>))}</div>)}
       {rows.map(r => {
         const best = bestOf(r, left);
@@ -170,12 +170,12 @@ export function CompareTable({ names, rows, left = [], hideNames = false, faces 
         const bars = !!r.better && !!r.nums && names.length > 1;
         return two ? (
           <div key={r.label} className="cmp-row">
-            <div className="cmp-line">{value(r, best, 0)}<span className="cmp-label">{r.label}</span>{value(r, best, 1)}</div>
+            <div className="cmp-line">{value(r, best, 0)}<span className="cmp-label">{tr(r.label)}</span>{value(r, best, 1)}</div>
             {bars && <div className="cmp-bars">{bar(r, 0)}{bar(r, 1)}</div>}
           </div>
         ) : (
           <div key={r.label} className="cmp-row">
-            <span className="cmp-label">{r.label}</span>
+            <span className="cmp-label">{tr(r.label)}</span>
             <div className="cmp-cols">{names.map((_, i) => <div key={i} className={left[i] ? 'left' : ''}>{value(r, best, i)}{bars && bar(r, i)}</div>)}</div>
           </div>
         );

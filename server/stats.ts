@@ -1,5 +1,6 @@
 // Read-only statistics over stored history (docs/STATYSTYKI.md). Computed on demand, no cache.
 import type { Dart } from '../games/darts.ts';
+import { t, tn } from '../games/i18n.ts';
 import type { GameId } from '../games/index.ts';
 import { GAMES, GAME_GROUPS, MAX_PLAYERS } from '../games/index.ts';
 import type { X01Options, X01Stats } from '../games/x01/index.ts';
@@ -426,14 +427,14 @@ export class Stats {
       WHERE m.game = 'x01' GROUP BY m.id, t.player_id`).all() as unknown as Row[];
     const starts = [...new Set(legs.map(r => r.start))].sort((a, b) => a - b);
     return [
-      { key: 'visit', label: 'Highest visit', rows: top(visits('MAX(v.scored)', ''), -1) },
-      { key: 'checkout', label: 'Highest checkout', rows: top(visits('MAX(v.score_before)', 'AND v.checkout = 1 AND l.winner_position IS NOT NULL'), -1) },
+      { key: 'visit', label: t('Highest visit'), rows: top(visits('MAX(v.scored)', ''), -1) },
+      { key: 'checkout', label: t('Highest checkout'), rows: top(visits('MAX(v.score_before)', 'AND v.checkout = 1 AND l.winner_position IS NOT NULL'), -1) },
       ...starts.map(st => ({
         key: `leg:${st}`,
-        label: `Best leg · ${st}`,
-        rows: top(legs.filter(r => r.start === st), 1).map(r => ({ ...r, value: `${r.value} darts` })),
+        label: t('Best leg · {start}', { start: st }),
+        rows: top(legs.filter(r => r.start === st), 1).map(r => ({ ...r, value: tn(Number(r.value), '{n} dart', '{n} darts') })),
       })),
-    ].filter(t => t.rows.length > 0);
+    ].filter(x => x.rows.length > 0);
   }
 
   /** The label of a stored variant, taken from the options of its latest match. */

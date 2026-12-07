@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
+import { t } from '../i18n.ts';
 
 export function Pips({ won, of }: { won: number; of: number }) {
-  return <span className="pips" role="img" aria-label={`${won} of ${of} legs won`}>
+  return <span className="pips" role="img" aria-label={t('{won} of {of} legs won', { won, of })}>
     {Array.from({ length: of }, (_, i) => <span key={i} className={`pip ${i < won ? 'on' : ''}`} />)}
   </span>;
 }
@@ -38,6 +39,6 @@ export function PlayerRow({
   </>;
 
   return onRemove
-    ? <button type="button" className={className} aria-current={active || undefined} aria-label={`${name}: remove`} onClick={onRemove}>{content}</button>
+    ? <button type="button" className={className} aria-current={active || undefined} aria-label={t('{name}: remove', { name })} onClick={onRemove}>{content}</button>
     : <div className={className} aria-current={active || undefined}>{content}</div>;
 }

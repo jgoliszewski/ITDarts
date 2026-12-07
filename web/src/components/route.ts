@@ -1,6 +1,7 @@
 // What the route block shows after each dart and why it changed (docs/UI.md, Checkout i Setup). Pure: RouteHint keeps the
 // previous result and routeAnim.ts turns the change into motion.
 import type { Setup } from '../../../games/x01/checkout.ts';
+import { t } from '../i18n.ts';
 
 export type RouteMode = 'checkout' | 'setup' | 'done' | 'bust' | 'none';
 
@@ -32,7 +33,8 @@ export interface RouteShow {
  */
 export type RouteEvent = 'enter' | 'hit' | 'reroute' | 'toSetup' | 'toCheckout' | 'checkout' | 'bust' | 'end' | 'undo';
 
-const CAPS: Record<RouteMode, string> = { checkout: 'Checkout', setup: 'Setup', done: 'Checked out', bust: 'Bust', none: '' };
+// Checkout, Setup and Bust are darts jargon and stay English; a function, so the language is read when it is called.
+const caps = (mode: RouteMode): string => ({ checkout: 'Checkout', setup: 'Setup', done: t('Checked out'), bust: 'Bust', none: '' })[mode];
 const split = (route: string) => route.split(' · ');
 const same = (a: string[], b: string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 
@@ -66,7 +68,7 @@ export function nextRoute(prev: RouteShow | null, i: RouteInput): { show: RouteS
 
   // Only a dart of the planned route can be missed: not after the visit started with nothing to show.
   const missed = (ev === 'reroute' || ev === 'toSetup' || ev === 'toCheckout') && n === pn + 1 && live(prev?.mode);
-  return { show: { mode, caps: CAPS[mode], kept, toks, sub: mode === 'checkout' || mode === 'setup' ? sub : null, thrown: i.thrown }, ev, missed };
+  return { show: { mode, caps: caps(mode), kept, toks, sub: mode === 'checkout' || mode === 'setup' ? sub : null, thrown: i.thrown }, ev, missed };
 }
 
 /** Same picture: nothing to animate. */

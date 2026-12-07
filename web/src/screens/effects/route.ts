@@ -1,7 +1,9 @@
 // Addresses of the Effects page (docs/EFEKTY.md, Układ strony): /effects/<tab>, and /effects/rules/<id> or /new for the editor.
 
+import { m } from '../../i18n.ts';
+
 export type Tab = 'rules' | 'sounds' | 'leds' | 'caller';
-export const TABS: [Tab, string][] = [['rules', 'Rules'], ['sounds', 'Sounds'], ['leds', 'LEDs'], ['caller', 'Caller']];
+export const TABS: [Tab, string][] = [['rules', m('Rules')], ['sounds', m('Sounds')], ['leds', m('LEDs')], ['caller', m('Caller')]];
 
 export interface Route {
   tab: Tab;

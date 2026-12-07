@@ -3,6 +3,7 @@
 // so a fix or an undo needs no logic of its own.
 import type { Dart } from './darts.ts';
 import { label } from './darts.ts';
+import { m, t, tn, tr } from './i18n.ts';
 
 export type GameEvent =
   | 'newRecord' | 'eliminated' | 'lifeLost' | 'lowest' | 'becameKiller' | 'attemptFailed'
@@ -125,7 +126,7 @@ export function priority(t: Trigger): number {
 }
 
 /** The groups of the Mapa momentów, in order: the same ones in Rules, Sounds, LEDs and the pickers (docs/MAPA.md). */
-export const FX_GROUPS = [['match', 'Match'], ['darts', 'Darts'], ['visits', 'Visits'], ['legEnd', 'Leg end'], ['minigames', 'Minigames'], ['board', 'Board']] as const;
+export const FX_GROUPS = [['match', m('Match')], ['darts', m('Darts')], ['visits', m('Visits')], ['legEnd', m('Leg end')], ['minigames', m('Minigames')], ['board', m('Board')]] as const;
 export type FxGroup = (typeof FX_GROUPS)[number][0];
 export const isFxGroup = (g: unknown): g is FxGroup => FX_GROUPS.some(([id]) => id === g);
 
@@ -212,54 +213,54 @@ export function normalizeTrigger(t: Trigger): Trigger {
 }
 
 export function patternLabel(p: DartPattern): string {
-  if (p.n === null) return p.m === null ? 'Any dart' : `Any ${['single', 'double', 'treble'][p.m - 1]}`;
-  if (p.m === null) return p.n === 25 ? 'Any bull' : p.n === 0 ? 'Miss' : `Any ${p.n}`;
+  if (p.n === null) return p.m === null ? t('Any dart') : p.m === 1 ? t('Any single') : p.m === 2 ? t('Any double') : t('Any treble');
+  if (p.m === null) return p.n === 25 ? t('Any bull') : p.n === 0 ? t('Miss') : t('Any {n}', { n: p.n });
   return label({ n: p.n, m: p.m });
 }
 
 export const GAME_EVENT_LABELS: Record<GameEvent, string> = {
-  newRecord: 'New record',
-  eliminated: 'Player eliminated',
-  lifeLost: 'Life lost',
-  lowest: 'Lowest visit',
-  becameKiller: 'Became killer',
-  attemptFailed: 'Attempt failed',
-  whiteHorse: 'White Horse',
-  shanghai: 'Shanghai',
-  gotcha: 'Gotcha',
-  goal: 'Goal',
-  marks: 'Marks in visit',
-  sectorClosed: 'Sector closed',
-  sectorCleared: 'Sector cleared',
-  targetHit: 'Target hit',
+  newRecord: m('New record'),
+  eliminated: m('Player eliminated'),
+  lifeLost: m('Life lost'),
+  lowest: m('Lowest visit'),
+  becameKiller: m('Became killer'),
+  attemptFailed: m('Attempt failed'),
+  whiteHorse: m('White Horse'),
+  shanghai: m('Shanghai'),
+  gotcha: m('Gotcha'),
+  goal: m('Goal|football'),
+  marks: m('Marks in visit'),
+  sectorClosed: m('Sector closed'),
+  sectorCleared: m('Sector cleared'),
+  targetHit: m('Target hit'),
 };
 
 export const SIMPLE_LABELS: Record<Exclude<TriggerKind, 'dart' | 'total' | 'range' | 'combo' | 'left' | 'game'>, string> = {
-  bust: 'Bust',
-  checkout: 'Checkout / leg won',
-  setWon: 'Set won',
-  matchWon: 'Match won',
-  matchStart: 'Match start',
-  legStart: 'Leg start',
-  nextPlayer: 'Next player',
-  hit: 'Hit',
-  miss: 'Miss',
-  takeoutStart: 'Takeout start',
-  takeoutEnd: 'Takeout end',
-  boardOffline: 'Board offline',
-  boardOnline: 'Board online',
+  bust: m('Bust'),
+  checkout: m('Checkout / leg won'),
+  setWon: m('Set won'),
+  matchWon: m('Match won'),
+  matchStart: m('Match start'),
+  legStart: m('Leg start'),
+  nextPlayer: m('Next player'),
+  hit: m('Hit'),
+  miss: m('Miss'),
+  takeoutStart: m('Takeout start'),
+  takeoutEnd: m('Takeout end'),
+  boardOffline: m('Board offline'),
+  boardOnline: m('Board online'),
 };
 
-const condLabel = (c: CheckoutCond) => (c === 'only' ? ' · checkout' : c === 'no' ? ' · no checkout' : '');
+const condLabel = (c: CheckoutCond) => (c === 'only' ? ` · ${t('checkout')}` : c === 'no' ? ` · ${t('no checkout')}` : '');
 
-export function triggerLabel(t: Trigger): string {
-  switch (t.kind) {
-    case 'dart': return patternLabel(t.dart);
-    case 'total': return `${t.total === 0 ? '0 (no score)' : t.total}${condLabel(t.checkout)}`;
-    case 'range': return `${t.max >= 180 ? `${t.min}+` : `${t.min}–${t.max}`}${condLabel(t.checkout)}`;
-    case 'combo': return `${t.darts.map(patternLabel).join(' · ')}${t.ordered ? ' (in order)' : ''}${condLabel(t.checkout)}`;
-    case 'left': return `Left on ${t.score}`;
-    case 'game': return t.event === 'marks' ? `${t.marks} marks in visit` : GAME_EVENT_LABELS[t.event];
-    default: return SIMPLE_LABELS[t.kind];
+export function triggerLabel(x: Trigger): string {
+  switch (x.kind) {
+    case 'dart': return patternLabel(x.dart);
+    case 'total': return `${x.total === 0 ? t('0 (no score)') : x.total}${condLabel(x.checkout)}`;
+    case 'range': return `${x.max >= 180 ? `${x.min}+` : `${x.min}–${x.max}`}${condLabel(x.checkout)}`;
+    case 'combo': return `${x.darts.map(patternLabel).join(' · ')}${x.ordered ? ` (${t('in order')})` : ''}${condLabel(x.checkout)}`;
+    case 'left': return t('Left on {n}', { n: x.score });
+    case 'game': return x.event === 'marks' ? tn(x.marks ?? 0, '{n} mark in visit', '{n} marks in visit') : tr(GAME_EVENT_LABELS[x.event]);
+    default: return tr(SIMPLE_LABELS[x.kind]);
   }
 }

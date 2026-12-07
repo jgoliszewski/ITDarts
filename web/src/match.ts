@@ -7,6 +7,7 @@ import { signed } from '../../games/turns.ts';
 import { holValue } from '../../games/hol.ts';
 import type { DartRec } from '../../games/x01/engine.ts';
 import type { ClientState, Command, LiveMatch } from '../../server/protocol.ts';
+import { t, tn } from './i18n.ts';
 import type { AvatarSpec } from '../../server/avatar.ts';
 import { freeColor } from '../../server/avatar.ts';
 
@@ -17,11 +18,11 @@ export const isX01 = (m: LiveMatch): m is X01Match => m.game === 'x01';
 
 /** Note on a removed player's row (docs/UI.md#wycofanie-gracza), or null. */
 export const removedNote = (m: LiveMatch, i: number): string | null =>
-  m.view.removed[i] === 'match' ? 'Left' : m.view.removed[i] === 'leg' ? 'Back next leg' : null;
+  m.view.removed[i] === 'match' ? t('Left') : m.view.removed[i] === 'leg' ? t('Back next leg') : null;
 
 /** Props that make a player row open the removal dialog; only the pilot gets them. */
 export const pickProps = (onPick: ((i: number) => void) | undefined, i: number, name: string) =>
-  onPick ? { role: 'button', tabIndex: 0, 'aria-label': `${name}: remove`, onClick: () => onPick(i), onKeyDown: (e: { key: string }) => e.key === 'Enter' && onPick(i) } : {};
+  onPick ? { role: 'button', tabIndex: 0, 'aria-label': t('{name}: remove', { name }), onClick: () => onPick(i), onKeyDown: (e: { key: string }) => e.key === 'Enter' && onPick(i) } : {};
 
 /** Players in the playing order (from the bull-off or the pilot's pick); setup order until it is known. */
 export const playOrder = (m: LiveMatch): number[] => m.view.order ?? m.roster.map((_, i) => i);
@@ -47,28 +48,28 @@ function baseControls(s: ClientState): Omit<Controls, 'finish'> {
   const v = m.view;
   const off = isX01(m) && m.options.matchMode.kind === 'off';
   const takeout = s.board.takeout.active;
-  if (m.intro) return { hint: 'Record screen', primary: { label: 'Skip', cmd: { type: 'skipIntro' } }, endInstead: false, canUndo: false };
-  if (m.bullTakeout) return { hint: 'Take out the bull-off dart', primary: { label: 'Takeout done', cmd: { type: 'next' } }, endInstead: false, canUndo: true };
+  if (m.intro) return { hint: t('Record screen'), primary: { label: t('Skip'), cmd: { type: 'skipIntro' } }, endInstead: false, canUndo: false };
+  if (m.bullTakeout) return { hint: t('Take out the bull-off dart'), primary: { label: t('Takeout done'), cmd: { type: 'next' } }, endInstead: false, canUndo: true };
   switch (v.phase) {
     case 'bulloff':
       // A leg's tie-break can undo back into the leg (docs/UI.md#limit-tur).
-      return { hint: 'Bull-off: one dart each at the bull', primary: null, endInstead: false, canUndo: !!v.bullOff?.throws.length || !!v.bullOff?.leg };
+      return { hint: t('Bull-off: one dart each at the bull'), primary: null, endInstead: false, canUndo: !!v.bullOff?.throws.length || !!v.bullOff?.leg };
     case 'matchWon':
       // Random Checkouts ends only by End match: an undo there takes the end back and play goes on.
-      return { hint: m.game === 'randomco' || m.game === 'freethrow' ? 'Game over. Undo plays on.' : `${isX01(m) ? 'Match' : 'Game'} over. Undo fixes the last dart.`, primary: null, endInstead: false, canUndo: true };
+      return { hint: m.game === 'randomco' || m.game === 'freethrow' ? t('Game over. Undo plays on.') : isX01(m) ? t('Match over. Undo fixes the last dart.') : t('Game over. Undo fixes the last dart.'), primary: null, endInstead: false, canUndo: true };
     case 'legWon':
-      if (takeout) return { hint: 'Board stuck? End the takeout by hand', primary: { label: 'Takeout done', cmd: { type: 'next' } }, endInstead: false, canUndo: true };
+      if (takeout) return { hint: t('Board stuck? End the takeout by hand'), primary: { label: t('Takeout done'), cmd: { type: 'next' } }, endInstead: false, canUndo: true };
       return off
-        ? { hint: 'Match mode is off', primary: { label: 'Next leg', cmd: { type: 'nextLeg' } }, endInstead: true, canUndo: true }
-        : { hint: isX01(m) && m.view.lastLeg?.checkout === null ? 'Next leg starts with the first dart' : 'Next leg starts after the takeout', primary: { label: 'Next leg', cmd: { type: 'next' } }, endInstead: false, canUndo: true };
+        ? { hint: t('Match mode is off'), primary: { label: t('Next leg'), cmd: { type: 'nextLeg' } }, endInstead: true, canUndo: true }
+        : { hint: isX01(m) && m.view.lastLeg?.checkout === null ? t('Next leg starts with the first dart') : t('Next leg starts after the takeout'), primary: { label: t('Next leg'), cmd: { type: 'next' } }, endInstead: false, canUndo: true };
     case 'throwing': {
-      if (takeout) return { hint: 'Board stuck? End the takeout by hand', primary: { label: 'Takeout done', cmd: { type: 'next' } }, endInstead: false, canUndo: true };
+      if (takeout) return { hint: t('Board stuck? End the takeout by hand'), primary: { label: t('Takeout done'), cmd: { type: 'next' } }, endInstead: false, canUndo: true };
       const bust = isX01(m) && m.view.visit.bust;
-      const hint = !s.board.connected ? 'Board offline: tap a dart to enter it'
-        : bust ? 'Bust. Next player once the darts are out'
-        : v.visit.darts.length ? 'Tap a dart to fix it before pulling them out'
-        : 'Throw, or tap an empty dart to add it by hand';
-      return { hint, primary: { label: 'Next player', cmd: { type: 'next' } }, endInstead: false, canUndo: true };
+      const hint = !s.board.connected ? t('Board offline: tap a dart to enter it')
+        : bust ? t('Bust. Next player once the darts are out')
+        : v.visit.darts.length ? t('Tap a dart to fix it before pulling them out')
+        : t('Throw, or tap an empty dart to add it by hand');
+      return { hint, primary: { label: t('Next player'), cmd: { type: 'next' } }, endInstead: false, canUndo: true };
     }
   }
 }
@@ -104,14 +105,14 @@ export function legTarget(m: X01Match): number | null {
 export function shortDescription(m: LiveMatch): string {
   if (!isX01(m)) return m.description;
   const mm = m.options.matchMode;
-  const target = mm.kind === 'legs' ? `First to ${mm.firstTo}` : mm.kind === 'sets' ? `Set ${m.view.set} · First to ${mm.firstTo} sets` : 'Match mode off';
+  const target = mm.kind === 'legs' ? t('First to {n}', { n: mm.firstTo }) : mm.kind === 'sets' ? t('Set {set} · First to {n} sets', { set: m.view.set, n: mm.firstTo }) : t('Match mode off');
   return `${m.options.startScore} · Leg ${m.view.legNo} · ${target}`;
 }
 
 /** Names of the winners, for end screens. */
 export function winnersOf(m: MiniMatch): string {
   const names = m.view.winners.map(i => m.roster[i].name);
-  return names.length ? names.join(' & ') : m.roster.length > 1 ? 'Team' : m.roster[0].name;
+  return names.length ? names.join(' & ') : m.roster.length > 1 ? t('Team') : m.roster[0].name;
 }
 
 /**
@@ -121,8 +122,8 @@ export function winnersOf(m: MiniMatch): string {
 export function heroCorner(m: X01Match): { text: string; tone: 'good' | 'warn' } | null {
   const v = m.view;
   if (v.visit.bust) return null;
-  if (v.visit.checkout) return { text: 'Checked out', tone: 'good' };
-  return v.checkedIn[v.current] ? null : { text: 'Needs a double to start', tone: 'warn' };
+  if (v.visit.checkout) return { text: t('Checked out'), tone: 'good' };
+  return v.checkedIn[v.current] ? null : { text: t('Needs a double to start'), tone: 'warn' };
 }
 
 /** What the visit scored, for the hero's This turn and the turn card; null in games counted in hits or marks. */
@@ -151,15 +152,15 @@ export function turnHead(m: LiveMatch): { text: string; tone: 'sum' | 'count' | 
   if (m.game === 'bobs27') return { text: signed(m.view.delta, true), tone: 'sum' };
   const scored = visitScored(m);
   if (scored !== null) return { text: String(scored), tone: 'sum' };
-  const [n, unit] = m.game === 'cricket' ? [m.view.visitMarks, 'mark'] : [m.view.visit.good.filter(Boolean).length, 'hit'];
-  return { text: `${n} ${unit}${n === 1 ? '' : 's'}`, tone: 'count' };
+  const text = m.game === 'cricket' ? tn(m.view.visitMarks, '{n} mark', '{n} marks') : tn(m.view.visit.good.filter(Boolean).length, '{n} hit', '{n} hits');
+  return { text, tone: 'count' };
 }
 
 /** Hare and Hounds on the phone: the sector to throw at in words, the ring too in Doubles and Trebles (null once the game is over). */
 export function aimHint(m: LiveMatch): string | null {
   if (m.game !== 'hare' || m.view.phase !== 'throwing') return null;
-  const ring = m.options.target === 'doubles' ? 'the double ' : m.options.target === 'trebles' ? 'the treble ' : '';
-  return `Throw at ${ring}${m.view.target}`;
+  const target = m.view.target;
+  return m.options.target === 'doubles' ? t('Throw at the double {target}', { target }) : m.options.target === 'trebles' ? t('Throw at the treble {target}', { target }) : t('Throw at {target}', { target });
 }
 
 /** The pair a name asks for before collisions: a digit keeps the number (Guest 2 → G2), two words give their first letters, one word its first two. */
@@ -235,9 +236,9 @@ export function x01Dead(m: X01Match): boolean[] {
  * The line under "Remove Bob?" (B#8): which ways out there are, or why there is none (`blocked`, from removeBlock).
  */
 export function removeIntro(canLeg: boolean, canMatch: boolean, blocked: string | null): string {
-  if (canLeg && canMatch) return 'Out for this leg only, or for the rest of the match.';
-  if (canLeg) return 'Out for this leg only.';
-  if (canMatch) return 'Out for the rest of the match.';
+  if (canLeg && canMatch) return t('Out for this leg only, or for the rest of the match.');
+  if (canLeg) return t('Out for this leg only.');
+  if (canMatch) return t('Out for the rest of the match.');
   return blocked ?? '';
 }
 
@@ -249,7 +250,7 @@ export const rematchLine = (desc: string, names: string[]): string =>
   `${desc.replace(/^X01 · /, '').split(' · ')[0]} · ${names.length <= 3 ? names.join(' vs ') : `${names.slice(0, 2).join(', ')} +${names.length - 2}`}`;
 
 /** Setup's start button says what starts (B#4). */
-export const startLabel = (game: string, players: number): string => `Start · ${game} · ${players} ${players === 1 ? 'player' : 'players'}`;
+export const startLabel = (game: string, players: number): string => t('Start · {game} · {players}', { game, players: tn(players, '{n} player', '{n} players') });
 
 /**
  * A lobby record's game and options for New match (D6) last only while the pilot has the setup open: any other screen
@@ -259,10 +260,10 @@ export const presetFor = <T>(preset: T | null, screen: string): T | null => (scr
 
 /** On Next in New match: why the game is not for this lineup (“Solo only”, “2 players”, “2+ players”), or null when it fits. */
 const whyNot = (g: Pick<GameModule, 'minPlayers' | 'maxPlayers'>) =>
-  g.maxPlayers === 1 ? 'Solo only' : g.maxPlayers === g.minPlayers ? `${g.minPlayers} players` : `${g.minPlayers}+ players`;
+  g.maxPlayers === 1 ? t('Solo only') : g.maxPlayers === g.minPlayers ? tn(g.minPlayers, '{n} player', '{n} players') : t('{n}+ players', { n: g.minPlayers });
 export const fits = (g: Pick<GameModule, 'minPlayers' | 'maxPlayers'>, n: number) => n >= g.minPlayers && n <= (g.maxPlayers ?? MAX_PLAYERS);
 /** The reason inside the disabled Next button of the Players step. */
-export const lineupBlock = (g: Pick<GameModule, 'minPlayers' | 'maxPlayers'>, n: number) => (n === 0 ? 'Pick players' : fits(g, n) ? null : whyNot(g));
+export const lineupBlock = (g: Pick<GameModule, 'minPlayers' | 'maxPlayers'>, n: number) => (n === 0 ? t('Pick players') : fits(g, n) ? null : whyNot(g));
 
 /** How many players the game takes. */
 export const maxOf = (g: Pick<GameModule, 'maxPlayers'>) => g.maxPlayers ?? MAX_PLAYERS;
@@ -280,9 +281,9 @@ export function tapPlayer<T>(roster: T[], r: T, max: number, same: (a: T, b: T) 
 /** The line over the lineup slots: what is still needed, or what a tap does now. */
 export function lineupHint(g: Pick<GameModule, 'minPlayers' | 'maxPlayers'>, n: number): string {
   const max = maxOf(g);
-  if (max === 1) return 'Solo · tap another player to swap';
-  if (n >= max) return 'Full · tap a slot to free it';
-  return n < g.minPlayers ? `${g.minPlayers - n} more needed` : `Up to ${max - n} more`;
+  if (max === 1) return t('Solo · tap another player to swap');
+  if (n >= max) return t('Full · tap a slot to free it');
+  return n < g.minPlayers ? tn(g.minPlayers - n, '{n} more needed', '{n} more needed') : t('Up to {n} more', { n: max - n });
 }
 
 /** The roster as sent to startMatch: Random (bull-off 'off') with 2+ players draws the throwing order here; Closest and PDC keep it, the server draws the bull-off order. */

@@ -33,9 +33,9 @@ Wzorce podpatrzone w Scolii (wynik i poprawka lotki), HomeDarts (minimalizm), Au
 
 ### Język
 
-Postanowienia z grillingu z 2026-12-07 ([#17](https://github.com/jgoliszewski/ITDarts/issues/17)), **jeszcze niewdrożone**. Technika: [ADR 0006](adr/0006-angielski-tekst-kluczem-slownika.md).
+Postanowienia z grillingu z 2026-12-07 ([#17](https://github.com/jgoliszewski/ITDarts/issues/17)). Technika: [ADR 0006](adr/0006-angielski-tekst-kluczem-slownika.md).
 
-- **Dwa języki:** angielski (domyślny) i polski. Jeden język dla całej aplikacji: wartość leży na serwerze w `settings`, idzie w stanie do wszystkich urządzeń i zostaje po restarcie.
+- **Dwa języki:** angielski (domyślny) i polski. Jeden język dla całej aplikacji: wartość leży na serwerze w `settings`, idzie w stanie do wszystkich urządzeń i zostaje po restarcie. Zdania składane przez silniki gier serwer wysyła już w tym języku.
 - **Przełącznik:** wiersz „Language” (English | Polski) w menu obok Theme ([Menu Pilota](#menu-pilota)). Zmienia tylko Pilot, jak Sounds, Caller i LEDs. Działa od razu, także w trakcie meczu, bez potwierdzenia.
 - **Zakres:** wszystko, co widzi gracz: kiosk, Pilot, Nowy mecz, Podsumowanie, `/stats`, `/effects`, How to play, toasty i błędy z serwera, nazwy Reguł bazowych i Dźwięków wbudowanych. Poza zakresem: katalog komponentów, symulator ledów, fake board i log zdarzeń w Panelu tarczy.
 - **Zostaje po angielsku w polskiej wersji:**
@@ -44,14 +44,14 @@ Postanowienia z grillingu z 2026-12-07 ([#17](https://github.com/jgoliszewski/IT
   - skróty lotek (T20, D16, S5);
   - Caller (głos i nagrania bez zmian);
   - dane wpisane przez ludzi: imiona, nazwy własnych Reguł i dźwięków, nazwa Reguły bazowej zmieniona ręcznie.
-- **Polskie nazwy:** Tura (Visit), Przejmij sterowanie (Take control), Skład (Lineup), Gość (Guest), Nowy mecz, Rewanż (Rematch), Próba rekordu (Record attempt), Rekord (Best), Rekord składu (Team best), Wycofany (Left), Zając, Ogar, Przewaga (Head start), Dystans (Gap), „Odpadł na D5”, Gracze, Efekty, Statystyki, Reguły, Dźwięki, Ledy, Trening (Practice), „Kto zaczyna: Losowo / Bliżej bulla / PDC”, Jak grać, Zgłoś błąd. Pełna lista to `pl.ts`.
+- **Polskie nazwy:** Tura (Visit), Przejmij sterowanie (Take control), Skład (Lineup), Gość (Guest), Nowy mecz, Rewanż (Rematch), Próba rekordu (Record attempt), Rekord (Best), Rekord składu (Team best), Wycofany (Left), Zając, Ogar, Przewaga (Head start), Dystans (Gap), „Odpadł na D5”, Gracze, Efekty, Statystyki, Reguły, Dźwięki, Ledy, Trening (Practice), „Kto zaczyna: Losowo / Bliżej bulla / PDC”, Jak grać, Zgłoś błąd. Pełna lista to `games/pl.ts`.
 - **Forma:** tryb rozkazujący w 2. osobie („Wybierz graczy”), bez „proszę”. Bez form zależnych od płci („Anna wygrywa”, nie „wygrała”).
 - **Odmiana:** trzy polskie formy (1 gracz, 2 gracze, 5 graczy) przez jedną funkcję na `Intl.PluralRules`; każda liczba z rzeczownikiem przez nią przechodzi.
 - **Daty i liczby:** daty po polsku („4 gru”), ułamki z kropką w obu językach (52.3), jak w PDC i Autodarts.
 - **Długość tekstów:** gdy polski tekst się nie mieści, najpierw go skracamy; układ zmieniamy dopiero, gdy skrócić się nie da. Sprawdzamy zrzutami wszystkich ekranów po polsku na `dev:shot` przy 1280×720, 1920×1080 i 390 px; katalog (Screens) dostaje przełącznik języka.
 - **Zgłoszenia błędów** zapisują język UI z chwili zgłoszenia.
 - **Dokumenty** cytują angielskie napisy UI jako nazwy kanoniczne; polskich odpowiedników nie dopisujemy.
-- **Wdrożenie:** jedna gałąź, merge dopiero gdy wszystkie ekrany mają oba języki. Wtedy też CLAUDE.md zmienia „UI tylko po angielsku” na: nowy tekst po angielsku w `t()`, polski w `pl.ts` w tym samym commicie.
+- **Nowy tekst:** po angielsku w `t()`, polski w `games/pl.ts` w tym samym commicie (reguła w CLAUDE.md).
 
 ### Ikony gier
 

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { getLang } from './i18n.ts';
 
 export interface Fetched<T> {
   data: T | null;
@@ -18,7 +19,7 @@ export function pick<T>(held: Held<T>, key: string | null): Fetched<T> {
   return held.key === key ? { data: held.data, error: held.error } : { data: null, error: false };
 }
 
-/** Loads `load()` whenever `key` changes; until it answers, `data` is null. `key` names everything the loader depends on. */
+/** Loads `load()` whenever `key` or the language changes (the server answers in the language of the moment); until it answers, `data` is null. `key` names everything the loader depends on. */
 export function useAsync<T>(key: string | null, load: () => Promise<T>): Fetched<T> {
   const [held, setHeld] = useState<Held<T>>({ key: null, data: null, error: false });
   useEffect(() => {
@@ -30,7 +31,8 @@ export function useAsync<T>(key: string | null, load: () => Promise<T>): Fetched
     return () => { alive = false; };
     // The loader is a closure over what `key` names.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+    // The language is read at render: the screens using this hang under App, which renders again on every state.
+  }, [key, getLang()]);
   return pick(held, key);
 }
 

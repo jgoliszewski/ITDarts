@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import type { Delta } from '../stats.ts';
 import { MIN_TREND, chartScale } from '../stats.ts';
+import { t } from '../i18n.ts';
 import { shortDate } from '../util.ts';
 
 /** The change against the previous Okno: green for better, red for worse. */
@@ -66,7 +67,7 @@ export function TrendChart({ points, avg, dates }: { points: number[]; avg: numb
   const marks = dates ? [...new Set([0, Math.floor(last / 2), last])] : [];
   // The label goes under the point when the line comes down to it, so it does not sit on the line.
   const below = points[last] < points[last - 1];
-  const label = `Average match by match: ${points.map(p => p.toFixed(1)).join(', ')}`;
+  const label = t('Average match by match: {values}', { values: points.map(p => p.toFixed(1)).join(', ') });
   return (
     <div ref={ref} className="chart-box">
       <svg className="chart" width={W} height={H + foot} viewBox={`0 0 ${W} ${H + foot}`} role="img" aria-label={label}>

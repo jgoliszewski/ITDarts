@@ -91,5 +91,5 @@ function Catalog() {
 // `?screen=` is one frame of the Screens tab: the app itself, not the catalog.
 const params = new URLSearchParams(location.search);
 const screen = params.get('screen');
-createRoot(document.getElementById('root')!).render(screen ? screenPage(screen, params.get('theme') ?? 'dark') : <Catalog />);
+createRoot(document.getElementById('root')!).render(screen ? screenPage(screen, params.get('theme') ?? 'dark', params.get('lang') === 'pl' ? 'pl' : 'en') : <Catalog />);
 

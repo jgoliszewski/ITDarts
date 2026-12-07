@@ -3,11 +3,14 @@ import type { Dart } from './darts.ts';
 import { BOARD_ORDER } from './darts.ts';
 import { drawNumbers } from './killer.ts';
 import type { GameEvent, Happening } from './effects.ts';
+import { m, t, tn } from './i18n.ts';
 import type { BullOff } from './x01/rules.ts';
 import type { GameModule, MiniView, OptionDef, Turn, TurnEvent, Turns } from './turns.ts';
 import {
-  BULL_OFF, OFF_ON, ON_OFF, choiceLabel, compactTurns, dartSlot, frame, isGone, isValidTurnEvent, nextUp, normalizeByDefs, plural, replayTurns, seeded, turnHappenings, walk,
+  BULL_OFF, OFF_ON, ON_OFF, choiceLabel, compactTurns, dartSlot, frame, isGone, isValidTurnEvent, nextUp, normalizeByDefs, replayTurns, seeded, turnHappenings, walk,
 } from './turns.ts';
+
+const darts = (n: number) => tn(n, '{n} dart', '{n} darts');
 
 export type TargetMode = 'any' | 'doubles' | 'trebles';
 
@@ -106,15 +109,15 @@ function playRace<P>(t: Turns, players: number, coop: boolean, r: Rules<P>): Rac
 
 const total = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 
-function raceView<P>(t: Turns, s: RaceState<P>, coop: boolean, progress: (p: P) => number, of: number) {
+function raceView<P>(turns: Turns, s: RaceState<P>, coop: boolean, progress: (p: P) => number, of: number) {
   const done = (i: number) => progress(s.sides[i]) >= of;
   const teamDarts = total(s.darts);
   const scores = s.sides.map((_, i) =>
     coop ? (done(0) ? teamDarts : null) : done(i) ? s.darts[i] : null);
-  const result = !s.over ? '' : coop ? `Completed in ${teamDarts} darts`
-    : s.winners.length > 1 ? `Shared win · ${plural(s.darts[s.winners[0]], 'dart')}` : `Won in ${plural(s.darts[s.winners[0]], 'dart')}`;
+  const result = !s.over ? '' : coop ? tn(teamDarts, 'Completed in {n} dart', 'Completed in {n} darts')
+    : s.winners.length > 1 ? t('Shared win · {value}', { value: darts(s.darts[s.winners[0]]) }) : tn(s.darts[s.winners[0]], 'Won in {n} dart', 'Won in {n} darts');
   return {
-    ...frame(t, s),
+    ...frame(turns, s),
     winners: s.winners,
     result,
     scores,
@@ -135,15 +138,15 @@ function raceView<P>(t: Turns, s: RaceState<P>, coop: boolean, progress: (p: P) 
 
 export const TARGET: OptionDef<{ target: TargetMode }> = {
   key: 'target',
-  label: 'Target',
-  info: 'Which ring counts. In Doubles and Trebles only the bullseye (50) counts for the bull.',
-  choices: [['any', 'Any'], ['doubles', 'Doubles'], ['trebles', 'Trebles']],
+  label: m('Target'),
+  info: m('Which ring counts. In Doubles and Trebles only the bullseye (50) counts for the bull.'),
+  choices: [['any', m('Any')], ['doubles', 'Doubles'], ['trebles', 'Trebles']],
 };
 
 const COOP: OptionDef<{ coop: boolean }> = {
   key: 'coop',
   label: 'Co-op',
-  info: 'Everyone throws in turn for one shared progress. No winner, one team result.',
+  info: m('Everyone throws in turn for one shared progress. No winner, one team result.'),
   choices: OFF_ON,
   when: (_o, players) => players >= 2,
 };
@@ -182,24 +185,24 @@ const atcPlay = (t: Turns, players: number, o: AtcOptions) => playRace(t, player
 
 function atcView(events: TurnEvent[], players: number, o: AtcOptions): AtcView {
   const coop = o.coop && players > 1;
-  const t = replayTurns(events, players, o.bullOff, x => atcPlay(x, players, o));
-  const s = atcPlay(t, players, o);
-  const targets = atcTargets(o, t.seed);
+  const turns = replayTurns(events, players, o.bullOff, x => atcPlay(x, players, o));
+  const s = atcPlay(turns, players, o);
+  const targets = atcTargets(o, turns.seed);
   const progress = s.sides.map(p => p.i);
   const of = targets.length;
-  const tl = (i: number) => (i >= of ? 'Done' : targetLabel(targets[i], o.target));
-  const base = raceView(t, s, coop, p => p.i, of);
+  const tl = (i: number) => (i >= of ? t('Done') : targetLabel(targets[i], o.target));
+  const base = raceView(turns, s, coop, p => p.i, of);
   const cur = progress[base.current];
   return {
     ...base,
     hero: {
       big: tl(cur),
-      caption: cur >= of ? 'Finished' : 'Target',
-      note: coop ? `Team ${cur} / ${of} · ${plural(base.teamDarts!, 'dart')}` : `${cur} / ${of} · ${plural(s.darts[base.current], 'dart')}`,
+      caption: cur >= of ? t('Finished') : t('Target'),
+      note: coop ? t('Team {cur} / {of} · {darts}', { cur, of, darts: darts(base.teamDarts!) }) : `${cur} / ${of} · ${darts(s.darts[base.current])}`,
     },
     rows: progress.map((p, i) => coop
-      ? { value: String(s.hits[i]), meta: `${plural(s.hits[i], 'target')} cleared`, out: false }
-      : { value: tl(p), meta: `${p} / ${of} · ${plural(s.darts[i], 'dart')}`, out: false }),
+      ? { value: String(s.hits[i]), meta: t('{what} cleared', { what: tn(s.hits[i], '{n} target', '{n} targets') }), out: false }
+      : { value: tl(p), meta: `${p} / ${of} · ${darts(s.darts[i])}`, out: false }),
     targets,
     progress,
   };
@@ -208,15 +211,15 @@ function atcView(events: TurnEvent[], players: number, o: AtcOptions): AtcView {
 const ATC_OPTIONS: OptionDef<AtcOptions>[] = [
   {
     key: 'order',
-    label: 'Order',
-    info: '1–20 goes up the numbers. Clockwise follows the board from the top: 20, 1, 18, 4… Random draws a new order of 1–20 each game.',
-    choices: [['numeric', '1–20'], ['clockwise', 'Clockwise'], ['random', 'Random']],
+    label: m('Order'),
+    info: m('1–20 goes up the numbers. Clockwise follows the board from the top: 20, 1, 18, 4… Random draws a new order of 1–20 each game.'),
+    choices: [['numeric', '1–20'], ['clockwise', m('Clockwise')], ['random', m('Random')]],
   },
   TARGET as OptionDef<AtcOptions>,
   {
     key: 'skips',
-    label: 'Multiplier skips',
-    info: 'A double moves you 2 targets on and a treble 3. Never past the bull.',
+    label: m('Multiplier skips'),
+    info: m('A double moves you 2 targets on and a treble 3. Never past the bull.'),
     choices: ON_OFF,
     when: o => o.target === 'any',
   },
@@ -229,24 +232,24 @@ const ATC_DEFAULTS: AtcOptions = { order: 'numeric', target: 'any', skips: true,
 export const atc: GameModule<AtcOptions, AtcView> = {
   id: 'atc',
   name: 'Around the Clock',
-  blurb: 'Hit 1 to 20 in order, then the bull.',
+  blurb: m('Hit 1 to 20 in order, then the bull.'),
   group: 'practice',
   minPlayers: 1,
   defaults: ATC_DEFAULTS,
   options: ATC_OPTIONS,
   howTo: {
-    goal: 'Hit every number from 1 to 20 in order (clockwise round the board, or in a random order drawn at the start), then the bull.',
-    turn: 'Three darts per visit. After a hit your next dart already goes at the next target.',
-    counts: 'Any segment of the target counts, and the bull is 25 or 50. With Doubles or Trebles only that ring counts, and only the bullseye (50) for the bull.',
-    win: 'When someone hits the bull the round is played out, so everyone has the same number of visits. Fewest darts wins; equal darts share the win. In Co-op the team clears one board together.',
+    goal: m('Hit every number from 1 to 20 in order (clockwise round the board, or in a random order drawn at the start), then the bull.'),
+    turn: m('Three darts per visit. After a hit your next dart already goes at the next target.'),
+    counts: m('Any segment of the target counts, and the bull is 25 or 50. With Doubles or Trebles only that ring counts, and only the bullseye (50) for the bull.'),
+    win: m('When someone hits the bull the round is played out, so everyone has the same number of visits. Fewest darts wins; equal darts share the win. In Co-op the team clears one board together.'),
   },
   record: {
     variant: (o, players) => ({
       key: ['atc', o.target, o.target === 'any' ? (o.skips ? 'skips' : 'noskips') : '', o.coop && players > 1 ? 'coop' : ''].filter(Boolean).join(':'),
-      label: ['ATC', choiceLabel(ATC_OPTIONS, o, 'target'), o.target === 'any' ? (o.skips ? 'Skips' : 'No skips') : '', o.coop && players > 1 ? 'Co-op' : ''].filter(Boolean).join(' · '),
+      label: ['ATC', choiceLabel(ATC_OPTIONS, o, 'target'), o.target === 'any' ? (o.skips ? t('Skips') : t('No skips')) : '', o.coop && players > 1 ? 'Co-op' : ''].filter(Boolean).join(' · '),
     }),
     better: 'lower',
-    format: v => plural(v, 'dart'),
+    format: darts,
     extra: o => choiceLabel(ATC_OPTIONS, o, 'order'),
     // One dart per target left; skips can jump targets, so with them only the darts used count.
     bound: (v, p, o) => {
@@ -256,7 +259,7 @@ export const atc: GameModule<AtcOptions, AtcView> = {
   },
   normalizeOptions: input => normalizeByDefs(ATC_OPTIONS, ATC_DEFAULTS, input),
   describe: (o, players) => ['ATC', choiceLabel(ATC_OPTIONS, o, 'target'), choiceLabel(ATC_OPTIONS, o, 'order'),
-    ...(o.target === 'any' && o.skips ? ['Skips'] : []), ...(o.coop && players > 1 ? ['Co-op'] : [])].join(' · '),
+    ...(o.target === 'any' && o.skips ? [t('Skips')] : []), ...(o.coop && players > 1 ? ['Co-op'] : [])].join(' · '),
   view: atcView,
   compact: (events, players, o) => {
     const t = replayTurns(events, players, o.bullOff, x => atcPlay(x, players, o));
@@ -297,22 +300,22 @@ const boardPlay = (t: Turns, players: number, o: FullBoardOptions) => playRace(t
 
 function boardView(events: TurnEvent[], players: number, o: FullBoardOptions): FullBoardView {
   const coop = o.coop && players > 1;
-  const t = replayTurns(events, players, o.bullOff, x => boardPlay(x, players, o));
-  const s = boardPlay(t, players, o);
+  const turns = replayTurns(events, players, o.bullOff, x => boardPlay(x, players, o));
+  const s = boardPlay(turns, players, o);
   const of = SECTORS.length;
-  const base = raceView(t, s, coop, p => p.size, of);
+  const base = raceView(turns, s, coop, p => p.size, of);
   const cleared = s.sides.map(p => [...p]);
   const cur = cleared[base.current].length;
   return {
     ...base,
     hero: {
       big: `${cur} / ${of}`,
-      caption: 'Sectors',
-      note: coop ? `Team · ${plural(base.teamDarts!, 'dart')}` : plural(s.darts[base.current], 'dart'),
+      caption: t('Sectors'),
+      note: coop ? t('Team · {darts}', { darts: darts(base.teamDarts!) }) : darts(s.darts[base.current]),
     },
     rows: cleared.map((c, i) => coop
-      ? { value: String(s.hits[i]), meta: `${plural(s.hits[i], 'sector')} cleared`, out: false }
-      : { value: String(c.length), meta: `of ${of} · ${plural(s.darts[i], 'dart')}`, out: false }),
+      ? { value: String(s.hits[i]), meta: t('{what} cleared', { what: tn(s.hits[i], '{n} sector', '{n} sectors') }), out: false }
+      : { value: String(c.length), meta: t('of {of} · {darts}', { of, darts: darts(s.darts[i]) }), out: false }),
     cleared,
   };
 }
@@ -323,16 +326,16 @@ const BOARD_DEFAULTS: FullBoardOptions = { target: 'any', coop: false, bullOff: 
 export const fullBoard: GameModule<FullBoardOptions, FullBoardView> = {
   id: 'fullboard',
   name: 'Full Board',
-  blurb: 'Clear all 20 sectors and the bull, any order.',
+  blurb: m('Clear all 20 sectors and the bull, any order.'),
   group: 'practice',
   minPlayers: 1,
   defaults: BOARD_DEFAULTS,
   options: BOARD_OPTIONS,
   howTo: {
-    goal: 'Clear every sector from 1 to 20 and the bull, in any order.',
-    turn: 'Three darts per visit. Aim at whatever is still open.',
-    counts: 'One hit clears a sector; the multiplier adds nothing. With Doubles or Trebles only that ring counts, and only the bullseye (50) for the bull.',
-    win: 'When someone clears the board the round is played out. Fewest darts wins; equal darts share the win. In Co-op the team clears one board together.',
+    goal: m('Clear every sector from 1 to 20 and the bull, in any order.'),
+    turn: m('Three darts per visit. Aim at whatever is still open.'),
+    counts: m('One hit clears a sector; the multiplier adds nothing. With Doubles or Trebles only that ring counts, and only the bullseye (50) for the bull.'),
+    win: m('When someone clears the board the round is played out. Fewest darts wins; equal darts share the win. In Co-op the team clears one board together.'),
   },
   record: {
     variant: (o, players) => ({
@@ -340,7 +343,7 @@ export const fullBoard: GameModule<FullBoardOptions, FullBoardView> = {
       label: ['Full Board', choiceLabel(BOARD_OPTIONS, o, 'target'), o.coop && players > 1 ? 'Co-op' : ''].filter(Boolean).join(' · '),
     }),
     better: 'lower',
-    format: v => plural(v, 'dart'),
+    format: darts,
     bound: (v, p) => (v.teamDarts ?? v.stats[p].darts) + SECTORS.length - v.cleared[p].length,
   },
   normalizeOptions: input => normalizeByDefs(BOARD_OPTIONS, BOARD_DEFAULTS, input),

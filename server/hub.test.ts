@@ -191,6 +191,75 @@ describe('a dart from the board', () => {
   });
 });
 
+describe('the lang command', () => {
+  function stateOf() {
+    const ws = Object.assign(new EventEmitter(), { OPEN: 1, readyState: 1, send: (s: string) => ws.emit('out', JSON.parse(s)) });
+    let last: Extract<ServerMessage, { type: 'state' }>['state'] | undefined;
+    ws.on('out', (m: ServerMessage) => m.type === 'state' && (last = m.state));
+    hub.connect(ws as never, true);
+    ws.emit('message', JSON.stringify({ type: 'hello', clientId: 'laptop', deviceName: 'test' }));
+    return () => last!;
+  }
+
+  it('starts in English, switches every device to Polish and keeps it in the database', async () => {
+    const pilot = client(true);
+    const state = stateOf();
+    expect(state().lang).toBe('en');
+    expect(await pilot({ type: 'lang', lang: 'pl' })).toMatchObject({ ok: true });
+    await new Promise(r => setImmediate(r));
+    expect(state().lang).toBe('pl');
+    expect(db.lang()).toBe('pl');
+    expect(await pilot({ type: 'lang', lang: 'en' })).toMatchObject({ ok: true });
+    expect(db.lang()).toBe('en');
+  });
+
+  it('rebuilds the match in the new language: the game wrote its sentences in the old one', async () => {
+    const pilot = client(true);
+    const state = stateOf();
+    await pilot({ type: 'startMatch', game: 'bobs27', options: { target: 'singles' }, roster: roster(1) });
+    await new Promise(r => setImmediate(r));
+    const en = state().match!;
+    expect(en.description).toBe("Bob's 27 · Singles");
+    await pilot({ type: 'lang', lang: 'pl' });
+    await new Promise(r => setImmediate(r));
+    const pl = state().match!;
+    expect(pl.description).toBe("Bob's 27 · Single");
+    expect(JSON.stringify(pl.view)).not.toBe(JSON.stringify(en.view));
+    expect(await client(false)({ type: 'endMatch', save: false })).toMatchObject({ error: 'Najpierw przejmij sterowanie' });
+    await pilot({ type: 'lang', lang: 'en' });
+  });
+
+  it('rebuilds the summary of the match that just ended', async () => {
+    const pilot = client(true);
+    const state = stateOf();
+    await pilot({ type: 'startMatch', game: 'bobs27', options: { target: 'singles' }, roster: roster(1) });
+    await pilot(dart('S1'));
+    await pilot({ type: 'endMatch', save: true });
+    await pilot({ type: 'closeMatch', then: 'summary' });
+    await new Promise(r => setImmediate(r));
+    expect(state().summary!.description).toBe("Bob's 27 · Singles");
+    await pilot({ type: 'lang', lang: 'pl' });
+    await new Promise(r => setImmediate(r));
+    expect(state().summary!.description).toBe("Bob's 27 · Single");
+  });
+
+  it('speaks the saved language after a restart', async () => {
+    db.setLang('pl');
+    hub.close();
+    const effects = { fire, setBase: () => undefined, applyBase: () => undefined, store: { settings: () => ({}), rev: 0 } };
+    hub = new Hub(db, board as unknown as Board, { dataDir: dir, extraBackupDir: null, ocheMeters: 2.37, port: 0 } as Config, effects as unknown as Effects, () => undefined, () => undefined);
+    expect(await client(false)({ type: 'endMatch', save: false })).toMatchObject({ error: 'Najpierw przejmij sterowanie' });
+  });
+
+  it('refuses an unknown language and a device that is not the Pilot', async () => {
+    const pilot = client(true);
+    const phone = client(false);
+    expect(await pilot({ type: 'lang', lang: 'de' as never })).toMatchObject({ ok: false, error: 'Invalid input' });
+    expect(await phone({ type: 'lang', lang: 'pl' })).toMatchObject({ ok: false, error: 'Take control first' });
+    expect(db.lang()).toBe('en');
+  });
+});
+
 describe('the round limit in X01 (docs/UI.md#limit-tur)', () => {
   const events = () => db.loadLive()!.events;
   /** Ten rounds of two players, one dart from the board each visit; `last` is player 1's dart in the last round. */

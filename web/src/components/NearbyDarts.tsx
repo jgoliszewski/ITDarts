@@ -1,4 +1,5 @@
 import { BOARD_ORDER, label, type Dart } from '../../../games/darts.ts';
+import { t } from '../i18n.ts';
 import { arc, dartboardFieldColors, pt } from './Dartboard.tsx';
 
 // The inner part is wider than on a physical board to keep all nine fields easy to tap.
@@ -20,7 +21,7 @@ export function NearbyDarts({ cur, onPick }: { cur: Dart; onPick: (dart: Dart) =
   });
   const active = fields.find(f => f.dart.n === cur.n && f.dart.m === cur.m);
   return (
-    <svg className="nearby-wedge" viewBox="-166 -274 332 185" role="group" aria-label="Nearby dart fields">
+    <svg className="nearby-wedge" viewBox="-166 -274 332 185" role="group" aria-label={t('Nearby dart fields')}>
       <path d={arc(243, 265, -1.5 * step, 1.5 * step)} fill={dartboardFieldColors({ n: 20, m: 1 }).fill} />
       {numbers.map((n, i) => {
         const [x, y] = pt(254, (i - 1) * step);

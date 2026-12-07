@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { KeyboardEvent, MouseEvent } from 'react';
 import type { Coords, Dart } from '../../../games/darts.ts';
+import { t } from '../i18n.ts';
 import { BOARD_ORDER, BOARD_RADIUS_MM as R_MM, isBigSingle } from '../../../games/darts.ts';
 
 // Rings drawn fatter than real ones so a finger can hit doubles and trebles (UI.md).
@@ -77,7 +78,8 @@ export const BOARD_SINGLE = INPUT_SINGLE.map(f => f.fill), BOARD_RING = INPUT_RI
 const SPIDER = 'var(--dart-wire)';
 const SELECTION = 'var(--dart-selection)';
 const BANDS = [1, 3, 1, 2] as const;
-const BAND_LABELS = ['Inner single', 'Triple', 'Outer single', 'Double'];
+// Triple and Double are darts jargon and stay English.
+const bandLabels = () => [t('Inner single'), 'Triple', t('Outer single'), 'Double'];
 
 export function dartboardFieldColors({ n, m }: Dart) {
   if (n === 25) return INPUT_RING[m === 2 ? 0 : 1];
@@ -153,14 +155,14 @@ export function Dartboard({ marks, selected, hot, onPick }: {
   });
 
   return (
-    <svg className="dartboard" viewBox="-380 -380 760 760" role="group" aria-label="Dartboard" stroke={SPIDER} strokeWidth="3">
-      <circle className="rim" r={RIM} fill={INPUT_SINGLE[0].fill} stroke="#625F64" strokeWidth="1.7" {...field('miss', { n: 0, m: 1 }, 'Miss', pt(339, 195))} />
+    <svg className="dartboard" viewBox="-380 -380 760 760" role="group" aria-label={t('Dartboard')} stroke={SPIDER} strokeWidth="3">
+      <circle className="rim" r={RIM} fill={INPUT_SINGLE[0].fill} stroke="#625F64" strokeWidth="1.7" {...field('miss', { n: 0, m: 1 }, t('Miss'), pt(339, 195))} />
       {BOARD_ORDER.map((n, k) => BANDS.map((m, j) => (
         <path key={`${n}-${j}`} d={arc(R[j + 1], R[j + 2], k * 18 - 9, k * 18 + 9)}
           fill={dartboardFieldColors({ n, m }).fill}
-          {...field(`${k}:${j}`, { n, m }, `${BAND_LABELS[j]} ${n}`, pt((R[j + 1] + R[j + 2]) / 2, k * 18))} />
+          {...field(`${k}:${j}`, { n, m }, `${bandLabels()[j]} ${n}`, pt((R[j + 1] + R[j + 2]) / 2, k * 18))} />
       )))}
-      <circle r={R[1]} fill={INPUT_RING[1].fill} {...field('outer', { n: 25, m: 1 }, 'Outer bull', pt((R[0] + R[1]) / 2, 0))} />
+      <circle r={R[1]} fill={INPUT_RING[1].fill} {...field('outer', { n: 25, m: 1 }, t('Outer bull'), pt((R[0] + R[1]) / 2, 0))} />
       <circle r={R[0]} fill={INPUT_RING[0].fill} {...field('bull', { n: 25, m: 2 }, 'Bullseye', [0, 0])} />
       <g aria-hidden="true" pointerEvents="none">
         {sector >= 0 && <>

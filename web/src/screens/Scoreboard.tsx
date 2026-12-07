@@ -14,6 +14,7 @@ import { TurnCard } from '../components/TurnCard.tsx';
 import { GameActions } from '../components/GameActions.tsx';
 import { ResultCard } from '../components/ResultCard.tsx';
 import { Button, Icon, Logo, Presence, Qr, act, pilotUrl } from '../components/ui.tsx';
+import { t, tn } from '../i18n.ts';
 import type { X01Match } from '../match.ts';
 import { controls, dartFace, dartTone, isX01, visitScored, x01Dead } from '../match.ts';
 import { FxLayer, useAnim } from '../components/FxLayer.tsx';
@@ -25,14 +26,14 @@ const STUCK_AFTER_MS = 15_000;
 
 export function boardPill(s: ClientState): { dot: string; text: string } {
   const b = s.board;
-  if (!b.connected) return { dot: 'red', text: 'Board offline' };
-  if (b.busy) return { dot: 'amber', text: b.busy.action === 'calibrate' ? 'Calibrating…' : 'Restarting…' };
-  if (b.takeout.active) return { dot: 'amber', text: 'Removing darts' };
-  if (!b.detecting) return { dot: 'amber', text: 'Detection off' };
+  if (!b.connected) return { dot: 'red', text: t('Board offline') };
+  if (b.busy) return { dot: 'amber', text: b.busy.action === 'calibrate' ? t('Calibrating…') : t('Restarting…') };
+  if (b.takeout.active) return { dot: 'amber', text: t('Removing darts') };
+  if (!b.detecting) return { dot: 'amber', text: t('Detection off') };
   const phase = s.match?.view.phase;
-  if (phase === 'legWon') return { dot: 'green', text: 'Leg won' };
-  if (phase === 'matchWon') return { dot: 'green', text: 'Game over' };
-  return { dot: 'green', text: s.match ? 'Ready' : 'Board ready' };
+  if (phase === 'legWon') return { dot: 'green', text: t('Leg won') };
+  if (phase === 'matchWon') return { dot: 'green', text: t('Game over') };
+  return { dot: 'green', text: s.match ? t('Ready') : t('Board ready') };
 }
 
 export function BigHeader({ s, sub, game, onBoard, onMenu }: { s: ClientState; sub?: string; game?: GameId; onBoard?: () => void; onMenu: () => void }) {
@@ -44,9 +45,9 @@ export function BigHeader({ s, sub, game, onBoard, onMenu }: { s: ClientState; s
       <div className="spacer" />
       {/* The status is the Board panel's button: one place for the board, not a pill and an icon beside it. */}
       {onBoard
-        ? <button className="pill board-pill" aria-label={`Board panel: ${pill.text}`} onClick={onBoard}><span className={`dot ${pill.dot}`} />{pill.text}{Icon.board()}</button>
+        ? <button className="pill board-pill" aria-label={t('Board panel: {text}', { text: pill.text })} onClick={onBoard}><span className={`dot ${pill.dot}`} />{pill.text}{Icon.board()}</button>
         : <div className="pill"><span className={`dot ${pill.dot}`} />{pill.text}</div>}
-      <button className="icon-btn" aria-label="Menu" onClick={onMenu}>{Icon.menu()}</button>
+      <button className="icon-btn" aria-label={t('Menu')} onClick={onMenu}>{Icon.menu()}</button>
     </header>
   );
 }
@@ -66,9 +67,9 @@ function TurnOverlay({ s, m, onDart, canEdit, onDismiss }: {
   const hits = good?.filter(Boolean).length ?? 0;
   const scored = visitScored(m);
   // Cricket counts marks, so a fixed S17 to T17 shows; hits would not change.
-  const [n, unit] = m.game === 'cricket' ? [m.view.visitMarks, 'mark'] : [hits, 'hit'];
+  const counted = m.game === 'cricket' ? tn(m.view.visitMarks, '{n} mark', '{n} marks') : tn(hits, '{n} hit', '{n} hits');
   // Bullseye: the visit's points with a sign, +3 or −2.
-  const headline = verdict ? verdict.text : m.game === 'bullseye' ? signed(m.view.visitPoints, true) : scored !== null ? String(scored) : `${n} ${unit}${n === 1 ? '' : 's'}`;
+  const headline = verdict ? verdict.text : m.game === 'bullseye' ? signed(m.view.visitPoints, true) : scored !== null ? String(scored) : counted;
   const dead = isX01(m) ? x01Dead(m) : null;
   const tone = verdict?.tone ?? (scored === null ? 'neutral' : undefined);
   // Only the name, the headline and the darts; what the visit left shows on the hero once the card is gone.
@@ -88,7 +89,7 @@ function TurnOverlay({ s, m, onDart, canEdit, onDismiss }: {
           const face = dartFace(m, d);
           const dartStyle = isX01(m) ? (dead?.[i] ? 'dead' : '') : dartTone(m, m.view.visit.good[i], d);
           return <DartTile key={i} face={face} tone={dartStyle}
-            onClick={canEdit ? () => onDart(i) : undefined} actionLabel={`Fix dart ${i + 1}: ${face.field}`} />;
+            onClick={canEdit ? () => onDart(i) : undefined} actionLabel={t('Fix dart {n}: {field}', { n: i + 1, field: face.field })} />;
         })}
       </TurnCard>
     </div>
@@ -104,10 +105,10 @@ export function legEnd(m: X01Match) {
   const v = m.view;
   const leg = v.lastLeg!;
   return {
-    kicker: `${m.options.matchMode.kind === 'sets' ? `Set ${v.set} · ` : ''}Leg ${v.legNo} won`,
+    kicker: m.options.matchMode.kind === 'sets' ? t('Set {set} · Leg {n} won', { set: v.set, n: v.legNo }) : t('Leg {n} won', { n: v.legNo }),
     title: m.roster[leg.winner].name,
     who: { roster: m.roster, winners: [leg.winner] },
-    tiles: [leg.checkout ? { label: 'Checkout', value: label(leg.checkout) } : { label: 'Won on', value: 'Rounds' }, { label: 'Darts', value: leg.darts }, { label: 'Leg avg', value: fmtAvg(leg.avg) }],
+    tiles: [leg.checkout ? { label: 'Checkout', value: label(leg.checkout) } : { label: t('Won on'), value: t('Rounds|won') }, { label: t('Darts'), value: leg.darts }, { label: t('Leg avg'), value: fmtAvg(leg.avg) }],
   };
 }
 
@@ -116,13 +117,13 @@ export function matchEnd(m: X01Match) {
   const w = v.matchWinner!;
   const sets = m.options.matchMode.kind === 'sets';
   return {
-    kicker: 'Winner',
+    kicker: t('Winner'),
     title: m.roster[w].name,
     who: { roster: m.roster, winners: [w] },
     tiles: [
-      { label: sets ? 'Sets' : 'Legs', value: [...(sets ? v.sets : v.legs)].sort((a, b) => b - a).join('–') },
-      { label: 'Match avg', value: fmtAvg(v.stats[w].matchAvg) },
-      v.lastLeg && !v.lastLeg.checkout ? { label: 'Won on', value: 'Rounds' } : { label: 'Checkout', value: v.lastLeg ? label(v.lastLeg.checkout!) : '–' },
+      { label: sets ? t('Sets') : t('Legs'), value: [...(sets ? v.sets : v.legs)].sort((a, b) => b - a).join('–') },
+      { label: t('Match avg'), value: fmtAvg(v.stats[w].matchAvg) },
+      v.lastLeg && !v.lastLeg.checkout ? { label: t('Won on'), value: t('Rounds|won') } : { label: 'Checkout', value: v.lastLeg ? label(v.lastLeg.checkout!) : '–' },
     ],
   };
 }
@@ -134,7 +135,7 @@ function LegEnd({ m }: { m: X01Match }) {
 function MatchEnd({ m, isPilot }: { m: X01Match; isPilot: boolean }) {
   return (
     <div className="overlay result-overlay turn-surface">
-      <ResultCard {...matchEnd(m)} actions={isPilot && <Button variant="primary" onClick={toSummary}>Summary</Button>} />
+      <ResultCard {...matchEnd(m)} actions={isPilot && <Button variant="primary" onClick={toSummary}>{t('Summary')}</Button>} />
     </div>
   );
 }
@@ -154,15 +155,15 @@ export function QrOverlay({ s, onClose }: { s: ClientState; onClose: () => void 
   const content = useRef<HTMLDivElement>(null);
   usePopupFit(content, 'parent');
   return (
-    <div className="qr-overlay" onClick={onClose} role="dialog" aria-label="Scan to take control">
+    <div className="qr-overlay" onClick={onClose} role="dialog" aria-label={t('Scan to take control')}>
       <div ref={content} className="qr-content">
         <Qr text={url} />
         <div className="lobby-text">
           <div className="kicker">PILOT</div>
-          <h1>Scan to take<br />control</h1>
-          <p>Your phone becomes the pilot.</p>
-          <div className="url">or open <b>{url.replace(/^https?:\/\//, '').replace(/\/$/, '')}</b></div>
-          <p style={{ fontSize: 'calc(20 * var(--u))' }}>Tap anywhere to close</p>
+          <h1>{t('Scan to take')}<br />{t('control')}</h1>
+          <p>{t('Your phone becomes the pilot.')}</p>
+          <div className="url">{t('or open')} <b>{url.replace(/^https?:\/\//, '').replace(/\/$/, '')}</b></div>
+          <p style={{ fontSize: 'calc(20 * var(--u))' }}>{t('Tap anywhere to close')}</p>
         </div>
       </div>
     </div>
@@ -198,16 +199,16 @@ export function Scoreboard({ s, onMenu, onBoard, onFix, onEnd, onPlayer, overlay
   }, [showTurn]);
 
   // The last row of the right column; the third button (Reroll or End match) gets a row above Undo and the main action.
-  const third = reroll ? { label: 'Reroll numbers', onClick: () => act({ type: 'reroll' }) }
-    : c.endInstead ? { label: 'End match', onClick: onEnd }
-    : c.finish ? { label: 'Finish', onClick: () => act({ type: 'endMatch', save: true }) } : null;
+  const third = reroll ? { label: t('Reroll numbers'), onClick: () => act({ type: 'reroll' }) }
+    : c.endInstead ? { label: t('End match'), onClick: onEnd }
+    : c.finish ? { label: t('Finish'), onClick: () => act({ type: 'endMatch', save: true }) } : null;
   const actions = isPilot && <GameActions extra={third ?? undefined} onUndo={c.canUndo ? () => act({ type: 'undo' }) : undefined}
     primary={c.primary ? { label: c.primary.label, onClick: () => act(c.primary!.cmd) } : undefined} />;
 
   return (
     <div className="big">
       <BigHeader s={s} sub={m.description} game={m.game} onBoard={onBoard} onMenu={onMenu} />
-      {!s.board.connected && <div className="banner">Board offline · tap a dart to enter it by hand</div>}
+      {!s.board.connected && <div className="banner">{t('Board offline · tap a dart to enter it by hand')}</div>}
       <GameMain m={m} flash={flash} onFix={onFix} isPilot={isPilot} onRecords={() => setRecords(m.key)} onPlayer={onPlayer} actions={actions} />
       {m.intro && !isX01(m) ? <RecordIntro m={m} />
         : <Presence>{(v.phase === 'bulloff' || m.bullTakeout) && <BullOff m={m} isPilot={isPilot} />}</Presence>}

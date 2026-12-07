@@ -6,6 +6,8 @@ import type { FSWatcher } from 'node:fs';
 import { join } from 'node:path';
 import type { Trigger } from '../../games/effects.ts';
 import { isValidTrigger, normalizeTrigger } from '../../games/effects.ts';
+import type { Key } from '../../games/i18n.ts';
+import { t, tn } from '../../games/i18n.ts';
 import type { Db } from '../db.ts';
 import { UserError } from '../db.ts';
 import { slug } from './slug.ts';
@@ -127,21 +129,26 @@ const baseDefaults = (b: BaseRule) => ({ name: b.name, triggers: b.triggers.map(
 
 const int = (v: unknown, lo: number, hi: number): number | null => (Number.isInteger(v) && (v as number) >= lo && (v as number) <= hi ? (v as number) : null);
 
-function fail(message: string): never {
+function fail(message: Key, vars?: Record<string, string | number>): never {
+  throw new UserError(t(message, vars));
+}
+
+/** A fault in effects.json itself, shown to whoever edits the file: stays English. */
+function bad(message: string): never {
   throw new UserError(message);
 }
 
 function cleanSoundName(name: unknown): string {
   const n = typeof name === 'string' ? name.trim().replace(/\s+/g, ' ') : '';
-  if (!n) throw new UserError('Name is empty');
-  if (n.length > 40) throw new UserError('Name is too long (max 40)');
+  if (!n) throw new UserError(t('Name is empty'));
+  if (n.length > 40) throw new UserError(t('Name is too long (max {n})', { n: 40 }));
   return n;
 }
 
 /** A file's group: free text, empty for none. */
 function cleanGroup(g: unknown): string {
   const n = typeof g === 'string' ? g.trim().replace(/\s+/g, ' ') : '';
-  if (n.length > MAX_GROUP) fail(`Group is too long (max ${MAX_GROUP})`);
+  if (n.length > MAX_GROUP) fail('Group is too long (max {n})', { n: MAX_GROUP });
   return n;
 }
 
@@ -187,13 +194,13 @@ export function parseEffectsFile(text: string): EffectsFile {
   const s = (raw.settings ?? {}) as Record<string, unknown>;
   const settings = structuredClone(EMPTY.settings);
   where('settings', () => {
-    if ('volume' in s) settings.volume = int(s.volume, 0, 100) ?? fail('volume is 0–100');
-    if ('callerVolume' in s) settings.callerVolume = int(s.callerVolume, 0, 100) ?? fail('callerVolume is 0–100');
-    if ('callerVoice' in s) settings.callerVoice = typeof s.callerVoice === 'string' && CALLER_VOICE.test(s.callerVoice) ? s.callerVoice : fail('callerVoice is a folder name in assets/caller, like brian');
+    if ('volume' in s) settings.volume = int(s.volume, 0, 100) ?? bad('volume is 0–100');
+    if ('callerVolume' in s) settings.callerVolume = int(s.callerVolume, 0, 100) ?? bad('callerVolume is 0–100');
+    if ('callerVoice' in s) settings.callerVoice = typeof s.callerVoice === 'string' && CALLER_VOICE.test(s.callerVoice) ? s.callerVoice : bad('callerVoice is a folder name in assets/caller, like brian');
     // `swoosh` switched the hard-coded Next player sound; it is the rule b-next-player now, and the key is ignored.
     for (const [k, v] of Object.entries((s.builtinVolume ?? {}) as Record<string, unknown>)) {
-      if (!isBuiltinSound(builtinId(k))) fail(`builtinVolume: no built-in sound "${k}"`);
-      settings.builtinVolume[k] = int(v, 0, 200) ?? fail(`builtinVolume.${k} is 0–200`);
+      if (!isBuiltinSound(builtinId(k))) bad(`builtinVolume: no built-in sound "${k}"`);
+      settings.builtinVolume[k] = int(v, 0, 200) ?? bad(`builtinVolume.${k} is 0–200`);
     }
     const base = (s.base ?? {}) as Record<string, unknown>;
     for (const b of BASE_STATES) settings.base[b] = checkPreset(base[b]);
@@ -201,18 +208,18 @@ export function parseEffectsFile(text: string): EffectsFile {
   const sounds: EffectsFile['sounds'] = [];
   for (const x of (raw.sounds ?? []) as Record<string, unknown>[]) {
     where(`sound ${JSON.stringify(x?.file)}`, () => {
-      const file = typeof x.file === 'string' && SOUND_FILE.test(x.file) ? x.file : fail('file must be like crowd-roar.mp3');
-      if (sounds.some(o => o.file === file)) fail('listed twice');
+      const file = typeof x.file === 'string' && SOUND_FILE.test(x.file) ? x.file : bad('file must be like crowd-roar.mp3');
+      if (sounds.some(o => o.file === file)) bad('listed twice');
       const group = cleanGroup(x.group);
-      sounds.push({ file, name: cleanSoundName(x.name), volume: int(x.volume, 0, 200) ?? fail('volume is 0–200'), durationMs: int(x.durationMs, 1, MAX_SOUND_MS) ?? fail('durationMs is 1–30000'), ...(group && { group }) });
+      sounds.push({ file, name: cleanSoundName(x.name), volume: int(x.volume, 0, 200) ?? bad('volume is 0–200'), durationMs: int(x.durationMs, 1, MAX_SOUND_MS) ?? bad('durationMs is 1–30000'), ...(group && { group }) });
     });
   }
   const files = new Set(sounds.map(x => x.file));
   const rules: Rule[] = [];
   for (const x of (raw.rules ?? []) as Record<string, unknown>[]) {
     where(`rule ${JSON.stringify(x?.id)}`, () => {
-      const id = typeof x.id === 'string' && RULE_ID.test(x.id) ? x.id : fail('id must be short letters and digits');
-      if (rules.some(o => o.id === id)) fail('id used twice');
+      const id = typeof x.id === 'string' && RULE_ID.test(x.id) ? x.id : bad('id must be short letters and digits');
+      if (rules.some(o => o.id === id)) bad('id used twice');
       rules.push({ id, ...checkRuleBody(x, files) });
     });
   }
@@ -501,7 +508,7 @@ export class EffectsStore {
     if (builtinKey(id) !== null) fail('A built-in sound cannot be deleted');
     const s = this.sound(id);
     if (!s) return;
-    if (s.usedBy > 0) fail(`Used by ${s.usedBy === 1 ? 'a rule' : `${s.usedBy} rules`}`);
+    if (s.usedBy > 0) throw new UserError(tn(s.usedBy, 'Used by a rule', 'Used by {n} rules'));
     this.data.sounds = this.data.sounds.filter(x => x.file !== id);
     this.save();
     rmSync(join(this.soundsDir, id), { force: true });
