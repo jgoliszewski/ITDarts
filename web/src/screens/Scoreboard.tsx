@@ -121,7 +121,7 @@ export function matchEnd(m: X01Match) {
     title: m.roster[w].name,
     who: { roster: m.roster, winners: [w] },
     tiles: [
-      { label: sets ? 'Sets' : 'Legs', value: [...(sets ? v.sets : v.legs)].sort((a, b) => b - a).join('–') },
+      { label: sets ? t('Sets') : t('Legs'), value: [...(sets ? v.sets : v.legs)].sort((a, b) => b - a).join('–') },
       { label: t('Match avg'), value: fmtAvg(v.stats[w].matchAvg) },
       { label: 'Checkout', value: v.lastLeg ? label(v.lastLeg.checkout) : '–' },
     ],

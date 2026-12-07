@@ -5,7 +5,7 @@ import { DOT, coordsSpot } from '../components/Dartboard.tsx';
 import { TargetBoard } from '../components/HeroBoard.tsx';
 import { Dialog, Icon, act, useModal } from '../components/ui.tsx';
 import { usePopupFit } from '../components/popupFit.ts';
-import { m, t, tr } from '../i18n.ts';
+import { getLang, m, t, tr } from '../i18n.ts';
 import { ago, useNow } from '../util.ts';
 import { Switch } from './effects/parts.tsx';
 
@@ -20,7 +20,7 @@ const elapsed = (since: number, now: number) => {
   return s < 60 ? `${s} s` : `${Math.round(s / 60)} min`;
 };
 
-const clock = (at: number) => new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const clock = (at: number) => new Date(at).toLocaleTimeString(getLang() === 'pl' ? 'pl-PL' : [], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
 function prettyRaw(raw: string) {
   try {

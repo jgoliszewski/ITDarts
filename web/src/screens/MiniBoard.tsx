@@ -10,7 +10,7 @@ import { Button, Icon, act } from '../components/ui.tsx';
 import { RecordsModal } from '../components/RecordPills.tsx';
 import { PbRows, RecordBanner, RecordPodium, ResultCard } from '../components/ResultCard.tsx';
 import { HeroBoard } from '../components/HeroBoard.tsx';
-import { t } from '../i18n.ts';
+import { t, tr } from '../i18n.ts';
 import type { MiniMatch } from '../match.ts';
 import { cricketHeaders, pickProps, playOrder, winnersOf } from '../match.ts';
 import { recordPodium, modalRows, ownRecord } from '../records.ts';
@@ -207,7 +207,7 @@ export function miniEnd(m: MiniMatch) {
     title: winnersOf(m),
     who: { roster: m.roster, winners: v.winners },
     note: v.result,
-    tiles: who === null ? [] : gameStats(m.game, v.stats[who] ?? {}).map(([label, value]) => ({ label, value })),
+    tiles: who === null ? [] : gameStats(m.game, v.stats[who] ?? {}).map(([label, value]) => ({ label: tr(label), value })),
   };
 }
 

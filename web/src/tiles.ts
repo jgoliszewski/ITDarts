@@ -7,7 +7,7 @@ import { KNOCKOUT_LIVES } from '../../games/knockout.ts';
 import { signed } from '../../games/turns.ts';
 import type { LiveMatch } from '../../server/protocol.ts';
 import { gameStats } from './components/Compare.tsx';
-import { t } from './i18n.ts';
+import { t, tr } from './i18n.ts';
 import type { MiniMatch, X01Match } from './match.ts';
 import { isX01, legTarget, playOrder, removedNote, visitScored } from './match.ts';
 import { boardCaption, boardProgress, boardStats } from './screens/boardHero.ts';
@@ -156,7 +156,7 @@ export function playerPanel(m: LiveMatch, board: boolean): PlayerPanel {
       stats: [[t('Leg avg'), fmtAvg(st.legAvg)], [t('Match avg'), fmtAvg(st.matchAvg)], [t('Best visit'), st.bestVisit ? String(st.bestVisit) : '–'], [t('60+'), String(st.c60)], [t('80+'), String(st.c80)], [t('100+'), String(st.c100)]],
     };
   }
-  const stats = (board ? boardStats(m as never) : gameStats(m.game, m.view.stats[p] ?? {}).map(([l, v]) => [l, v] as [string, string])).slice(0, 6);
+  const stats = (board ? boardStats(m as never) : gameStats(m.game, m.view.stats[p] ?? {}).map(([l, v]) => [tr(l), v] as [string, string])).slice(0, 6);
   const v = m.view;
   switch (m.game) {
     case '121': return { label: t('Left of {n}', { n: m.view.target }), aim: true, big: v.hero.big, of: null, stats };

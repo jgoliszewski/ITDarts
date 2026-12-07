@@ -79,8 +79,8 @@ function X01Dots({ m }: { m: X01Match }) {
   const v = m.view, p = v.current, mm = m.options.matchMode, target = legTarget(m);
   return (
     <div className="hx">
-      {mm.kind === 'sets' && mm.firstTo <= 7 && <span className="kd"><span className="kl">Sets</span><Pips won={v.sets[p]} of={mm.firstTo} /></span>}
-      {target && <span className="kd"><span className="kl">Legs</span><Pips won={v.legs[p]} of={target} /></span>}
+      {mm.kind === 'sets' && mm.firstTo <= 7 && <span className="kd"><span className="kl">{t('Sets')}</span><Pips won={v.sets[p]} of={mm.firstTo} /></span>}
+      {target && <span className="kd"><span className="kl">{t('Legs')}</span><Pips won={v.legs[p]} of={target} /></span>}
     </div>
   );
 }
