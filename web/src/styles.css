@@ -2061,7 +2061,7 @@ button.pcard:active { transform: scale(0.98); }
 .strip .dart-tile .num { font-size: calc(68 * var(--u)); }
 
 /* The route block (docs/UI.md, Checkout i Setup): one size for 1, 2 and 3 darts, set by the width of the block so the widest
-   route (T20 · T20 · D20, 5.5 em) and the widest line under it (leaves 160 · T20 · T20 · D20, 9.7 em) fit. It keeps its
+   route (T20 · T20 · D20, 5.5 em) and the widest line under it (or T20 · T20 · D20) fit. It keeps its
    height when empty. Motion: components/routeAnim.ts. */
 .route { position: relative; container-type: inline-size; display: flex; flex-direction: column; gap: calc(6 * var(--u)); min-width: 0; }
 .route .caps { font-size: calc(26 * var(--u)); color: var(--accent-text); min-height: 1.2em; transition: color 220ms; }

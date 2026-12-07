@@ -5506,8 +5506,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
      "checkout": null,
      "setup": {
       "route": "T19",
-      "leaves": 24,
-      "then": "D12"
+      "leaves": 24
      },
      "coop": false
     },

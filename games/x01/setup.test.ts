@@ -19,11 +19,10 @@ describe('setup darts', () => {
     expect(h.checkout).toBeNull();
     expect(h.setup).not.toBeNull();
     expect(h.setup!.leaves).toBe(169 - sum(h.setup!.route));
-    expect(h.setup!.then).toBe(hintLines(h.setup!.leaves, 3, 'double').checkout);
   });
 
-  it('takes the engine’s aim: 61 with one dart is T11, leaving 28 on D14', () => {
-    expect(hintLines(61, 1, 'double')).toEqual({ checkout: null, setup: { route: 'T11', leaves: 28, then: 'D14' } });
+  it('takes the engine’s aim: 61 with one dart is T11, leaving 28, without the checkout of the 28', () => {
+    expect(hintLines(61, 1, 'double')).toEqual({ checkout: null, setup: { route: 'T11', leaves: 28 } });
   });
 
   it('starts at 220 and shows nothing above it', () => {
@@ -68,7 +67,7 @@ describe('setup in the attempt games', () => {
   });
 
   it('Catch 40: Setup in the first visit of an attempt only', () => {
-    expect(play40([d('M'), d('M')]).setup).toEqual({ route: 'T11', leaves: 28, then: 'D14' });
+    expect(play40([d('M'), d('M')]).setup).toEqual({ route: 'T11', leaves: 28 });
     expect(play40([next, d('M'), d('M')]).setup).toBeNull();
   });
 

@@ -5,7 +5,7 @@ import { nextRoute, sameShow } from './route.ts';
 
 const base: RouteInput = { checkout: null, setup: null, alt: null, thrown: [], bust: false, done: false };
 const co = (checkout: string, thrown: string[] = [], alt: string | null = null): RouteInput => ({ ...base, checkout, thrown, alt });
-const su = (route: string, leaves: number, then: string | null, thrown: string[] = []): RouteInput => ({ ...base, setup: { route, leaves, then }, thrown });
+const su = (route: string, leaves: number, thrown: string[] = []): RouteInput => ({ ...base, setup: { route, leaves }, thrown });
 
 /** Plays inputs one after another; returns every step. */
 function run(...inputs: RouteInput[]) {
@@ -38,18 +38,18 @@ describe('route block', () => {
   });
 
   it('turns to Setup when the darts left can’t finish, with what Setup leaves', () => {
-    const s = run(co('T19 · S10 · D16'), co('T20 · D10', ['S19']), su('T11', 28, 'D14', ['S19', 'S19']));
+    const s = run(co('T19 · S10 · D16'), co('T20 · D10', ['S19']), su('T11', 28, ['S19', 'S19']));
     expect(s[2]).toMatchObject({ ev: 'toSetup', missed: true });
-    expect(s[2].show).toMatchObject({ mode: 'setup', caps: 'Setup', toks: ['T11'], sub: { kind: 'leaves', leaves: 28, then: 'D14' } });
+    expect(s[2].show).toMatchObject({ mode: 'setup', caps: 'Setup', toks: ['T11'], sub: { kind: 'leaves', leaves: 28 } });
   });
 
   it('does not flag a miss when the visit started with nothing to show (above 220)', () => {
-    const s = run(base, su('T20 · T20', 80, 'T20 · D10', ['T20']));
+    const s = run(base, su('T20 · T20', 80, ['T20']));
     expect(s[1]).toMatchObject({ ev: 'toSetup', missed: false });
   });
 
   it('back from Setup to a checkout', () => {
-    const s = run(su('T20 · T20 · T19', 24, 'D12'), co('T20 · D20', ['S20']));
+    const s = run(su('T20 · T20 · T19', 24), co('T20 · D20', ['S20']));
     expect(s[1]).toMatchObject({ ev: 'toCheckout', missed: true });
   });
 

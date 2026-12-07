@@ -224,11 +224,10 @@ export const formatRoute = (route: Dart[]) => route.map(label).join(' · ');
 /** Setup darts show from this score down: even a 180 leaves 40 (D20) then (docs/UI.md, Checkout i Setup). */
 export const SETUP_FROM = 220;
 
-/** Darts that set up the next visit: what they leave and that score's checkout from a fresh visit. */
+/** Darts that set up the next visit and what they leave. */
 export interface Setup {
   route: string;
   leaves: number;
-  then: string | null;
 }
 
 export interface HintLines {
@@ -250,6 +249,5 @@ export function hintLines(remaining: number, dartsLeft: number, rule: CheckOut, 
   if (h.finish) return { checkout: formatRoute(h.darts), setup: null };
   if (!nextVisit) return NO_HINT;
   const leaves = remaining - h.darts.reduce((a, d) => a + value(d), 0);
-  const next = leaves >= lowestFinish(rule) ? hint(leaves, 3, rule) : null;
-  return { checkout: null, setup: { route: formatRoute(h.darts), leaves, then: next?.finish ? formatRoute(next.darts) : null } };
+  return { checkout: null, setup: { route: formatRoute(h.darts), leaves } };
 }

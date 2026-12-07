@@ -14,7 +14,7 @@ export interface RouteInput {
   done: boolean;
 }
 
-export type RouteSub = { kind: 'alt'; route: string } | { kind: 'leaves'; leaves: number; then: string | null };
+export type RouteSub = { kind: 'alt'; route: string } | { kind: 'leaves'; leaves: number };
 
 export interface RouteShow {
   mode: RouteMode;
@@ -40,7 +40,7 @@ export function nextRoute(prev: RouteShow | null, i: RouteInput): { show: RouteS
   const n = i.thrown.length, pn = prev?.thrown.length ?? 0, last = i.thrown.at(-1);
   const mode: RouteMode = i.bust ? 'bust' : i.done ? 'done' : i.checkout ? 'checkout' : i.setup ? 'setup' : 'none';
   let toks = i.checkout ? split(i.checkout) : i.setup ? split(i.setup.route) : [];
-  const sub: RouteSub | null = i.checkout ? (i.alt ? { kind: 'alt', route: i.alt } : null) : i.setup ? { kind: 'leaves', leaves: i.setup.leaves, then: i.setup.then } : null;
+  const sub: RouteSub | null = i.checkout ? (i.alt ? { kind: 'alt', route: i.alt } : null) : i.setup ? { kind: 'leaves', leaves: i.setup.leaves } : null;
   const live = (m: RouteMode | undefined) => m === 'checkout' || m === 'setup';
 
   let ev: RouteEvent, kept: string[] = [];

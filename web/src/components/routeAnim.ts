@@ -160,7 +160,7 @@ export class RouteAnimator {
   }
 }
 
-const subKey = (s: RouteSub | null) => (!s ? '' : s.kind === 'alt' ? `or ${s.route}` : `leaves ${s.leaves} ${s.then ?? ''}`);
+const subKey = (s: RouteSub | null) => (!s ? '' : s.kind === 'alt' ? `or ${s.route}` : `leaves ${s.leaves}`);
 
 function fillSub(el: HTMLElement, s: RouteSub | null) {
   el.replaceChildren();
@@ -171,5 +171,5 @@ function fillSub(el: HTMLElement, s: RouteSub | null) {
   }
   const b = document.createElement('b');
   b.textContent = String(s.leaves);
-  el.append('leaves ', b, s.then ? ` · ${s.then}` : '');
+  el.append('leaves ', b);
 }

@@ -158,11 +158,11 @@ Od 2026-12-04 wszystkie gry mają jeden układ w trzech kolumnach ([ADR 0005](ad
 
 Blok trasy (od 2026-12-04) stoi na górze środka w X01, 121, Catch 40 i Random Checkouts. Zastępuje „To the finish zone N” i wygaszanie trasy z 2026-12-01. Makieta, w której wybieraliśmy ruch, leży w `.scratch/checkout-anim/` (poza gitem).
 
-- **Układ:** etykieta wersalikami („Checkout”, „Setup”, „Checked out”, „Bust”), pod nią lotki tekstem rozdzielone „·”, a niżej mniejszy wiersz: druga trasa „or …” albo przy Setupie „leaves **N** · trasa”.
-- **Jeden rozmiar** dla 1, 2 i 3 lotek, liczony z szerokości bloku (`18cqw`, najwyżej 150 u), tak żeby zmieściła się najszersza trasa „T20 · T20 · D20”. Dolny wiersz ma `10cqw` (najwyżej 84 u), bo najszerszy jest „leaves 160 · T20 · T20 · D20”. Pusty blok trzyma wysokość.
+- **Układ:** etykieta wersalikami („Checkout”, „Setup”, „Checked out”, „Bust”), pod nią lotki tekstem rozdzielone „·”, a niżej mniejszy wiersz: druga trasa „or …” albo przy Setupie samo „leaves **N**”, bez checkoutu tego N (od 2026-12-04).
+- **Jeden rozmiar** dla 1, 2 i 3 lotek, liczony z szerokości bloku (`18cqw`, najwyżej 150 u), tak żeby zmieściła się najszersza trasa „T20 · T20 · D20”. Dolny wiersz ma `10cqw` (najwyżej 84 u), bo najszerszy jest „or T20 · T20 · D20”. Pusty blok trzyma wysokość.
 - **Setup:** lotki ustawiające wynik pod checkout w następnej turze, gdy lotki z tej tury nie kończą legu.
   - Pokazujemy go od 220 w dół. Wyżej blok jest pusty, bo żaden checkout nie przekracza 180, a 220 da się ustawić jedną turą.
-  - Trasę liczy ta sama optymalna strategia co checkouty (`hintLines` w `games/x01/checkout.ts`), np. 61 jedną lotką: T11, zostaje 28, potem D14. Setup nigdy nie zostawia wyniku, którego nie da się skończyć.
+  - Trasę liczy ta sama optymalna strategia co checkouty (`hintLines` w `games/x01/checkout.ts`), np. 61 jedną lotką: T11, zostaje 28. Setup nigdy nie zostawia wyniku, którego nie da się skończyć.
   - Tylko gdy gra ma następną turę: w X01 i Random Checkouts zawsze, w 121 i Catch 40 tylko przed ostatnią turą podejścia.
   - Etykieta szara, lotki w `--soft`, liczba po „leaves” pomarańczowa.
   - Bez osobnej opcji. W Random Checkouts Setup chowa się razem z checkoutem, gdy „Hints” są wyłączone.
