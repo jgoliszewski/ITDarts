@@ -248,8 +248,20 @@ export interface H2HResponse {
   avg: [number | null, number | null];
 }
 
-/** Stats of one player in one minigame. Totals are the game's per-player stats summed over matches. */
-export interface GameStatsResponse {
+/** Per-player stats of a minigame over some matches: keys from `best` are maxima, from `min` minima, the rest sums. */
+export interface GameTotals {
+  /** Matches `totals` come from (those the player left included): the denominator of "per match". */
+  matches: number;
+  totals: Record<string, number>;
+}
+
+/** The totals of an Okno. `having[key]`: the same over only the matches whose stats hold `key`, since a match without a key has no data for it, not zero. */
+export interface GameWindow extends GameTotals {
+  having: Record<string, GameTotals>;
+}
+
+/** Stats of one player in one minigame. */
+export interface GameStatsResponse extends GameWindow {
   player: PlayerInfo;
   game: GameId;
   window: StatsWindow;
@@ -257,11 +269,8 @@ export interface GameStatsResponse {
   played: number;
   /** Winrate as in X01: finished matches of two or more registered players with one winner, without those the player left. Solo games: all zero, `winrate` null. */
   versus: { played: number; won: number; winrate: number | null };
-  /** Matches `totals` were summed from (those the player left included): the denominator of "per match". */
-  matches: number;
-  totals: Record<string, number>;
-  /** `matches` and `totals` of the Okno right before this one; null for All time, with no match in this Okno, or with fewer than 3 matches there. */
-  previous: { matches: number; totals: Record<string, number> } | null;
+  /** The Okno right before this one; null for All time, with no match in this Okno, or with fewer than 3 matches there. */
+  previous: GameWindow | null;
   /** Best result per record variant. */
   bests: { label: string; value: string }[];
   /** The last matches of this game in the Okno, newest first, 10 at most. */

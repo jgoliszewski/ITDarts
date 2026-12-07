@@ -233,7 +233,7 @@ describe('minigame stats', () => {
     for (let i = 13; i >= 1; i--) solo(i, i > 10 ? { darts: 1, hits: 1 } : { darts: 2, hits: 0 });
     const g = stats.game(anna, 'atc', 'l10')!;
     expect([g.matches, g.totals]).toEqual([10, { darts: 20, hits: 0 }]);
-    expect(g.previous).toEqual({ matches: 3, totals: { darts: 3, hits: 3 } });
+    expect(g.previous).toMatchObject({ matches: 3, totals: { darts: 3, hits: 3 } });
   });
 
   it('keeps `best` a maximum in the previous Okno too', () => {
@@ -242,6 +242,32 @@ describe('minigame stats', () => {
     const g = stats.game(anna, 'atc', '7d')!;
     expect(g.totals).toEqual({ best: 90, darts: 3 });
     expect(g.previous!.totals).toEqual({ best: 140, darts: 9 });
+  });
+
+  it('takes every `best…` key as a maximum and every `min…` key as a minimum, never against a zero that was not there', () => {
+    solo(1, { bestStreak: 4, minGap: 7, darts: 3 });
+    solo(2, { bestStreak: 9, minGap: 3, darts: 3 });
+    solo(3, { darts: 3 });
+    expect(stats.game(anna, 'atc', 'all')!.totals).toEqual({ bestStreak: 9, minGap: 3, darts: 9 });
+  });
+
+  it('counts a key only from the matches that hold it: `having`', () => {
+    // An old match without `shots`, a new one with them, one more without a finish.
+    solo(1, { taken: 6 });
+    solo(2, { taken: 2, shots: 8, finish: 30 });
+    solo(3, { taken: 1, shots: 4 });
+    const g = stats.game(anna, 'atc', 'all')!;
+    expect([g.matches, g.totals]).toEqual([3, { taken: 9, shots: 12, finish: 30 }]);
+    expect(g.having.shots).toEqual({ matches: 2, totals: { taken: 3, shots: 12, finish: 30 } });
+    expect(g.having.finish).toEqual({ matches: 1, totals: { taken: 2, shots: 8, finish: 30 } });
+    expect(g.having.taken.matches).toBe(3);
+    expect(g.having.place).toBeUndefined();
+  });
+
+  it('gives the previous Okno its own `having`', () => {
+    solo(1);
+    for (const [d, finish] of [[9, 40], [10, 0], [11, 60]]) solo(d, finish ? { darts: 3, finish } : { darts: 3 });
+    expect(stats.game(anna, 'atc', '7d')!.previous!.having.finish).toEqual({ matches: 2, totals: { darts: 6, finish: 100 } });
   });
 
   it('has no visits and survived for a Higher or Lower match saved before they existed', () => {

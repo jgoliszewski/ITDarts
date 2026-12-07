@@ -1227,6 +1227,12 @@ export const pl = {
   'Completed': 'Ukończone',
   'Highest target': 'Najwyższy cel',
   'Sectors closed': 'Zamknięte sektory',
+  // ---------- the profile and Compare of the minigames (web/src/stats.ts) ----------
+  'Average place': 'Średnie miejsce',
+  'average': 'średnia',
+  'from {c} of {n} match': ['z {c} z {n} meczu', 'z {c} z {n} meczów', 'z {c} z {n} meczów'],
+  'play solo for this': 'zagraj solo, żeby to zobaczyć',
+  '{rows}: left out, not both players have a match that counts for them (co-op does not).': '{rows}: pominięte, bo nie obaj gracze mają mecz, który się do nich liczy (gra wspólna się nie liczy).',
   // ---------- X01 round limit ----------
   'Max rounds': 'Limit tur',
   '{n} round|x01': ['{n} tura', '{n} tury', '{n} tur'],
