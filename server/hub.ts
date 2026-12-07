@@ -106,6 +106,7 @@ export class Hub {
   private howTo: ClientState['howTo'] = null;
   /** The summary of the match just saved, up until the pilot moves on (docs/UI.md, Podsumowanie meczu). Lost on restart. */
   private summary: MatchReport | null = null;
+  private buildSummary: (() => MatchReport) | null = null;
   /** A bull-off dart is in the board: the next dart counts only after the takeout. */
   private bullOut = false;
   private urls: string[];
@@ -443,7 +444,7 @@ export class Hub {
     const roster = this.checkRoster(rosterInput);
     if (roster.length < game.minPlayers) throw new UserError(game.maxPlayers === game.minPlayers ? tn(game.minPlayers, '{game} is for {n} player', '{game} is for {n} players', { game: game.name }) : t('{game} needs {n} or more players', { game: game.name, n: game.minPlayers }));
     if (game.maxPlayers !== undefined && roster.length > game.maxPlayers) throw new UserError(tn(game.maxPlayers, '{game} is for {n} player', '{game} is for {n} players', { game: game.name }));
-    this.summary = null;
+    this.summary = this.buildSummary = null;
     // Alone there is nobody to bull off against, whatever the setup says.
     const opts = { ...game.normalizeOptions(options), ...(roster.length === 1 && { bullOff: 'off' }) };
     // With a bull-off the throwing order of the bull-off itself is drawn (docs/UI.md#bull-off-z-tarczy); the saved roster is already shuffled, so replay stays deterministic.
@@ -503,10 +504,12 @@ export class Hub {
       const scores = this.recordScores(l);
       const legs = game.compact(rec.events, n, rec.options);
       if (report) {
-        this.summary = matchReport({
-          game: rec.game, description: game.describe(rec.options, n), names: rec.roster.map(r => r.name), ids: rec.roster.map(r => r.playerId), legs, view,
+        // Built again when the language changes: the report holds the game's sentences.
+        this.buildSummary = () => matchReport({
+          game: rec.game, description: game.describe(rec.options, n), names: rec.roster.map(r => r.name), ids: rec.roster.map(r => r.playerId), legs, view: this.compute(rec),
           checkOut: rec.game === 'x01' ? rec.options.checkOut : null, startScore: rec.game === 'x01' ? rec.options.startScore : undefined, ended: status === 'ended', ocheMeters: this.cfg.ocheMeters,
         });
+        this.summary = this.buildSummary();
       }
       this.db.saveMatch({
         game: rec.game, options: rec.options, roster: rec.roster, startedAt: rec.startedAt, endedAt: Date.now(),
@@ -688,7 +691,7 @@ export class Hub {
         return {};
       }
       case 'closeSummary':
-        this.summary = null;
+        this.summary = this.buildSummary = null;
         return {};
       case 'dismissResumed':
         if (this.live) this.live.resumed = false;
@@ -727,6 +730,7 @@ export class Hub {
           this.live.view = this.compute(this.live.rec);
           this.live.record = this.recordInfo(this.live.rec, this.live.view.removed);
         }
+        if (this.buildSummary) this.summary = this.buildSummary();
         return {};
       case 'setQuickGame':
         this.setQuickGame(cmd);

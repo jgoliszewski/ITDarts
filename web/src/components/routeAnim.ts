@@ -161,7 +161,7 @@ export class RouteAnimator {
   }
 }
 
-const subKey = (s: RouteSub | null) => (!s ? '' : s.kind === 'alt' ? t('or {route}', { route: s.route }) : `leaves ${s.leaves}`);
+const subKey = (s: RouteSub | null) => (!s ? '' : s.kind === 'alt' ? t('or {route}', { route: s.route }) : t('leaves {n}', { n: s.leaves }));
 
 function fillSub(el: HTMLElement, s: RouteSub | null) {
   el.replaceChildren();

@@ -223,10 +223,32 @@ describe('the lang command', () => {
     await pilot({ type: 'lang', lang: 'pl' });
     await new Promise(r => setImmediate(r));
     const pl = state().match!;
-    expect(pl.description).toBe("Bob's 27 · Pojedyncze");
+    expect(pl.description).toBe("Bob's 27 · Single");
     expect(JSON.stringify(pl.view)).not.toBe(JSON.stringify(en.view));
     expect(await client(false)({ type: 'endMatch', save: false })).toMatchObject({ error: 'Najpierw przejmij sterowanie' });
     await pilot({ type: 'lang', lang: 'en' });
+  });
+
+  it('rebuilds the summary of the match that just ended', async () => {
+    const pilot = client(true);
+    const state = stateOf();
+    await pilot({ type: 'startMatch', game: 'bobs27', options: { target: 'singles' }, roster: roster(1) });
+    await pilot(dart('S1'));
+    await pilot({ type: 'endMatch', save: true });
+    await pilot({ type: 'closeMatch', then: 'summary' });
+    await new Promise(r => setImmediate(r));
+    expect(state().summary!.description).toBe("Bob's 27 · Singles");
+    await pilot({ type: 'lang', lang: 'pl' });
+    await new Promise(r => setImmediate(r));
+    expect(state().summary!.description).toBe("Bob's 27 · Single");
+  });
+
+  it('speaks the saved language after a restart', async () => {
+    db.setLang('pl');
+    hub.close();
+    const effects = { fire, setBase: () => undefined, applyBase: () => undefined, store: { settings: () => ({}), rev: 0 } };
+    hub = new Hub(db, board as unknown as Board, { dataDir: dir, extraBackupDir: null, ocheMeters: 2.37, port: 0 } as Config, effects as unknown as Effects, () => undefined, () => undefined);
+    expect(await client(false)({ type: 'endMatch', save: false })).toMatchObject({ error: 'Najpierw przejmij sterowanie' });
   });
 
   it('refuses an unknown language and a device that is not the Pilot', async () => {

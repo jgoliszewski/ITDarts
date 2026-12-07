@@ -167,7 +167,7 @@ export const pl = {
   'Out at {round}': 'Odpadł na {round}',
   'Bull round': 'Runda Bull',
   'Round {n} · {name}': 'Runda {n} · {name}',
-  'Singles': 'Pojedyncze',
+  'Singles': 'Single',
   'Doubles: the double of the round, the bullseye in the bull round. Singles: either single of the round, the outer bull in the bull round.': 'Doubles: double rundy, w rundzie bulla bullseye. Pojedyncze: dowolne pojedyncze pole rundy, w rundzie bulla zewnętrzny bull.',
   'Hit the double of the round. Miss the visit and lose it.': 'Trafiaj double rundy. Pudło w całej turze i je tracisz.',
   'Start on 27 points and play 21 rounds: D1 to D20, then the bull. Finish with as many points as you can.': 'Zacznij z 27 punktami i zagraj 21 rund: od D1 do D20, potem bull. Skończ z jak największą liczbą punktów.',

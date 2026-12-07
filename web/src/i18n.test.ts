@@ -46,6 +46,14 @@ describe('tr', () => {
     expect(tr('Take control first')).toBe('Najpierw przejmij sterowanie');
     expect(tr('Kuba')).toBe('Kuba');
   });
+
+  it('keeps the bar in a name somebody typed and drops the context of a dictionary key', () => {
+    expect(tr('Crowd | loud')).toBe('Crowd | loud');
+    expect(tr('Out|bobs27')).toBe('Out');
+    setLang('pl');
+    expect(tr('Crowd | loud')).toBe('Crowd | loud');
+    expect(tr('Out|bobs27')).toBe('Odpada');
+  });
 });
 
 describe('dates and times', () => {

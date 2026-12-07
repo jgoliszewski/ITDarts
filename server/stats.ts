@@ -422,7 +422,7 @@ export class Stats {
         label: t('Best leg · {start}', { start: st }),
         rows: top(legs.filter(r => r.start === st), 1).map(r => ({ ...r, value: tn(Number(r.value), '{n} dart', '{n} darts') })),
       })),
-    ].filter(t => t.rows.length > 0);
+    ].filter(x => x.rows.length > 0);
   }
 
   /** The label of a stored variant, taken from the options of its latest match. */

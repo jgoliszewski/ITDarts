@@ -10,6 +10,7 @@ Odrzucone: klucze typu `menu.takeControl` z plikami `en.ts` i `pl.ts` (każdy z 
 - To samo angielskie słowo z dwoma polskimi znaczeniami dostaje dopisek kontekstu po kresce: `t('Out|bobs27')`.
 - Silniki zależą od języka ustawionego w module. Testy silników go nie ustawiają, więc dalej sprawdzają angielski.
 - Zmiana języka w trakcie meczu przelicza widok meczu na serwerze, bo trzyma on zdania w starym języku.
-- Tekst zapisany raz na poziomie modułu (etykiety opcji, How to play, nazwy Wyzwalaczy) i błędy `UserError` nie przechodzą przez `t()` w miejscu definicji: tłumaczy je klient przy wyświetlaniu przez `tr()`, którego typ nie pilnuje. Pilnuje ich test, który przechodzi po tych tekstach i pada, gdy czegoś brakuje w `pl.ts`; w aplikacji brak tłumaczenia pokazuje angielski.
+- Tekst zapisany raz na poziomie modułu (etykiety opcji, How to play, nazwy Wyzwalaczy) nie może przejść przez `t()` w miejscu definicji, bo zamroziłby język z chwili importu. Oznaczamy go `m('…')`, które typem wymusza wpis w `pl.ts`, a klient tłumaczy przy wyświetlaniu przez `tr()`. Etykieta bez `m()` (liczba, żargon) zostaje po angielsku.
+- Błędy `UserError` serwer tłumaczy sam przez `t()`, bo zna język.
 - Tekstów w języku nie zapisujemy w bazie: opis meczu i etykiety rekordów liczą się przy każdym wysłaniu stanu.
 - Trzeci język to kolejny plik obok `pl.ts`; angielski zostaje językiem kodu.

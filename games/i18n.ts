@@ -44,16 +44,15 @@ export function tn(n: number, one: CountKey, many: string, vars?: Vars): string 
 
 /**
  * A text the types cannot see: one written once at module level (game names in rules, option labels, How to play,
- * Trigger names) or sent by the server as an error. English when Polish is missing; `games/pl.test.ts` walks those
- * texts and fails on a missing one.
+ * Trigger names): marked there with `m()`, which makes `typecheck` ask for the Polish. Any other text (a name
+ * somebody typed, a text the server already translated) comes back as it is.
  */
 export function tr(text: string, vars?: Vars): string {
-  const hit = lang === 'pl' ? dict[text] : undefined;
-  return fill(typeof hit === 'string' ? hit : english(text), vars);
+  // Only a text of the dictionary has a context after the bar; a name somebody typed keeps its own bar.
+  const hit = dict[text];
+  if (typeof hit !== 'string') return fill(text, vars);
+  return fill(lang === 'pl' ? hit : english(text), vars);
 }
-
-/** True when `pl.ts` has this text: for the test over the server's and the games' texts. */
-export const hasPolish = (text: string) => typeof dict[text] === 'string';
 
 /** The locale for dates. Numbers keep the dot in both languages (docs/UI.md, Język). */
 export const dateLocale = () => (lang === 'pl' ? 'pl-PL' : 'en-GB');

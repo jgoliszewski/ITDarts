@@ -39,7 +39,7 @@ export function fileSections<T extends { group: string }>(files: T[]): Section<T
   const map = new Map<string, Section<T>>();
   for (const f of files) {
     // A group typed as “Other” is the same as none.
-    const key = [OTHER, tr(OTHER)].some(o => f.group.toLowerCase() === o.toLowerCase()) ? '' : f.group.toLowerCase();
+    const key = ['other', 'inne'].includes(f.group.toLowerCase()) ? '' : f.group.toLowerCase();
     const s = map.get(key) ?? { id: key, title: f.group, items: [] };
     s.items.push(f);
     map.set(key, s);

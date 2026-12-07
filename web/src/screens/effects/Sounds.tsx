@@ -6,7 +6,7 @@ import { Dialog, Icon, toast } from '../../components/ui.tsx';
 import { t, tn, tr } from '../../i18n.ts';
 import { playFile, playSound } from '../../sound.ts';
 import type { EffectsData } from './api.ts';
-import { call } from './api.ts';
+import { call, ruleName, soundName } from './api.ts';
 import { slug } from '../../../../server/effects/slug.ts';
 import { builtinSections, fileSections } from './groups.ts';
 import { GroupList, SearchField, Sheet, matchesQuery } from './parts.tsx';
@@ -152,7 +152,7 @@ function SoundMenu({ d, s, wide, onClose }: { d: EffectsData; s: Sound; wide: bo
   const [name, setName] = useState(s.name);
   const [group, setGroup] = useState(s.group);
   const [askDelete, setAskDelete] = useState(false);
-  const users = d.rules.filter(r => r.sounds.includes(s.id)).map(r => (r.name ? tr(r.name) : t('Unnamed rule')));
+  const users = d.rules.filter(r => r.sounds.includes(s.id)).map(r => (r.name ? ruleName(r) : t('Unnamed rule')));
   const save = async () => {
     const patch = { ...(name.trim() && name.trim() !== s.name && { name }), ...(group.trim() !== s.group && { group }) };
     if (Object.keys(patch).length > 0 && !(await call('PUT', `/api/sounds/${s.id}`, patch))) return;
@@ -192,15 +192,15 @@ function SoundRow({ d, s, wide, onMenu }: { d: EffectsData; s: Sound; wide: bool
   const info = s.builtin ? tr(s.builtin.info) : `${(s.durationMs / 1000).toFixed(1)} s`;
   return (
     <div className="fx-srow">
-      <button className="icon-btn fx-play" aria-label={t('Play {name}', { name: tr(s.name) })} onClick={() => playSound(s.url, (d.settings.volume / 100) * (volume / 100))}>{Icon.play(16)}</button>
-      <span className="grow"><b>{tr(s.name)}</b><span className="muted">{wide ? info : `${info} · ${used}`}</span></span>
+      <button className="icon-btn fx-play" aria-label={t('Play {name}', { name: soundName(s) })} onClick={() => playSound(s.url, (d.settings.volume / 100) * (volume / 100))}>{Icon.play(16)}</button>
+      <span className="grow"><b>{soundName(s)}</b><span className="muted">{wide ? info : `${info} · ${used}`}</span></span>
       {wide && <span className="muted fx-used">{used}</span>}
       <label className="fx-svol">
-        <input type="range" aria-label={t('{name} volume', { name: tr(s.name) })} min={0} max={200} step={5} value={volume} onChange={e => setVolume(Number(e.target.value))} onPointerUp={commit} onKeyUp={commit} />
+        <input type="range" aria-label={t('{name} volume', { name: soundName(s) })} min={0} max={200} step={5} value={volume} onChange={e => setVolume(Number(e.target.value))} onPointerUp={commit} onKeyUp={commit} />
         <span className="muted">{volume}%</span>
       </label>
       {onMenu ? (
-        <button className="icon-btn fx-more" aria-label={t('More for {name}', { name: tr(s.name) })} onClick={onMenu}>
+        <button className="icon-btn fx-more" aria-label={t('More for {name}', { name: soundName(s) })} onClick={onMenu}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>
         </button>
       ) : <span className="fx-more" />}
@@ -233,7 +233,7 @@ export function SoundsTab({ d, wide }: { d: EffectsData; wide: boolean }) {
   const files = d.sounds.filter(s => !s.builtin);
   const builtin = d.sounds.filter(s => s.builtin);
   const open = files.find(s => s.id === menu);
-  const shown = d.sounds.filter(s => matchesQuery(q, tr(s.name), s.file, tr(s.builtin?.info ?? ''), s.builtin ? '' : s.group));
+  const shown = d.sounds.filter(s => matchesQuery(q, soundName(s), s.file, tr(s.builtin?.info ?? ''), s.builtin ? '' : s.group));
   return (
     <div className="fx-col">
       <div className="fx-rules-head">

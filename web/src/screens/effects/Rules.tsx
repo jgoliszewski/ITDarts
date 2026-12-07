@@ -9,7 +9,7 @@ import { m, t, tr } from '../../i18n.ts';
 import { usePopupFit } from '../../components/popupFit.ts';
 import { playSound } from '../../sound.ts';
 import type { EffectsData } from './api.ts';
-import { call, go, presetName, presetOf, setDirtyCheck, tryLed } from './api.ts';
+import { call, go, presetName, presetOf, ruleName, setDirtyCheck, soundName, tryLed } from './api.ts';
 import type { Section } from './groups.ts';
 import { ruleSections } from './groups.ts';
 import { Chevron, CondPicker, Dot, GroupList, PatternPicker, PresetPicker, SearchField, Seg, Sheet, Stepper, Switch, matchesQuery } from './parts.tsx';
@@ -18,7 +18,7 @@ import { SoundGroups } from './Sounds.tsx';
 const whenText = (r: { triggers: Trigger[] }) => r.triggers.map(triggerLabel).join(' · ');
 
 function soundsText(d: EffectsData, ids: string[]) {
-  const names = ids.map(id => d.sounds.find(s => s.id === id)?.name).filter(Boolean).map(n => tr(n!));
+  const names = ids.map(id => d.sounds.find(s => s.id === id)).filter(s => !!s).map(soundName);
   return names.length === 0 ? null : names.length === 1 ? names[0] : `${names[0]} +${names.length - 1}`;
 }
 
@@ -35,7 +35,7 @@ const testRule = (r: RuleInput) =>
 export function RuleList({ d, wide, group }: { d: EffectsData; wide: boolean; group: string }) {
   const [q, setQ] = useState('');
   // Search by name, triggers and sounds, so “bust” or “papiez” finds the rule.
-  const groups = ruleSections(d.rules.filter(r => matchesQuery(q, tr(r.name), whenText(r), ...r.sounds.map(id => tr(d.sounds.find(s => s.id === id)?.name ?? id)))), group);
+  const groups = ruleSections(d.rules.filter(r => matchesQuery(q, ruleName(r), whenText(r), ...r.sounds.map(id => { const s = d.sounds.find(x => x.id === id); return s ? soundName(s) : id; }))), group);
   const title = group === 'all' ? t('All rules') : tr(FX_GROUPS.find(([id]) => id === group)?.[1] ?? '');
   return (
     <div className="fx-rules">
@@ -56,7 +56,7 @@ export function RuleList({ d, wide, group }: { d: EffectsData; wide: boolean; gr
           {items.map(r => {
             const sound = soundsText(d, r.sounds);
             const color = r.led && presetOf(d, r.led.preset)?.color;
-            const name = r.name ? tr(r.name) : whenText(r);
+            const name = r.name ? ruleName(r) : whenText(r);
             return (
               <div key={r.id} className={`fx-row ${r.enabled ? '' : 'off'}`}>
                 <button className="fx-row-main" onClick={() => go(`/effects/rules/${r.id}`)}>
@@ -203,7 +203,7 @@ function TriggerParams({ tg, onChange }: { tg: Trigger; onChange: (tg: Trigger) 
 function SoundPicker({ d, wide, taken, onPick, onClose }: { d: EffectsData; wide: boolean; taken: string[]; onPick: (id: string) => void; onClose: () => void }) {
   const [q, setQ] = useState('');
   const free = d.sounds.filter(s => !taken.includes(s.id));
-  const shown = free.filter(s => matchesQuery(q, tr(s.name), s.file, tr(s.builtin?.info ?? ''), s.builtin ? '' : s.group));
+  const shown = free.filter(s => matchesQuery(q, soundName(s), s.file, tr(s.builtin?.info ?? ''), s.builtin ? '' : s.group));
   return (
     <Sheet title={t('Add a sound')} wide={wide} onClose={onClose}>
       {d.sounds.length === 0 && <p className="muted" style={{ margin: 0 }}>{t('The library is empty. Upload sounds in the Sounds tab.')}</p>}
@@ -211,9 +211,9 @@ function SoundPicker({ d, wide, taken, onPick, onClose }: { d: EffectsData; wide
       {free.length > 0 && shown.length === 0 && <p className="muted" style={{ margin: 0 }}>{t('No sound matches “{q}”.', { q })}</p>}
       <SoundGroups sounds={shown} q={q} persist={false} row={s => (
         <div key={s.id} className="fx-pick">
-          <button className="icon-btn" aria-label={t('Play {name}', { name: tr(s.name) })} onClick={() => playSound(s.url, (d.settings.volume / 100) * (s.volume / 100))}>{Icon.play(16)}</button>
+          <button className="icon-btn" aria-label={t('Play {name}', { name: soundName(s) })} onClick={() => playSound(s.url, (d.settings.volume / 100) * (s.volume / 100))}>{Icon.play(16)}</button>
           <button className="fx-pick-main" onClick={() => { onPick(s.id); onClose(); }}>
-            <span className="grow">{tr(s.name)}</span><span className="muted">{(s.durationMs / 1000).toFixed(1)} s</span>
+            <span className="grow">{soundName(s)}</span><span className="muted">{(s.durationMs / 1000).toFixed(1)} s</span>
           </button>
         </div>
       )} />
@@ -270,7 +270,7 @@ export function RuleEditor({ d, rule, wide }: { d: EffectsData; rule: Rule | nul
     <div className={`fx-editor ${wide ? 'wide' : ''}`}>
       <header className="fx-editor-head">
         <span className="caps">{rule ? (rule.base ? t('Built-in rule') : t('Rule')) : t('New rule')}</span>
-        <input className="fx-editor-name" aria-label={t('Rule name')} placeholder={t('Name (optional), e.g. Big Fish')} value={base && r.name === base.name ? tr(r.name) : r.name} maxLength={40} onChange={e => set({ name: e.target.value })} />
+        <input className="fx-editor-name" aria-label={t('Rule name')} placeholder={t('Name (optional), e.g. Big Fish')} value={ruleName(r)} maxLength={40} onChange={e => set({ name: e.target.value })} />
         <span className="fx-editor-on">
           <span><b>{r.enabled ? t('Rule on') : t('Rule off')}</b><small className="muted">{r.enabled ? t('Plays in a match') : t('Does not play in a match')}</small></span>
           <Switch on={r.enabled} label={t('Rule on')} onChange={enabled => set({ enabled })} />
@@ -310,10 +310,10 @@ export function RuleEditor({ d, rule, wide }: { d: EffectsData; rule: Rule | nul
             if (!s) return null;
             return (
               <div key={id} className="fx-variant">
-                <button className="icon-btn" aria-label={t('Play {name}', { name: tr(s.name) })} onClick={() => playSound(s.url, (d.settings.volume / 100) * (s.volume / 100))}>{Icon.play(16)}</button>
-                <span className="grow">{tr(s.name)}</span>
+                <button className="icon-btn" aria-label={t('Play {name}', { name: soundName(s) })} onClick={() => playSound(s.url, (d.settings.volume / 100) * (s.volume / 100))}>{Icon.play(16)}</button>
+                <span className="grow">{soundName(s)}</span>
                 <span className="muted">{(s.durationMs / 1000).toFixed(1)} s</span>
-                <button className="icon-btn" aria-label={t('Remove {name}', { name: tr(s.name) })} onClick={() => set({ sounds: r.sounds.filter(x => x !== id) })}>{Icon.close(16)}</button>
+                <button className="icon-btn" aria-label={t('Remove {name}', { name: soundName(s) })} onClick={() => set({ sounds: r.sounds.filter(x => x !== id) })}>{Icon.close(16)}</button>
               </div>
             );
           })}
@@ -356,7 +356,7 @@ export function RuleEditor({ d, rule, wide }: { d: EffectsData; rule: Rule | nul
             <button className="btn" onClick={() => setAskDelete(false)}>{t('Keep')}</button>
             <button className="btn danger" onClick={remove}>{t('Delete')}</button>
           </>}>
-            <p>{t('{name} stops playing. Its sounds stay in the library.', { name: (r.name ? tr(r.name) : whenText(r)) || t('This rule') })}</p>
+            <p>{t('{name} stops playing. Its sounds stay in the library.', { name: (r.name ? ruleName(r) : whenText(r)) || t('This rule') })}</p>
           </Dialog>
         )}
       </>, document.body)}
@@ -377,7 +377,7 @@ export function RuleModal({ d, rule, wide }: { d: EffectsData; rule: Rule | null
     return () => removeEventListener('keydown', k);
   }, []);
   return (
-    <div className="fx-modal" role="dialog" aria-modal="true" aria-label={rule ? (rule.name ? tr(rule.name) : whenText(rule)) : t('New rule')}
+    <div className="fx-modal" role="dialog" aria-modal="true" aria-label={rule ? (rule.name ? ruleName(rule) : whenText(rule)) : t('New rule')}
       onClick={e => e.target === e.currentTarget && go('/effects/rules')}>
       <div ref={content} className="fx-modal-body"><RuleEditor d={d} rule={rule} wide={wide} /></div>
     </div>

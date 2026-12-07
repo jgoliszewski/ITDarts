@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import type { EffectsResponse } from '../../../../server/effects/routes.ts';
 import type { WledPreset } from '../../../../server/effects/wled.ts';
 import { toast } from '../../components/ui.tsx';
-import { t } from '../../i18n.ts';
+import { t, tr } from '../../i18n.ts';
 import { useSnapshot } from '../../net.ts';
 
 /** JSON call with the server's error as a toast; null on failure. */
@@ -136,3 +136,7 @@ export function useNav(): { path: string; asking: boolean } {
   const asking = useSyncExternalStore(l => (listeners.add(l), () => listeners.delete(l)), () => pending !== null);
   return { path: p, asking };
 }
+
+// A name somebody typed stays as typed; only a built-in name that was not changed is translated (docs/UI.md, Język).
+export const soundName = (s: { name: string; builtin: unknown }) => (s.builtin ? tr(s.name) : s.name);
+export const ruleName = (r: { name: string; base?: { name: string } | null }) => (r.base && r.name === r.base.name ? tr(r.name) : r.name);
