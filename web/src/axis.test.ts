@@ -10,9 +10,9 @@ const flags = (target: number, marks: LadderMark[]) =>
   axis121(target, marks, 121).map(r => r.flags.map(f => `${f.label} ${f.far ? 'far' : ''}${f.beaten ? 'beaten' : ''}`.trim()));
 
 describe('121 target axis', () => {
-  it('starts with an empty row before 121 and five ahead', () => {
+  it('starts with 120 cleared before 121 and five ahead', () => {
     const w = axis121(121, [], 121);
-    expect(w.map(r => r.t)).toEqual([null, 121, 122, 123, 124, 125, 126]);
+    expect(w.map(r => r.t)).toEqual([120, 121, 122, 123, 124, 125, 126]);
     expect(w.map(r => r.state)).toEqual(['done', 'cur', 'next', 'next', 'next', 'next', 'next']);
   });
 

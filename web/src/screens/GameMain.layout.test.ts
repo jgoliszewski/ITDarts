@@ -77,6 +77,17 @@ describe('121 and Catch 40: route, attempt bar and target axis', () => {
     expect(html).toContain('Left of 121');
   });
 
+  it('stacks the route, the attempt bar and the axis over the full width of the scene', () => {
+    const o = oneTwentyOne.defaults;
+    const html = render({ game: '121', options: o, roster: roster.slice(0, 1), record: null, view: oneTwentyOne.view([], 1, o) } as never);
+    const scene = part(html, 'card scene');
+    const at = (cls: string) => scene.indexOf(`class="${cls}`);
+    expect(at('route')).toBeGreaterThan(-1);
+    expect(at('route')).toBeLessThan(at('att'));
+    expect(at('att')).toBeLessThan(at('vl'));
+    expect(scene).not.toContain('scol');
+  });
+
   it('Catch 40 shows the checkout points of each dart', () => {
     const o = catch40.defaults;
     const html = render({ game: 'catch40', options: o, roster: roster.slice(0, 2), record: null, view: catch40.view([], 2, o) } as never);

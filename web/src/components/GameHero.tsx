@@ -172,9 +172,9 @@ const EASE = 'cubic-bezier(0.65, 0, 0.35, 1)';
 const DUR = 600;
 
 /**
- * The target axis at the scene's right edge (docs/UI.md, Oś celów), rows of equal height. When the target moves on by one,
- * the rows slide up one row: the top one leaves upward (`ghost` stands in for it above the axis), the new one comes in from
- * below, and the current row's text grows into place. Undo and fixes move it back without animation.
+ * The target axis along the scene's bottom edge (docs/UI.md, Oś celów), columns of equal width. When the target moves on by
+ * one, the columns slide left one column: the first one leaves to the left (`ghost` stands in for it left of the axis), the
+ * new one comes in from the right, and the current column's text grows into place. Undo and fixes move it back without animation.
  */
 export function TargetAxis({ rows, ghost, target, onOpen }: { rows: AxisRow[]; ghost: AxisRow | null; target: number; onOpen?: () => void }) {
   const track = useRef<HTMLDivElement>(null);
@@ -183,8 +183,8 @@ export function TargetAxis({ rows, ghost, target, onOpen }: { rows: AxisRow[]; g
   useLayoutEffect(() => {
     const el = track.current;
     if (!moving || !el || !el.animate) return;
-    const h = el.firstElementChild?.nextElementSibling?.getBoundingClientRect().height ?? 0;
-    el.animate([{ transform: `translateY(${h}px)` }, { transform: 'none' }], { duration: DUR, easing: EASE });
+    const w = el.firstElementChild?.nextElementSibling?.getBoundingClientRect().width ?? 0;
+    el.animate([{ transform: `translateX(${w}px)` }, { transform: 'none' }], { duration: DUR, easing: EASE });
     // Only when the target changes; the same target keeps still under later snapshots.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target]);
@@ -196,13 +196,13 @@ export function TargetAxis({ rows, ghost, target, onOpen }: { rows: AxisRow[]; g
       {r.flags.length > 0 && <span className="fls">{r.flags.map(f => (
         <span key={f.kind} className={`fl ${f.kind} ${f.beaten ? 'beaten' : ''}`}
           {...(onOpen ? { role: 'button', tabIndex: 0, onClick: onOpen, onKeyDown: (e: { key: string }) => e.key === 'Enter' && onOpen() } : {})}>
-          {f.label}{f.far ? ' ↓' : ''}{f.beaten ? ' ✓' : ''}
+          {f.label}{f.far ? ' →' : ''}{f.beaten ? ' ✓' : ''}
         </span>
       ))}</span>}
     </div>
   );
   return (
-    <div className={`vl ${moving ? 'moving' : ''}`} style={{ '--rows': rows.length } as CSSProperties}
+    <div className={`vl ${moving ? 'moving' : ''}`} style={{ '--cols': rows.length } as CSSProperties}
       aria-label={`${t('Target {n}', { n: target })}${rows.flatMap(r => r.flags.map(f => `, ${f.label} ${r.t ?? ''}`)).join('')}`}>
       <div ref={track} className="track">
         {ghost ? row(ghost, 'ghost', 'ghost') : <div className="r ghost blank" />}
