@@ -301,7 +301,7 @@ Brak otwartych. Ostatnie cztery poprawione 2026-10-30 (wyżej, w „Gotowe”).
    - [#6](https://github.com/jgoliszewski/ITDarts/issues/6): ranking.
    - [#15](https://github.com/jgoliszewski/ITDarts/issues/15): tryb turniejowy (turnieje lokalne).
    - [#16](https://github.com/jgoliszewski/ITDarts/issues/16): limit rund w legu X01 (w turniejach soft-tip zwykle 15 dla 301 i 501).
-   - [#17](https://github.com/jgoliszewski/ITDarts/issues/17): polska wersja językowa. Grilling zamknięty 2026-12-07: decyzje w [UI.md](UI.md#język) i [ADR 0006](adr/0006-angielski-tekst-kluczem-slownika.md), wdrożenie przed nami (jedna gałąź).
+   - [#17](https://github.com/jgoliszewski/ITDarts/issues/17): polska wersja językowa. Grilling zamknięty 2026-12-07: decyzje w [UI.md](UI.md#język) i [ADR 0006](adr/0006-angielski-tekst-kluczem-slownika.md). Wdrożona: przełącznik „Language” w menu Pilota, słownik w `games/pl.ts`.
 5. Hosting w internecie, gdy się zdecydujemy: plan i kolejność prac w [HOSTING.md](HOSTING.md), zaczynając od prototypu kiosku jako przekaźnika.
 
 ## Materiały poza repo
