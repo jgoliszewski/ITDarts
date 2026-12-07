@@ -83,7 +83,7 @@ describe('bullseye', () => {
     const v = bullseye.view(log, 3, three);
     expect([v.phase, v.winners, v.points]).toEqual(['matchWon', [1], [4, 6, 3]]);
     expect(v.visit.dartsLeft).toBe(0);
-    expect(v.stats).toEqual([{ points: 4 }, { points: 6 }, { points: 3 }]);
+    expect(v.stats.map(s => s.points)).toEqual([4, 6, 3]);
     expect(bullseye.happenings(log, 3, three).filter(h => h.fact.kind === 'matchWon')).toHaveLength(1);
   });
 
@@ -189,5 +189,50 @@ describe('bullseye, a fix with coords', () => {
     expect(bullseye.view([d('S20', at(140)), fixAt(at(60))], 2, o).points).toEqual([0, 0]);
     // No coords after the fix still means inner.
     expect(bullseye.view([d('S20', at(140)), fixAt()], 2, o).points).toEqual([0, 0]);
+  });
+});
+
+describe('bullseye stats: darts, bulls and bestVisit', () => {
+  const stats = (log: TurnEvent[], players = 2) => bullseye.view(log, players, o).stats;
+
+  it('counts the darts and the darts at the bull or the 25', () => {
+    // Bull +2, 25 +1, inner single 0: 3 points, 2 bulls, 3 darts.
+    expect(stats(visit('Bull', '25', 'S1'), 1)[0]).toEqual({ points: 3, darts: 3, bulls: 2, bestVisit: 3 });
+  });
+
+  it('does not count other darts or misses as bulls', () => {
+    expect(stats(visit('D20', 'M', 'T1'), 1)[0]).toEqual({ points: -3, darts: 3, bulls: 0, bestVisit: -3 });
+  });
+
+  it('counts the misses a closed visit is filled with as darts', () => {
+    expect(stats([d('Bull'), next], 1)[0]).toEqual({ points: 0, darts: 3, bulls: 1, bestVisit: 0 });
+  });
+
+  it('is the best visit, which can be negative', () => {
+    const s = stats([...visit('D20', 'M', 'S1'), ...visit('D20', 'M', 'S1'), ...visit('25', 'Bull', 'M'), ...visit('M', 'M', 'M')]);
+    expect(s[0]).toMatchObject({ bestVisit: 2, points: 0 });
+    expect(s[1]).toMatchObject({ bestVisit: -2, points: -5 });
+  });
+
+  it('is missing before a player has thrown', () => {
+    const s = stats(visit('Bull'));
+    expect(s[0]).toMatchObject({ bestVisit: 2, bulls: 1 });
+    expect(s[1]).toEqual({ points: 0, darts: 0, bulls: 0 });
+  });
+
+  it('counts the tiebreak visits', () => {
+    // Both on 3 after round 3 with First to 3: the tiebreak is one more visit each.
+    const three = { ...o, firstTo: 3 as const };
+    const tie = visit('Bull', '25', 'S1');
+    const v = bullseye.view([...tie, ...tie, ...visit('Bull', 'S1', 'S1'), ...visit('M', 'S1', 'S1')], 2, three);
+    expect(v.stats[0]).toEqual({ points: 5, darts: 6, bulls: 3, bestVisit: 3 });
+    expect(v.stats[1]).toEqual({ points: 2, darts: 6, bulls: 2, bestVisit: 3 });
+  });
+
+  it('keeps what was played on End match and for a removed player', () => {
+    expect(stats([...visit('Bull', 'Bull', 'M'), d('25'), end])[1]).toEqual({ points: 1, darts: 1, bulls: 1, bestVisit: 1 });
+    const s = stats([...visit('Bull', 'M', 'S1'), remove(1), ...visit('25', 'M', 'S1')]);
+    expect(s[0]).toMatchObject({ darts: 6, bulls: 2, bestVisit: 1 });
+    expect(s[1]).toEqual({ points: 0, darts: 0, bulls: 0 });
   });
 });

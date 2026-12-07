@@ -22,9 +22,19 @@ interface State extends Turn {
   lives: number;
   /** Darts left in the current attempt. */
   attemptLeft: number;
+  /** Highest target checked out. */
   best: number | null;
-  attempts: number[];
-  checkouts: number[];
+  /** Of the whole game, solo or the lineup (Co-op: everyone's attempts together). */
+  attempts: number;
+  checkouts: number;
+  /** Darts of the attempts that ended in a checkout (a visit that busted counts as 3, like in Catch 40). */
+  checkoutDarts: number;
+  /** Highest checkout of one visit, per player and of the lineup. */
+  bestOut: (number | null)[];
+  bestOutAll: number | null;
+  /** Darts thrown and checkouts closed, per player. */
+  darts: number[];
+  closed: number[];
   /** Points scored so far in the open visit. */
   scored: number;
 }
@@ -34,16 +44,9 @@ function play(t: Turns, players: number, o: O121): State {
   let over = false, left = 3, visitStart = remaining;
   /** Who threw the first visit of the latest attempt. */
   let starter: number | null = null;
-  const attempts = Array(players).fill(0), checkouts = Array(players).fill(0);
-  /** In Co-op an attempt and its checkout count for everyone who threw in it. */
-  const inAttempt = new Set<number>();
-  const endAttempt = (out: boolean) => {
-    for (const p of inAttempt) {
-      attempts[p]++;
-      if (out) checkouts[p]++;
-    }
-    inAttempt.clear();
-  };
+  let attempts = 0, checkouts = 0, checkoutDarts = 0, attemptDarts = 0, bestOutAll: number | null = null;
+  const darts: number[] = Array(players).fill(0), closed: number[] = Array(players).fill(0);
+  const bestOut: (number | null)[] = Array(players).fill(null);
   const goods: boolean[][] = [];
   const fx: Happening[] = [];
   /** What the screen keeps until the takeout, while the finished visit is still open. */
@@ -56,8 +59,10 @@ function play(t: Turns, players: number, o: O121): State {
     remaining = after;
     goods.push(w.good);
     left = w.dartsLeft;
-    if (!w.complete || over) continue;
-    inAttempt.add(v.player);
+    if (over) continue;
+    darts[v.player] += w.used;
+    if (!w.complete) continue;
+    attemptDarts += bust ? 3 : w.used;
     const V = `V${vi + 1}`;
     if (bust) fx.push({ slot: `${V}:bust`, fact: { kind: 'bust' } });
     else fx.push({ slot: `${V}:total`, fact: { kind: 'calledTotal', total: start - remaining } });
@@ -65,7 +70,13 @@ function play(t: Turns, players: number, o: O121): State {
     else if (lastVisit) fx.push({ slot: `${V}:failed`, fact: { kind: 'game', event: 'attemptFailed' } });
     if (!v.closed) held = { target, remaining, lives, attemptLeft: out ? 0 : (o.visits - used - 1) * 3 };
     if (out) {
-      endAttempt(true);
+      attempts++;
+      checkouts++;
+      closed[v.player]++;
+      checkoutDarts += attemptDarts;
+      bestOut[v.player] = Math.max(bestOut[v.player] ?? 0, start);
+      bestOutAll = Math.max(bestOutAll ?? 0, start);
+      attemptDarts = 0;
       // The rest of the attempt's darts are gone; the next target starts with a fresh attempt.
       best = target;
       target++;
@@ -73,7 +84,8 @@ function play(t: Turns, players: number, o: O121): State {
       remaining = target;
       used = 0;
     } else if (++used >= o.visits) {
-      endAttempt(false);
+      attempts++;
+      attemptDarts = 0;
       lives--;
       remaining = target;
       used = 0;
@@ -88,7 +100,7 @@ function play(t: Turns, players: number, o: O121): State {
   const dartsLeft = over ? 0 : open ? left : 3;
   const usedNow = open && left > 0 ? open.darts.length : 0;
   const shown = held && !over ? held : { target, remaining, lives, attemptLeft: (o.visits - used) * 3 - usedNow };
-  return { over, current, dartsLeft, goods, fx, ...shown, best, attempts, checkouts, scored: open && left > 0 ? visitStart - remaining : 0 };
+  return { over, current, dartsLeft, goods, fx, ...shown, best, attempts, checkouts, checkoutDarts, bestOut, bestOutAll, darts, closed, scored: open && left > 0 ? visitStart - remaining : 0 };
 }
 
 export interface View121 extends MiniView {
@@ -104,6 +116,19 @@ export interface View121 extends MiniView {
   coop: boolean;
 }
 
+/** Solo: everything on the player. Co-op: a player keeps what he threw and closed himself, the lineup the rest (docs/STATYSTYKI.md, Gra wspólna). `p` null: the lineup. */
+function stats(s: State, players: number, p: number | null): Record<string, number> {
+  const solo = players === 1;
+  const best = p === null ? s.bestOutAll : s.bestOut[p];
+  return {
+    darts: p === null ? s.darts.reduce((a, b) => a + b, 0) : s.darts[p],
+    // A co-op player's own checkouts go under their own key: `checkouts` always comes with `attempts`.
+    ...(p === null || solo ? { checkouts: s.checkouts } : { ownCheckouts: s.closed[p] }),
+    ...(best !== null && { best }),
+    ...((solo || p === null) && { attempts: s.attempts, checkoutDarts: s.checkoutDarts, ...(s.best !== null && { target: s.best }) }),
+  };
+}
+
 function view(events: TurnEvent[], players: number, o: O121): View121 {
   const t = replayTurns(events, players, o.bullOff, x => play(x, players, o));
   const s = play(t, players, o);
@@ -113,10 +138,11 @@ function view(events: TurnEvent[], players: number, o: O121): View121 {
     ...f,
     winners: [],
     hero: { big: String(s.remaining), caption: `Target ${s.target}`, note: '' },
-    rows: s.checkouts.map((c, i) => ({ value: String(c), meta: `${plural(c, 'checkout')} · ${plural(s.attempts[i], 'attempt')}`, out: false })),
+    rows: s.closed.map(c => ({ value: String(c), meta: `${plural(c, 'checkout')} · ${plural(s.attempts, 'attempt')}`, out: false })),
     result: s.best === null ? 'No target checked out' : `Highest target ${s.best}`,
-    scores: s.checkouts.map(() => s.best),
-    stats: s.checkouts.map((c, i) => ({ attempts: s.attempts[i], checkouts: c })),
+    scores: s.closed.map(() => s.best),
+    stats: s.closed.map((_, i) => stats(s, players, i)),
+    ...(players > 1 && { team: stats(s, players, null) }),
     target: s.target,
     remaining: s.remaining,
     lives: s.lives,

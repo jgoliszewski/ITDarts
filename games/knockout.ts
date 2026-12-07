@@ -31,11 +31,18 @@ interface State extends Turn {
   visitScore: number;
   points: number[];
   visits: number[];
+  /** Highest complete visit, null before the first. */
+  best: (number | null)[];
+  /** Final place from 1 (equal places shared); null for a removed player and in a match ended undecided. */
+  places: (number | null)[];
   winners: number[];
 }
 
 function play(t: Turns, players: number): State {
   const lives = Array(players).fill(KNOCKOUT_LIVES), points = Array(players).fill(0), visits = Array(players).fill(0);
+  const best: (number | null)[] = Array(players).fill(null);
+  /** The round each player lost his last life in; those still in stay at Infinity. */
+  const outRound: number[] = Array(players).fill(Infinity);
   const goods: boolean[][] = [];
   const fx: Happening[] = [];
   const gone = Array(players).fill(false);
@@ -70,6 +77,7 @@ function play(t: Turns, players: number): State {
         if (q === p) fx.push({ slot: `V${vi + 1}:life`, fact: { kind: 'game', event: 'lifeLost' } });
         if (lives[q] === 0) {
           roundEnd.out.push(q);
+          outRound[q] = round;
           if (q === p) fx.push({ slot: `V${vi + 1}:out`, fact: { kind: 'game', event: 'eliminated' } });
         }
       }
@@ -113,6 +121,7 @@ function play(t: Turns, players: number): State {
     const p = v.player;
     points[p] += total;
     visits[p]++;
+    best[p] = Math.max(best[p] ?? 0, total);
     // A visit cut short by its thrower's removal stays out of the round.
     if (cutShort(t, vi)) continue;
     // Lowest so far in the round, ties included, is bad news at once; the first visit of a round has nothing to be below.
@@ -127,13 +136,15 @@ function play(t: Turns, players: number): State {
   const last = t.visits.at(-1);
   const open = last && !last.closed ? last : null;
   const shown = held && open ? held : { roundTotals: totals, lowest: lowestOf(totals) };
+  // Whoever is still in shares the lead; the rest rank by the round they went out in, those out together share a place.
+  const places = outRound.map((r, q) => (gone[q] || (t.ended && !over) ? null : 1 + outRound.filter((r2, q2) => !gone[q2] && r2 > r).length));
   return {
     over,
     current: open ? open.player : over ? last!.player : queue[pos],
     dartsLeft: over ? 0 : open ? left : 3,
     goods, fx, lives, out: lives.map(l => l === 0), ...shown, roundEnd,
     visitScore: open || over ? visitScore : 0,
-    points, visits,
+    points, visits, best, places,
     winners: over ? lives.flatMap((l, i) => (l > 0 && !gone[i] ? [i] : [])) : [],
   };
 }
@@ -175,7 +186,7 @@ function view(events: TurnEvent[], players: number, o: KnockoutOptions): Knockou
     })),
     result: s.winners.length ? `${livesLabel(s.lives[s.winners[0]])} left` : '',
     scores: s.lives.map(() => null),
-    stats: s.points.map((p, i) => ({ points: p, visits: s.visits[i] })),
+    stats: s.points.map((p, i) => ({ points: p, visits: s.visits[i], ...(s.places[i] !== null && { place: s.places[i] }), ...(s.best[i] !== null && { best: s.best[i] }) })),
     lives: s.lives,
     roundTotals: s.roundTotals,
     lowest: s.lowest,

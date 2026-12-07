@@ -168,7 +168,7 @@ describe('gotcha', () => {
     const v = play('gotcha', log);
     expect(v.totals).toEqual([20, 20, 1]);
     expect(v.zeroed).toEqual([]);
-    expect(v.stats[1]).toEqual({ gotchas: 0 });
+    expect(v.stats[1]).toMatchObject({ gotchas: 0 });
     // Removed before the dart that lands: the dart before the removal still counts.
     expect(play('gotcha', [...visit('S20'), ...visit('S5'), ...visit('S1'), ...visit(), d('S15'), remove(0)]).totals).toEqual([0, 20, 1]);
   });
@@ -218,7 +218,7 @@ describe('gotcha', () => {
       const log = [...visit('S20'), ...visit('S20'), ...win, ...visit('S10'), ...visit('S20'), ...visit('S10')];
       const v = g(log, 2);
       expect(v.points).toEqual([1, 0]);
-      expect(v.stats[1]).toEqual({ gotchas: 2 });
+      expect(v.stats[1]).toMatchObject({ gotchas: 2 });
     });
   });
 });
@@ -266,7 +266,7 @@ describe('higher or lower', () => {
   it('does not judge a visit cut short by its thrower leaving', () => {
     // Kuba throws one dart and is removed: no visit judged, no life lost. Ola then fails a visit, Ada survives one.
     const v = play('hol', [d('S1'), remove(0), ...visit('S20', 'S10', 'S1'), ...visit('T20', 'S1', 'S1')], 3);
-    expect(v.stats).toEqual([{ visits: 0, survived: 0 }, { visits: 1, survived: 0 }, { visits: 1, survived: 1 }]);
+    expect(v.stats).toMatchObject([{ visits: 0, survived: 0 }, { visits: 1, survived: 0 }, { visits: 1, survived: 1 }]);
   });
 
   it('ends the round when the one still to throw is removed', () => {

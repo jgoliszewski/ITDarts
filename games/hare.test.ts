@@ -238,3 +238,66 @@ describe('hare and hounds: stats and Wyzwalacze', () => {
     expect(legs[0].winner).toBe(1);
   });
 });
+
+describe('hare and hounds: hare, minGap and endGap', () => {
+  const stats = (log: TurnEvent[], o: Partial<HareOptions> = {}) => view(log, o).stats;
+  const gaps = (log: TurnEvent[], o: Partial<HareOptions> = {}) => stats(log, o).map(s => [s.minGap, s.endGap]);
+
+  it('marks the hare 1 and the hound 0', () => {
+    expect(stats([]).map(s => s.hare)).toEqual([1, 0]);
+  });
+
+  it('follows the roles when the bull-off makes the second player the hare', () => {
+    const v = view([{ t: 'start', starter: 1 }, d('S1')], { bullOff: 'closest' });
+    expect(v.hare).toBe(1);
+    expect(v.stats.map(s => s.hare)).toEqual([0, 1]);
+  });
+
+  it('starts both gaps at the head start, the same for both players', () => {
+    expect(gaps([])).toEqual([[3, 3], [3, 3]]);
+    expect(gaps([], { headStart: 5 })).toEqual([[5, 5], [5, 5]]);
+  });
+
+  it('shows the gap of the screen at the end, and remembers the smallest', () => {
+    // The hound closes to 1, then the hare runs 3 sectors on: the screen says Gap 4.
+    const log = [...nothing(), ...visit('S12', 'S5', 'M'), ...visit('S1', 'S18', 'S4')];
+    expect(view(log).gap).toBe(4);
+    expect(gaps(log)).toEqual([[1, 4], [1, 4]]);
+  });
+
+  it('is 0 for both when the hound catches the hare', () => {
+    const v = view([...nothing(), d('S12'), d('S5'), d('S20')]);
+    expect(v.gap).toBe(0);
+    expect(gaps([...nothing(), d('S12'), d('S5'), d('S20')])).toEqual([[0, 0], [0, 0]]);
+  });
+
+  it('measures the gap to the sector the hare reached, not where he started', () => {
+    // Head start 2: the hare runs one sector, the hound needs three hits to be level.
+    const log = [...visit('S1', 'M', 'M'), ...visit('S5', 'S20', 'M')];
+    expect(gaps(log, { headStart: 2 })).toEqual([[1, 1], [1, 1]]);
+  });
+
+  it('ends with the hare at the head start plus his 20 targets when he gets round', () => {
+    const run = Array.from({ length: 7 }, (_, i) => [...visit(...HARE.slice(i * 3, i * 3 + 3).map(s => `S${s}`)), ...nothing()]).flat();
+    const v = view(run);
+    expect(v.phase).toBe('matchWon');
+    expect(v.winners).toEqual([0]);
+    expect(gaps(run)).toEqual([[3, 23], [3, 23]]);
+  });
+
+  it('does not move on darts that count for nothing', () => {
+    expect(gaps([...visit('S2', 'S3', 'Bull'), ...visit('S1', 'M', 'M')])).toEqual([[3, 3], [3, 3]]);
+  });
+
+  it('counts what was played on End match', () => {
+    expect(gaps([...nothing(), d('S12'), end])).toEqual([[2, 2], [2, 2]]);
+  });
+
+  it('keeps the gap when a player is removed', () => {
+    expect(gaps([d('S1'), remove(1)])).toEqual([[3, 4], [3, 4]]);
+  });
+
+  it('takes a hit back with Undo', () => {
+    expect(gaps([...nothing(), d('S12'), d('S5'), undo])).toEqual([[2, 2], [2, 2]]);
+  });
+});

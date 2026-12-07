@@ -1,21 +1,15 @@
-import type { ClientState, GameStatsResponse, PlayerStatsResponse } from '../../../server/protocol.ts';
+import type { ClientState } from '../../../server/protocol.ts';
 import type { MatchReport } from '../../../games/report.ts';
 import type { Row } from '../components/Compare.tsx';
-import { CompareTable, fmtDistance, gameRows, playerColor, x01Rows } from '../components/Compare.tsx';
+import { CompareTable, playerColor, x01Rows } from '../components/Compare.tsx';
 import { Heatmap } from '../components/Heatmap.tsx';
 import { useFaces } from '../components/Avatar.tsx';
-import { DeltaTag } from '../components/StatParts.tsx';
 import { Button, act } from '../components/ui.tsx';
-import { versusAverage } from '../stats.ts';
-import { useJson } from '../useJson.ts';
+import { summaryRows } from '../summary.ts';
 import { PhoneHeader } from './Phone.tsx';
 import { BigHeader } from './Scoreboard.tsx';
 
-const figureRows = (r: MatchReport): Row[] => (r.x01 ? x01Rows(r.x01) : r.totals ? gameRows(r.game, r.totals) : []);
-
-function compareRows(r: MatchReport) {
-  return [...figureRows(r), { label: 'Distance walked', values: r.distance.map(fmtDistance) }];
-}
+const figureRows = (r: MatchReport): Row[] => (r.x01 ? x01Rows(r.x01) : r.totals ? summaryRows(r.game, r.totals) : []);
 
 /** Random Checkouts: one line per drawn number (docs/UI.md, Podsumowanie meczu). */
 function Checkouts({ r }: { r: MatchReport }) {
@@ -41,30 +35,16 @@ function Checkouts({ r }: { r: MatchReport }) {
   );
 }
 
-/** A solo match against the player's own 30 days: “▲ 29.0 vs your 30-day average”. Nothing for a guest. */
-function VersusAverage({ r }: { r: MatchReport }) {
-  const id = r.ids[0];
-  const { data } = useJson<PlayerStatsResponse | GameStatsResponse>(
-    id == null ? null : `/api/stats/players/${id}?window=30d${r.game === 'x01' ? '' : `&game=${r.game}`}`);
-  const d = data && versusAverage(r.game, { x01: r.x01?.[0], totals: r.totals?.[0] }, data);
-  if (!d) return null;
-  return <div className="vs-avg"><DeltaTag d={d} /> vs your 30-day average</div>;
-}
-
-/** One player: no comparison, the figures as tiles (AUDIT C#6). */
-function SoloTiles({ r }: { r: MatchReport }) {
+/** One column of numbers has no comparison: the figures as tiles (AUDIT C#6). A solo player's, or a co-op lineup's. */
+function Tiles({ rows }: { rows: Row[] }) {
   return (
     <div className="solo-tiles">
-      {figureRows(r).map(row => (
+      {rows.map(row => (
         <div key={row.label} className="solo-tile">
           <span className="l">{row.label}</span>
-          <span className="num">{row.values[0]}</span>
+          <span className="num">{row.values[0]}{row.subs?.[0] && <small>{row.subs[0]}</small>}</span>
         </div>
       ))}
-      <div className="solo-tile">
-        <span className="l">Distance walked</span>
-        <span className="num">{fmtDistance(r.distance[0])}</span>
-      </div>
     </div>
   );
 }
@@ -82,11 +62,12 @@ export function Summary({ s, wide, onNew, onMenu }: { s: ClientState; wide: bool
       <h1>{r.title}</h1>
       {/* Solo X01: the line is the legs won, a bare “1” that says nothing on its own. */}
       {r.line && !(solo && r.x01) && <div className="line">{r.line}</div>}
-      {solo && <VersusAverage r={r} />}
     </section>
   );
   const figures = <>
-    {solo ? <SoloTiles r={r} /> : <CompareTable names={r.names} rows={compareRows(r)} left={r.left} faces={faces} />}
+    {/* Co-op: the lineup's numbers first, then what each player threw (docs/STATYSTYKI.md, Gra wspólna). */}
+    {r.team && <Tiles rows={summaryRows(r.game, [r.team])} />}
+    {solo ? <Tiles rows={figureRows(r)} /> : <CompareTable names={r.names} rows={figureRows(r)} left={r.left} faces={faces} />}
     {r.checkouts && <Checkouts r={r} />}
   </>;
   const heat = <Heatmap players={r.names.map((name, i) => ({ name, color: playerColor(i), heat: r.heat[i] }))} />;

@@ -413,9 +413,9 @@ describe("bob's 27: a removed player", () => {
 describe("bob's 27: stats, record and options", () => {
   it('counts darts, hits, the final score and whether the player finished', () => {
     const v = view([...hit(1), ...blank(), ...visit('D3', 'D3', 'M')]);
-    expect(v.stats[0]).toEqual({ darts: 9, hits: 3, points: 27 + 2 - 4 + 12, outAt: 0, completed: 0 });
+    expect(v.stats[0]).toEqual({ darts: 9, hits: 3, points: 27 + 2 - 4 + 12, outAt: 0, completed: 0, bestStreak: 1 });
     const done = view(hits(1, 21));
-    expect(done.stats[0]).toEqual({ darts: 63, hits: 21, points: after(21), outAt: 0, completed: 1 });
+    expect(done.stats[0]).toEqual({ darts: 63, hits: 21, points: after(21), outAt: 0, completed: 1, bestStreak: 21 });
     // Out: the final score is 0 whatever the visit left.
     expect(view(blanks(5)).stats[0]).toMatchObject({ points: 0, outAt: 5, completed: 0, darts: 15 });
   });
@@ -499,5 +499,50 @@ describe("bob's 27: Hit and Miss", () => {
 
   it('has no new Moment: a hit or a miss and the existing ones', () => {
     expect(kinds(visit('D1'))).toEqual(['legStart', 'dart']);
+  });
+});
+
+describe("bob's 27: bestStreak", () => {
+  const streak = (log: TurnEvent[], players = 1) => view(log, players).stats.map(s => s.bestStreak);
+
+  it('is the longest run of rounds with at least one hit', () => {
+    // Rounds 1-3 hit, round 4 missed, round 5 hit: the run of three.
+    expect(streak([...hits(1, 3), ...blank(), ...hits(5, 5)])).toEqual([3]);
+  });
+
+  it('counts a round once however many darts hit', () => {
+    expect(streak([...visit('D1', 'D1', 'D1'), ...blank()])).toEqual([1]);
+  });
+
+  it('is not written when no round had a hit', () => {
+    expect(view(blanks(2)).stats[0]).not.toHaveProperty('bestStreak');
+  });
+
+  it('counts a hit in the open visit and is not broken by a visit with no darts yet', () => {
+    expect(streak([d('D1')])).toEqual([1]);
+    expect(streak([...hits(1, 2), d('M')])).toEqual([2]);
+    expect(streak([...hits(1, 2), ...blank(), ...hits(4, 4)])).toEqual([2]);
+  });
+
+  it('keeps one run per player', () => {
+    // Player 0 hits rounds 1-2, player 1 hits round 1 and misses round 2.
+    expect(streak([...visit('D1', 'M', 'M'), ...visit('D1', 'M', 'M'), ...visit('D2', 'M', 'M'), ...blank()], 2)).toEqual([2, 1]);
+  });
+
+  it('keeps the run of a player who went out and counts the bull round', () => {
+    expect(streak([...hits(1, 20), ...hit(21)])).toEqual([21]);
+    // From 27: D1 hit (+2 = 29), D2 hit (+4 = 33) and a missed D3 (-6) ... the run stays.
+    const out = [...hit(1), ...hit(2), ...Array.from({ length: 5 }, () => blank()).flat()];
+    expect(streak(out)).toEqual([2]);
+  });
+
+  it('counts what was played on End match and for a removed player', () => {
+    expect(streak([...hits(1, 2), end])).toEqual([2]);
+    expect(streak([...visit('D1', 'M', 'M'), ...blank(), remove(1), ...visit('D2', 'M', 'M')], 2)).toEqual([2, undefined]);
+  });
+
+  it('works with Singles', () => {
+    const singles = { ...b27.defaults, target: 'singles' as const };
+    expect(b27.view([...visit('S1', 'M', 'M'), ...visit('S2', 'M', 'M'), ...visit('D3', 'M', 'M')], 1, singles).stats[0]).toMatchObject({ bestStreak: 2 });
   });
 });

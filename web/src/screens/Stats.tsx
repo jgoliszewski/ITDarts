@@ -26,6 +26,8 @@ import { fmtAvg, fmtNum, shortDate, store } from '../util.ts';
 const WINDOW_KEY = 'itdarts.statsWindow';
 /** Doubles thrown fewer times than this say little: their bar and % are muted. */
 const FEW_ATTEMPTS = 5;
+/** Games that count darts only since stats v3 (docs/STATYSTYKI.md): a sum over some of the matches would pass for all of them. */
+const NEW_DARTS = new Set<GameId>(['121', 'catch40', 'randomco', 'killer', 'gotcha', 'football', 'bullseye']);
 
 function go(path: string) {
   history.pushState(null, '', path);
@@ -255,8 +257,8 @@ function GameBody({ name, game, w, setW, data, heat }: { name: string; game: Gam
         </div>
       )}
       <RecentMatches rows={data.recent} game={game} />
-      {/* Darts only when the game's own figures do not show them already. */}
-      <FunFacts distance={heat?.[0]?.distance} darts={shown.some(m => m.label === 'Darts') ? undefined : data.totals.darts} />
+      {/* Darts only when the game's own figures do not show them already, and only where every match has them. */}
+      <FunFacts distance={heat?.[0]?.distance} darts={shown.some(m => m.label === 'Darts') || NEW_DARTS.has(game) ? undefined : data.totals.darts} />
     </>
   );
 }

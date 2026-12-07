@@ -291,7 +291,7 @@ describe('catch 40: the end', () => {
 describe('catch 40: stats, record and options', () => {
   it('counts points, attempts, checkouts and darts on checkouts', () => {
     const v = view([...visit(...TWO), ...visit(...THREE).slice(0, 3), ...nothing(), ...nothing()]);
-    expect(v.stats[0]).toEqual({ points: 3, attempts: 2, checkouts: 1, checkoutDarts: 2 });
+    expect(v.stats[0]).toEqual({ points: 3, attempts: 2, checkouts: 1, checkoutDarts: 2, threes: 1, darts: 7, best: 61 });
   });
 
   it('keeps one record per length: most points, with the best still reachable as the bound', () => {
@@ -332,5 +332,44 @@ describe('catch 40: stats, record and options', () => {
     expect(c40.normalizeOptions({ targets: 7 }).targets).toBe(5);
     expect(c40.normalizeOptions({ targets: '20' }).targets).toBe(5);
     expect(c40.normalizeOptions({ targets: 20 }).targets).toBe(20);
+  });
+});
+
+describe('catch 40: stats v3 keys', () => {
+  it('has no best and no threes without a checkout, and counts every dart', () => {
+    const v = view([...nothing(), ...nothing()]);
+    expect(v.stats[0]).toEqual({ points: 0, attempts: 1, checkouts: 0, checkoutDarts: 0, threes: 0, darts: 5 });
+    expect(v.stats[0]).not.toHaveProperty('best');
+  });
+
+  it('takes the best from the visit that closed, not from the target, and keeps the highest', () => {
+    // 61: S20 leaves 41, then S1 D20 closes it. 62: T10 D16. 63: S20 S3 D20.
+    const v = view([...visit('S20'), ...visit('S1', 'D20'), ...visit('T10', 'D16'), ...visit('S20', 'S3', 'D20')]);
+    expect(v.stats[0]).toMatchObject({ checkouts: 3, best: 63, darts: 3 + 2 + 2 + 3 });
+    expect(view([...visit('S20'), ...visit('S1', 'D20')]).stats[0]).toMatchObject({ checkouts: 1, best: 41 });
+  });
+
+  it('counts a target as a three only when it was closed in 2 darts', () => {
+    const v = view([...visit(...TWO), ...visit('T10', 'D16'), ...visit('S20', 'S3', 'D20'), ...nothing(), ...visit('T12', 'D14')]);
+    expect(v.stats[0]).toMatchObject({ points: 3 + 3 + 2 + 1, checkouts: 4, threes: 2 });
+  });
+
+  it('counts the darts thrown in a visit that busted, and 3 of them for the attempt', () => {
+    // T20 leaves 1, a bust on the first dart: 1 dart thrown, 3 for the attempt. The 2-dart checkout after it is then 5 darts, 1 point, no three.
+    const v = view([...visit('T20'), ...visit(...TWO)]);
+    expect(v.stats[0]).toMatchObject({ points: 1, darts: 1 + 2, checkoutDarts: 5, best: 61, threes: 0 });
+  });
+
+  it('keeps the players apart, and a player who left keeps his numbers', () => {
+    const log = [...visit(...TWO), ...nothing(), ...visit('T10', 'D16'), remove(1)];
+    const v = view(log, 2);
+    expect(v.stats[0]).toMatchObject({ checkouts: 2, threes: 2, best: 62, darts: 4 });
+    expect(v.stats[1]).toMatchObject({ checkouts: 0, threes: 0, darts: 3 });
+    expect(v.stats[1]).not.toHaveProperty('best');
+  });
+
+  it('counts the open visit, not the open attempt, when the match is ended', () => {
+    const v = view([...nothing(), d('S20'), end]);
+    expect(v.stats[0]).toMatchObject({ attempts: 0, checkouts: 0, darts: 4 });
   });
 });

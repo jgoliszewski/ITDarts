@@ -888,3 +888,76 @@ describe('a takeout started by a hand at the board (docs/UI.md, Tura i takeout)'
     expect(passes()).toBe(1);
   });
 });
+
+describe('the draw kept with a saved match', () => {
+  type Rec = { options: Record<string, unknown>; events: { t: string; seed?: number; numbers?: number[] }[] };
+  const rec = () => (hub as unknown as { live: { rec: Rec } }).live.rec;
+  const saved = () => JSON.parse((db.sql.prepare('SELECT options FROM matches').get() as { options: string }).options) as Record<string, unknown>;
+  afterEach(() => vi.restoreAllMocks());
+
+  it('stores the seed in the options of an ended match, and nothing for a game without a draw', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.25);
+    const pilot = client(true);
+    await pilot({ type: 'startMatch', game: 'atc', options: { bullOff: 'off', order: 'random' }, roster: roster(2) });
+    const seed = rec().events.find(e => e.t === 'seed')!.seed;
+    expect(seed).toBe(Math.floor(0.25 * 2 ** 31));
+    const live = rec().options;
+    await pilot({ type: 'endMatch', save: true });
+    expect(saved().seed).toBe(seed);
+    expect(live).not.toHaveProperty('seed');
+    await pilot({ type: 'startMatch', game: 'atc', options: { bullOff: 'off' }, roster: roster(2) });
+    await pilot({ type: 'endMatch', save: true });
+    expect(db.sql.prepare('SELECT options FROM matches ORDER BY id DESC LIMIT 1').get()).toEqual({ options: expect.not.stringContaining('seed') });
+  });
+
+  it('stores the Killer numbers after a reroll, not the first draw', async () => {
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0);
+    const pilot = client(true);
+    await pilot({ type: 'startMatch', game: 'killer', options: { bullOff: 'off' }, roster: roster(2) });
+    const first = rec().events.find(e => e.t === 'numbers')!.numbers;
+    random.mockReturnValue(0.99);
+    await pilot({ type: 'reroll' });
+    const rerolled = rec().events.findLast(e => e.t === 'numbers')!.numbers;
+    expect(rerolled).not.toEqual(first);
+    await pilot(dart('S1'));
+    await pilot({ type: 'endMatch', save: true });
+    expect(saved().numbers).toEqual(rerolled);
+  });
+
+  it('keeps the draw out of the description, the normalized options and the record variant', async () => {
+    const pilot = client(true);
+    await pilot({ type: 'startMatch', game: 'atc', options: { bullOff: 'off', order: 'random' }, roster: roster(2) });
+    const plain = GAMES.atc.normalizeOptions(rec().options);
+    await pilot({ type: 'endMatch', save: true });
+    expect(saved()).toHaveProperty('seed');
+    expect(GAMES.atc.normalizeOptions(saved())).toEqual(plain);
+    expect(GAMES.atc.describe(GAMES.atc.normalizeOptions(saved()), 2)).toBe(GAMES.atc.describe(plain, 2));
+    expect(db.lastMatch()!.description).toBe(GAMES.atc.describe(plain, 2));
+  });
+
+  it('draws a new seed for a rematch instead of taking the saved one', async () => {
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0.25);
+    const pilot = client(true);
+    await pilot({ type: 'startMatch', game: 'atc', options: { bullOff: 'off', order: 'random' }, roster: roster(2) });
+    await pilot({ type: 'endMatch', save: true });
+    const old = saved().seed;
+    random.mockReturnValue(0.75);
+    await pilot({ type: 'rematch' });
+    expect(rec().options).not.toHaveProperty('seed');
+    expect(rec().events.filter(e => e.t === 'seed').map(e => e.seed)).toEqual([Math.floor(0.75 * 2 ** 31)]);
+    expect(rec().events.find(e => e.t === 'seed')!.seed).not.toBe(old);
+  });
+
+  it('draws new Killer numbers for a rematch', async () => {
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0);
+    const pilot = client(true);
+    await pilot({ type: 'startMatch', game: 'killer', options: { bullOff: 'off' }, roster: roster(2) });
+    await pilot(dart('S1'));
+    await pilot({ type: 'endMatch', save: true });
+    const old = saved().numbers;
+    random.mockReturnValue(0.99);
+    await pilot({ type: 'rematch' });
+    expect(rec().options).not.toHaveProperty('numbers');
+    expect(rec().events.find(e => e.t === 'numbers')!.numbers).not.toEqual(old);
+  });
+});

@@ -59,7 +59,7 @@ describe('gotcha bust', () => {
     const log = [...visit('Miss'), ...visit('T20'), d('T20'), d('T20')];
     const v = gotcha.view(log, 2, o101);
     expect(v.totals).toEqual([0, 0]);
-    expect(v.stats).toEqual([{ gotchas: 1 }, { gotchas: 0 }]);
+    expect(v.stats).toMatchObject([{ gotchas: 1 }, { gotchas: 0 }]);
     expect(v.zeroed).toEqual([1]);
     expect(v.visit.verdict).toEqual({ text: 'Bust', tone: 'bad' });
   });
@@ -124,14 +124,14 @@ describe('gotcha reset', () => {
     const v = gotcha.view(landing, 2, o201);
     expect(v.totals).toEqual([0, 60]);
     expect(v.zeroed).toEqual([0]);
-    expect(v.stats).toEqual([{ gotchas: 0 }, { gotchas: 1 }]);
+    expect(v.stats).toMatchObject([{ gotchas: 0 }, { gotchas: 1 }]);
   });
 
   it('zeroes on the way: passing a rival and moving on still sends them back', () => {
     const v = gotcha.view([...visit('T20'), d('D20'), d('S20'), d('S1')], 2, o201);
     expect(v.totals).toEqual([0, 61]);
     expect(v.zeroed).toEqual([0]);
-    expect(v.stats[1]).toEqual({ gotchas: 1 });
+    expect(v.stats[1]).toMatchObject({ gotchas: 1 });
   });
 
   it('zeroes two rivals in one visit with consecutive darts', () => {
@@ -140,7 +140,7 @@ describe('gotcha reset', () => {
     const v = gotcha.view(log, 3, o201);
     expect(v.totals).toEqual([0, 0, 60]);
     expect(v.zeroed).toEqual([0, 1]);
-    expect(v.stats[2]).toEqual({ gotchas: 2 });
+    expect(v.stats[2]).toMatchObject({ gotchas: 2 });
   });
 
   it('a dart that scores nothing zeroes nobody', () => {
@@ -311,7 +311,7 @@ describe('gotcha first to', () => {
     // Game 2 starts with player 1: p1 60, p0 lands on 60 -> p1 zeroed; then p1 busts.
     const g2 = [...game1, ...visit('T20'), d('T20'), d('Miss'), d('Miss')];
     expect(gotcha.view(g2, 2, o2).totals).toEqual([60, 0]);
-    expect(gotcha.view(g2, 2, o2).stats[0]).toEqual({ gotchas: 1 });
+    expect(gotcha.view(g2, 2, o2).stats[0]).toMatchObject({ gotchas: 1 });
     const bust = gotcha.view([...g2, next, d('T19'), d('T19')], 2, o2); // p1 on 0: 114 > 101
     expect(bust.totals).toEqual([60, 0]);
     expect(bust.visit.verdict).toEqual({ text: 'Bust', tone: 'bad' });
@@ -409,5 +409,64 @@ describe('gotcha effects', () => {
     const cs = changes(before, after, 'fix');
     expect(cs.map(c => c.fact.kind)).not.toContain('dart');
     expect(pick(cs, t180)).toBe(1);
+  });
+});
+
+describe('gotcha summary keys', () => {
+  const remove = (player: number): TurnEvent => ({ t: 'remove', player, scope: 'match' });
+  const end: TurnEvent = { t: 'end' };
+  const WIN = ['T20', 'T13', 'S2']; // 101 exactly
+  const stats = (log: TurnEvent[], players: number, o = o101) => gotcha.view(log, players, o).stats;
+
+  it('counts a bust as a visit of 0 points, so points / visits is the average visit', () => {
+    // Ann busts on her second dart (60 + 60 > 101), Bob throws 60, Ann then throws 30.
+    const s = stats([d('T20'), d('T20'), next, ...visit('S20', 'S20', 'S20'), ...visit('S10', 'S10', 'S10')], 2);
+    expect(s[0]).toMatchObject({ points: 30, visits: 2, best: 30, darts: 5 });
+    expect(s[1]).toMatchObject({ points: 60, visits: 1, best: 60, darts: 3 });
+  });
+
+  it('keeps the highest visit as best, not the latest', () => {
+    const s = stats([...visit('S20', 'S20', 'S20'), ...visit('S1', 'S1', 'S1'), ...visit('S5', 'Miss', 'Miss')], 2);
+    expect(s[0]).toMatchObject({ points: 65, visits: 2, best: 60 });
+  });
+
+  it('keeps the points of a visit that was zeroed by a rival', () => {
+    const s = stats([...visit('S20', 'S20', 'S20'), ...visit('T20', 'Miss', 'Miss')], 2);
+    expect(gotcha.view([...visit('S20', 'S20', 'S20'), ...visit('T20', 'Miss', 'Miss')], 2, o101).totals).toEqual([0, 60]);
+    expect(s[0]).toMatchObject({ points: 60, visits: 1, best: 60 });
+  });
+
+  it('has the counters at 0 and no best before the first finished visit, and counts the open visit darts', () => {
+    expect(stats([], 2)[0]).toEqual({ gotchas: 0, place: 1, points: 0, visits: 0, darts: 0 });
+    expect(stats([d('S5')], 2)[0]).toMatchObject({ visits: 0, darts: 1 });
+    expect(stats([d('S5')], 2)[0]).not.toHaveProperty('best');
+  });
+
+  it('counts the misses a closed visit is filled with as darts', () => {
+    expect(stats(visit('S5'), 2)[0]).toMatchObject({ darts: 3, visits: 1, points: 5, best: 5 });
+  });
+
+  it('puts the winner first and everyone else on the second place', () => {
+    const v = gotcha.view([...WIN.map(d)], 3, o101);
+    expect(v.phase).toBe('matchWon');
+    expect(v.stats.map(s => s.place)).toEqual([1, 2, 2]);
+  });
+
+  it('ranks by games won in a First to match, equal games sharing a place', () => {
+    const o = { ...o101, firstTo: 2 };
+    // Ann wins game 1, Bob (the starter of game 2) wins game 2.
+    expect(stats(WIN.map(d), 3, o).map(s => s.place)).toEqual([1, 2, 2]);
+    expect(stats([...WIN.map(d), next, ...WIN.map(d)], 3, o).map(s => s.place)).toEqual([1, 1, 3]);
+  });
+
+  it('has no place for anyone when End match comes before the match is won, and keeps them after the win', () => {
+    for (const s of stats([...visit('S5'), end], 2)) expect(s).not.toHaveProperty('place');
+    expect(stats([...WIN.map(d), end], 3).map(s => s.place)).toEqual([1, 2, 2]);
+  });
+
+  it('gives a removed player no place and ranks the others without him', () => {
+    const s = stats([remove(1), ...WIN.map(d)], 3);
+    expect(s.map(x => x.place)).toEqual([1, undefined, 2]);
+    expect(s[1]).not.toHaveProperty('place');
   });
 });

@@ -25,6 +25,8 @@ interface State extends Turn {
   scoredMarks: number[];
   /** Per visit: the marks that counted, as in `scoredMarks`. */
   visitMarks: number[];
+  /** Most marks that counted in one visit per player, undefined before they threw. */
+  bestVisit: (number | undefined)[];
   winners: number[];
 }
 
@@ -32,6 +34,7 @@ function play(t: Turns, players: number, o: CricketOptions): State {
   const sectors = cricketSectors(o, t.seed);
   const marks = Array.from({ length: players }, () => sectors.map(() => 0));
   const points = Array(players).fill(0), darts = Array(players).fill(0), scoredMarks = Array(players).fill(0);
+  const bestVisit: (number | undefined)[] = Array(players).fill(undefined);
   const goods: boolean[][] = [], visitMarksAll: number[] = [];
   const closedAll = (p: number) => marks[p].every(m => m >= 3);
   // A removed player's marks and points stay as they were and no longer count against anyone (docs/UI.md#wycofanie-gracza).
@@ -70,6 +73,7 @@ function play(t: Turns, players: number, o: CricketOptions): State {
     });
     goods.push(w.good);
     visitMarksAll.push(visitMarks);
+    bestVisit[p] = Math.max(bestVisit[p] ?? visitMarks, visitMarks);
     darts[p] += w.used;
     left = w.dartsLeft;
     // White Horse: three trebles on three different numbers, each one fresh.
@@ -82,7 +86,7 @@ function play(t: Turns, players: number, o: CricketOptions): State {
   const last = t.visits.at(-1);
   const over = winner !== null;
   const current = last && !last.closed ? last.player : nextUp(t);
-  return { over, current, dartsLeft: over ? 0 : last && !last.closed ? left : 3, goods, fx, marks, points, darts, scoredMarks, visitMarks: visitMarksAll, winners: over ? [winner!] : [] };
+  return { over, current, dartsLeft: over ? 0 : last && !last.closed ? left : 3, goods, fx, marks, points, darts, scoredMarks, visitMarks: visitMarksAll, bestVisit, winners: over ? [winner!] : [] };
 }
 
 export interface CricketView extends MiniView {
@@ -115,7 +119,10 @@ function view(events: TurnEvent[], players: number, o: CricketOptions): CricketV
     rows: s.points.map((pts, i) => ({ value: solo ? String(s.darts[i]) : String(pts), meta: `MPR ${mpr(s.scoredMarks[i], s.darts[i]).toFixed(2)}`, out: false })),
     result: w === undefined ? '' : solo ? `Closed in ${plural(s.darts[w], 'dart')}` : `${plural(s.points[w], 'point')} · MPR ${mpr(s.scoredMarks[w], s.darts[w]).toFixed(2)}`,
     scores: s.darts.map(d => (solo && s.winners.length ? d : null)),
-    stats: s.darts.map((d, i) => ({ darts: d, marks: s.scoredMarks[i] })),
+    stats: s.darts.map((d, i) => ({
+      darts: d, marks: s.scoredMarks[i], points: s.points[i], closed: s.marks[i].filter(m => m >= 3).length,
+      ...(s.bestVisit[i] === undefined ? {} : { bestVisit: s.bestVisit[i] }),
+    })),
     sectors: cricketSectors(o, t.seed),
     marks: s.marks,
     points: s.points,

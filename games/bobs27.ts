@@ -30,6 +30,8 @@ interface State extends Turn {
   done: number[];
   /** Round the player went out in, 0 while in. */
   outAt: number[];
+  /** Longest run of rounds with at least one hit per player, 0 when none. */
+  streak: number[];
   /** Round on screen: the one of the visit still open, else the next one of the player up. */
   round: number;
   /** What the visit on screen changed: the hits' value, or the penalty. */
@@ -43,7 +45,7 @@ interface State extends Turn {
 function play(t: Turns, players: number, singles: boolean): State {
   const zero = () => Array<number>(players).fill(0);
   const points = Array<number>(players).fill(START);
-  const darts = zero(), hits = zero(), done = zero(), outAt = zero();
+  const darts = zero(), hits = zero(), done = zero(), outAt = zero(), run = zero(), streak = zero();
   const goods: boolean[][] = [];
   const fx: Happening[] = [];
   let left = 3, lastRound = 1, delta = 0, missed = false;
@@ -65,6 +67,9 @@ function play(t: Turns, players: number, singles: boolean): State {
     lastRound = round;
     delta = hit * value;
     missed = false;
+    // A round with a hit extends the run at once, also in a visit still open; only a finished visit without one breaks it.
+    if (hit > 0) streak[p] = Math.max(streak[p], ++run[p]);
+    else if (w.complete) run[p] = 0;
     if (!w.complete || cutShort(t, vi)) continue;
     if (hit === 0) {
       points[p] -= value;
@@ -104,7 +109,7 @@ function play(t: Turns, players: number, singles: boolean): State {
   const shown = !!last && (!!open || over);
   return {
     over, current, dartsLeft: over ? 0 : open ? left : 3, goods, fx,
-    points, darts, hits, done, outAt,
+    points, darts, hits, done, outAt, streak,
     round: shown ? lastRound : Math.min(ROUNDS, done[current] + 1),
     delta: shown ? delta : 0,
     missed: shown && missed,
@@ -154,7 +159,7 @@ function view(events: TurnEvent[], players: number, o: Bobs27Options): Bobs27Vie
     result: !s.over ? '' : `${s.winners.length > 1 ? 'Shared win · ' : ''}${s.outAt[w] ? `Out at ${roundName(s.outAt[w], singles)}` : plural(s.points[w], 'point')}`,
     // Only a game the player played through the bull round counts for the record.
     scores: s.points.map((pts, i) => (s.over && !s.ended && finished(i) ? pts : null)),
-    stats: s.points.map((pts, i) => ({ darts: s.darts[i], hits: s.hits[i], points: s.outAt[i] ? 0 : pts, outAt: s.outAt[i], completed: finished(i) ? 1 : 0 })),
+    stats: s.points.map((pts, i) => ({ darts: s.darts[i], hits: s.hits[i], points: s.outAt[i] ? 0 : pts, outAt: s.outAt[i], completed: finished(i) ? 1 : 0, ...(s.streak[i] ? { bestStreak: s.streak[i] } : {}) })),
     round: s.round,
     sector: sectorOf(s.round),
     points: s.points,

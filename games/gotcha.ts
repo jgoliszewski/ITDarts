@@ -20,6 +20,13 @@ interface State extends Turn {
   visitScore: number;
   winners: number[];
   points: number[];
+  /** Per player: visit points summed (a bust scores 0), finished visits, highest visit (null before the first) and darts thrown. */
+  visitPoints: number[];
+  visitCount: number[];
+  best: (number | null)[];
+  darts: number[];
+  /** Final place from 1 by games won (equal places shared); null for a removed player and in a match ended undecided. */
+  places: (number | null)[];
   game: number;
   /** The finished visit on screen won a game (not the match); the game's scores stay until the takeout. */
   gameWon: boolean;
@@ -30,6 +37,8 @@ function play(t: Turns, players: number, o: GotchaOptions): State {
   const goods: boolean[][] = [];
   const fx: Happening[] = [];
   const points = Array(players).fill(0);
+  const visitPoints = Array(players).fill(0), visitCount = Array(players).fill(0), darts = Array(players).fill(0);
+  const best: (number | null)[] = Array(players).fill(null);
   let over = false, winner: number | null = null, left = 3, zeroed: number[] = [], visitScore = 0;
   let game = 0, gameEnd = -1;
   /** The finished game's scores, shown while its winning visit is still open. */
@@ -66,14 +75,18 @@ function play(t: Turns, players: number, o: GotchaOptions): State {
     left = w.dartsLeft;
     zeroed = sent;
     visitScore = bust ? 0 : totals[p] - start;
+    darts[p] += w.used;
     if (!w.complete || over) continue;
+    visitPoints[p] += visitScore;
+    visitCount[p]++;
+    best[p] = Math.max(best[p] ?? 0, visitScore);
 
     const V = `V${vi + 1}`;
     if (bust) fx.push({ slot: `${V}:bust`, fact: { kind: 'bust' } });
     else {
       // The same fact as an X01 visit without a bust; the darts that went in, not the bust dart or the misses filled in by Next player.
-      const darts = v.darts.slice(0, Math.min(w.used, v.darts.length - v.filled)).map(r => r.dart);
-      fx.push({ slot: `${V}:total`, fact: { kind: 'visit', total: totals[p] - start, darts, checkout: won } });
+      const thrown = v.darts.slice(0, Math.min(w.used, v.darts.length - v.filled)).map(r => r.dart);
+      fx.push({ slot: `${V}:total`, fact: { kind: 'visit', total: totals[p] - start, darts: thrown, checkout: won } });
     }
     if (won) {
       points[p]++;
@@ -103,7 +116,8 @@ function play(t: Turns, players: number, o: GotchaOptions): State {
   // `zeroed` is the last visit's, also after its Takeout, until the next visit's first dart: a visit cut short by Next player
   // is only decided then. The visit's points stay on screen only while the visit does.
   const shown = !!last && (!last.closed || over);
-  return { over, current, dartsLeft: over ? 0 : open ? left : 3, goods, fx, totals: gameWon ? held : totals, gotchas, zeroed, visitScore: shown ? visitScore : 0, winners: winner === null ? [] : [winner], points, game, gameWon };
+  const places = points.map((x, q) => (isGone(t, q) || (t.ended && !over) ? null : 1 + points.filter((y, r) => !isGone(t, r) && y > x).length));
+  return { over, current, dartsLeft: over ? 0 : open ? left : 3, goods, fx, totals: gameWon ? held : totals, gotchas, zeroed, visitScore: shown ? visitScore : 0, winners: winner === null ? [] : [winner], points, visitPoints, visitCount, best, darts, places, game, gameWon };
 }
 
 export interface GotchaView extends MiniView {
@@ -130,7 +144,7 @@ function view(events: TurnEvent[], players: number, o: GotchaOptions): GotchaVie
     rows: s.totals.map((x, i) => ({ value: String(x), meta: `Left ${left(i)}${multi ? ` · ${plural(s.points[i], 'point')}` : ''}`, out: false })),
     result: !s.over ? '' : multi ? `Points ${[...s.points].sort((a, b) => b - a).join('–')}` : `Hit ${o.target} exactly`,
     scores: s.totals.map(() => null),
-    stats: s.gotchas.map(g => ({ gotchas: g })),
+    stats: s.gotchas.map((g, i) => ({ gotchas: g, ...(s.places[i] !== null && { place: s.places[i] }), points: s.visitPoints[i], visits: s.visitCount[i], ...(s.best[i] !== null && { best: s.best[i] }), darts: s.darts[i] })),
     target: o.target,
     totals: s.totals,
     zeroed: s.zeroed,

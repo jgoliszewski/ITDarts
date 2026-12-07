@@ -166,13 +166,16 @@ describe('121', () => {
     expect(v.remaining).toBe(10);
   });
 
-  it('counts a co-op attempt and its checkout for everyone who threw in it', () => {
+  it('counts a co-op attempt for the team and a checkout for who closed it', () => {
     const log = [
       ...visit('T20'), ...visit('T17', 'D5'), // 121 out together
       ...visit('S1', 'S1', 'S1'), ...visit('S1', 'S1', 'S1'), ...visit('S1', 'S1', 'S1'), // 122 failed together, started by the second player
       ...visit('T20', 'T20', 'D1'), // 122 out by the first player alone, whose turn it is to start
     ];
-    expect(oneTwentyOne.view(log, 2, o).stats).toEqual([{ attempts: 3, checkouts: 2 }, { attempts: 2, checkouts: 1 }]);
+    const v = oneTwentyOne.view(log, 2, o);
+    expect(v.stats.map(x => x.ownCheckouts)).toEqual([1, 1]);
+    expect(v.team).toMatchObject({ attempts: 3, checkouts: 2 });
+    expect(v.stats[0]).not.toHaveProperty('attempts');
   });
 });
 
@@ -320,9 +323,9 @@ describe('higher or lower', () => {
 
   it('stores the visits judged and those that cost no life, per player', () => {
     const stats = (log: TurnEvent[]) => hol.view(log, 2, o).stats;
-    expect(stats(visit('S20', 'S20', 'S20'))).toEqual([{ visits: 1, survived: 1 }, { visits: 0, survived: 0 }]);
-    expect(stats([...visit('S20', 'S20', 'S20'), ...visit('S20', 'S10', 'S1')])).toEqual([{ visits: 1, survived: 1 }, { visits: 1, survived: 0 }]);
-    expect(stats([...visit('S20', 'S10', 'S1'), ...visit('T20', 'Miss', 'S1')])).toEqual([{ visits: 1, survived: 0 }, { visits: 1, survived: 0 }]);
+    expect(stats(visit('S20', 'S20', 'S20'))).toMatchObject([{ visits: 1, survived: 1 }, { visits: 0, survived: 0 }]);
+    expect(stats([...visit('S20', 'S20', 'S20'), ...visit('S20', 'S10', 'S1')])).toMatchObject([{ visits: 1, survived: 1 }, { visits: 1, survived: 0 }]);
+    expect(stats([...visit('S20', 'S10', 'S1'), ...visit('T20', 'Miss', 'S1')])).toMatchObject([{ visits: 1, survived: 0 }, { visits: 1, survived: 0 }]);
   });
 
   it('adds the visits of all games of a match', () => {
@@ -330,7 +333,7 @@ describe('higher or lower', () => {
     const log = [...visit('S20', 'S10', 'S1'), ...visit('T20', 'S1', 'S1'), ...visit('S20', 'S10', 'S1')];
     const v = hol.view(log, 2, { ...o, lives: 1, firstTo: 2 });
     expect(v.winners).toEqual([1]);
-    expect(v.stats).toEqual([{ visits: 2, survived: 0 }, { visits: 1, survived: 1 }]);
+    expect(v.stats).toMatchObject([{ visits: 2, survived: 0 }, { visits: 1, survived: 1 }]);
   });
 
   it('widens the range on a success', () => {

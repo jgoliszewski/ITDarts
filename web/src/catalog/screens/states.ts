@@ -1548,10 +1548,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "visits": 5
      }
     ],
-    "distance": [
-     28.4,
-     23.7
-    ],
+    "team": null,
     "x01": [
      {
       "legs": 2,

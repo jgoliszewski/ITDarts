@@ -30,11 +30,13 @@ interface State extends Turn {
   winner: number | null;
   darts: number[];
   hits: number[];
+  /** Smallest Gap (sectors from the hound to the hare) seen so far, the headStart at the start. */
+  minGap: number;
 }
 
 function play(t: Turns, o: HareOptions): State {
   const [hareP, houndP] = t.order ?? [0, 1];
-  let hare = 0, hound = 0, winner: number | null = null, over = false, left = 3;
+  let hare = 0, hound = 0, minGap: number = o.headStart, winner: number | null = null, over = false, left = 3;
   const darts = [0, 0], hit = [0, 0];
   const goods: boolean[][] = [];
   const fx: Happening[] = [];
@@ -53,6 +55,7 @@ function play(t: Turns, o: HareOptions): State {
         if (isHare) {
           if (++hare >= LAP) win(hareP);
         } else if (++hound - o.headStart === hare) win(houndP);
+        minGap = Math.min(minGap, hare + o.headStart - hound);
       }
       // The rest of a winning visit's darts are gone.
       return { good, end: over };
@@ -68,7 +71,7 @@ function play(t: Turns, o: HareOptions): State {
   if (winner !== null) fx.push({ slot: 'match:won', fact: { kind: 'matchWon' } });
   const last = t.visits.at(-1);
   const open = last && !last.closed ? last : null;
-  return { over, current: open ? open.player : nextUp(t), dartsLeft: over ? 0 : open ? left : 3, goods, fx, hare, hound, hareP, houndP, winner, darts, hits: hit };
+  return { over, current: open ? open.player : nextUp(t), dartsLeft: over ? 0 : open ? left : 3, goods, fx, hare, hound, hareP, houndP, winner, darts, hits: hit, minGap };
 }
 
 export interface HareView extends MiniView {
@@ -116,6 +119,9 @@ function view(events: TurnEvent[], players: number, o: HareOptions): HareView {
       darts: s.darts[p], hits: s.hits[p],
       hareWins: s.winner === p && p === s.hareP ? 1 : 0,
       houndWins: s.winner === p && p === s.houndP ? 1 : 0,
+      hare: p === s.hareP ? 1 : 0,
+      minGap: s.minGap,
+      endGap: gap,
     })),
     hare: s.hareP,
     hound: s.houndP,

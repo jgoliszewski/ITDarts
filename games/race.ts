@@ -49,6 +49,12 @@ interface RaceState<P> extends Turn {
   darts: number[];
   hits: number[];
   winners: number[];
+  /** Longest run of consecutive counted darts per player, 0 when none counted. */
+  streak: number[];
+  /** Darts the player had thrown when they completed the race, undefined until then (not used in co-op). */
+  finish: (number | undefined)[];
+  /** Co-op: the lineup's longest run (all darts in throwing order) and the darts it took to finish. */
+  lineup: { streak: number; finish: number | undefined };
 }
 
 function playRace<P>(t: Turns, players: number, coop: boolean, r: Rules<P>): RaceState<P> {
@@ -56,6 +62,9 @@ function playRace<P>(t: Turns, players: number, coop: boolean, r: Rules<P>): Rac
   const own = Array.from({ length: players }, r.init);
   const sides = coop ? own.map(() => team) : own;
   const darts = Array(players).fill(0), hit = Array(players).fill(0);
+  const run = Array(players).fill(0), streak = Array(players).fill(0);
+  const finish: (number | undefined)[] = Array(players).fill(undefined);
+  const lineup = { run: 0, streak: 0, finish: undefined as number | undefined };
   const goods: boolean[][] = [];
   const fx: Happening[] = [];
   let left = 3, complete = false;
@@ -64,11 +73,19 @@ function playRace<P>(t: Turns, players: number, coop: boolean, r: Rules<P>): Rac
     const w = walk(v, (d, di) => {
       const good = !r.done(side) && r.hit(side, d);
       if (good) fx.push({ slot: dartSlot(vi, di, 'hit'), fact: { kind: 'game', event: r.event } });
+      run[v.player] = good ? run[v.player] + 1 : 0;
+      streak[v.player] = Math.max(streak[v.player], run[v.player]);
+      lineup.run = good ? lineup.run + 1 : 0;
+      lineup.streak = Math.max(lineup.streak, lineup.run);
       return { good, end: r.done(side) };
     });
     goods.push(w.good);
     darts[v.player] += w.used;
     hit[v.player] += w.good.filter(Boolean).length;
+    if (r.done(side)) {
+      if (coop) lineup.finish ??= total(darts);
+      else finish[v.player] ??= darts[v.player];
+    }
     complete = w.complete;
     left = w.dartsLeft;
   }
@@ -84,7 +101,7 @@ function playRace<P>(t: Turns, players: number, coop: boolean, r: Rules<P>): Rac
     winners = own.map((_, i) => i).filter(i => finished(i) && darts[i] === best);
   }
   if (over) fx.push({ slot: 'match:won', fact: { kind: 'matchWon' } });
-  return { over, current, dartsLeft: over ? 0 : last && !last.closed ? left : 3, goods, fx, sides, darts, hits: hit, winners };
+  return { over, current, dartsLeft: over ? 0 : last && !last.closed ? left : 3, goods, fx, sides, darts, hits: hit, winners, streak, finish, lineup };
 }
 
 const total = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
@@ -101,7 +118,17 @@ function raceView<P>(t: Turns, s: RaceState<P>, coop: boolean, progress: (p: P) 
     winners: s.winners,
     result,
     scores,
-    stats: s.darts.map((d, i) => ({ darts: d, hits: s.hits[i] })),
+    // finish and bestStreak are left out when there is no value; in co-op finish is only set on the lineup.
+    stats: s.darts.map((d, i) => ({
+      darts: d, hits: s.hits[i],
+      ...(s.finish[i] !== undefined ? { finish: s.finish[i] } : {}),
+      ...(s.streak[i] ? { bestStreak: s.streak[i] } : {}),
+    })),
+    ...(coop ? { team: {
+      darts: teamDarts, hits: total(s.hits),
+      ...(s.lineup.finish !== undefined ? { finish: s.lineup.finish } : {}),
+      ...(s.lineup.streak ? { bestStreak: s.lineup.streak } : {}),
+    } } : {}),
     teamDarts: coop ? teamDarts : null,
   };
 }

@@ -31,6 +31,9 @@ interface State extends Turn {
   attempts: number[];
   checkouts: number[];
   checkoutDarts: number[];
+  /** Highest checkout of one visit (null without one) and targets checked out for 3 points, per player. */
+  best: (number | null)[];
+  threes: number[];
   /** Darts left in the current attempt, per player. */
   attemptLeft: number[];
   winners: number[];
@@ -49,7 +52,8 @@ interface State extends Turn {
 
 function play(t: Turns, players: number, targets: number): State {
   const zero = () => Array<number>(players).fill(0);
-  const progress = zero(), points = zero(), darts = zero(), attempts = zero(), checkouts = zero(), checkoutDarts = zero();
+  const progress = zero(), points = zero(), darts = zero(), attempts = zero(), checkouts = zero(), checkoutDarts = zero(), threes = zero();
+  const best: (number | null)[] = Array(players).fill(null);
   const visitsDone = zero(), attemptDarts = zero();
   const remaining = Array<number>(players).fill(FIRST_TARGET);
   const got: number[][] = Array.from({ length: players }, () => []);
@@ -88,6 +92,8 @@ function play(t: Turns, players: number, targets: number): State {
       checkoutDarts[p] += attemptDarts[p];
       gain = checkoutPoints(attemptDarts[p]);
       points[p] += gain;
+      if (gain === MAX_POINTS) threes[p]++;
+      best[p] = Math.max(best[p] ?? 0, visitFrom);
     }
     got[p].push(out ? gain : 0);
     progress[p]++;
@@ -113,7 +119,7 @@ function play(t: Turns, players: number, targets: number): State {
   const attemptLeft = visitsDone.map((n, p) => (VISITS - n) * 3 - (open?.player === p ? usedNow : 0));
   return {
     over, current, dartsLeft: over ? 0 : open ? left : 3, goods, fx,
-    progress, remaining, points, darts, attempts, checkouts, checkoutDarts, attemptLeft, winners, ended: t.ended,
+    progress, remaining, points, darts, attempts, checkouts, checkoutDarts, best, threes, attemptLeft, winners, ended: t.ended,
     scored: open && left > 0 ? visitFrom - remaining[open.player] : 0,
     gain, visitNo: visitsDone.map(n => n + 1), got,
     held: held && !over ? held : null,
@@ -168,7 +174,7 @@ function view(events: TurnEvent[], players: number, o: Catch40Options): Catch40V
     result: !s.over ? '' : s.winners.length === 0 ? 'No points scored' : s.winners.length > 1 ? `Shared win · ${plural(s.points[s.winners[0]], 'point')}` : plural(s.points[s.winners[0]], 'point'),
     // Only a game played through all the targets counts for the record.
     scores: s.points.map(pts => (s.over && !s.ended ? pts : null)),
-    stats: s.points.map((pts, i) => ({ points: pts, attempts: s.attempts[i], checkouts: s.checkouts[i], checkoutDarts: s.checkoutDarts[i] })),
+    stats: s.points.map((pts, i) => ({ points: pts, attempts: s.attempts[i], checkouts: s.checkouts[i], checkoutDarts: s.checkoutDarts[i], threes: s.threes[i], darts: s.darts[i], ...(s.best[i] !== null && { best: s.best[i] }) })),
     target: FIRST_TARGET + shown.progress,
     targets: o.targets,
     remaining: shown.remaining,

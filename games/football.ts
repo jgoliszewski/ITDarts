@@ -17,6 +17,9 @@ export interface FootballOptions {
 
 interface State extends Turn {
   goals: number[];
+  darts: number[];
+  /** Fewest darts a player threw with the ball, from the dart that won it to a goal (the goal dart counts, the winning one does not); undefined without a goal. */
+  minGoalDarts: (number | undefined)[];
   /** Who has the ball, null while it is in the centre. */
   ball: number | null;
   /** Per visit: goals scored and whom the ball was won from (null: from the centre, undefined: not won). */
@@ -39,7 +42,8 @@ const drawSectors = (rnd: () => number) => {
 };
 
 function play(t: Turns, players: number, o: FootballOptions): State {
-  const goals = Array(players).fill(0);
+  const goals = Array(players).fill(0), darts = Array(players).fill(0), held = Array(players).fill(0);
+  const minGoalDarts: (number | undefined)[] = Array(players).fill(undefined);
   const goods: boolean[][] = [];
   const fx: Happening[] = [];
   const visits: State['visits'] = [];
@@ -58,15 +62,18 @@ function play(t: Turns, players: number, o: FootballOptions): State {
     const mine: State['visits'][number] = { goals: 0, wonFrom: undefined };
     const w = walk(v, (d, di) => {
       if (over) return { good: false, end: true };
+      if (ball === p) held[p]++;
       if (takesBall(d, o)) {
         if (ball === p) return { good: false };
         if (mine.wonFrom === undefined) mine.wonFrom = ball;
         ball = p;
+        held[p] = 0;
         if (o.goalsOn === 'singles') sectors = drawSectors(rnd);
         return { good: true };
       }
       if (ball !== p || !isGoal(d, v.darts[di].coords, o, sectors)) return { good: false };
       goals[p]++;
+      minGoalDarts[p] = Math.min(minGoalDarts[p] ?? held[p], held[p]);
       mine.goals++;
       fx.push({ slot: dartSlot(vi, di, 'goal'), fact: { kind: 'game', event: 'goal' } });
       if (goals[p] >= o.goals) {
@@ -76,6 +83,7 @@ function play(t: Turns, players: number, o: FootballOptions): State {
       return { good: true, end: over };
     });
     goods.push(w.good);
+    darts[p] += w.used;
     visits.push(mine);
     left = w.dartsLeft;
   }
@@ -91,7 +99,7 @@ function play(t: Turns, players: number, o: FootballOptions): State {
   const last = t.visits.at(-1);
   const open = last && !last.closed ? last : null;
   const current = open ? open.player : over ? last!.player : nextUp(t);
-  return { over, current, dartsLeft: over ? 0 : open ? left : 3, goods, fx, goals, ball, visits, winners, sectors };
+  return { over, current, dartsLeft: over ? 0 : open ? left : 3, goods, fx, goals, darts, minGoalDarts, ball, visits, winners, sectors };
 }
 
 export interface FootballView extends MiniView {
@@ -129,7 +137,10 @@ function view(events: TurnEvent[], players: number, o: FootballOptions): Footbal
     rows: s.goals.map((g, i) => ({ value: String(g), meta: s.ball === i ? '⚽ Ball' : plural(g, 'goal'), out: false })),
     result: s.winners.length ? `Goals ${[...s.goals].sort((a, b) => b - a).join('–')}` : '',
     scores: s.goals.map(() => null),
-    stats: s.goals.map(g => ({ goals: g })),
+    stats: s.goals.map((g, i) => ({
+      goals: g, darts: s.darts[i],
+      ...(s.minGoalDarts[i] === undefined ? {} : { minGoalDarts: s.minGoalDarts[i] }),
+    })),
     goals: s.goals,
     ball: s.ball,
     sectors: s.sectors,

@@ -165,10 +165,9 @@ describe('random checkouts: play', () => {
   it('counts a co-op checkout in the first visit only in the first team visit at the number', () => {
     const coop = o({ min: 40, max: 40, coop: true });
     const v = rc.view([seed(1), d('S20'), next, d('D10'), next, d('D20'), next], 2, coop);
-    expect(v.stats).toEqual([
-      { checkouts: 1, checkoutDarts: 1, firstVisit: 1 },
-      { checkouts: 1, checkoutDarts: 1, firstVisit: 0 },
-    ]);
+    // A player keeps what he threw and closed himself; the darts at a number and the first visit belong to the team.
+    expect(v.stats).toEqual([{ darts: 4, ownCheckouts: 1, best: 40 }, { darts: 1, ownCheckouts: 1, best: 20 }]);
+    expect(v.team).toEqual({ darts: 5, checkouts: 2, checkoutDarts: 5, firstVisit: 1, best: 40 });
   });
 
   it('keeps per-player checkout stats', () => {
@@ -176,9 +175,10 @@ describe('random checkouts: play', () => {
     // Player 0 checks out in the first visit and throws first again; player 1 needs two visits for the next 40.
     const v = rc.view([seed(1), d('D20'), next, d('S1'), next, d('S20'), next, d('S1'), next, d('D10'), next], 2, forty);
     expect(v.stats).toEqual([
-      { checkouts: 1, checkoutDarts: 1, firstVisit: 1 },
-      { checkouts: 1, checkoutDarts: 4, firstVisit: 0 },
+      { darts: 7, checkouts: 1, checkoutDarts: 1, firstVisit: 1, best: 40 },
+      { darts: 4, checkouts: 1, checkoutDarts: 4, firstVisit: 0, best: 20 },
     ]);
+    expect(v.team).toBeUndefined();
   });
 });
 
@@ -313,5 +313,74 @@ describe('random checkouts: caller', () => {
     const v = rc.view([seed(1), d('S1'), next], 1, o({ min: 170, max: 170 }));
     expect(v.reach).toBe(false);
     expect(said([seed(1), d('S1'), next], o({ min: 170, max: 170 }))).toEqual(['1']);
+  });
+});
+
+describe('random checkouts: stats v3 keys', () => {
+  const forty = o({ min: 40, max: 40 });
+  const coopForty = o({ min: 40, max: 40, coop: true });
+
+  it('has the counters and no best without a checkout, and counts the darts at the open number', () => {
+    const v = rc.view([seed(1), d('S1'), next, d('S1'), d('S1')], 2, forty);
+    expect(v.stats).toEqual([{ darts: 3, checkouts: 0, checkoutDarts: 0, firstVisit: 0 }, { darts: 2, checkouts: 0, checkoutDarts: 0, firstVisit: 0 }]);
+    expect(v.team).toBeUndefined();
+  });
+
+  it('takes best from the visit that closed, and keeps the highest of the match', () => {
+    // 40 in two visits: S20 leaves 20, then D10 closes 20. Then 40 at once.
+    const v = rc.view([seed(1), d('S20'), next, d('D10'), next, d('D20'), next], 1, forty);
+    expect(v.stats[0]).toMatchObject({ checkouts: 2, best: 40, darts: 3 + 1 + 1 });
+    expect(rc.view([seed(1), d('S20'), next, d('D10')], 1, forty).stats[0]).toMatchObject({ checkouts: 1, best: 20 });
+  });
+
+  it('counts the darts of a bust in darts, and the player who did not close keeps no best', () => {
+    // S20 S19 on 40 leaves 1: a bust on the second dart.
+    const v = rc.view([seed(1), d('S20'), d('S19'), next, d('D20')], 2, forty);
+    expect(v.stats[0]).toMatchObject({ darts: 2, checkouts: 0 });
+    expect(v.stats[0]).not.toHaveProperty('best');
+    expect(v.stats[1]).toMatchObject({ darts: 1, checkouts: 1, best: 40, checkoutDarts: 1 });
+  });
+
+  it('co-op: the team has the darts of everyone at the number, the player only his own', () => {
+    // Ann busts with S20 S19 (2 darts), Bob misses all 3, Ann closes with D20.
+    const v = rc.view([seed(1), d('S20'), d('S19'), next, d('M'), d('M'), d('M'), next, d('D20')], 2, coopForty);
+    expect(v.stats).toEqual([{ darts: 3, ownCheckouts: 1, best: 40 }, { darts: 3, ownCheckouts: 0 }]);
+    expect(v.team).toEqual({ darts: 6, checkouts: 1, checkoutDarts: 6, firstVisit: 0, best: 40 });
+    expect(v.stats[1]).not.toHaveProperty('best');
+  });
+
+  it('co-op: a checkout in the first team visit counts for the team whoever throws it', () => {
+    // Ann closes the first number at once; the next number starts with Bob, who closes it at once too.
+    const v = rc.view([seed(1), d('D20'), next, d('D20'), next], 2, coopForty);
+    expect(v.team).toMatchObject({ checkouts: 2, firstVisit: 2, checkoutDarts: 2 });
+    expect(v.stats[1]).toMatchObject({ ownCheckouts: 1, best: 40 });
+  });
+
+  it('co-op: a player has ownCheckouts and no checkouts key', () => {
+    const v = rc.view([seed(1), d('D20'), next], 2, coopForty);
+    expect(v.stats[0]).toMatchObject({ ownCheckouts: 1 });
+    for (const p of v.stats) expect(p).not.toHaveProperty('checkouts');
+  });
+
+  it('co-op: without a checkout the team has the counters and no best', () => {
+    const v = rc.view([seed(1), d('S1'), next, d('S1')], 2, coopForty);
+    expect(v.stats).toEqual([{ darts: 3, ownCheckouts: 0 }, { darts: 1, ownCheckouts: 0 }]);
+    expect(v.team).toEqual({ darts: 4, checkouts: 0, checkoutDarts: 0, firstVisit: 0 });
+  });
+
+  it('a player who left keeps his numbers and the team keeps them too', () => {
+    const v = rc.view([seed(1), d('S1'), next, d('S1'), next, { t: 'remove', player: 1, scope: 'match' }, d('S19'), d('D10')], 2, forty);
+    expect(v.stats[1]).toMatchObject({ darts: 3, checkouts: 0 });
+    expect(v.stats[0]).toMatchObject({ darts: 5, checkouts: 1, best: 39 });
+    const coop = rc.view([seed(1), d('S1'), next, d('S1'), next, { t: 'remove', player: 0, scope: 'match' }, d('D19')], 2, coopForty);
+    expect(coop.stats[0]).toMatchObject({ darts: 3, ownCheckouts: 0 });
+    expect(coop.team).toMatchObject({ darts: 7, checkouts: 1, checkoutDarts: 7 });
+  });
+
+  it('ending the match in the middle of a number keeps the darts and drops that number', () => {
+    const v = rc.view([seed(1), d('D20'), next, d('S20'), end], 1, forty);
+    expect(v.stats[0]).toMatchObject({ darts: 2, checkouts: 1, checkoutDarts: 1, best: 40 });
+    const coop = rc.view([seed(1), d('S1'), next, d('S1'), end], 2, coopForty);
+    expect(coop.team).toMatchObject({ darts: 4, checkouts: 0, checkoutDarts: 0 });
   });
 });

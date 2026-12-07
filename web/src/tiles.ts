@@ -61,7 +61,8 @@ export function tileCells(m: LiveMatch, i: number): Cell[] {
   const lives = livesOf(m, i);
   const hearts: Cell[] = lives ? [{ label: 'Lives', hearts: lives }] : [];
   switch (m.game) {
-    case '121': return [text('Target', m.view.target), ...hearts, text('Checkouts', stat(m, i, 'checkouts'))];
+    // Co-op: the checkouts this player closed; the lineup's are in the left column.
+    case '121': return [text('Target', m.view.target), ...hearts, text('Checkouts', stat(m, i, m.view.coop ? 'ownCheckouts' : 'checkouts'))];
     case 'catch40': return [text('Target', catch40Target(m, i)), text('Checkouts', stat(m, i, 'checkouts'))];
     case 'atc': return [text('Done', `${Math.min(m.view.progress[i], m.view.targets.length)} / ${m.view.targets.length}`), text('Darts', stat(m, i, 'darts'))];
     case 'fullboard': return [text('Done', `${m.view.cleared[i].length} / 20`), text('Darts', stat(m, i, 'darts'))];
@@ -154,7 +155,8 @@ export function playerPanel(m: LiveMatch, board: boolean): PlayerPanel {
       stats: [['Leg avg', fmtAvg(st.legAvg)], ['Match avg', fmtAvg(st.matchAvg)], ['Best visit', st.bestVisit ? String(st.bestVisit) : '–'], ['60+', String(st.c60)], ['80+', String(st.c80)], ['100+', String(st.c100)]],
     };
   }
-  const stats = (board ? boardStats(m as never) : gameStats(m.game, m.view.stats[p] ?? {}).map(([l, v]) => [l, v] as [string, string])).slice(0, 6);
+  // Co-op: the lineup's figures (121 and Random Checkouts keep the attempts there), a player has only their own darts.
+  const stats = (board ? boardStats(m as never) : gameStats(m.game, m.view.team ?? m.view.stats[p] ?? {}).map(([l, v]) => [l, v] as [string, string])).slice(0, 6);
   const v = m.view;
   switch (m.game) {
     case '121': return { label: `Left of ${m.view.target}`, aim: true, big: v.hero.big, of: null, stats };
