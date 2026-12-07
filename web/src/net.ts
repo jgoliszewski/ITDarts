@@ -2,6 +2,7 @@
 import { useSyncExternalStore } from 'react';
 import type { Fx } from '../../server/effects/index.ts';
 import type { ClientState, Command, ServerMessage } from '../../server/protocol.ts';
+import { setLang } from './i18n.ts';
 import { deviceName } from './util.ts';
 
 export interface Snapshot {
@@ -29,6 +30,8 @@ let ws: WebSocket | null = null;
 let nextId = 1;
 
 function set(s: Partial<Snapshot>) {
+  // Before the listeners render: every text of the new state comes out in its language.
+  if (s.state) setLang(s.state.lang);
   snapshot = { ...snapshot, ...s };
   listeners.forEach(l => l());
 }

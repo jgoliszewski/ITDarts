@@ -255,6 +255,18 @@ export class Db {
     this.sql.prepare("INSERT INTO settings (key, value) VALUES ('boardRotatedAt', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(iso);
   }
 
+  // ---------- language ----------
+
+  /** English until the Pilot picks Polish (docs/UI.md, Język). */
+  lang(): 'en' | 'pl' {
+    const r = this.sql.prepare("SELECT value FROM settings WHERE key = 'lang'").get() as { value: string } | undefined;
+    return r?.value === 'pl' ? 'pl' : 'en';
+  }
+
+  setLang(lang: 'en' | 'pl') {
+    this.sql.prepare("INSERT INTO settings (key, value) VALUES ('lang', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(lang);
+  }
+
   // ---------- quick games ----------
 
   /** The stored quick games as JSON, or null before the first change (the hub gives the starting set). */

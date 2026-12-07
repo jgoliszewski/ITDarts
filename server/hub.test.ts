@@ -191,6 +191,37 @@ describe('a dart from the board', () => {
   });
 });
 
+describe('the lang command', () => {
+  function stateOf() {
+    const ws = Object.assign(new EventEmitter(), { OPEN: 1, readyState: 1, send: (s: string) => ws.emit('out', JSON.parse(s)) });
+    let last: Extract<ServerMessage, { type: 'state' }>['state'] | undefined;
+    ws.on('out', (m: ServerMessage) => m.type === 'state' && (last = m.state));
+    hub.connect(ws as never, true);
+    ws.emit('message', JSON.stringify({ type: 'hello', clientId: 'laptop', deviceName: 'test' }));
+    return () => last!;
+  }
+
+  it('starts in English, switches every device to Polish and keeps it in the database', async () => {
+    const pilot = client(true);
+    const state = stateOf();
+    expect(state().lang).toBe('en');
+    expect(await pilot({ type: 'lang', lang: 'pl' })).toMatchObject({ ok: true });
+    await new Promise(r => setImmediate(r));
+    expect(state().lang).toBe('pl');
+    expect(db.lang()).toBe('pl');
+    expect(await pilot({ type: 'lang', lang: 'en' })).toMatchObject({ ok: true });
+    expect(db.lang()).toBe('en');
+  });
+
+  it('refuses an unknown language and a device that is not the Pilot', async () => {
+    const pilot = client(true);
+    const phone = client(false);
+    expect(await pilot({ type: 'lang', lang: 'de' as never })).toMatchObject({ ok: false, error: 'Invalid input' });
+    expect(await phone({ type: 'lang', lang: 'pl' })).toMatchObject({ ok: false, error: 'Take control first' });
+    expect(db.lang()).toBe('en');
+  });
+});
+
 describe('the boardRotated command', () => {
   /** The latest state a device got. */
   function stateOf(isLocal: boolean) {

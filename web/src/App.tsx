@@ -23,6 +23,8 @@ import { Summary } from './screens/Summary.tsx';
 import { SegmentedControl } from './components/controls.tsx';
 import type { Theme } from './util.ts';
 import { theme, useWide } from './util.ts';
+import type { Lang } from './i18n.ts';
+import { t } from './i18n.ts';
 
 type Screen = 'main' | 'setup' | 'board' | 'howto';
 
@@ -65,10 +67,10 @@ function MasterVolume({ s }: { s: ClientState }) {
   };
   return (
     <div className={`menu-volume ${muted ? 'muted' : ''}`}>
-      <button aria-pressed={muted} aria-label={muted ? 'Unmute' : 'Mute'} onClick={() => void act({ type: 'effects', muted: !muted })}>{muted ? Icon.mute(24) : Icon.sound(24)}</button>
-      <input type="range" min={0} max={100} step={5} value={level} disabled={muted} aria-label="Volume" aria-valuetext={`${level} percent`}
+      <button aria-pressed={muted} aria-label={muted ? t('Unmute') : t('Mute')} onClick={() => void act({ type: 'effects', muted: !muted })}>{muted ? Icon.mute(24) : Icon.sound(24)}</button>
+      <input type="range" min={0} max={100} step={5} value={level} disabled={muted} aria-label={t('Volume')} aria-valuetext={t('{n} percent', { n: level })}
         onChange={e => setMoving(Number(e.target.value))} onPointerUp={() => void commit()} onKeyUp={() => void commit()} onBlur={() => void commit()} />
-      <b className="num">{muted ? 'Muted' : `${level}%`}</b>
+      <b className="num">{muted ? t('Muted') : `${level}%`}</b>
     </div>
   );
 }
@@ -87,14 +89,14 @@ export function Menu({ s, wide, onClose, open }: { s: ClientState; wide: boolean
   );
   const sw = (key: 'sounds' | 'caller' | 'leds', label: string, icon: ReactNode) => (
     <button className={`menu-switch ${s.effects[key] ? 'on' : ''}`} aria-pressed={s.effects[key]} onClick={() => void act({ type: 'effects', [key]: !s.effects[key] })}>
-      {icon}<span>{label}</span><small>{s.effects[key] ? 'On' : 'Off'}</small>
+      {icon}<span>{label}</span><small>{s.effects[key] ? t('On') : t('Off')}</small>
     </button>
   );
   const tiles = pilot
-    ? [s.match && tile('How to play', s.match.description, Icon.help(26), () => open('howto')), !wide && tile('Show QR', 'On the big screen', Icon.qr(26), () => open('qr'))].filter(Boolean)
-    : [tile('Take control', 'Become the pilot', Icon.phone(26), () => void act({ type: 'takeControl' }), true), tile('Players', 'Stats and records', Icon.stats(26), () => (location.href = '/stats'))];
+    ? [s.match && tile(t('How to play'), s.match.description, Icon.help(26), () => open('howto')), !wide && tile(t('Show QR'), t('On the big screen'), Icon.qr(26), () => open('qr'))].filter(Boolean)
+    : [tile(t('Take control'), t('Become the pilot'), Icon.phone(26), () => void act({ type: 'takeControl' }), true), tile(t('Players'), t('Stats and records'), Icon.stats(26), () => (location.href = '/stats'))];
   // The one destructive item, apart from the rest (A#14).
-  const end = pilot && (s.match ? { label: 'End match', run: () => open('end') } : s.you.isLocal ? { label: 'Close app', run: () => open('close') } : null);
+  const end = pilot && (s.match ? { label: t('End match'), run: () => open('end') } : s.you.isLocal ? { label: t('Close app'), run: () => open('close') } : null);
   const [look, setLook] = useState<Theme>(theme.get);
   const box = useRef<HTMLDivElement>(null);
   useModal(box, onClose);
@@ -102,31 +104,38 @@ export function Menu({ s, wide, onClose, open }: { s: ClientState; wide: boolean
   return (
     <>
       <div className="scrim" onClick={onClose} />
-      <div ref={box} tabIndex={-1} className="dialog menu" role="dialog" aria-modal="true" aria-label="Menu">
-        <header><h2>Menu</h2><button className="icon-btn" aria-label="Close" onClick={onClose}>{Icon.close(22)}</button></header>
+      <div ref={box} tabIndex={-1} className="dialog menu" role="dialog" aria-modal="true" aria-label={t('Menu')}>
+        <header><h2>{t('Menu')}</h2><button className="icon-btn" aria-label={t('Close')} onClick={onClose}>{Icon.close(22)}</button></header>
         {/* Pilot switches; the server keeps them, so they survive a restart. */}
         {pilot && (
           <section className="menu-sec">
-            <div className="caps">Sound and light</div>
-            <div className="menu-switches">{sw('sounds', 'Sounds', Icon.star(26))}{sw('caller', 'Caller', Icon.caller(26))}{sw('leds', 'LEDs', Icon.bulb(26))}</div>
+            <div className="caps">{t('Sound and light')}</div>
+            <div className="menu-switches">{sw('sounds', t('Sounds'), Icon.star(26))}{sw('caller', t('Caller'), Icon.caller(26))}{sw('leds', t('LEDs'), Icon.bulb(26))}</div>
             <MasterVolume s={s} />
-            <button className="menu-link" onClick={effects}>{Icon.sliders(20)}<span>All effects and LED rules</span>{Icon.right(18)}</button>
+            <button className="menu-link" onClick={effects}>{Icon.sliders(20)}<span>{t('All effects and LED rules')}</span>{Icon.right(18)}</button>
           </section>
         )}
         {(tiles.length > 0 || !pilot) && (
           <section className="menu-sec">
-            <div className="caps">{pilot ? (s.match ? 'This match' : 'Big screen') : 'This device'}</div>
+            <div className="caps">{pilot ? (s.match ? t('This match') : t('Big screen')) : t('This device')}</div>
             <div className={`menu-tiles ${tiles.length === 1 ? 'one' : ''}`}>{tiles}</div>
-            {!pilot && <button className="menu-link" onClick={effects}>{Icon.sliders(20)}<span>Effects</span>{Icon.right(18)}</button>}
+            {!pilot && <button className="menu-link" onClick={effects}>{Icon.sliders(20)}<span>{t('Effects')}</span>{Icon.right(18)}</button>}
           </section>
         )}
         {/* Every device picks its own; the kiosk's is set from the kiosk. */}
         <div className="menu-theme">
-          {Icon.moon(20)}<span>Theme</span>
-          <SegmentedControl label="Theme" value={look} options={[{ value: 'dark', label: 'Dark' }, { value: 'light', label: 'Light' }]} onChange={t => { theme.set(t); setLook(t); }} />
+          {Icon.moon(20)}<span>{t('Theme')}</span>
+          <SegmentedControl label={t('Theme')} value={look} options={[{ value: 'dark', label: t('Dark') }, { value: 'light', label: t('Light') }]} onChange={v => { theme.set(v); setLook(v); }} />
         </div>
+        {/* One language for every screen, so only the Pilot changes it (docs/UI.md, Język). */}
+        {pilot && (
+          <div className="menu-theme">
+            {Icon.globe(20)}<span>{t('Language')}</span>
+            <SegmentedControl<Lang> label={t('Language')} value={s.lang} options={[{ value: 'en', label: 'English' }, { value: 'pl', label: 'Polski' }]} onChange={lang => void act({ type: 'lang', lang })} />
+          </div>
+        )}
         <div className="menu-foot">
-          <button className="menu-quiet" onClick={go(() => open('bug'))}>{Icon.bug(18)}<span>Report a bug</span></button>
+          <button className="menu-quiet" onClick={go(() => open('bug'))}>{Icon.bug(18)}<span>{t('Report a bug')}</span></button>
           {end && <button className="btn danger" onClick={go(end.run)}>{Icon.power(20)}{end.label}</button>}
         </div>
       </div>
@@ -139,17 +148,17 @@ export function BugDialog({ where, onClose }: { where: string; onClose: () => vo
   const send = async () => {
     const r = await act({ type: 'report', text, where, userAgent: navigator.userAgent });
     if (r.ok) {
-      toast({ text: 'Bug reported. Thanks!' });
+      toast({ text: t('Bug reported. Thanks!') });
       onClose();
     }
   };
   return (
-    <Dialog title="Report a bug" onClose={onClose} actions={<>
-      <button className="btn" onClick={onClose}>Cancel</button>
-      <button className="btn primary" disabled={!text.trim()} onClick={() => void send()}>Send</button>
+    <Dialog title={t('Report a bug')} onClose={onClose} actions={<>
+      <button className="btn" onClick={onClose}>{t('Cancel')}</button>
+      <button className="btn primary" disabled={!text.trim()} onClick={() => void send()}>{t('Send')}</button>
     </>}>
-      <p>What went wrong? The match so far is saved with the report.</p>
-      <textarea className="field" autoFocus rows={5} maxLength={4000} value={text} onChange={e => setText(e.target.value)} aria-label="Bug description"
+      <p>{t('What went wrong? The match so far is saved with the report.')}</p>
+      <textarea className="field" autoFocus rows={5} maxLength={4000} value={text} onChange={e => setText(e.target.value)} aria-label={t('Bug description')}
         style={{ height: 'auto', padding: '12px 16px', resize: 'vertical' }} />
     </Dialog>
   );
@@ -158,29 +167,29 @@ export function BugDialog({ where, onClose }: { where: string; onClose: () => vo
 /** End match on an unfinished match: save to stats or discard (docs/UI.md, Start i koniec meczu). */
 export function EndMatchDialog({ m, onClose, onEnd }: { m: ClientState['match']; onClose: () => void; onEnd: (save: boolean) => void }) {
   return (
-    <Dialog title="End this match?" onClose={onClose} actions={<>
-      <button className="btn" onClick={onClose}>Keep playing</button>
-      <button className="btn danger" onClick={() => onEnd(false)}>Discard</button>
-      <button className="btn primary" onClick={() => onEnd(true)}>Save to stats</button>
+    <Dialog title={t('End this match?')} onClose={onClose} actions={<>
+      <button className="btn" onClick={onClose}>{t('Keep playing')}</button>
+      <button className="btn danger" onClick={() => onEnd(false)}>{t('Discard')}</button>
+      <button className="btn primary" onClick={() => onEnd(true)}>{t('Save to stats')}</button>
     </>}>
       <p>{m?.game === 'randomco' && m.view.phase === 'throwing'
-        ? "Save ends the game: the most checkouts wins, and the darts go into everyone's stats. Discard removes the match completely."
+        ? t("Save ends the game: the most checkouts wins, and the darts go into everyone's stats. Discard removes the match completely.")
         : m?.game === 'catch40' && m.view.phase === 'throwing'
-        ? "Save ends the game: the most points wins, and the darts go into everyone's stats, but not into the records. Discard removes the match completely."
+        ? t("Save ends the game: the most points wins, and the darts go into everyone's stats, but not into the records. Discard removes the match completely.")
         : m?.game === 'bobs27' && m.view.phase === 'throwing'
-        ? "Save ends the game: the best score of those still in wins, and the darts go into everyone's stats, but not into the records. Discard removes the match completely."
-        : "The match isn't finished. Save keeps the darts in everyone's stats without a win or loss. Discard removes the match completely."}</p>
+        ? t("Save ends the game: the best score of those still in wins, and the darts go into everyone's stats, but not into the records. Discard removes the match completely.")
+        : t("The match isn't finished. Save keeps the darts in everyone's stats without a win or loss. Discard removes the match completely.")}</p>
     </Dialog>
   );
 }
 
 export function CloseAppDialog({ onClose }: { onClose: () => void }) {
   return (
-    <Dialog title="Close the app?" onClose={onClose} actions={<>
-      <button className="btn" onClick={onClose}>Cancel</button>
-      <button className="btn danger" onClick={() => void act({ type: 'closeApp' })}>Close app</button>
+    <Dialog title={t('Close the app?')} onClose={onClose} actions={<>
+      <button className="btn" onClick={onClose}>{t('Cancel')}</button>
+      <button className="btn danger" onClick={() => void act({ type: 'closeApp' })}>{t('Close app')}</button>
     </>}>
-      <p>This closes the kiosk and stops the server. Start it again with start.bat.</p>
+      <p>{t('This closes the kiosk and stops the server. Start it again with start.bat.')}</p>
     </Dialog>
   );
 }
@@ -223,7 +232,7 @@ function Main({ s }: { s: ClientState }) {
   // Lost control: say who took it and offer it back.
   useEffect(() => {
     if (wasPilot.current && !s.you.isPilot && s.pilot) {
-      toast({ text: `${s.pilot.deviceName} took control`, action: { label: 'Take back', run: () => void act({ type: 'takeControl' }) }, ms: 8000 });
+      toast({ text: t('{who} took control', { who: s.pilot.deviceName }), action: { label: t('Take back'), run: () => void act({ type: 'takeControl' }) }, ms: 8000 });
       setScreen('main');
       setFix(null);
     }
@@ -233,7 +242,7 @@ function Main({ s }: { s: ClientState }) {
   useEffect(() => {
     if (m?.resumed && s.you.isPilot && !resumedShown.current) {
       resumedShown.current = true;
-      toast({ text: 'Match resumed after a restart', action: { label: 'End match', run: () => setEndAsk('end') }, ms: 10000 });
+      toast({ text: t('Match resumed after a restart'), action: { label: t('End match'), run: () => setEndAsk('end') }, ms: 10000 });
       void act({ type: 'dismissResumed' });
     }
   }, [m?.resumed, s.you.isPilot]);
@@ -346,11 +355,11 @@ export function App() {
   if (path.startsWith('/effects')) return <><EffectsPage /><Toasts /></>;
   return (
     <>
-      {!connected && state && <div className="banner fixed">Lost connection to ITDarts · reconnecting…</div>}
+      {!connected && state && <div className="banner fixed">{t('Lost connection to ITDarts · reconnecting…')}</div>}
       {state ? <Main s={state} /> : (
         <div className="center-msg" style={{ height: '100%' }}>
           <Logo />
-          <p>{connected ? 'Loading…' : 'Connecting to ITDarts…'}</p>
+          <p>{connected ? t('Loading…') : t('Connecting to ITDarts…')}</p>
         </div>
       )}
       <Toasts />

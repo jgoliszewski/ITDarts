@@ -280,6 +280,7 @@ export class Hub {
       howTo: this.howTo,
       effects: { ...(({ sounds, caller, leds, master, muted, volume }) => ({ sounds, caller, leds, master, muted, volume }))(this.effects.store.settings()), rev: this.effects.store.rev },
       quickGames: normalizeQuickGames(this.db.quickGames()),
+      lang: this.db.lang(),
     };
   }
 
@@ -541,7 +542,7 @@ export class Hub {
     const at = new Date().toISOString();
     mkdirSync(BUGS_DIR, { recursive: true });
     writeFileSync(join(BUGS_DIR, `${at.replace(/[:.]/g, '-')}.json`), JSON.stringify({
-      text, at, commit: COMMIT,
+      text, at, commit: COMMIT, lang: this.db.lang(),
       device: { name: client.deviceName, isLocal: client.isLocal, isPilot: this.isPilot(client) },
       where: String(cmd.where ?? '').slice(0, 200),
       userAgent: String(cmd.userAgent ?? '').slice(0, 300),
@@ -714,6 +715,10 @@ export class Hub {
         return {};
       case 'boardRotated':
         this.db.setBoardRotatedAt(new Date().toISOString());
+        return {};
+      case 'lang':
+        if (cmd.lang !== 'en' && cmd.lang !== 'pl') throw new UserError('Invalid input');
+        this.db.setLang(cmd.lang);
         return {};
       case 'setQuickGame':
         this.setQuickGame(cmd);
