@@ -27,11 +27,11 @@ export interface MatchReport {
   /** Per player, as in `names`: removed from the match, shown greyed with “Left” and no place. */
   left: boolean[];
   heat: PlayerHeat[];
-  /** Metres walked to the board and back, per player. */
-  distance: number[];
   x01: X01Stats[] | null;
   /** The minigame's own per-player totals, as kept in history. */
   totals: Record<string, number>[] | null;
+  /** Co-op: the lineup's numbers, shown above the players' own share; null in other matches. */
+  team: Record<string, number> | null;
   /** Random Checkouts: every number drawn, `closer` as an index into `names`; null in other games. */
   checkouts: CheckoutRow[] | null;
 }
@@ -80,7 +80,6 @@ export function matchReport(m: {
   /** The X01 start score; ignored without `checkOut`. */
   startScore?: number;
   ended: boolean;
-  ocheMeters: number;
 }): MatchReport {
   const n = m.names.length;
   const heat = heatOf(m.legs, n);
@@ -116,9 +115,9 @@ export function matchReport(m: {
     ids: at.map(i => m.ids?.[i] ?? null),
     left: at.map(gone),
     heat: at.map(i => heat[i]),
-    distance: at.map(i => walked(heat[i].visits, m.ocheMeters)),
     x01: x01 && at.map(i => x01[i]),
     totals: totals && at.map(i => totals[i]),
+    team: ('winners' in m.view && m.view.team) || null,
     checkouts: m.game === 'randomco' ? (m.view as RcView).history.map(c => ({ ...c, closer: c.closer === null ? null : at.indexOf(c.closer) })) : null,
   };
 }

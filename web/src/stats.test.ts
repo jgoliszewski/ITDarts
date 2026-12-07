@@ -5,9 +5,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { pick } from './useJson.ts';
 import { GAMES } from '../../games/index.ts';
 import { TrendChart } from './components/StatParts.tsx';
-import { fill, gameCompareRows, gameRows, gameStats, playerColor, x01CompareRows, x01Rows } from './components/Compare.tsx';
-import { X01_METRICS, x01Delta, MIN_TREND, chartScale, delta, doubleName, METRICS, percent, perMatch, previousLabel, profileMetrics, sharedBestLeg, versusAverage, visitShare, noTrendNote, windowLabel, windowPhrase, windowsShown, winTile } from './stats.ts';
-import type { GameStatsResponse, PlayerStatsResponse } from '../../server/protocol.ts';
+import { fill, gameCompareRows, gameStats, playerColor, x01CompareRows, x01Rows } from './components/Compare.tsx';
+import { X01_METRICS, x01Delta, MIN_TREND, chartScale, delta, doubleName, METRICS, percent, perMatch, previousLabel, profileMetrics, sharedBestLeg, visitShare, noTrendNote, windowLabel, windowPhrase, windowsShown, winTile } from './stats.ts';
 
 describe('delta', () => {
   it('is green when the figure moved the better way and red when it did not', () => {
@@ -192,15 +191,23 @@ describe('the figures of each game', () => {
     expect(rows[2]).toMatchObject({ values: ['–', '25%'], nums: [null, 25], better: 'higher' });
   });
 
-  it('keeps the labels of a match card and the figures of the profile bound, with the same direction', () => {
-    // gameStats (the live card and the match summary) and METRICS (the profile and Compare) are two lists tied by label.
+  it('keeps the labels of a match card and the figures of the profile bound', () => {
+    // gameStats (the live card) and METRICS (the profile and Compare) are two lists tied by label.
     for (const game of Object.keys(GAMES) as (keyof typeof GAMES)[]) {
       if (game === 'x01') continue;
       const labels = gameStats(game, {}).map(([l]) => l);
       for (const l of labels) expect(METRICS[game]?.some(m => m.label === l), `${game}: ${l}`).toBe(true);
-      const rows = gameRows(game, [{}]);
-      for (const r of rows) expect(r.better, `${game}: ${r.label}`).toBe(METRICS[game]!.find(m => m.label === r.label)!.better);
     }
+  });
+
+  it('keeps the attempt figures of the profile to solo: a co-op match adds only the player\u2019s own keys', () => {
+    // 10 solo attempts with 5 checkouts, then 8 checkouts closed in co-op: still 50%, never 130%.
+    const won = profileMetrics('121', { totals: { attempts: 10, checkouts: 5, ownCheckouts: 8, darts: 90 }, matches: 3, previous: null });
+    expect(won[0]).toMatchObject({ label: 'Attempts won', value: '50%', sub: '5 / 10' });
+    // Random Checkouts played only in co-op: no figure, not NaN.
+    const rc = profileMetrics('randomco', { totals: { ownCheckouts: 4, darts: 30, best: 40 }, matches: 2, previous: null });
+    expect(rc.map(m => m.value).join(' ')).not.toMatch(/NaN/);
+    expect(rc[0]).toMatchObject({ label: 'Darts per checkout', value: '–' });
   });
 
   it('turns an X01 arrow by the direction of the figure, from the one definition', () => {
@@ -354,32 +361,5 @@ describe('percentage changes', () => {
     expect(hit[0].delta).toEqual({ text: '▲ 10.0 pp', tone: 'good' });
     const goals = profileMetrics('football', { totals: { goals: 9 }, matches: 3, previous: { matches: 3, totals: { goals: 6 } } });
     expect(goals[0].delta).toEqual({ text: '▲ 1.0', tone: 'good' });
-  });
-});
-
-describe('solo summary against the average', () => {
-  // The Okno already holds the match (saved before the summary), so each fixture adds it to the player's other matches.
-  const game = (totals: Record<string, number>, matches: number) => ({ totals, matches }) as GameStatsResponse;
-  it('compares the match headline with the average of the other matches in the Okno', () => {
-    // Free throw: 3 darts for 90; the other 4 matches 30 darts for 600, 60 per 3 darts.
-    expect(versusAverage('freethrow', { totals: { darts: 3, points: 90 } }, game({ darts: 33, points: 690 }, 5))).toEqual({ text: '▲ 30.0', tone: 'good' });
-    // Random Checkouts: 5 darts per checkout here, 3 in the other 2 matches; fewer is better.
-    expect(versusAverage('randomco', { totals: { checkouts: 2, checkoutDarts: 10 } }, game({ checkouts: 6, checkoutDarts: 22 }, 3))).toEqual({ text: '▲ 2.0', tone: 'bad' });
-    // Football: 3 goals here against 6 in the other 3 matches.
-    expect(versusAverage('football', { totals: { goals: 3 } }, game({ goals: 9 }, 4))).toEqual({ text: '▲ 1.0', tone: 'good' });
-  });
-  it('takes the Average in X01, without the match', () => {
-    // 45.5 over 30 darts here, 50 over 90 darts before: the Okno says 48.88 over 120 darts.
-    const okno = { x01: { ...X, avg: 48.88, darts: 120 } } as PlayerStatsResponse;
-    expect(versusAverage('x01', { x01: { ...X, avg: 45.5, darts: 30 } }, okno)).toEqual({ text: '▼ 4.5', tone: 'bad' });
-  });
-  it('has no line for the first match in the Okno, never “= 0.0”', () => {
-    expect(versusAverage('x01', { x01: { ...X, avg: 45.5, darts: 30 } }, { x01: { ...X, avg: 45.5, darts: 30 } } as PlayerStatsResponse)).toBeNull();
-    expect(versusAverage('freethrow', { totals: { darts: 3, points: 90 } }, game({ darts: 3, points: 90 }, 1))).toBeNull();
-  });
-  it('is null without a headline, without the match figure or without an average', () => {
-    expect(versusAverage('x01', {}, { x01: X } as PlayerStatsResponse)).toBeNull();
-    expect(versusAverage('atc', { totals: { hits: 1, darts: 3 } }, game({}, 0))).toBeNull();
-    expect(versusAverage('x01', { x01: X }, game({ darts: 3 }, 1))).toBeNull();
   });
 });

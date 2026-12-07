@@ -14,6 +14,11 @@ export interface BullseyeOptions {
 
 interface State extends Turn {
   points: number[];
+  darts: number[];
+  /** Darts at the bull or the 25. */
+  bulls: number[];
+  /** Points of the player's best visit, undefined before they threw. */
+  bestVisit: (number | undefined)[];
   /** Points of each visit. */
   visits: number[];
   winners: number[];
@@ -33,7 +38,8 @@ export function dartPoints(rec: { dart: Dart; coords?: Coords }): number {
 }
 
 function play(t: Turns, players: number, o: BullseyeOptions): State {
-  const points = Array(players).fill(0);
+  const points = Array(players).fill(0), darts = Array(players).fill(0), bulls = Array(players).fill(0);
+  const bestVisit: (number | undefined)[] = Array(players).fill(undefined);
   const goods: boolean[][] = [];
   const visits: number[] = [];
   let over = false, left = 3, winners: number[] = [];
@@ -85,11 +91,14 @@ function play(t: Turns, players: number, o: BullseyeOptions): State {
     const w = walk(v, (_d, di) => {
       if (over) return { good: false, end: true };
       const n = dartPoints(v.darts[di]);
+      if (v.darts[di].dart.n === 25) bulls[p]++;
       points[p] += n;
       mine += n;
       return { good: n > 0 };
     });
     goods.push(w.good);
+    darts[p] += w.used;
+    bestVisit[p] = Math.max(bestVisit[p] ?? mine, mine);
     visits.push(mine);
     left = w.dartsLeft;
     if (!w.complete || over || cutShort(t, vi)) continue;
@@ -112,7 +121,7 @@ function play(t: Turns, players: number, o: BullseyeOptions): State {
     over,
     current: open ? open.player : over ? last!.player : queue[pos],
     dartsLeft: over ? 0 : open ? left : 3,
-    goods, fx, points, visits, winners,
+    goods, fx, points, darts, bulls, bestVisit, visits, winners,
     tiebreak: shown.tiebreak,
     playing: [...Array(players).keys()].map(q => !shown.tiebreak || shown.queue.includes(q)),
   };
@@ -137,7 +146,10 @@ function view(events: TurnEvent[], players: number, o: BullseyeOptions): Bullsey
     rows: s.points.map((n, i) => ({ value: signed(n), meta: s.playing[i] ? tl('points') : tl('Out of tiebreak'), out: !s.playing[i] })),
     result: s.winners.length ? tl('Points {scores}', { scores: [...s.points].sort((a, b) => b - a).map(n => signed(n)).join(' / ') }) : '',
     scores: s.points.map(() => null),
-    stats: s.points.map(n => ({ points: n })),
+    stats: s.points.map((n, i) => ({
+      points: n, darts: s.darts[i], bulls: s.bulls[i],
+      ...(s.bestVisit[i] === undefined ? {} : { bestVisit: s.bestVisit[i] }),
+    })),
     points: s.points,
     visitPoints: f.visit.darts.length ? s.visits.at(-1) ?? 0 : 0,
   };

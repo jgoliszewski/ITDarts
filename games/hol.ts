@@ -33,6 +33,10 @@ interface State extends Turn {
   /** Per player: visits judged, and those that cost no life (stored as `visits` and `survived`). */
   judged: number[];
   survived: number[];
+  /** Highest judged visit of the match, null before the first. */
+  best: (number | null)[];
+  /** Final place from 1 by games won (equal places shared); null for a removed player and in a match ended undecided. */
+  places: (number | null)[];
   game: number;
   lastGame: { no: number; winner: number } | null;
   winners: number[];
@@ -41,6 +45,7 @@ interface State extends Turn {
 function play(t: Turns, players: number, o: HolOptions): State {
   const points = Array(players).fill(0);
   const judged = Array(players).fill(0), survived = Array(players).fill(0);
+  const best: (number | null)[] = Array(players).fill(null);
   const goods: boolean[][] = [];
   const fx: Happening[] = [];
   let game = 0, lo: number = START_RANGE[0], hi: number = START_RANGE[1];
@@ -115,6 +120,7 @@ function play(t: Turns, players: number, o: HolOptions): State {
     if (!w.complete || over || cutShort(t, vi)) continue;
     held = v.closed ? null : { lo, hi, lives: [...lives] };
     judged[v.player]++;
+    best[v.player] = Math.max(best[v.player] ?? 0, total);
     if (!failed) survived[v.player]++;
 
     if (failed) {
@@ -134,6 +140,7 @@ function play(t: Turns, players: number, o: HolOptions): State {
   const open = last && !last.closed ? last : null;
   const hold = open && held && !over ? held : null;
   const out = alive.map((a, q) => !a || gone[q]);
+  const places = points.map((x, q) => (gone[q] || (t.ended && !over) ? null : 1 + points.filter((y, r) => !gone[r] && y > x).length));
   return {
     over,
     current: open ? open.player : over ? last!.player : queue[pos],
@@ -144,7 +151,7 @@ function play(t: Turns, players: number, o: HolOptions): State {
     sum: open || over ? sum : null,
     failed: (open || over) && sum !== null ? failed : false,
     losing: !!hold && failed,
-    points, lives: hold ? hold.lives : lives, out, judged, survived, game, lastGame, winners: winner === null ? [] : [winner],
+    points, lives: hold ? hold.lives : lives, out, judged, survived, best, places, game, lastGame, winners: winner === null ? [] : [winner],
   };
 }
 
@@ -177,7 +184,7 @@ function view(events: TurnEvent[], players: number, o: HolOptions): HolView {
     rows: s.points.map((p, i) => ({ value: String(p), meta: s.out[i] ? tl('Out|elimination') : `${tn(s.lives[i], '{n} life', '{n} lives')} · ${tn(p, '{n} point', '{n} points')}`, out: s.out[i] })),
     result: s.winners.length ? tl('Points {scores}', { scores: [...s.points].sort((a, b) => b - a).join('–') }) : '',
     scores: s.points.map(() => null),
-    stats: s.judged.map((visits, i) => ({ visits, survived: s.survived[i] })),
+    stats: s.judged.map((visits, i) => ({ visits, survived: s.survived[i], ...(s.places[i] !== null && { place: s.places[i] }), ...(s.best[i] !== null && { best: s.best[i] }) })),
     lo: s.lo,
     hi: s.hi,
     sum: s.sum,

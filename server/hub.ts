@@ -507,12 +507,12 @@ export class Hub {
         // Built again when the language changes: the report holds the game's sentences.
         this.buildSummary = () => matchReport({
           game: rec.game, description: game.describe(rec.options, n), names: rec.roster.map(r => r.name), ids: rec.roster.map(r => r.playerId), legs, view: this.compute(rec),
-          checkOut: rec.game === 'x01' ? rec.options.checkOut : null, startScore: rec.game === 'x01' ? rec.options.startScore : undefined, ended: status === 'ended', ocheMeters: this.cfg.ocheMeters,
+          checkOut: rec.game === 'x01' ? rec.options.checkOut : null, startScore: rec.game === 'x01' ? rec.options.startScore : undefined, ended: status === 'ended',
         });
         this.summary = this.buildSummary();
       }
       this.db.saveMatch({
-        game: rec.game, options: rec.options, roster: rec.roster, startedAt: rec.startedAt, endedAt: Date.now(),
+        game: rec.game, options: savedOptions(rec), roster: rec.roster, startedAt: rec.startedAt, endedAt: Date.now(),
         status, winners, sets: 'sets' in view ? view.sets : [], legs,
         legsWon: game.points?.of(view),
         variant: scores ? this.variant(rec)!.key : null,
@@ -773,6 +773,15 @@ function shuffle<T>(a: T[]) {
     const j = Math.floor(Math.random() * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];
   }
+}
+
+/**
+ * The options as stored with a finished match: the setup plus the draw the log holds (`seed`, Killer `numbers` after any reroll), so the saved match
+ * keeps what the log loses. `normalizeOptions` drops these keys wherever stored options are read, and a rematch gets them raw but `startMatch` normalizes: the description, the record variant and the next match never see them.
+ */
+export function savedOptions(rec: LiveRecord): LiveRecord['options'] {
+  const seed = rec.events.findLast(e => e.t === 'seed'), numbers = rec.events.findLast(e => e.t === 'numbers');
+  return { ...rec.options, ...(seed && { seed: seed.seed }), ...(numbers && { numbers: numbers.numbers }) };
 }
 
 /** Games where End match with Save ends the game itself, with the end screen first (docs/GRY.md). */

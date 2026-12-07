@@ -24,6 +24,15 @@ const x01 = (o: { mode?: object; scores?: number[]; bust?: boolean; total?: numb
 }) as unknown as LiveMatch;
 const show = (cells: ReturnType<typeof tileCells>) => cells.map(c => `${c.label}:${c.text ?? (c.dots ? `${c.dots.won}/${c.dots.of}` : `♥${c.hearts!.lives}/${c.hearts!.max}`)}`);
 
+describe('the left column in co-op', () => {
+  it('121: the attempt figures of the lineup, whoever throws', () => {
+    // Three visits without a checkout: one failed attempt of the team, thrown by both players.
+    const visit = [dart(1), dart(1), dart(1), { t: 'next' }];
+    const m = mini(oneTwentyOne, '121', [...visit, ...visit, ...visit], 2);
+    expect(playerPanel(m, false).stats).toContainEqual(['Attempts won', '0%']);
+  });
+});
+
 describe('player tile cells', () => {
   it('X01: sets and legs as dots, then the match average', () => {
     expect(show(tileCells(x01(), 0))).toEqual(['Sets:1/2', 'Legs:2/3', 'Avg:58.2']);
@@ -32,6 +41,13 @@ describe('player tile cells', () => {
 
   it('121: the target, the lives as hearts and the checkouts', () => {
     expect(show(tileCells(mini(oneTwentyOne, '121', [], 2), 1))).toEqual(['Target:121', 'Lives:♥3/3', 'Checkouts:0']);
+  });
+
+  it('121 co-op: each tile counts the checkouts its player closed', () => {
+    const m = mini(oneTwentyOne, '121', [dart(20, 3), dart(19, 3), dart(2, 2), { t: 'next' }], 2);
+    expect([0, 1].map(i => show(tileCells(m, i)).at(-1))).toEqual(['Checkouts:1', 'Checkouts:0']);
+    // Solo keeps its own key.
+    expect(show(tileCells(mini(oneTwentyOne, '121', [dart(20, 3), dart(19, 3), dart(2, 2), { t: 'next' }], 1), 0)).at(-1)).toBe('Checkouts:1');
   });
 
   it('Catch 40: the target and the checkouts', () => {

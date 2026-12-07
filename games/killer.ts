@@ -3,7 +3,7 @@ import type { Happening } from './effects.ts';
 import type { BullOff } from './x01/rules.ts';
 import type { GameModule, MiniView, OptionDef, Turn, TurnEvent, Turns } from './turns.ts';
 import { m, t as tl, tn } from './i18n.ts';
-import { BULL_OFF, compactTurns, dartSlot, frame, goneAt, isValidTurnEvent, nextUp, normalizeByDefs, replayTurns, turnHappenings, walk } from './turns.ts';
+import { BULL_OFF, compactTurns, dartSlot, frame, goneAt, isGone, isValidTurnEvent, nextUp, normalizeByDefs, replayTurns, turnHappenings, walk } from './turns.ts';
 
 export interface KillerOptions {
   lives: number;
@@ -29,6 +29,11 @@ interface State extends Turn {
   killer: boolean[];
   out: boolean[];
   taken: number[];
+  /** Darts thrown, those as a killer, and those of them that hit a living rival's double. */
+  darts: number[];
+  shots: number[];
+  /** Final place from 1 (equal places shared); null for a removed player and in a match ended undecided. */
+  places: (number | null)[];
   winners: number[];
 }
 
@@ -36,6 +41,9 @@ function play(t: Turns, players: number, o: KillerOptions): State {
   const numbers = numbersOf(t, players);
   const lives = Array(players).fill(o.lives), taken = Array(players).fill(0);
   const killer = Array(players).fill(false), out = Array(players).fill(false);
+  const darts = Array(players).fill(0), shots = Array(players).fill(0);
+  /** Players in the order their last life went; removed players are not in it. */
+  const outOrder: number[] = [];
   const goods: boolean[][] = [];
   const fx: Happening[] = [];
   let over = false, left = 3;
@@ -45,6 +53,7 @@ function play(t: Turns, players: number, o: KillerOptions): State {
     const p = v.player;
     const w = walk(v, (d, di) => {
       if (over || out[p]) return { good: false, end: true };
+      if (killer[p]) shots[p]++;
       const q = d.m === 2 ? numbers.indexOf(d.n) : -1;
       if (q < 0 || out[q]) return { good: false };
       if (q === p && !killer[p]) {
@@ -54,25 +63,33 @@ function play(t: Turns, players: number, o: KillerOptions): State {
       }
       if (q !== p && !killer[p]) return { good: false };
       lives[q]--;
-      if (q !== p) taken[p]++;
+      if (q !== p) {
+        taken[p]++;
+      }
       fx.push({ slot: dartSlot(vi, di, 'life'), fact: { kind: 'game', event: 'lifeLost' } });
       if (lives[q] === 0) {
         out[q] = true;
+        outOrder.push(q);
         fx.push({ slot: dartSlot(vi, di, 'out'), fact: { kind: 'game', event: 'eliminated' } });
       }
       over = out.filter(x => !x).length <= 1;
       return { good: true, end: over || out[p] };
     });
     goods.push(w.good);
+    darts[p] += w.used;
     left = w.dartsLeft;
   }
   for (const q of goneAt(t, t.visits.length)) out[q] = true;
   if (over) fx.push({ slot: 'match:won', fact: { kind: 'matchWon' } });
   const last = t.visits.at(-1);
   const current = last && !last.closed ? last.player : nextUp(t, q => out[q]);
+  // Whoever is still in shares the lead (the winner alone once the game is over); the rest rank by how late they went out.
+  const alive = out.filter(x => !x).length;
+  const later = outOrder.filter(q => !isGone(t, q)).reverse();
+  const places = out.map((x, q) => (isGone(t, q) || (t.ended && !over) ? null : x ? alive + 1 + later.indexOf(q) : 1));
   return {
     over, current, dartsLeft: over ? 0 : last && !last.closed ? left : 3, goods, fx,
-    numbers, lives, killer, out, taken, winners: over ? out.flatMap((x, i) => (x ? [] : [i])) : [],
+    numbers, lives, killer, out, taken, darts, shots, places, winners: over ? out.flatMap((x, i) => (x ? [] : [i])) : [],
   };
 }
 
@@ -106,7 +123,7 @@ function view(events: TurnEvent[], players: number, o: KillerOptions): KillerVie
     })),
     result: s.winners.length ? tn(s.lives[s.winners[0]], '{n} life left', '{n} lives left') : '',
     scores: s.numbers.map(() => null),
-    stats: s.taken.map(x => ({ taken: x })),
+    stats: s.taken.map((x, i) => ({ taken: x, ...(s.places[i] !== null && { place: s.places[i] }), darts: s.darts[i], shots: s.shots[i] })),
     numbers: s.numbers,
     lives: s.lives,
     killer: s.killer,

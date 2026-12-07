@@ -1187,12 +1187,6 @@ input[type='range'] { accent-color: var(--accent); width: 100%; }
 .summary.wide .summary-note { margin-top: auto; padding: 0; font-size: var(--fs-tv-meta); }
 /* A phone: Back to lobby takes the bottom row, the other two share the one above; no label wraps (AUDIT C#12). */
 .summary-actions .btn.primary { grid-column: 1 / -1; }
-.vs-avg { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: var(--fs-ui-md); font-weight: 600; color: var(--soft); }
-.vs-avg .delta { padding: 2px 10px; border-radius: var(--r-pill); background: var(--raised); }
-.vs-avg .delta.good { background: var(--green-bg); }
-.vs-avg .delta.bad { background: var(--red-bg); }
-.summary.wide .vs-avg { gap: calc(14 * var(--u)); font-size: var(--fs-tv-name); }
-.summary.wide .vs-avg .delta { font-size: var(--fs-tv-lead); padding: calc(2 * var(--u)) calc(14 * var(--u)); }
 /* Solo: the figures as tiles, three across on the TV, the heatmap larger beside them (AUDIT C#6). */
 .solo-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .solo-tile { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: var(--r-key); background: var(--card); min-width: 0; }
@@ -1224,6 +1218,7 @@ input[type='range'] { accent-color: var(--accent); width: 100%; }
 .cmp-label { color: var(--muted); font-size: var(--fs-ui-sm); text-align: center; }
 .cmp-val { font-family: var(--num); font-size: var(--fs-ui-xl); font-weight: 700; color: var(--soft); padding: 2px 10px; border-radius: var(--r-sm); display: inline-block; }
 .cmp-val.best { color: var(--ink); }
+.cmp-val small, .solo-tile .num small { margin-left: 0.4em; font-size: 0.45em; font-weight: 600; color: inherit; opacity: 0.7; white-space: nowrap; }
 .cmp-cols > div { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .cmp-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .cmp-track { height: 10px; border-radius: var(--r-pill); background: var(--card2); overflow: hidden; display: flex; width: 100%; }

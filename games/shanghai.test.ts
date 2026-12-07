@@ -255,7 +255,7 @@ describe('shanghai view and stats', () => {
 
   it('keeps darts, hits and Shanghais for the stats, hit rate being hits / darts', () => {
     const v = shanghai.view([...visit('S1', 'Miss', 'S5'), ...visit('S1')], 1, o7);
-    expect(v.stats).toEqual([{ darts: 6, hits: 1, shanghais: 0 }]);
+    expect(v.stats).toEqual([{ darts: 6, hits: 1, shanghais: 0, points: 1, bestRound: 1 }]);
   });
 
   it('describes itself and normalizes options', () => {
@@ -273,5 +273,54 @@ describe('shanghai view and stats', () => {
     expect(legs).toHaveLength(1);
     expect(legs[0].winner).toBe(0);
     expect(legs[0].visits).toHaveLength(3);
+  });
+});
+
+describe('shanghai stats: points and bestRound', () => {
+  const stats = (log: TurnEvent[], players = 2, opts = o7) => shanghai.view(log, players, opts).stats;
+
+  it('writes the points and the best round of each player', () => {
+    // Round 1: p0 S1 + T1 = 4, p1 S1 = 1. Round 2: p0 D2 = 4, p1 T2 = 6.
+    const s = stats([...visit('S1', 'T1', 'D20'), ...visit('S1', 'Miss', 'Miss'), ...visit('D2', 'Miss', 'Miss'), ...visit('T2', 'Miss', 'Miss')]);
+    expect(s[0]).toMatchObject({ points: 8, bestRound: 4 });
+    expect(s[1]).toMatchObject({ points: 7, bestRound: 6 });
+  });
+
+  it('is the best round, not the last', () => {
+    expect(stats([...visit('T1', 'S1', 'M'), ...visit('M', 'M', 'M'), ...visit('S2', 'M', 'M'), ...visit('M', 'M', 'M')])[0]).toMatchObject({ points: 6, bestRound: 4 });
+  });
+
+  it('is 0 for a player who threw only blanks, and missing before the first visit', () => {
+    expect(stats(blank)[0]).toMatchObject({ points: 0, bestRound: 0 });
+    expect(stats(blank)[1]).toEqual({ darts: 0, hits: 0, shanghais: 0, points: 0 });
+  });
+
+  it('counts the visit that is still open', () => {
+    expect(stats([d('T1')])[0]).toMatchObject({ points: 3, bestRound: 3 });
+  });
+
+  it('counts the Shanghai visit that ends the game', () => {
+    const v = shanghai.view(visit('S1', 'D1', 'T1'), 2, o7);
+    expect(v.phase).toBe('matchWon');
+    expect(v.stats[0]).toMatchObject({ shanghais: 1, points: 6, bestRound: 6 });
+    expect(v.stats[1]).not.toHaveProperty('bestRound');
+  });
+
+  it('counts the tiebreak rounds and the rounds after a removal', () => {
+    // Tied on 0 after round 7: the tiebreak is on 20, T20 = 60 is a round of its own.
+    const log = [...blanks(7, 2), ...visit('T20', 'M', 'M'), ...visit('S20', 'M', 'M')];
+    const s = stats(log);
+    expect(s[0]).toMatchObject({ points: 60, bestRound: 60 });
+    expect(s[1]).toMatchObject({ points: 20, bestRound: 20 });
+  });
+
+  it('keeps the numbers of a removed player and writes none for one who never threw', () => {
+    const left = stats([...visit('S1', 'M', 'M'), { t: 'remove', player: 1, scope: 'match' }, ...visit('S2', 'M', 'M')]);
+    expect(left[0]).toMatchObject({ points: 3, bestRound: 2 });
+    expect(left[1]).not.toHaveProperty('bestRound');
+  });
+
+  it('counts what was played on End match', () => {
+    expect(stats([...visit('T1', 'M', 'M'), d('S1'), { t: 'end' }])[1]).toMatchObject({ points: 1, bestRound: 1 });
   });
 });

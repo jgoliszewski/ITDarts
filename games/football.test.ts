@@ -51,7 +51,7 @@ describe('football', () => {
     expect(v.winners).toEqual([0]);
     expect(v.visit.dartsLeft).toBe(0);
     expect(v.visit.verdict).toEqual({ text: 'Goal!', tone: 'good' });
-    expect(v.stats).toEqual([{ goals: 3 }, { goals: 0 }]);
+    expect(v.stats).toEqual([{ goals: 3, darts: 4, minGoalDarts: 1 }, { goals: 0, darts: 3 }]);
   });
 
   it('counts two goals in a visit on the turn card', () => {
@@ -195,5 +195,68 @@ describe('football, goals on big singles', () => {
 
   it('still scores every double in Doubles, whatever the seed', () => {
     expect(football.view([seed(5), d('25'), d('D7'), dc('S20', BIG)], 2, o).goals).toEqual([1, 0]);
+  });
+});
+
+describe('football stats: darts and minGoalDarts', () => {
+  const end: TurnEvent = { t: 'end' };
+  const stats = (log: TurnEvent[], players = 2) => football.view(log, players, o).stats;
+
+  it('counts the darts each player threw, and the goal dart is the first with the ball', () => {
+    // The winning bull does not count, the goal dart does.
+    expect(stats([d('25'), d('D1')])[0]).toEqual({ goals: 1, darts: 2, minGoalDarts: 1 });
+  });
+
+  it('counts the darts with the ball over visits, misses included', () => {
+    // Ball won on dart 1, two misses, then in the next visit a miss and the goal: 4 darts later.
+    expect(stats([...visit('25', 'M', 'M'), ...visit('M', 'M', 'M'), ...visit('M', 'D5', 'M')])[0]).toMatchObject({ minGoalDarts: 4, darts: 6 });
+  });
+
+  it('does not count darts thrown while a rival had the ball', () => {
+    // Player 0 loses the ball, wins it back and scores with the next dart.
+    const log = [...visit('25', 'M', 'M'), ...visit('Bull', 'M', 'M'), ...visit('Bull', 'D3', 'M')];
+    expect(stats(log)[0]).toMatchObject({ goals: 1, minGoalDarts: 1 });
+  });
+
+  it('is the smallest over the goals, and later goals of one possession cannot beat the first', () => {
+    const log = [
+      ...visit('25', 'M', 'D1'), // 2 darts with the ball
+      ...visit('M', 'M', 'M'),
+      ...visit('D2', 'M', 'M'), // same ball, 3 darts since D1
+      ...visit('Bull', 'M', 'M'), // the rival takes the ball
+      ...visit('Bull', 'D3', 'M'), // won back, goal on the first dart after
+    ];
+    expect(stats(log)[0]).toEqual({ goals: 3, darts: 9, minGoalDarts: 1 });
+  });
+
+  it('counts a bull thrown with the ball as a dart with the ball', () => {
+    expect(stats([d('25'), d('25'), d('D1')])[0]).toMatchObject({ minGoalDarts: 2 });
+  });
+
+  it('is not written for a player without a goal', () => {
+    const s = stats([...visit('25', 'M', 'M'), ...visit('D4', 'M', 'M')]);
+    expect(s[0]).toEqual({ goals: 0, darts: 3 });
+    expect(s[1]).toEqual({ goals: 0, darts: 3 });
+  });
+
+  it('writes no minGoalDarts for a double thrown without the ball', () => {
+    // A double without the ball scores nothing and leaves no minGoalDarts.
+    expect(stats([d('D20')])[0]).toEqual({ goals: 0, darts: 1 });
+  });
+
+  it('counts the darts of the winning visit only up to the winning goal', () => {
+    const three = { ...o, goals: 3 as const };
+    // The dart after the winning goal does nothing.
+    const v = football.view([...visit('25', 'D1', 'D2'), ...visit('S1'), d('D3'), d('D4')], 2, three);
+    expect(v.phase).toBe('matchWon');
+    expect(v.stats[0]).toEqual({ goals: 3, darts: 4, minGoalDarts: 1 });
+  });
+
+  it('keeps the numbers on End match and for a removed player', () => {
+    expect(stats([...visit('25', 'D1', 'M'), end])[0]).toEqual({ goals: 1, darts: 3, minGoalDarts: 1 });
+    const s = stats([...visit('25', 'M', 'M'), ...visit('M', 'M', 'M'), { t: 'remove', player: 2, scope: 'match' }, ...visit('M', 'D1', 'M')], 3);
+    expect(s[0]).toEqual({ goals: 1, darts: 6, minGoalDarts: 4 });
+    expect(s[1]).toEqual({ goals: 0, darts: 3 });
+    expect(s[2]).toEqual({ goals: 0, darts: 0 });
   });
 });

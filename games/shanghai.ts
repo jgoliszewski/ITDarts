@@ -18,6 +18,8 @@ interface State extends Turn {
   darts: number[];
   hits: number[];
   shanghais: number[];
+  /** Points of the player's best visit (one per round), undefined before they threw. */
+  bestRound: (number | undefined)[];
   /** Round on screen: 1-based, past `rounds` means a tiebreak round. */
   round: number;
   sector: number;
@@ -34,6 +36,7 @@ const sectorOf = (round: number, o: ShanghaiOptions) => (round <= o.rounds ? rou
 
 function play(t: Turns, players: number, o: ShanghaiOptions): State {
   const points = Array(players).fill(0), darts = Array(players).fill(0), hits = Array(players).fill(0), shanghais = Array(players).fill(0);
+  const bestRound: (number | undefined)[] = Array(players).fill(undefined);
   const goods: boolean[][] = [], visitPts: number[] = [];
   const fx: Happening[] = [];
   let round = 1, queue: number[] = [], pos = 0, left = 3;
@@ -100,6 +103,7 @@ function play(t: Turns, players: number, o: ShanghaiOptions): State {
     if (!over) {
       darts[p] += w.used;
       points[p] += pts;
+      bestRound[p] = Math.max(bestRound[p] ?? pts, pts);
     }
     left = w.dartsLeft;
     if (!w.complete || over || cutShort(t, vi)) continue;
@@ -131,7 +135,7 @@ function play(t: Turns, players: number, o: ShanghaiOptions): State {
     over,
     current: open ? open.player : over ? last!.player : queue[pos],
     dartsLeft: over ? 0 : open ? left : 3,
-    goods, fx, points, darts, hits, shanghais,
+    goods, fx, points, darts, hits, shanghais, bestRound,
     round: shownRound,
     sector: sectorOf(shownRound, o),
     playing: [...Array(players).keys()].map(q => !tiebreak || shownQueue.includes(q)),
@@ -175,7 +179,10 @@ function view(events: TurnEvent[], players: number, o: ShanghaiOptions): Shangha
     })),
     result,
     scores: s.points.map(p => (players === 1 && s.over ? p : null)),
-    stats: s.points.map((_, i) => ({ darts: s.darts[i], hits: s.hits[i], shanghais: s.shanghais[i] })),
+    stats: s.points.map((pts, i) => ({
+      darts: s.darts[i], hits: s.hits[i], shanghais: s.shanghais[i], points: pts,
+      ...(s.bestRound[i] === undefined ? {} : { bestRound: s.bestRound[i] }),
+    })),
     round: s.round,
     rounds: o.rounds,
     sector: s.sector,

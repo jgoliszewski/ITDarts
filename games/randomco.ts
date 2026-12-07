@@ -84,6 +84,12 @@ interface State extends Turn, Shown {
   /** Per player: darts thrown at the numbers they checked out, and checkouts in their first visit at the number. */
   checkoutDarts: number[];
   firstVisit: number[];
+  /** Per player: darts thrown and the highest checkout of one visit (null without one). */
+  darts: number[];
+  best: (number | null)[];
+  /** Co-op: darts of everyone at the numbers checked out, and checkouts in the team's first visit. */
+  teamCheckoutDarts: number;
+  teamFirstVisit: number;
   winners: number[];
   /** Points scored so far in the open visit. */
   scored: number;
@@ -102,7 +108,9 @@ function play(t: Turns, players: number, o: RcOptions): State {
   let visitsHere = 0, bustsHere = 0;
   const rest: number[] = Array(players).fill(number);
   const zero = () => Array(players).fill(0);
-  const points = zero(), checkoutDarts = zero(), firstVisit = zero();
+  const points = zero(), checkoutDarts = zero(), firstVisit = zero(), darts = zero();
+  const best: (number | null)[] = Array(players).fill(null);
+  let teamCheckoutDarts = 0, teamFirstVisit = 0;
   let dartsAt = zero(), visitsAt = zero();
   const goods: boolean[][] = [];
   const fx: Happening[] = [];
@@ -128,6 +136,7 @@ function play(t: Turns, players: number, o: RcOptions): State {
     goods.push(w.good);
     left = w.dartsLeft;
     dartsAt[p] += w.used;
+    darts[p] += w.used;
     if (!w.complete) continue;
     const V = `V${vi + 1}`;
     if (bust) fx.push({ slot: `${V}:bust`, fact: { kind: 'bust' } });
@@ -146,6 +155,9 @@ function play(t: Turns, players: number, o: RcOptions): State {
       });
       visitsHere = bustsHere = 0;
       points[p]++;
+      best[p] = Math.max(best[p] ?? 0, start);
+      teamCheckoutDarts += dartsAt.reduce((a, b) => a + b, 0);
+      if (visitsAt[k] === 1) teamFirstVisit++;
       checkoutDarts[p] += dartsAt[p];
       if (visitsAt[k] === 1) firstVisit[p]++;
       // A new number for everyone; the closer throws first (co-op: the next player).
@@ -173,8 +185,17 @@ function play(t: Turns, players: number, o: RcOptions): State {
     over, current, dartsLeft: over ? 0 : open ? left : 3, goods, fx,
     ...shown,
     left: coop ? shown.left.map(() => shown.left[0]) : shown.left,
-    history, points, checkoutDarts, firstVisit, winners,
+    history, points, checkoutDarts, firstVisit, darts, best, teamCheckoutDarts, teamFirstVisit, winners,
     scored: open && left > 0 ? visitStart - rest[side(open.player)] : 0,
+  };
+}
+
+/** Co-op: the lineup's numbers; a player keeps only what he threw and closed himself. */
+function teamStats(s: State): Record<string, number> {
+  const best = Math.max(0, ...s.best.map(b => b ?? 0));
+  return {
+    darts: s.darts.reduce((a, b) => a + b, 0), checkouts: s.points.reduce((a, b) => a + b, 0),
+    checkoutDarts: s.teamCheckoutDarts, firstVisit: s.teamFirstVisit, ...(best > 0 && { best }),
   };
 }
 
@@ -214,7 +235,12 @@ function view(events: TurnEvent[], players: number, o: RcOptions): RcView {
     rows: s.points.map((x, i) => ({ value: String(x), meta: coop ? checkouts(x) : t('{n} left', { n: s.left[i] }), out: false })),
     result,
     scores: s.points.map(() => null),
-    stats: s.points.map((x, i) => ({ checkouts: x, checkoutDarts: s.checkoutDarts[i], firstVisit: s.firstVisit[i] })),
+    stats: s.points.map((x, i) => ({
+      darts: s.darts[i], ...(s.best[i] !== null && { best: s.best[i] }),
+      // A co-op player's own checkouts go under their own key: `checkouts` always comes with its darts.
+      ...(coop ? { ownCheckouts: x } : { checkouts: x, checkoutDarts: s.checkoutDarts[i], firstVisit: s.firstVisit[i] }),
+    })),
+    ...(coop && { team: teamStats(s) }),
     number: s.number,
     remaining,
     left: s.left,

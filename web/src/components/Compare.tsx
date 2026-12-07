@@ -12,7 +12,7 @@ export const playerColor = (i: number) => `var(--p${(i % 4) + 1})`;
 
 const pct = (a: number | undefined, b: number | undefined) => (b ? `${Math.round(((a ?? 0) / b) * 1000) / 10}%` : '–');
 
-/** The game's own numbers, from the totals the module keeps per match. */
+/** The game's own numbers on the live card, from the totals the module keeps per match. */
 export function gameStats(game: GameId, v: Record<string, number>): [string, string, string?][] {
   switch (game) {
     case 'atc':
@@ -53,6 +53,8 @@ export function gameStats(game: GameId, v: Record<string, number>): [string, str
 export interface Row {
   label: string;
   values: string[];
+  /** Small print beside a value: the counts behind a percentage. */
+  subs?: (string | null)[];
   nums?: (number | null)[];
   better?: 'higher' | 'lower';
 }
@@ -91,17 +93,6 @@ export function x01CompareRows(xs: X01Stats[], between: Row[] = []): Row[] {
     ...between,
     dartsRow(xs),
   ];
-}
-
-/** Minigame rows of one match: the counts as they are; the direction of each comes from the definition in stats.ts. */
-export function gameRows(game: GameId, totals: Record<string, number>[]): Row[] {
-  const per = totals.map(t => gameStats(game, t));
-  return (per[0] ?? []).map(([label], i) => ({
-    label,
-    values: per.map(p => p[i][1]),
-    nums: per.map(p => (Number.isFinite(parseFloat(p[i][1])) ? parseFloat(p[i][1]) : null)),
-    better: METRICS[game]?.find(m => m.label === label)?.better,
-  }));
 }
 
 /** Minigame rows for Compare: frequencies (per match, %), the direction of each from its definition. */
@@ -151,7 +142,7 @@ export function fill(r: Row, i: number): number | null {
 export function CompareTable({ names, rows, left = [], hideNames = false, faces = [] }: { names: string[]; rows: Row[]; left?: boolean[]; hideNames?: boolean; faces?: AvatarSpec[] }) {
   const two = names.length === 2;
   const value = (r: Row, best: Set<number>, i: number) => (
-    <span className={`cmp-val ${best.has(i) ? 'best' : ''}`} style={best.has(i) ? { background: playerColor(i) } : undefined}>{r.values[i]}</span>
+    <span className={`cmp-val ${best.has(i) ? 'best' : ''}`} style={best.has(i) ? { background: playerColor(i) } : undefined}>{r.values[i]}{r.subs?.[i] && <small>{r.subs[i]}</small>}</span>
   );
   const bar = (r: Row, i: number) => {
     const f = fill(r, i);

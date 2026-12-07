@@ -18,7 +18,7 @@ describe('match report', () => {
     const view = x01.view(events, 2, o);
     const r = matchReport({
       game: 'x01', description: 'X01', names: ['Ann', 'Guest 1'], legs: x01.compact(events, 2, o), view,
-      checkOut: 'double', startScore: 101, ended: false, ocheMeters: 2.5,
+      checkOut: 'double', startScore: 101, ended: false,
     });
     expect([r.kicker, r.title, r.line]).toEqual(['WINNER', 'Ann', '1–0']);
     expect(r.x01![0]).toMatchObject({ visits: 2, busts: 0, bustRate: 0, highestVisit: 81, bestLeg: 4, bestLegStart: 101 });
@@ -26,7 +26,6 @@ describe('match report', () => {
     expect(r.x01!.map(x => x.darts)).toEqual([4, 3]);
     expect(r.x01![0].highestCheckout).toBe(20);
     expect(r.heat.map(h => [h.darts.length, h.noPos, h.visits])).toEqual([[4, 0, 2], [2, 1, 1]]);
-    expect(r.distance).toEqual([10, 5]);
   });
 
   it('heads an ended match with the players, and a minigame with its result', () => {
@@ -34,7 +33,7 @@ describe('match report', () => {
     const events = [{ t: 'dart', dart: parseDart('S1')!, at: 1 }];
     const r = matchReport({
       game: 'atc', description: 'ATC', names: ['Ann'], legs: atc.compact(events, 1, atc.defaults), view: atc.view(events, 1, atc.defaults),
-      checkOut: null, ended: true, ocheMeters: 2.37,
+      checkOut: null, ended: true,
     });
     expect(r.kicker).toBe('MATCH ENDED');
     expect(r.x01).toBeNull();
@@ -48,7 +47,7 @@ describe('match report', () => {
     const view = x01.view(events, 3, o);
     const r = matchReport({
       game: 'x01', description: 'X01', names: ['Ann', 'Bob', 'Cy'], legs: x01.compact(events, 3, o), view,
-      checkOut: 'double', ended: false, ocheMeters: 2.5,
+      checkOut: 'double', ended: false,
     });
     expect(r.title).toBe('Bob');
     expect(r.names).toEqual(['Bob', 'Cy', 'Ann']);
@@ -65,12 +64,12 @@ describe('match report', () => {
     ] as TurnEvent[];
     const r = matchReport({
       game: 'randomco', description: 'RC', names: ['Ann', 'Bob', 'Cy'], legs: rc.compact(events, 3, opts), view: rc.view(events, 3, opts),
-      checkOut: null, ended: true, ocheMeters: 2.5,
+      checkOut: null, ended: true,
     });
     expect(r.names).toEqual(['Bob', 'Cy', 'Ann']);
     expect(r.checkouts).toEqual([expect.objectContaining({ number: 40, closer: 0, darts: 1, finish: 'D20', firstVisit: true })]);
     expect(matchReport({
-      game: 'x01', description: 'X', names: ['Ann'], legs: [], view: GAMES.x01.view([], 1, o), checkOut: 'double', ended: false, ocheMeters: 2.5,
+      game: 'x01', description: 'X', names: ['Ann'], legs: [], view: GAMES.x01.view([], 1, o), checkOut: 'double', ended: false,
     }).checkouts).toBeNull();
   });
 });
@@ -82,14 +81,14 @@ describe('match report players', () => {
     const opts = atc.normalizeOptions({});
     const events = [{ t: 'dart', dart: parseDart('S1')!, at: 1 }];
     const view = { ...atc.view(events as TurnEvent[], 3, opts), removed: ['match', null, null] as ('match' | null)[] };
-    const r = matchReport({ game: 'atc', description: 'ATC', names: ['Ann', 'Bob', 'Guest 1'], ids: [7, 9, null], legs: [], view, checkOut: null, ended: true, ocheMeters: 2.5 });
+    const r = matchReport({ game: 'atc', description: 'ATC', names: ['Ann', 'Bob', 'Guest 1'], ids: [7, 9, null], legs: [], view, checkOut: null, ended: true });
     expect(r.names).toEqual(['Bob', 'Guest 1', 'Ann']);
     expect(r.ids).toEqual([9, null, 7]);
   });
 
   it('has no ids when the caller does not know them', () => {
     const atc = GAMES.atc;
-    const r = matchReport({ game: 'atc', description: 'ATC', names: ['Ann'], legs: [], view: atc.view([], 1, atc.normalizeOptions({})), checkOut: null, ended: true, ocheMeters: 2.5 });
+    const r = matchReport({ game: 'atc', description: 'ATC', names: ['Ann'], legs: [], view: atc.view([], 1, atc.normalizeOptions({})), checkOut: null, ended: true });
     expect(r.ids).toEqual([null]);
   });
 });
