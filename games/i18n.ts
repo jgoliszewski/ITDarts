@@ -26,6 +26,12 @@ export function t(key: Key, vars?: Vars): string {
   return fill(lang === 'pl' ? pl[key] : english(key), vars);
 }
 
+/**
+ * Marks a text written once at module level (option labels, How to play, Trigger names), where `t()` would freeze the
+ * language of the moment the module loaded. It stays English here; whoever shows it calls `tr()`.
+ */
+export const m = <K extends Key>(key: K): K => key;
+
 const rules = new Intl.PluralRules('pl');
 /** A counted text: `tn(n, '{n} player', '{n} players')`. The singular is the key; `{n}` is filled in. */
 export function tn(n: number, one: CountKey, many: string, vars?: Vars): string {

@@ -1,9 +1,16 @@
 // Polish for every UI text (docs/UI.md, Język). The key is the English text as written in the code; a counted text has
 // three forms: one, few (2–4), many. Stays English: game names, darts jargon (bust, checkout, double out, leg, set, bull,
 // treble, takeout, Co-op, Versus, PB, Caller) and dart labels (T20). Imperative mood, no forms that depend on gender.
-type Entry = string | readonly [one: string, few: string, many: string];
+import { gamesA } from './pl/gamesA.ts';
+import { gamesB } from './pl/gamesB.ts';
+import { lobby } from './pl/lobby.ts';
+import { match } from './pl/match.ts';
+import { server } from './pl/server.ts';
+import { stats } from './pl/stats.ts';
 
-export const pl = {
+export type Entry = string | readonly [one: string, few: string, many: string];
+
+const base = {
   // ---------- shared ----------
   'Cancel': 'Anuluj',
   'Close': 'Zamknij',
@@ -77,3 +84,5 @@ export const pl = {
   // ---------- server errors (server/*.ts, UserError) ----------
   'Take control first': 'Najpierw przejmij sterowanie',
 } as const satisfies Record<string, Entry>;
+
+export const pl = { ...base, ...gamesA, ...gamesB, ...server, ...lobby, ...match, ...stats };
