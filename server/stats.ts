@@ -6,7 +6,7 @@ import type { X01Options, X01Stats } from '../games/x01/index.ts';
 import { x01Stats } from '../games/x01/index.ts';
 import type { Db } from './db.ts';
 import { walked } from '../games/report.ts';
-import type { GameStatsResponse, H2HResponse, HeatResponse, LobbyRecord, MonthHighlights, PlayerListItem, PlayerStatsResponse, RecentMatch, RecordTable, StatsWindow } from './protocol.ts';
+import type { GameStatsResponse, GameTotals, GameWindow, H2HResponse, HeatResponse, LobbyRecord, MonthHighlights, PlayerListItem, PlayerStatsResponse, RecentMatch, RecordTable, StatsWindow } from './protocol.ts';
 import { resultValue } from './db.ts';
 
 export const WINDOWS: StatsWindow[] = ['7d', '30d', '90d', '365d', 'all', 'l10', 'l100'];
@@ -288,11 +288,21 @@ export class Stats {
       { stats: string | null; status: string; counts_results: number; won: number | null; removed: number; variant: string | null }[];
   }
 
-  /** The game's own per-player stats summed over matches. A `best` key is a maximum over matches, all others are sums (docs/STATYSTYKI.md). */
-  private static totals(rows: { stats: string | null }[]): Record<string, number> {
-    const totals: Record<string, number> = {};
-    for (const r of rows) for (const [k, v] of Object.entries(JSON.parse(r.stats ?? '{}') as Record<string, number>)) totals[k] = k === 'best' ? Math.max(totals[k] ?? 0, v) : (totals[k] ?? 0) + v;
-    return totals;
+  /**
+   * The game's own per-player stats over matches: a key from `best` is a maximum, from `min` a minimum, all others are sums.
+   * `having[key]` is the same over the matches that hold the key (docs/STATYSTYKI.md, Skąd są liczby).
+   */
+  private static totals(rows: { stats: string | null }[]): GameWindow {
+    const all = rows.map(r => JSON.parse(r.stats ?? '{}') as Record<string, number>);
+    const over = (ms: Record<string, number>[]): GameTotals => {
+      const totals: Record<string, number> = {};
+      for (const m of ms) for (const [k, v] of Object.entries(m)) {
+        totals[k] = !(k in totals) ? v : k.startsWith('best') ? Math.max(totals[k], v) : k.startsWith('min') ? Math.min(totals[k], v) : totals[k] + v;
+      }
+      return { matches: ms.length, totals };
+    };
+    const keys = new Set(all.flatMap(m => Object.keys(m)));
+    return { ...over(all), having: Object.fromEntries([...keys].map(k => [k, over(all.filter(m => k in m))])) };
   }
 
   /** A player's results in one minigame: matches, wins, the game's own totals and best result per record variant. */
@@ -316,9 +326,8 @@ export class Stats {
       // A removed player's darts count in the totals, the match not (docs/UI.md#wycofanie-gracza).
       played: rows.filter(r => !r.removed).length,
       versus: { played: versus.length, won: versusWon, winrate: versus.length ? Math.round((versusWon / versus.length) * 1000) / 10 : null },
-      matches: rows.length,
-      totals: Stats.totals(rows),
-      previous: before.length < MIN_PREVIOUS ? null : { matches: before.length, totals: Stats.totals(before) },
+      ...Stats.totals(rows),
+      previous: before.length < MIN_PREVIOUS ? null : Stats.totals(before),
       bests: !rec ? [] : variants.map(v => {
         const best = this.db.records(v, rec.better, 1, playerId)[0];
         return { label: this.variantLabel(game, v), value: rec.format(best.value) };

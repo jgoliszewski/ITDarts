@@ -180,7 +180,7 @@ Pionowa kolumna celów przy prawej krawędzi sceny 121 i Catch 40: cele za gracz
 _Avoid_: drabinka, ladder, taśma
 
 **Szkielet podsumowania**:
-Cztery miejsca, które każda gra wypełnia w Podsumowaniu meczu i w profilu, zawsze w tej kolejności: **Wynik** (główna liczba gry), **Skuteczność** (procent albo średnia, z licznikami), **Najlepsza chwila** (najlepsze pojedyncze osiągnięcie meczu, w profilu maksimum z Okna) i **Objętość** (lotki albo Tury). W UI bez nagłówków ([STATYSTYKI.md](docs/STATYSTYKI.md#stats-v3-podsumowanie-i-profil-wszystkich-gier)).
+Cztery miejsca, które każda gra wypełnia w Podsumowaniu meczu, zawsze w tej kolejności (profil ma pierwsze trzy, a lotki w „Fun facts”): **Wynik** (główna liczba gry), **Skuteczność** (procent albo średnia, z licznikami), **Najlepsza chwila** (najlepsze pojedyncze osiągnięcie meczu, w profilu maksimum z Okna) i **Objętość** (lotki albo Tury). W UI bez nagłówków ([STATYSTYKI.md](docs/STATYSTYKI.md#stats-v3-podsumowanie-i-profil-wszystkich-gier)).
 _Avoid_: sekcje, grupy (grupy Scoring / Finishing / Results to Compare)
 
 **Wkład**:

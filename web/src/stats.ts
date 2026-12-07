@@ -2,7 +2,7 @@
 import type { GameId } from '../../games/index.ts';
 import type { BestLegAt, X01Stats } from '../../games/x01/stats.ts';
 import { plural } from '../../games/turns.ts';
-import type { GameStatsResponse, PlayerStatsResponse, StatsWindow } from '../../server/protocol.ts';
+import type { GameStatsResponse, GameTotals, GameWindow, PlayerStatsResponse, StatsWindow } from '../../server/protocol.ts';
 
 export type Better = 'higher' | 'lower';
 
@@ -119,95 +119,164 @@ export const doubleName = (double: number) => (double === 25 ? 'Bull' : `D${doub
 
 // ---------- minigames ----------
 
+type T = Record<string, number>;
+
 /** One figure of a minigame, from the totals of its matches and the number of those matches. */
 export interface Metric {
   label: string;
-  /** Which way is better; none for plain counts (Darts). */
+  /** Which way is better; none for plain counts. */
   better?: Better;
-  value: (t: Record<string, number>, matches: number) => number | null;
+  value: (t: T, matches: number) => number | null;
   fmt: (n: number | null) => string;
   /** Small print under the value. */
-  sub?: (t: Record<string, number>, matches: number) => string | undefined;
+  sub?: (t: T, matches: number) => string | undefined;
   /** The game's headline: the big tile with the arrow. */
   main?: boolean;
   /** Decimals of the arrow's difference. */
   digits?: number;
   /** Average over matches: Compare says “/ match”. */
   perMatch?: boolean;
+  /** Counted only from the matches whose stats hold this key (`having`): a match without it has no data, not zero. */
+  since?: string;
+  /** A figure of the whole attempt: co-op matches do not have it, and Compare drops it unless both players do. */
+  solo?: boolean;
 }
 
 const f1 = fmtFixed(1);
+const round1 = (n: number) => Math.round(n * 10) / 10;
 
 /** A counter shown as its average per match, the total in small print. */
 const counter = (label: string, key: string, main = false): Metric => ({
-  label, better: 'higher', main, perMatch: true, fmt: f1,
+  label, better: 'higher', main, perMatch: true, fmt: f1, since: key,
   value: (t, m) => perMatch(t[key], m),
   sub: t => `${t[key] ?? 0} in total`,
 });
 
-const hitRate = (): Metric => ({
-  label: 'Hit rate', better: 'higher', main: true, fmt: fmtPct,
+const hitRate = (main = true): Metric => ({
+  label: 'Hit rate', better: 'higher', main, fmt: fmtPct,
   value: t => percent(t.hits, t.darts),
   sub: t => `${t.hits ?? 0} / ${t.darts ?? 0} darts`,
 });
 
-const darts = (): Metric => ({ label: 'Darts', fmt: n => (n === null ? '–' : String(n)), value: t => t.darts ?? 0 });
-
 /** A counter as its sum over the Okno (Hare and Hounds wins by role: an average per match would read as a share). */
-const total = (label: string, key: string): Metric => ({ label, fmt: n => (n === null ? '–' : String(n)), value: t => t[key] ?? 0 });
+const total = (label: string, key: string): Metric => ({ label, fmt: fmtInt, value: t => t[key] ?? 0 });
+
+/** The best of the Okno: the engines keep it under a `best…` or `min…` key, the server takes the maximum or minimum. */
+const best = (label: string, key = 'best', better: Better = 'higher'): Metric => ({ label, better, since: key, fmt: fmtInt, value: t => t[key] ?? null });
+
+/** A result as its average over the matches that have one. */
+const average = (label: string, key: string, better: Better, more: Partial<Metric> = {}): Metric => ({
+  label, better, since: key, fmt: f1, value: (t, m) => perMatch(t[key], m), sub: () => 'average', ...more,
+});
+const place = () => average('Average place', 'place', 'lower');
+
+const perCheckout = (more: Partial<Metric> = {}): Metric => ({
+  label: 'Darts per checkout', better: 'lower', fmt: f1, since: 'checkoutDarts',
+  value: t => (t.checkouts ? round1(t.checkoutDarts / t.checkouts) : null), ...more,
+});
+
+const averageVisit = (more: Partial<Metric> = {}): Metric => ({
+  label: 'Average visit', better: 'higher', fmt: f1, since: 'visits',
+  value: t => (t.visits ? round1(t.points / t.visits) : null), sub: t => `${t.visits ?? 0} visits`, ...more,
+});
 
 /** Free throw's 60+, 80+ and 100+ as the share of visits. */
 const band = (label: string, key: string): Metric => ({
   label, better: 'higher', fmt: fmtPct, value: t => percent(t[key], t.visits), sub: t => `${t[key] ?? 0} of ${t.visits ?? 0} visits`,
 });
 
+const RACE: Metric[] = [
+  average('Darts to finish', 'finish', 'lower', { main: true, solo: true }),
+  hitRate(false),
+  best('Longest hit streak', 'bestStreak'),
+];
+
+/** The figures of each game in the order of the summary: result, efficiency, best moment (docs/STATYSTYKI.md, Stats v3). Darts are a fun fact. */
 export const METRICS: Partial<Record<GameId, Metric[]>> = {
-  atc: [hitRate(), darts()],
-  fullboard: [hitRate(), darts()],
-  shanghai: [hitRate(), counter('Shanghais', 'shanghais')],
+  atc: RACE,
+  fullboard: RACE,
+  shanghai: [hitRate(), counter('Points', 'points'), counter('Shanghais', 'shanghais'), best('Best round', 'bestRound')],
   cricket: [
     { label: 'MPR', better: 'higher', main: true, digits: 2, fmt: fmtFixed(2), value: t => (t.darts ? Math.round((t.marks / t.darts) * 300) / 100 : null), sub: () => 'marks per round' },
-    darts(),
+    counter('Points', 'points'),
+    counter('Sectors closed', 'closed'),
+    best('Best visit (marks)', 'bestVisit'),
   ],
-  '121': [{ label: 'Attempts won', better: 'higher', main: true, fmt: fmtPct, value: t => percent(t.checkouts, t.attempts), sub: t => `${t.checkouts ?? 0} / ${t.attempts ?? 0}` }],
+  '121': [
+    average('Highest target', 'target', 'higher', { main: true, solo: true }),
+    { label: 'Attempts won', better: 'higher', solo: true, since: 'attempts', fmt: fmtPct, value: t => percent(t.checkouts, t.attempts), sub: t => `${t.checkouts ?? 0} / ${t.attempts ?? 0}` },
+    perCheckout({ solo: true }),
+    best('Highest checkout'),
+  ],
   randomco: [
-    { label: 'Darts per checkout', better: 'lower', main: true, fmt: f1, value: t => (t.checkouts ? Math.round((t.checkoutDarts / t.checkouts) * 10) / 10 : null) },
-    counter('Checkouts', 'checkouts'),
-    { label: 'First visit', better: 'higher', fmt: fmtPct, value: t => percent(t.firstVisit, t.checkouts), sub: () => 'checkouts in the first visit' },
+    perCheckout({ main: true, solo: true }),
+    // Co-op too: there a player has the checkouts they closed themselves, and every match holds one of the two keys.
+    { label: 'Checkouts', better: 'higher', perMatch: true, fmt: f1, value: (t, m) => perMatch((t.checkouts ?? 0) + (t.ownCheckouts ?? 0), m), sub: t => `${(t.checkouts ?? 0) + (t.ownCheckouts ?? 0)} in total` },
+    { label: 'First visit', better: 'higher', solo: true, since: 'firstVisit', fmt: fmtPct, value: t => percent(t.firstVisit, t.checkouts), sub: () => 'checkouts in the first visit' },
+    best('Highest checkout'),
   ],
-  knockout: [{ label: 'Average visit', better: 'higher', main: true, fmt: f1, value: t => (t.visits ? Math.round((t.points / t.visits) * 10) / 10 : null), sub: t => `${t.visits ?? 0} visits` }],
-  killer: [counter('Lives taken', 'taken', true)],
-  football: [counter('Goals', 'goals', true)],
-  gotcha: [counter('Gotchas', 'gotchas', true)],
-  bullseye: [counter('Points', 'points', true)],
-  hare: [hitRate(), total('Wins as hare', 'hareWins'), total('Wins as hound', 'houndWins'), total('Hits', 'hits'), darts()],
+  knockout: [averageVisit({ main: true }), place(), best('Highest visit')],
+  killer: [
+    counter('Lives taken', 'taken', true),
+    place(),
+    { label: 'Hit rate as killer', better: 'higher', since: 'shots', fmt: fmtPct, value: t => percent(t.taken, t.shots), sub: t => `${t.taken ?? 0} / ${t.shots ?? 0} darts` },
+  ],
+  football: [
+    counter('Goals', 'goals', true),
+    { label: 'Darts per goal', better: 'lower', since: 'darts', fmt: f1, value: t => (t.goals ? round1(t.darts / t.goals) : null) },
+    best('Fastest goal (darts)', 'minGoalDarts', 'lower'),
+  ],
+  gotcha: [counter('Gotchas', 'gotchas', true), place(), averageVisit(), best('Highest visit')],
+  bullseye: [
+    counter('Points', 'points', true),
+    { label: 'Bull hit rate', better: 'higher', since: 'bulls', fmt: fmtPct, value: t => percent(t.bulls, t.darts), sub: t => `${t.bulls ?? 0} / ${t.darts ?? 0} darts` },
+    best('Best visit', 'bestVisit'),
+  ],
+  hare: [hitRate(), total('Wins as hare', 'hareWins'), total('Wins as hound', 'houndWins'), total('Hits', 'hits')],
   catch40: [
     // Matches have different lengths, so the average over targets, not over matches.
     { label: 'Points per target', better: 'higher', main: true, fmt: fmtFixed(2), value: t => (t.attempts ? Math.round((t.points / t.attempts) * 100) / 100 : null), sub: t => `${plural(t.points ?? 0, 'point')} in ${plural(t.attempts ?? 0, 'target')}` },
     total('Points', 'points'),
     { label: 'Checkout %', better: 'higher', fmt: fmtPct, value: t => percent(t.checkouts, t.attempts), sub: t => `${t.checkouts ?? 0} / ${t.attempts ?? 0} targets` },
-    { label: 'Darts per checkout', better: 'lower', fmt: f1, value: t => (t.checkouts ? Math.round((t.checkoutDarts / t.checkouts) * 10) / 10 : null) },
+    perCheckout(),
+    best('Highest checkout'),
+    counter('3-point targets', 'threes'),
   ],
   bobs27: [
     { label: 'Score', better: 'higher', main: true, perMatch: true, fmt: f1, value: (t, m) => perMatch(t.points, m), sub: () => 'average per game, going out counts as 0' },
     { label: 'Hit rate', better: 'higher', fmt: fmtPct, value: t => percent(t.hits, t.darts), sub: t => `${t.hits ?? 0} / ${t.darts ?? 0} darts` },
     total('Games completed', 'completed'),
+    best('Longest streak (rounds)', 'bestStreak'),
   ],
-  hol: [{
-    label: 'Visits survived', better: 'higher', main: true, fmt: fmtPct,
-    // Matches saved before the figure existed have no visits: no data, not zero.
-    value: t => (t.visits ? percent(t.survived, t.visits) : null),
-    sub: t => (t.visits ? `${t.survived ?? 0} / ${t.visits} visits` : 'no data yet'),
-  }],
+  hol: [
+    { label: 'Visits survived', better: 'higher', main: true, since: 'visits', fmt: fmtPct, value: t => percent(t.survived, t.visits), sub: t => `${t.survived ?? 0} / ${t.visits} visits` },
+    place(),
+    best('Highest visit'),
+  ],
   freethrow: [
     { label: 'Average', better: 'higher', main: true, fmt: f1, value: t => (t.darts ? Math.round((t.points / t.darts) * 30) / 10 : null), sub: () => 'per 3 darts' },
-    darts(),
-    { label: 'Highest visit', better: 'higher', fmt: n => (n === null ? '–' : String(n)), value: t => t.best ?? 0 },
     band('60+', 'v60'),
     band('80+', 'v80'),
     band('100+', 'v100'),
+    best('Highest visit'),
   ],
 };
+
+/** A previous Okno needs this many matches to compare with (server: MIN_PREVIOUS). */
+const MIN_PREVIOUS = 3;
+
+/** The matches a figure is counted from: all of the Okno, or only those that hold its `since` key; null when none does. */
+const part = (m: Metric, w: GameWindow | null): GameTotals | null => (!w || !m.since ? w : w.having[m.since] ?? null);
+
+/** A figure's value for one player's Okno; null without data. */
+export const metricValue = (m: Metric, w: GameWindow | null): number | null => {
+  const p = part(m, w);
+  return p ? m.value(p.totals, p.matches) : null;
+};
+
+/** The whole-attempt figures Compare leaves out: not every player has a match that counts for them (co-op does not). */
+export const soloGaps = (game: GameId, ws: GameWindow[]): Metric[] =>
+  (METRICS[game] ?? []).filter(m => m.solo && ws.some(w => part(m, w)) && ws.some(w => w.matches > 0 && !part(m, w)));
 
 export interface Shown {
   label: string;
@@ -218,18 +287,32 @@ export interface Shown {
 }
 
 /** The figures of a game for the profile; the headline carries the change against the previous Okno. */
-export function profileMetrics(game: GameId, g: Pick<GameStatsResponse, 'totals' | 'matches' | 'previous'>): Shown[] {
+export function profileMetrics(game: GameId, g: GameWindow & Pick<GameStatsResponse, 'previous'>): Shown[] {
   return (METRICS[game] ?? []).map(m => {
-    const cur = m.value(g.totals, g.matches);
-    const prev = g.previous ? m.value(g.previous.totals, g.previous.matches) : null;
+    const at = part(m, g);
+    const cur = metricValue(m, g);
+    // Progres: the previous Okno needs 3 matches, and for a figure with `since` 3 that hold it.
+    const before = part(m, g.previous);
+    const prev = before && before.matches >= MIN_PREVIOUS ? m.value(before.totals, before.matches) : null;
+    // Fewer matches than the Okno has: say how many the figure comes from.
+    const sub = at
+      ? [m.sub?.(at.totals, at.matches), at.matches < g.matches ? `from ${at.matches} of ${g.matches} matches` : undefined].filter(Boolean).join(' · ') || undefined
+      // Only co-op so far (a player's own checkouts are the trace of it): say what would fill the figure.
+      : m.solo && g.having.ownCheckouts ? 'no data yet · play solo for this' : 'no data yet';
     return {
       label: m.label,
       value: m.fmt(cur),
-      sub: m.sub?.(g.totals, g.matches),
+      sub,
       delta: m.main && m.better ? delta(cur, prev, m.better, m.digits, m.fmt === fmtPct ? 'pp' : '') : null,
       main: !!m.main,
     };
   });
+}
+
+/** The darts of the Okno for Fun facts, and from how many matches when not every one counted them. */
+export function dartsFact(g: GameWindow): { darts: number; sub?: string } | null {
+  const d = g.having.darts;
+  return d ? { darts: d.totals.darts, ...(d.matches < g.matches ? { sub: `from ${d.matches} of ${g.matches} matches` } : {}) } : null;
 }
 
 /** The winrate tile: wins over versus matches; a game with only solo matches shows just how many were played. */

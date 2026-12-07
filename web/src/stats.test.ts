@@ -6,7 +6,8 @@ import { pick } from './useJson.ts';
 import { GAMES } from '../../games/index.ts';
 import { TrendChart } from './components/StatParts.tsx';
 import { fill, gameCompareRows, gameStats, playerColor, x01CompareRows, x01Rows } from './components/Compare.tsx';
-import { X01_METRICS, x01Delta, MIN_TREND, chartScale, delta, doubleName, METRICS, percent, perMatch, previousLabel, profileMetrics, sharedBestLeg, visitShare, noTrendNote, windowLabel, windowPhrase, windowsShown, winTile } from './stats.ts';
+import type { GameWindow } from '../../server/protocol.ts';
+import { X01_METRICS, x01Delta, MIN_TREND, chartScale, dartsFact, delta, doubleName, METRICS, soloGaps, percent, perMatch, previousLabel, profileMetrics, sharedBestLeg, visitShare, noTrendNote, windowLabel, windowPhrase, windowsShown, winTile } from './stats.ts';
 
 describe('delta', () => {
   it('is green when the figure moved the better way and red when it did not', () => {
@@ -106,21 +107,31 @@ describe('X01 rows', () => {
   });
 });
 
-describe('the figures of each game', () => {
-  const tot = (t: Record<string, number>, matches = 1, previous: { matches: number; totals: Record<string, number> } | null = null) => ({ totals: t, matches, previous });
+type T = Record<string, number>;
+/** An Okno where every match holds every key. */
+const win = (t: T, matches = 1): GameWindow => ({ totals: t, matches, having: Object.fromEntries(Object.keys(t).map(k => [k, { totals: t, matches }])) });
+const tot = (t: T, matches = 1, previous: { matches: number; totals: T } | null = null) => ({ ...win(t, matches), previous: previous && win(previous.totals, previous.matches) });
+/** An Okno of `matches` where only `n` of them hold the keys of `part`. */
+const some = (matches: number, n: number, part: T, rest: T = {}): GameWindow => ({
+  totals: { ...rest, ...part }, matches,
+  having: { ...Object.fromEntries(Object.keys(rest).map(k => [k, { totals: { ...rest, ...part }, matches }])), ...Object.fromEntries(Object.keys(part).map(k => [k, { totals: part, matches: n }])) },
+});
 
+describe('the figures of each game', () => {
   it('has exactly one headline per game, and the direction in one place', () => {
     for (const [game, ms] of Object.entries(METRICS)) expect(ms!.filter(m => m.main), game).toHaveLength(1);
     expect(METRICS.randomco!.find(m => m.label === 'Darts per checkout')!.better).toBe('lower');
-    expect(METRICS.atc!.find(m => m.label === 'Darts')!.better).toBeUndefined();
+    expect(METRICS.atc![0]).toMatchObject({ label: 'Darts to finish', better: 'lower', main: true });
+    // Darts are a fun fact, not a figure of the game.
+    for (const [game, ms] of Object.entries(METRICS)) expect(ms!.some(m => m.label === 'Darts'), game).toBe(false);
   });
 
   it('puts a counter per match with the sum in small print, and the arrow on the headline only', () => {
     const [goals] = profileMetrics('football', tot({ goals: 9 }, 3, { matches: 3, totals: { goals: 6 } }));
     expect(goals).toMatchObject({ label: 'Goals', value: '3.0', sub: '9 in total', main: true, delta: { text: '▲ 1.0', tone: 'good' } });
-    const [hit, dart] = profileMetrics('atc', tot({ hits: 5, darts: 20 }, 2, { matches: 3, totals: { hits: 4, darts: 10 } }));
+    const [hit, points] = profileMetrics('shanghai', tot({ hits: 5, darts: 20, points: 90 }, 2, { matches: 3, totals: { hits: 4, darts: 10, points: 30 } }));
     expect(hit).toMatchObject({ value: '25%', delta: { text: '▼ 15.0 pp', tone: 'bad' } });
-    expect(dart).toMatchObject({ value: '20', delta: null });
+    expect(points).toMatchObject({ value: '45.0', sub: '90 in total', delta: null });
   });
 
   it('has no arrow without a previous Okno, and no division by zero', () => {
@@ -142,28 +153,28 @@ describe('the figures of each game', () => {
 
   it('gives Free throw an Average, the bands as a share of visits and the highest visit as it is', () => {
     const f = profileMetrics('freethrow', tot({ darts: 9, points: 283, visits: 3, best: 180, v60: 1, v80: 0, v100: 2 }));
-    expect(f.map(m => [m.label, m.value])).toEqual([['Average', '94.3'], ['Darts', '9'], ['Highest visit', '180'], ['60+', '33.3%'], ['80+', '0%'], ['100+', '66.7%']]);
-    expect(f[3].sub).toBe('1 of 3 visits');
+    expect(f.map(m => [m.label, m.value])).toEqual([['Average', '94.3'], ['60+', '33.3%'], ['80+', '0%'], ['100+', '66.7%'], ['Highest visit', '180']]);
+    expect(f[1].sub).toBe('1 of 3 visits');
   });
 
   it('gives Hare and Hounds the hit rate and the wins by role as totals', () => {
-    const h = profileMetrics('hare', { ...tot({ darts: 40, hits: 10, hareWins: 2, houndWins: 1 }), matches: 4 });
-    expect(h.map(m => [m.label, m.value])).toEqual([['Hit rate', '25%'], ['Wins as hare', '2'], ['Wins as hound', '1'], ['Hits', '10'], ['Darts', '40']]);
+    const h = profileMetrics('hare', tot({ darts: 40, hits: 10, hareWins: 2, houndWins: 1 }, 4));
+    expect(h.map(m => [m.label, m.value])).toEqual([['Hit rate', '25%'], ['Wins as hare', '2'], ['Wins as hound', '1'], ['Hits', '10']]);
   });
 
-  it('gives Catch 40 points per target, points, checkout % and darts per checkout', () => {
-    const c = profileMetrics('catch40', { ...tot({ points: 150, attempts: 80, checkouts: 60, checkoutDarts: 174 }), matches: 2 });
-    expect(c.map(m => [m.label, m.value])).toEqual([['Points per target', '1.88'], ['Points', '150'], ['Checkout %', '75%'], ['Darts per checkout', '2.9']]);
+  it('gives Catch 40 points per target, points, checkout %, darts per checkout and the best moments', () => {
+    const c = profileMetrics('catch40', tot({ points: 150, attempts: 80, checkouts: 60, checkoutDarts: 174, best: 40, threes: 5 }, 2));
+    expect(c.map(m => [m.label, m.value])).toEqual([['Points per target', '1.88'], ['Points', '150'], ['Checkout %', '75%'], ['Darts per checkout', '2.9'], ['Highest checkout', '40'], ['3-point targets', '2.5']]);
     expect(c[0].main).toBe(true);
     expect(c[0].sub).toBe('150 points in 80 targets');
     expect(c[2].sub).toBe('60 / 80 targets');
     expect(c[1].main).toBeFalsy();
-    expect(profileMetrics('catch40', { ...tot({ points: 1, attempts: 1 }), matches: 1 })[0].sub).toBe('1 point in 1 target');
+    expect(profileMetrics('catch40', tot({ points: 1, attempts: 1 }))[0].sub).toBe('1 point in 1 target');
   });
 
   it("gives Bob's 27 the average score, the double hit rate and the games completed", () => {
-    const b = profileMetrics('bobs27', { ...tot({ points: 300, darts: 120, hits: 30, completed: 1 }), matches: 3 });
-    expect(b.map(m => [m.label, m.value])).toEqual([['Score', '100.0'], ['Hit rate', '25%'], ['Games completed', '1']]);
+    const b = profileMetrics('bobs27', tot({ points: 300, darts: 120, hits: 30, completed: 1, bestStreak: 7 }, 3));
+    expect(b.map(m => [m.label, m.value])).toEqual([['Score', '100.0'], ['Hit rate', '25%'], ['Games completed', '1'], ['Longest streak (rounds)', '7']]);
     expect(b[0].main).toBe(true);
     expect(b[1].sub).toBe('30 / 120 darts');
   });
@@ -176,19 +187,34 @@ describe('the figures of each game', () => {
 
   it('compares per match, not totals', () => {
     const solo = { played: 1, versus: { played: 0, won: 0, winrate: null } };
-    const rows = gameCompareRows('football', [{ totals: { goals: 9 }, matches: 3, ...solo }, { totals: { goals: 4 }, matches: 1, ...solo }]);
+    const rows = gameCompareRows('football', [{ ...win({ goals: 9 }, 3), ...solo }, { ...win({ goals: 4 }), ...solo }]);
     expect(rows[0]).toEqual({ label: 'Goals / match', values: ['3.0', '4.0'], nums: [3, 4], better: 'higher' });
-    expect(gameCompareRows('randomco', [{ ...tot({ checkouts: 2, checkoutDarts: 8 }), ...solo }, { ...tot({}), ...solo }])[0]).toMatchObject({ better: 'lower', values: ['4.0', '–'] });
+    expect(gameCompareRows('randomco', [{ ...win({ checkouts: 2, checkoutDarts: 8 }), ...solo }, { ...win({ checkouts: 3, checkoutDarts: 18 }), ...solo }])[0]).toMatchObject({ label: 'Darts per checkout', better: 'lower', values: ['4.0', '6.0'] });
+  });
+
+  it('leaves a whole-attempt figure out of Compare when one player has only co-op matches, and names it', () => {
+    const solo = { played: 1, versus: { played: 0, won: 0, winrate: null } };
+    const own = { ...win({ attempts: 10, checkouts: 5, target: 130, checkoutDarts: 30, best: 121, darts: 60 }, 1), ...solo };
+    const coop = { ...win({ ownCheckouts: 3, best: 100, darts: 40 }, 2), ...solo };
+    expect(soloGaps('121', [own, coop]).map(m => m.label)).toEqual(['Highest target', 'Attempts won', 'Darts per checkout']);
+    expect(gameCompareRows('121', [own, coop]).map(r => [r.label, ...r.values])).toEqual([['Highest checkout', '121', '100'], ['Played', '1', '1']]);
+    expect(soloGaps('121', [own, own])).toEqual([]);
+    expect(gameCompareRows('121', [own, own])[0]).toMatchObject({ label: 'Highest target', values: ['130.0', '130.0'], better: 'higher' });
+    // Nobody has played, or one of them has no match at all (Compare says that already): nothing to explain.
+    expect(soloGaps('121', [win({}, 0), win({}, 0)])).toEqual([]);
+    expect(soloGaps('121', [own, win({}, 0)])).toEqual([]);
+    // Neither has a match that counts: the rows stay with “–”, there is no one-sided gap to explain.
+    expect(soloGaps('121', [coop, coop])).toEqual([]);
   });
 
   it('adds Played, and Winrate only when somebody has versus matches', () => {
-    const solo = { totals: {}, matches: 1, played: 3, versus: { played: 0, won: 0, winrate: null } };
-    const versus = { totals: {}, matches: 1, played: 4, versus: { played: 4, won: 1, winrate: 25 } };
+    const solo = { ...win({}), played: 3, versus: { played: 0, won: 0, winrate: null as number | null } };
+    const versus = { ...win({}), played: 4, versus: { played: 4, won: 1, winrate: 25 } };
     const labels = (gs: typeof solo[]) => gameCompareRows('football', gs).map(r => r.label);
-    expect(labels([solo, solo])).toEqual(['Goals / match', 'Played']);
+    expect(labels([solo, solo])).toEqual(['Goals / match', 'Darts per goal', 'Fastest goal (darts)', 'Played']);
     const rows = gameCompareRows('football', [solo, versus]);
-    expect(rows.map(r => r.label)).toEqual(['Goals / match', 'Played', 'Winrate']);
-    expect(rows[2]).toMatchObject({ values: ['–', '25%'], nums: [null, 25], better: 'higher' });
+    expect(rows.map(r => r.label).slice(-2)).toEqual(['Played', 'Winrate']);
+    expect(rows.at(-1)).toMatchObject({ values: ['–', '25%'], nums: [null, 25], better: 'higher' });
   });
 
   it('keeps the labels of a match card and the figures of the profile bound', () => {
@@ -196,18 +222,59 @@ describe('the figures of each game', () => {
     for (const game of Object.keys(GAMES) as (keyof typeof GAMES)[]) {
       if (game === 'x01') continue;
       const labels = gameStats(game, {}).map(([l]) => l);
-      for (const l of labels) expect(METRICS[game]?.some(m => m.label === l), `${game}: ${l}`).toBe(true);
+      for (const l of labels) if (l !== 'Darts') expect(METRICS[game]?.some(m => m.label === l), `${game}: ${l}`).toBe(true);
     }
   });
 
   it('keeps the attempt figures of the profile to solo: a co-op match adds only the player\u2019s own keys', () => {
     // 10 solo attempts with 5 checkouts, then 8 checkouts closed in co-op: still 50%, never 130%.
-    const won = profileMetrics('121', { totals: { attempts: 10, checkouts: 5, ownCheckouts: 8, darts: 90 }, matches: 3, previous: null });
-    expect(won[0]).toMatchObject({ label: 'Attempts won', value: '50%', sub: '5 / 10' });
-    // Random Checkouts played only in co-op: no figure, not NaN.
-    const rc = profileMetrics('randomco', { totals: { ownCheckouts: 4, darts: 30, best: 40 }, matches: 2, previous: null });
+    const won = profileMetrics('121', { ...some(3, 2, { attempts: 10, checkouts: 5 }, { darts: 90 }), previous: null });
+    expect(won[1]).toMatchObject({ label: 'Attempts won', value: '50%', sub: '5 / 10 · from 2 of 3 matches' });
+    // Random Checkouts played only in co-op: no figure, not NaN, and a word on why.
+    const rc = profileMetrics('randomco', tot({ ownCheckouts: 4, darts: 30, best: 40 }, 2));
     expect(rc.map(m => m.value).join(' ')).not.toMatch(/NaN/);
-    expect(rc[0]).toMatchObject({ label: 'Darts per checkout', value: '–' });
+    expect(rc[0]).toMatchObject({ label: 'Darts per checkout', value: '–', sub: 'no data yet · play solo for this' });
+    // The checkouts they closed in co-op still count, as in the summary.
+    expect(rc[1]).toMatchObject({ label: 'Checkouts', value: '2.0', sub: '4 in total' });
+    expect(profileMetrics('randomco', { ...win({ checkouts: 3, ownCheckouts: 4, darts: 30 }, 2), previous: null })[1].value).toBe('3.5');
+    // No finish in a lost versus match is not co-op: no hint about solo.
+    expect(profileMetrics('atc', tot({ darts: 30, hits: 9, bestStreak: 4 }))[0]).toMatchObject({ label: 'Darts to finish', value: '–', sub: 'no data yet' });
+    expect(rc[3]).toMatchObject({ label: 'Highest checkout', value: '40' });
+  });
+
+  it('averages a result over the matches that have one: the headline of 121 and of the race games', () => {
+    const [target] = profileMetrics('121', { ...some(3, 2, { target: 250 }, { darts: 90 }), previous: some(3, 3, { target: 360 }) });
+    expect(target).toMatchObject({ label: 'Highest target', value: '125.0', sub: 'average · from 2 of 3 matches', main: true, delta: { text: '▲ 5.0', tone: 'good' } });
+    // Fewer darts to finish is better.
+    const [finish] = profileMetrics('atc', { ...win({ finish: 80, darts: 80, hits: 40 }, 2), previous: win({ finish: 150, darts: 150, hits: 60 }, 3) });
+    expect(finish).toMatchObject({ label: 'Darts to finish', value: '40.0', sub: 'average', delta: { text: '▼ 10.0', tone: 'good' } });
+    expect(profileMetrics('killer', tot({ taken: 3, place: 5 }, 2))[1]).toMatchObject({ label: 'Average place', value: '2.5' });
+  });
+
+  it('has an arrow only against 3 previous matches that hold the figure', () => {
+    const now = win({ target: 250, darts: 90 }, 2);
+    const arrow = (previous: GameWindow) => profileMetrics('121', { ...now, previous })[0].delta;
+    // 3 matches before, 2 of them with a target: too thin.
+    expect(arrow(some(3, 2, { target: 240 }, { darts: 90 }))).toBeNull();
+    expect(arrow(some(4, 3, { target: 360 }, { darts: 90 }))).toEqual({ text: '▲ 5.0', tone: 'good' });
+  });
+
+  it('counts a figure with a new key only from the matches that hold it, not against the totals of older ones', () => {
+    // 10 lives taken in all, 2 of them in the one match that counted the killer's darts.
+    const all = { taken: 10, shots: 8 };
+    const k = profileMetrics('killer', { totals: all, matches: 4, having: { taken: { totals: all, matches: 4 }, shots: { totals: { taken: 2, shots: 8 }, matches: 1 } }, previous: null });
+    expect(k[0]).toMatchObject({ label: 'Lives taken', value: '2.5', sub: '10 in total' });
+    expect(k[2]).toMatchObject({ label: 'Hit rate as killer', value: '25%', sub: '2 / 8 darts · from 1 of 4 matches' });
+    const one = { goals: 2, darts: 30, minGoalDarts: 4 }, three = { ...one, goals: 9 };
+    const f = profileMetrics('football', { totals: three, matches: 3, having: { goals: { totals: three, matches: 3 }, darts: { totals: one, matches: 1 }, minGoalDarts: { totals: one, matches: 1 } }, previous: null });
+    expect(f.map(m => [m.label, m.value])).toEqual([['Goals', '3.0'], ['Darts per goal', '15.0'], ['Fastest goal (darts)', '4']]);
+    expect(profileMetrics('football', tot({ goals: 9 }, 3))[2]).toMatchObject({ value: '–', sub: 'no data yet' });
+  });
+
+  it('says from how many matches the darts of Fun facts come when not every match counted them', () => {
+    expect(dartsFact(win({ darts: 40, hits: 10 }, 4))).toEqual({ darts: 40 });
+    expect(dartsFact(some(5, 2, { darts: 30 }, { goals: 9 }))).toEqual({ darts: 30, sub: 'from 2 of 5 matches' });
+    expect(dartsFact(win({ goals: 9 }, 3))).toBeNull();
   });
 
   it('turns an X01 arrow by the direction of the figure, from the one definition', () => {
@@ -357,9 +424,9 @@ describe('percentage changes', () => {
     expect(x01Delta('avg', X, { avg: 48, first9: 50, checkoutPct: 25 })).toEqual({ text: '▲ 2.0', tone: 'good' });
   });
   it('in minigames too, only for percentages', () => {
-    const hit = profileMetrics('atc', { totals: { hits: 30, darts: 100 }, matches: 2, previous: { matches: 2, totals: { hits: 20, darts: 100 } } });
+    const hit = profileMetrics('shanghai', tot({ hits: 30, darts: 100 }, 2, { matches: 3, totals: { hits: 20, darts: 100 } }));
     expect(hit[0].delta).toEqual({ text: '▲ 10.0 pp', tone: 'good' });
-    const goals = profileMetrics('football', { totals: { goals: 9 }, matches: 3, previous: { matches: 3, totals: { goals: 6 } } });
+    const goals = profileMetrics('football', tot({ goals: 9 }, 3, { matches: 3, totals: { goals: 6 } }));
     expect(goals[0].delta).toEqual({ text: '▲ 1.0', tone: 'good' });
   });
 });

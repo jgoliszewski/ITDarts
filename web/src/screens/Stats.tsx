@@ -17,7 +17,7 @@ import { Dialog, Dropdown, EmptyState, Icon, Logo, Presence, act, toast } from '
 import { facesOf } from '../match.ts';
 import { useSnapshot } from '../net.ts';
 import {
-  MIN_TREND, WINDOWS, X01_METRICS, delta, doubleName, fmtPct, noTrendNote, percent, previousLabel, profileMetrics, visitShare,
+  MIN_TREND, WINDOWS, X01_METRICS, dartsFact, delta, doubleName, soloGaps, fmtPct, noTrendNote, percent, previousLabel, profileMetrics, visitShare,
   windowLabel, windowPhrase, windowsShown, winTile, x01Delta,
 } from '../stats.ts';
 import { getJson, useAsync, useJson } from '../useJson.ts';
@@ -26,8 +26,6 @@ import { fmtAvg, fmtNum, shortDate, store } from '../util.ts';
 const WINDOW_KEY = 'itdarts.statsWindow';
 /** Doubles thrown fewer times than this say little: their bar and % are muted. */
 const FEW_ATTEMPTS = 5;
-/** Games that count darts only since stats v3 (docs/STATYSTYKI.md): a sum over some of the matches would pass for all of them. */
-const NEW_DARTS = new Set<GameId>(['121', 'catch40', 'randomco', 'killer', 'gotcha', 'football', 'bullseye']);
 
 function go(path: string) {
   history.pushState(null, '', path);
@@ -99,13 +97,13 @@ function DoubleTable({ rows }: { rows: PlayerStatsResponse['x01']['doubles'] }) 
 }
 
 /** Small tiles at the bottom of a profile: darts thrown (when not shown above) and the distance walked in the window. */
-function FunFacts({ distance, darts }: { distance?: number; darts?: number }) {
+function FunFacts({ distance, darts, dartsSub }: { distance?: number; darts?: number; dartsSub?: string }) {
   if (darts === undefined && !distance) return null;
   return (
     <div className="section fun">
       <div className="caps">Fun facts</div>
       <div className="stat-grid">
-        {darts !== undefined && <Stat l="Darts" v={String(darts)} />}
+        {darts !== undefined && <Stat l="Darts" v={String(darts)} s={dartsSub} />}
         {distance ? <Stat l="Distance walked" v={fmtDistance(distance)} /> : null}
       </div>
     </div>
@@ -233,6 +231,7 @@ function GameProfile({ id, name, game, w, setW }: { id: number; name: string; ga
 function GameBody({ name, game, w, setW, data, heat }: { name: string; game: GameId; w: StatsWindow; setW: (w: StatsWindow) => void; data: GameStatsResponse; heat: HeatResponse | null }) {
   const shown = profileMetrics(game, data);
   const win = winTile(data);
+  const darts = dartsFact(data);
   if (data.played === 0) return <NoData name={name} game={game} w={w} setW={setW} />;
   return (
     <>
@@ -257,8 +256,7 @@ function GameBody({ name, game, w, setW, data, heat }: { name: string; game: Gam
         </div>
       )}
       <RecentMatches rows={data.recent} game={game} />
-      {/* Darts only when the game's own figures do not show them already, and only where every match has them. */}
-      <FunFacts distance={heat?.[0]?.distance} darts={shown.some(m => m.label === 'Darts') || NEW_DARTS.has(game) ? undefined : data.totals.darts} />
+      <FunFacts distance={heat?.[0]?.distance} darts={darts?.darts} dartsSub={darts?.sub} />
     </>
   );
 }
@@ -660,6 +658,8 @@ function CompareData({ ids, game, w, colors, tape }: { ids: number[]; game: Game
   ]).then(([stats, heat]) => ({ stats, heat })));
   if (!data) return <>{tape}<p className="muted">Loading…</p></>;
   const distance = data.heat.map(h => fmtDistance(h.distance));
+  // A figure of the whole attempt needs a match of that kind from both: left out, with the reason.
+  const gaps = game === 'x01' ? [] : soloGaps(game, data.stats as GameStatsResponse[]).map(m => m.label);
   const groups = game === 'x01'
     ? x01Groups(data.stats as PlayerStatsResponse[], distance)
     : [{ title: 'Stats', rows: [...gameCompareRows(game, data.stats as GameStatsResponse[]), { label: 'Distance walked', values: distance }] }];
@@ -675,6 +675,7 @@ function CompareData({ ids, game, w, colors, tape }: { ids: number[]; game: Game
         <span className="num" style={{ color: colors[1] }}>{wins.filter(x => x === 1).length}</span>
       </div>
       {missing.map(n => <p key={n} className="cmp-note">{n} has no {GAMES[game].name} in this window.</p>)}
+      {gaps.length > 0 && <p className="cmp-note">{gaps.join(', ')}: left out, not both players have a match that counts for them (co-op does not).</p>}
       {groups.map(g => (
         <div key={g.title} className="section"><div className="caps">{g.title}</div><div className="vrows">{g.rows.map(r => <CompareBar key={r.label} r={r} colors={colors} />)}</div></div>
       ))}

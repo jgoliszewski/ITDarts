@@ -1,6 +1,6 @@
 # ITDarts: historia gier i statystyki (etap 2)
 
-Postanowienia z grillingu z 2026-10-25 ([#4](https://github.com/jgoliszewski/ITDarts/issues/4)). Przebudowa statystyk („stats v2”) z grillingu z 2026-11-13 i 2026-11-16 (sesja, bez issue): pytanie „czy się poprawiam” najpierw, „kto lepszy” potem, ciekawostki na dole. Postanowienia „stats v3” z 2026-12-07 ([#18](https://github.com/jgoliszewski/ITDarts/issues/18)) są w [osobnej sekcji](#stats-v3-podsumowanie-i-profil-wszystkich-gier): Podsumowanie meczu jest wdrożone, profil i Compare czekają. Pojęcia są zdefiniowane w [GLOSSARY.md](../GLOSSARY.md), model danych w [ADR 0004](adr/0004-log-zdarzen-i-sqlite.md), a UI w [UI.md](UI.md).
+Postanowienia z grillingu z 2026-10-25 ([#4](https://github.com/jgoliszewski/ITDarts/issues/4)). Przebudowa statystyk („stats v2”) z grillingu z 2026-11-13 i 2026-11-16 (sesja, bez issue): pytanie „czy się poprawiam” najpierw, „kto lepszy” potem, ciekawostki na dole. Postanowienia „stats v3” z 2026-12-07 ([#18](https://github.com/jgoliszewski/ITDarts/issues/18)) są w [osobnej sekcji](#stats-v3-podsumowanie-i-profil-wszystkich-gier): Podsumowanie meczu, profil i Compare są wdrożone. Pojęcia są zdefiniowane w [GLOSSARY.md](../GLOSSARY.md), model danych w [ADR 0004](adr/0004-log-zdarzen-i-sqlite.md), a UI w [UI.md](UI.md).
 
 ## Co zapisujemy
 
@@ -74,25 +74,25 @@ Profil odpowiada najpierw na „czy się poprawiam”, więc statystyki porównu
 
 Każdy moduł gry w `games/` definiuje swoje statystyki liczone z zapisanych lotek, np. MPR w Cricket albo rekord w ATC. Lista, rekordy i tabele na `/stats` są w [GRY.md](GRY.md).
 
-**Częstości „na mecz”.** Liczniki minigierek profil pokazuje jako średnią na mecz, a sumę małym drukiem. Mianownikiem jest `matches` w odpowiedzi gry: liczba meczów, z których zsumowano `totals` (razem z meczami, z których gracz został wycofany, bo jego lotki liczą się w sumach). Główna statystyka ze strzałką: ATC, Full Board i Shanghai: hit rate; Cricket: MPR; 121: Attempts won; Random Checkouts: Darts per checkout; Knockout: Average visit; Killer: Lives taken na mecz; Football: Goals na mecz; Gotcha: Gotchas na mecz; Bullseye: Points na mecz; Free throw: Average; Hare and Hounds: hit rate; Catch 40: Points per target (punkty ÷ rozegrane cele, bo mecze mają różną długość).
+**Częstości „na mecz”.** Liczniki minigierek profil pokazuje jako średnią na mecz, a sumę małym drukiem. Mianownikiem jest liczba meczów, które mają klucz licznika (`having`, patrz „Profil i Compare”), razem z meczami, z których gracz został wycofany, bo jego lotki liczą się w sumach. Główna statystyka ze strzałką: Shanghai: hit rate; ATC i Full Board: Darts to finish; Cricket: MPR; 121: Highest target; Random Checkouts: Darts per checkout; Knockout: Average visit; Killer: Lives taken na mecz; Football: Goals na mecz; Gotcha: Gotchas na mecz; Bullseye: Points na mecz; Free throw: Average; Hare and Hounds: hit rate; Catch 40: Points per target (punkty ÷ rozegrane cele, bo mecze mają różną długość).
 
 **Winrate w minigierkach** liczymy jak w X01: do „versus played / won / winrate” wchodzą mecze zakończone, z co najmniej dwoma Graczami, bez Gości, bez remisu (`matches.counts_results`), w których gracz nie został wycofany. Osobno zwracamy liczbę rozegranych meczów (solo też, bez wycofanych). W grze tylko solo (Free throw) versus to 0 i profil pokazuje samo „Played”. W Oknie z grami solo i versus naraz winrate liczy się z versus, a solo wchodzi tylko do „Played”. Mecz zapisany przez „Save” i remis (np. ATC) nie wchodzą do winrate.
 
-**Reguła ogólna:** klucz `best` w `stats` minigierki agreguje się na `/stats` jako maksimum, pozostałe klucze jako sumy. Nowa gra z kluczem `best` dostaje maksimum po samej nazwie klucza (`server/stats.ts`).
+**Reguła ogólna:** klucz o nazwie zaczynającej się od `best` agreguje się na `/stats` jako maksimum, od `min` jako minimum, pozostałe klucze jako sumy. Mecz bez klucza nie wnosi zera: maksimum i minimum liczą się tylko z meczów, które klucz mają. Nowa gra dostaje to po samej nazwie klucza (`server/stats.ts`).
 
-**Free throw** (od 2026-11-13) zapisuje w `stats` gracza: `darts`, `points`, `visits` (zakończone Tury), `best` (najwyższa Tura), `v60`, `v80` i `v100` (Tury od 60, 80 i 100 punktów). `/stats` sumuje je po meczach, ale `best` bierze jako maksimum. Pokazuje średnią z 3 lotek (`points / darts × 3`), lotki, najwyższą Turę i liczniki. Lotki z coords trafiają do heatmapy (`GET /api/stats/heat?game=freethrow`, ta sama ścieżka co inne minigierki). Główna statystyka ze strzałką to Average; 60+/80+/100+ pokazujemy jako % Tur z sumą małym drukiem; najwyższa Tura zostaje maksimum (`best`, także w poprzednim Oknie). To gra solo, więc profil pokazuje samo „Played”, bez winrate. Profil X01, średnie X01 i head-to-head bez zmian. Bez rekordu.
+**Free throw** (od 2026-11-13) zapisuje w `stats` gracza: `darts`, `points`, `visits` (zakończone Tury), `best` (najwyższa Tura), `v60`, `v80` i `v100` (Tury od 60, 80 i 100 punktów). `/stats` sumuje je po meczach, ale `best` bierze jako maksimum. Pokazuje średnią z 3 lotek (`points / darts × 3`), liczniki i najwyższą Turę; lotki są w Fun facts. Lotki z coords trafiają do heatmapy (`GET /api/stats/heat?game=freethrow`, ta sama ścieżka co inne minigierki). Główna statystyka ze strzałką to Average; 60+/80+/100+ pokazujemy jako % Tur z sumą małym drukiem; najwyższa Tura zostaje maksimum (`best`, także w poprzednim Oknie). To gra solo, więc profil pokazuje samo „Played”, bez winrate. Profil X01, średnie X01 i head-to-head bez zmian. Bez rekordu.
 
-**Hare and Hounds** (od 2026-11-27) zapisuje w `stats` gracza `darts`, `hits`, `hareWins` i `houndWins` (1, gdy wygrał w tej roli). Profil: Hit rate (główna, ze strzałką), Wins as hare i Wins as hound jako sumy z Okna (średnia na mecz czytałaby się jak odsetek), Hits i Darts. Winrate jak w innych grach versus. Bez rekordu.
+**Hare and Hounds** (od 2026-11-27) zapisuje w `stats` gracza `darts`, `hits`, `hareWins` i `houndWins` (1, gdy wygrał w tej roli). Profil: Hit rate (główna, ze strzałką), Wins as hare i Wins as hound jako sumy z Okna (średnia na mecz czytałaby się jak odsetek) i Hits; Darts są w Fun facts. Winrate jak w innych grach versus. Bez rekordu.
 
 **Catch 40** (od 2026-11-27) zapisuje `points`, `attempts` (rozegrane cele), `checkouts` (zamknięte cele) i `checkoutDarts` (lotki podejść zakończonych checkoutem, Tura z bustem jako 3 lotki). Profil: Points per target (`points ÷ attempts`, 2 miejsca, z „N points in M targets”; główna, ze strzałką), Points (suma punktów z Okna, bez strzałki, jak sumy w Hare and Hounds), Checkout % (`checkouts ÷ attempts`, z „N / M targets”) i Darts per checkout (`checkoutDarts ÷ checkouts`, mniej znaczy lepiej). Rekord: najwięcej punktów, osobny wariant na liczbę celów (opcja „Targets”, od 2026-11-27): `catch40` dla 40, `catch40:5`, `catch40:10` i `catch40:20`, tylko z gry rozegranej przez wszystkie cele; mecze sprzed opcji liczą się jako 40; tabela na `/stats` i kafelek w lobby jak w innych grach z rekordem.
 
-**Bob's 27** (od 2026-11-27) zapisuje `darts`, `hits` (lotki w double rundy), `points` (wynik końcowy, 0 dla gracza, który odpadł), `outAt` (runda, w której odpadł, 0 gdy nie) i `completed` (1, gdy gracz przetrwał wszystkie 21 rund). Profil: Score (średni wynik końcowy na mecz, główna, ze strzałką; odpadnięty liczy się jako 0, a gra zakończona „End match” z bieżącym wynikiem tych, którzy jeszcze grali), Double hit rate (`hits ÷ darts`) i Games completed jako suma z Okna. Winrate jak w innych grach versus (wygrana solo to ukończenie gry, odpadnięcie solo to mecz bez zwycięzcy). Rekord: najwyższy wynik, jeden wariant `bobs27`, tylko z gry, którą gracz dograł do końca rundy bull; tabela na `/stats` i kafelek w lobby jak w innych grach z rekordem.
+**Bob's 27** (od 2026-11-27) zapisuje `darts`, `hits` (lotki w double rundy), `points` (wynik końcowy, 0 dla gracza, który odpadł), `outAt` (runda, w której odpadł, 0 gdy nie) i `completed` (1, gdy gracz przetrwał wszystkie 21 rund), a od stats v3 `bestStreak`. Profil (oraz Longest streak): Score (średni wynik końcowy na mecz, główna, ze strzałką; odpadnięty liczy się jako 0, a gra zakończona „End match” z bieżącym wynikiem tych, którzy jeszcze grali), Double hit rate (`hits ÷ darts`) i Games completed jako suma z Okna. Winrate jak w innych grach versus (wygrana solo to ukończenie gry, odpadnięcie solo to mecz bez zwycięzcy). Rekord: najwyższy wynik, jeden wariant `bobs27`, tylko z gry, którą gracz dograł do końca rundy bull; tabela na `/stats` i kafelek w lobby jak w innych grach z rekordem.
 
 **Higher or Lower** (od 2026-11-16) zapisuje w `stats` gracza `visits` (ocenione Tury) i `survived` (Tury bez utraty życia), ze wszystkich gier meczu (First to powyżej 1). Statystyka „Visits survived” to `survived ÷ visits`. Tura urwana wycofaniem gracza nie jest oceniana, więc się nie liczy. Mecze zapisane wcześniej nie mają tych pól: to brak danych, nie zero, więc nie wchodzą ani do licznika, ani do mianownika.
 
 ## Stats v3: Podsumowanie i profil wszystkich gier
 
-Postanowienia z grillingu z 2026-12-07 ([#18](https://github.com/jgoliszewski/ITDarts/issues/18)). Wdrożenie w dwóch krokach. **Krok 1, Podsumowanie meczu, jest wdrożony** (2026-12-07): „Podsumowanie meczu”, „Gra wspólna” (część o Podsumowaniu) i „Skąd są liczby” opisują działający kod. **Krok 2, profil i Compare, czeka:** „Profil i Compare” niżej to postanowienia, a „Inne gry” wyżej opisuje profil sprzed kroku 2.
+Postanowienia z grillingu z 2026-12-07 ([#18](https://github.com/jgoliszewski/ITDarts/issues/18)). Oba kroki są wdrożone (2026-12-07): krok 1 to Podsumowanie meczu, krok 2 profil i Compare. Ta sekcja opisuje działający kod. Opisy poszczególnych gier w „Inne gry” wyżej mówią, co gra zapisuje; listę wierszy profilu podaje tabela w „Profil i Compare”.
 
 ### Podsumowanie meczu
 
@@ -145,13 +145,41 @@ Wiersze układa `web/src/summary.ts` (`summaryRows`), X01 zostaje przy `x01Rows`
   - 121 i Random Checkouts: lotki, zamknięte checkouty (klucz `ownCheckouts`), najwyższy własny checkout. Bez procentów na gracza, bo podejście jest wspólne.
   - ATC i Full Board: lotki, trafienia, hit rate, najdłuższa własna seria.
 - **Profil:** wskaźnik opisujący całe podejście („Attempts won” w 121, „Darts per checkout” w Random Checkouts) liczy się tylko z meczów solo. Mecz gry wspólnej dokłada do profilu własne liczniki gracza (lotki, zamknięte checkouty) i „Played”. Dlatego w 121 i Random Checkouts gracz gry wspólnej nie ma w `stats` kluczy `checkouts`, `attempts`, `checkoutDarts` ani `firstVisit`: sumy profilu z tych kluczy pochodzą wyłącznie z meczów, w których podejście było jego. Wynik składu żyje tylko w Rekordzie składu.
-- Gracz, który grał wyłącznie grę wspólną, widzi przy takim wskaźniku pusty stan z podpowiedzią, żeby zagrać solo.
+- Gracz, który grał wyłącznie grę wspólną w 121 albo Random Checkouts, widzi przy takim wskaźniku „–” i „no data yet · play solo for this”. Profil rozpoznaje to po kluczu `ownCheckouts`; ATC i Full Board Co-op nie zostawiają takiego śladu, więc tam jest samo „no data yet”.
+- **Mecze gry wspólnej sprzed stats v3** (121 co-op od 2026-11-04, Random Checkouts Co-op) zapisały każdemu graczowi `attempts` i `checkouts` całego podejścia. Nie da się ich odróżnić od solo po samych `stats`, więc wchodzą do „Attempts won”, „Darts per checkout” i „First visit”. Znika to samo, gdy te mecze wyjdą z Okna.
 
 ### Profil i Compare
 
-- **Profil** ma te same miejsca co Podsumowanie: Wynik i Skuteczność jako średnie z Okna, Najlepsza chwila jako maksimum z Okna. Wiersz „Darts” znika ze statystyk gry i zostaje w „Fun facts”. Sumy małym drukiem zostają.
-- **Główna statystyka ze strzałką** zostaje jak w „Częstości na mecz”, poza dwiema zmianami: 121 dostaje Najwyższy cel (średni z Okna), a ATC i Full Board Darts do końca (mniej znaczy lepiej).
-- **Compare** pokazuje te same wiersze co profil. Wskaźnik liczony tylko z solo znika, gdy któryś z graczy nie ma meczu solo w Oknie, a notka nad wierszami mówi dlaczego.
+- **Profil** ma te same miejsca co Podsumowanie: Wynik i Skuteczność jako średnie z Okna, Najlepsza chwila jako maksimum z Okna (w „Fastest goal” minimum). Wiersz „Darts” zniknął ze statystyk gry i jest w „Fun facts”. Sumy małym drukiem zostają.
+- **Główna statystyka ze strzałką** zostaje jak w „Częstości na mecz”, poza dwiema zmianami: 121 ma Najwyższy cel (średni z Okna), a ATC i Full Board Darts do końca (mniej znaczy lepiej).
+- **Compare** pokazuje te same wiersze co profil. Wskaźnik całego podejścia (w tabeli z gwiazdką) znika, gdy jeden z graczy ma mecz, który się do niego liczy, a drugi ma w Oknie tylko takie, które się nie liczą; notka nad wierszami wymienia pominięte wiersze i mówi dlaczego. Gracz bez żadnego meczu w Oknie ma własną notkę i „–”.
+
+| Gra | Główna | Pozostałe wiersze |
+|---|---|---|
+| 121 | Highest target\* (średni) | Attempts won\*, Darts per checkout\*, Highest checkout |
+| Catch 40 | Points per target | Points, Checkout %, Darts per checkout, Highest checkout, 3-point targets na mecz |
+| Random Checkouts | Darts per checkout\* | Checkouts na mecz (razem z zamkniętymi w grze wspólnej), First visit\*, Highest checkout |
+| ATC, Full Board | Darts to finish\* (średnie) | Hit rate, Longest hit streak |
+| Shanghai | Hit rate | Points na mecz, Shanghais na mecz, Best round |
+| Cricket | MPR | Points na mecz, Sectors closed na mecz, Best visit (marks) |
+| Bob's 27 | Score | Hit rate, Games completed, Longest streak (rounds) |
+| Killer | Lives taken na mecz | Average place, Hit rate as killer |
+| Knockout | Average visit | Average place, Highest visit |
+| Higher or Lower | Visits survived | Average place, Highest visit |
+| Gotcha | Gotchas na mecz | Average place, Average visit, Highest visit |
+| Football | Goals na mecz | Darts per goal, Fastest goal |
+| Bullseye | Points na mecz | Bull hit rate, Best visit |
+| Free throw | Average | 60+/80+/100+ jako % Tur, Highest visit |
+| Hare and Hounds | Hit rate | Wins as hare, Wins as hound, Hits |
+
+\* wskaźnik całego podejścia: mecz gry wspólnej się do niego nie liczy.
+
+- **Liczba tylko z meczów, które ją mają.** Serwer zwraca obok sum Okna (`totals`, `matches`) pole `having`: dla każdego klucza te same sumy i liczba meczów policzone wyłącznie z meczów, których `stats` ten klucz zawierają. Wiersz oparty na nowym kluczu liczy licznik i mianownik z `having` tego klucza, więc mecz sprzed stats v3 nie zaniża wyniku (np. „Hit rate as killer” bierze zabrane życia tylko z meczów, które liczyły lotki killera). To samo pole ma poprzednie Okno.
+- **„from N of M matches”** małym drukiem stoi pod wierszem, gdy liczy się z mniejszej liczby meczów niż ma Okno. Powody: mecz sprzed wdrożenia, gra wspólna, mecz nierozstrzygnięty (średnie Miejsce), mecz, którego gracz nie ukończył, w tym przegrany versus („Darts to finish”), mecz 121 bez zamkniętego celu („Highest target”) i mecz bez wartości w wierszu Najlepszej chwili (np. „Fastest goal” bez gola), więc dopisek bywa też w Oknie z samymi nowymi meczami. W każdym Oknie, nie tylko „All”.
+- **Bez danych** wiersz pokazuje „–” i „no data yet”.
+- **Strzałka** głównej statystyki wymaga 3 meczów w poprzednim Oknie, które mają klucz tej statystyki, nie 3 dowolnych.
+- **Średnie Miejsce** („Average place”, mniej znaczy lepiej) zastępuje w profilu Miejsce z Podsumowania.
+- **Odstępstwa od tabeli Podsumowania:** Hare and Hounds nie ma w profilu Gap (ta sama liczba jest dobra dla ogara i zła dla zająca, a `stats` nie dzielą jej po roli); checkouty zamknięte w grze wspólnej (`ownCheckouts`) w 121 nie mają wiersza (w Random Checkouts wchodzą do „Checkouts”), a lotki z gry wspólnej wchodzą do „Darts” w Fun facts.
 
 ### Skąd są liczby
 
@@ -182,7 +210,7 @@ Konwencje jak przy rekordach minigierek (`Db.records`): jeden wiersz na gracza i
 
 ## Ciekawostki
 
-Mała sekcja „Fun facts” na dole profilu: **Darts** (liczba rzuconych lotek) i **Distance walked** (przeniesione spod heatmapy). Nie podświetlamy ich w Compare, bo więcej nie znaczy lepiej.
+Mała sekcja „Fun facts” na dole profilu: **Darts** (liczba rzuconych lotek; w minigierkach z dopiskiem „from N of M matches”, gdy nie każdy mecz Okna liczył lotki) i **Distance walked** (przeniesione spod heatmapy). Nie podświetlamy ich w Compare, bo więcej nie znaczy lepiej.
 
 ## Prezentacja
 

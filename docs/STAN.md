@@ -10,6 +10,7 @@ Stan na 2026-12-07. Aktualizuj przy każdym większym kroku.
 
 ## Gotowe
 
+- **Stats v3, krok 2: profil i Compare** (2026-12-07, [#18](https://github.com/jgoliszewski/ITDarts/issues/18), [STATYSTYKI.md](STATYSTYKI.md#profil-i-compare)): profil każdej minigierki ma wiersze w kolejności Szkieletu podsumowania, bez „Darts” (jest w Fun facts). Główna statystyka 121 to średni Najwyższy cel, a ATC i Full Board średnie Darts to finish. Serwer zwraca `having` (sumy tylko z meczów, które mają dany klucz), więc mecze sprzed stats v3 i gra wspólna nie psują mianowników; wiersz mówi „from N of M matches”. Compare ma te same wiersze i pomija wskaźniki całego podejścia, gdy nie obaj gracze mają do nich mecz. Sprawdzone na żywo na zasianych danych: profil 121, ATC i Killer, Compare 121 i Killer. Niesprawdzone: telefon, jasny motyw, pozostałe gry.
 - **Stats v3, krok 1: Podsumowanie meczu** (2026-12-07, gałąź `jgoliszewskiitboom/stats-v3`, [#18](https://github.com/jgoliszewski/ITDarts/issues/18), [STATYSTYKI.md](STATYSTYKI.md#stats-v3-podsumowanie-i-profil-wszystkich-gier), plan w `.scratch/stats-v3/`): każda minigierka ma w Podsumowaniu liczby w kolejności Szkieletu podsumowania (Higher or Lower nie miało żadnej), procent z licznikami, bez „Distance walked” i bez linii „vs your 30-day average”. Gra wspólna (121, Random Checkouts Co-op, ATC i Full Board Co-op) pokazuje liczby składu i pod nimi Wkład graczy; w 121 co-op podejście nie liczy się już każdemu graczowi osobno. Silniki zapisują nowe klucze `stats`, a zakończony mecz ma w `options` ziarno losowania i numery Killera.
   - **Sprawdzone:** `npm test` i `npm run typecheck`; testy z mutacjami silników (`games/*.test.ts`, nowe `*.stats.test.ts`), `web/src/summary.test.ts`, `web/src/tiles.test.ts`, `server/hub.test.ts`; na `dev:shot` przy 1600×900: 121 co-op z dwoma Gośćmi (kafelki składu, Wkład, kafelek „Attempts won” w trakcie gry) i Higher or Lower na dwóch graczy.
   - **Niesprawdzone:** Podsumowanie pozostałych gier na żywo, telefon, jasny motyw, 1280×720 i 1920×1080, 3–8 graczy z licznikami w kolumnach, prawdziwa tarcza.
@@ -301,7 +302,7 @@ Brak otwartych. Ostatnie cztery poprawione 2026-10-30 (wyżej, w „Gotowe”).
 2. Zagrać w minigierki na prawdziwej tarczy i poprawić teksty „How to play” po pierwszych grach.
 3. Z [MAPA.md](MAPA.md#do-zrobienia) zostaje podgląd ringu z symulatora.
 4. Otwarte issues (backlog minigierek z #7 zamknięty 2026-10-30):
-   - [#18](https://github.com/jgoliszewski/ITDarts/issues/18): statystyki do przerobienia. Podsumowanie meczu gotowe (wpis w „Gotowe”), zostaje krok 2: profil i Compare.
+   - [#18](https://github.com/jgoliszewski/ITDarts/issues/18): statystyki do przerobienia. Oba kroki gotowe (wpisy w „Gotowe”); issue do zamknięcia z podsumowaniem.
    - [#6](https://github.com/jgoliszewski/ITDarts/issues/6): ranking.
    - [#15](https://github.com/jgoliszewski/ITDarts/issues/15): tryb turniejowy (turnieje lokalne).
    - [#16](https://github.com/jgoliszewski/ITDarts/issues/16): limit rund w legu X01 (w turniejach soft-tip zwykle 15 dla 301 i 501).

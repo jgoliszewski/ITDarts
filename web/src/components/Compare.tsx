@@ -5,7 +5,7 @@ import { plural } from '../../../games/turns.ts';
 import type { AvatarSpec } from '../../../server/avatar.ts';
 import { Avatar } from './Avatar.tsx';
 import type { GameStatsResponse } from '../../../server/protocol.ts';
-import { BAND_BETTER, METRICS, X01_BANDS, X01_METRICS, fmtPct, sharedBestLeg, visitShare } from '../stats.ts';
+import { BAND_BETTER, METRICS, X01_BANDS, X01_METRICS, fmtPct, metricValue, sharedBestLeg, soloGaps, visitShare } from '../stats.ts';
 
 /** Fixed player colours by place in the match or comparison (docs/UI.md, Podsumowanie meczu): the --p1…--p4 tokens. */
 export const playerColor = (i: number) => `var(--p${(i % 4) + 1})`;
@@ -95,10 +95,11 @@ export function x01CompareRows(xs: X01Stats[], between: Row[] = []): Row[] {
   ];
 }
 
-/** Minigame rows for Compare: frequencies (per match, %), the direction of each from its definition. */
-export function gameCompareRows(game: GameId, gs: Pick<GameStatsResponse, 'totals' | 'matches' | 'played' | 'versus'>[]): Row[] {
-  const metrics = (METRICS[game] ?? []).map(m => {
-    const nums = gs.map(g => m.value(g.totals, g.matches));
+/** Minigame rows for Compare: the profile's figures, the direction of each from its definition; without those of `soloGaps`. */
+export function gameCompareRows(game: GameId, gs: Pick<GameStatsResponse, 'totals' | 'matches' | 'having' | 'played' | 'versus'>[]): Row[] {
+  const gaps = soloGaps(game, gs);
+  const metrics = (METRICS[game] ?? []).filter(m => !gaps.includes(m)).map(m => {
+    const nums = gs.map(g => metricValue(m, g));
     return { label: m.perMatch ? `${m.label} / match` : m.label, values: nums.map(m.fmt), nums, better: m.better };
   });
   const winrate = gs.map(g => g.versus.winrate);
