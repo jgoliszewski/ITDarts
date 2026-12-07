@@ -31,6 +31,7 @@ export function useAsync<T>(key: string | null, load: () => Promise<T>): Fetched
     return () => { alive = false; };
     // The loader is a closure over what `key` names.
     // eslint-disable-next-line react-hooks/exhaustive-deps
+    // The language is read at render: the screens using this hang under App, which renders again on every state.
   }, [key, getLang()]);
   return pick(held, key);
 }

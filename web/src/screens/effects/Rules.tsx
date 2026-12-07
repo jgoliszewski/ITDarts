@@ -270,7 +270,7 @@ export function RuleEditor({ d, rule, wide }: { d: EffectsData; rule: Rule | nul
     <div className={`fx-editor ${wide ? 'wide' : ''}`}>
       <header className="fx-editor-head">
         <span className="caps">{rule ? (rule.base ? t('Built-in rule') : t('Rule')) : t('New rule')}</span>
-        <input className="fx-editor-name" aria-label={t('Rule name')} placeholder={t('Name (optional), e.g. Big Fish')} value={ruleName(r)} maxLength={40} onChange={e => set({ name: e.target.value })} />
+        <input className="fx-editor-name" aria-label={t('Rule name')} placeholder={t('Name (optional), e.g. Big Fish')} value={ruleName({ ...r, base })} maxLength={40} onChange={e => set({ name: e.target.value })} />
         <span className="fx-editor-on">
           <span><b>{r.enabled ? t('Rule on') : t('Rule off')}</b><small className="muted">{r.enabled ? t('Plays in a match') : t('Does not play in a match')}</small></span>
           <Switch on={r.enabled} label={t('Rule on')} onChange={enabled => set({ enabled })} />
