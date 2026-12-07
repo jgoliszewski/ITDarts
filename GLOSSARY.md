@@ -180,7 +180,7 @@ Rząd prostokątów, po jednym na lotkę podejścia w 121 i Catch 40, z przerwam
 _Avoid_: segmenty, kropki lotek
 
 **Oś celów**:
-Pionowa kolumna celów przy prawej krawędzi sceny 121 i Catch 40: cele za graczem, bieżący i następne, w 121 z flagami Best i PB. Zastąpiła drabinkę (2026-12-04).
+Pozioma linia celów wzdłuż dolnej krawędzi sceny 121 i Catch 40: cele za graczem, bieżący i następne, w 121 z flagami Best i PB. Zastąpiła drabinkę (2026-12-04); od 2026-12-07 pozioma zamiast pionowej.
 _Avoid_: drabinka, ladder, taśma
 
 **Szkielet podsumowania**:

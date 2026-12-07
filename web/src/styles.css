@@ -2038,8 +2038,6 @@ button.pcard:active { transform: scale(0.98); }
 /* Middle: the scene and the strip under it. */
 .game-main .mid { display: flex; flex-direction: column; gap: calc(16 * var(--u)); min-width: 0; min-height: 0; }
 .scene { flex: 1; padding: calc(36 * var(--u)) calc(40 * var(--u)); gap: calc(28 * var(--u)); overflow: hidden; position: relative; }
-.scene.row { flex-direction: row; gap: calc(40 * var(--u)); }
-.scol { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(28 * var(--u)); }
 .scene-note { margin: auto 0; font-size: calc(64 * var(--u)); font-weight: 800; line-height: 1.1; color: var(--soft); }
 .bcard { flex: 1; padding: calc(18 * var(--u)); display: grid; overflow: hidden; }
 .bcard > .target-board { grid-column: 1; grid-row: 1; justify-self: center; align-self: center; width: 100%; height: 100%; max-height: none; }
@@ -2103,11 +2101,13 @@ button.pcard:active { transform: scale(0.98); }
 .sbar.failed .ss i.used { animation: att-fail 0.9s ease-out both; }
 @keyframes att-fail { 0%, 40% { background: var(--red); color: #FFFFFF; } }
 
-/* The target axis at the scene's right edge (docs/UI.md, Oś celów): rows of equal height; the track holds one more row above. */
-.vl { flex: none; width: calc(240 * var(--u)); position: relative; align-self: stretch; margin: calc(-36 * var(--u)) calc(-40 * var(--u)) calc(-36 * var(--u)) 0; border-left: 1px solid var(--line); overflow: hidden; cursor: pointer; }
-.vl::before { content: ""; position: absolute; left: calc(38 * var(--u)); top: 0; bottom: 0; width: calc(3 * var(--u)); background: var(--raised); }
-.vl .track { position: absolute; left: 0; right: 0; top: calc(-100% / var(--rows)); height: calc(100% * (var(--rows) + 1) / var(--rows)); display: flex; flex-direction: column; }
-.vl .r { flex: 1 1 0; min-height: 0; position: relative; display: flex; align-items: center; gap: calc(14 * var(--u)); padding: 0 calc(12 * var(--u)) 0 calc(26 * var(--u)); }
+/* The target axis along the scene's bottom edge (docs/UI.md, Oś celów): columns of equal width, each the dot on the line
+   and the target under it; the track holds one more column on the left. Horizontal since 2026-12-07: on the right edge it
+   took 240 u from the route block, so checkouts came out small. */
+.vl { flex: none; height: calc(200 * var(--u)); position: relative; margin: auto calc(-40 * var(--u)) calc(-36 * var(--u)); border-top: 1px solid var(--line); overflow: hidden; cursor: pointer; }
+.vl::before { content: ""; position: absolute; left: 0; right: 0; top: calc(40 * var(--u)); height: calc(3 * var(--u)); background: var(--raised); }
+.vl .track { position: absolute; top: 0; bottom: 0; left: calc(-100% / var(--rows)); width: calc(100% * (var(--rows) + 1) / var(--rows)); display: flex; }
+.vl .r { flex: 1 1 0; min-width: 0; position: relative; display: flex; flex-direction: column; align-items: center; gap: calc(8 * var(--u)); padding-top: calc(28 * var(--u)); }
 .vl .r i { flex: none; width: calc(26 * var(--u)); height: calc(26 * var(--u)); border-radius: 50%; background: var(--card); box-shadow: inset 0 0 0 calc(3 * var(--u)) var(--faint); }
 .vl .r.blank i { visibility: hidden; }
 .vl .r b { font-size: calc(44 * var(--u)); line-height: 1; color: var(--muted2); }
@@ -2121,11 +2121,8 @@ button.pcard:active { transform: scale(0.98); }
 .vl .fl { flex: none; padding: calc(2 * var(--u)) calc(8 * var(--u)); border-radius: var(--r-pill); background: var(--card2); color: var(--accent-text); font-size: max(11px, calc(16 * var(--u))); font-weight: 800; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
 .vl .fl.pb { color: var(--text); }
 .vl .fl.beaten { color: var(--green); }
-/* The flags stand under the number, from its left edge: beside it they ran past the axis's right edge and were cut. */
-.vl .fls { position: absolute; left: calc(66 * var(--u)); right: calc(6 * var(--u)); top: calc(50% + 20 * var(--u)); display: flex; gap: calc(4 * var(--u)); }
-.vl .r.cur .fls { top: calc(50% + 32 * var(--u)); }
-/* Two flags (PB and Best, both further down) need more room: they start right of the axis line. */
-.vl .fls:has(.fl + .fl) { left: calc(46 * var(--u)); }
+/* The flags stand under the number, one above the other, so two (PB and Best, both further on) fit one column. */
+.vl .fls { display: flex; flex-direction: column; align-items: center; gap: calc(4 * var(--u)); }
 .vl.moving .r :is(b, i, small) { transition: font-size 600ms cubic-bezier(0.65, 0, 0.35, 1), color 600ms ease, background-color 600ms ease, box-shadow 600ms ease; }
 
 /* Right: the player tiles (docs/UI.md, Kafelek gracza), tile A up to 4 players, one line each from 5. */

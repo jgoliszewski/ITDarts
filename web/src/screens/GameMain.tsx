@@ -158,7 +158,7 @@ const thrownOf = (visit: { darts: { dart: Dart }[] }) => visit.darts.map(d => la
 export function Scene({ m, onRecords }: { m: LiveMatch; onRecords: () => void }) {
   if (!isX01(m) && hasBoard(m)) return <section className="card bcard"><RaceBoard m={m} /></section>;
   if (isX01(m)) return <section className="card scene"><X01Scene m={m} /></section>;
-  if (m.game === '121' || m.game === 'catch40') return <section className="card scene row"><AttemptScene m={m} onRecords={onRecords} /></section>;
+  if (m.game === '121' || m.game === 'catch40') return <section className="card scene"><AttemptScene m={m} onRecords={onRecords} /></section>;
   return <section className="card scene"><NumberScene m={m} /></section>;
 }
 
@@ -173,7 +173,7 @@ function X01Scene({ m }: { m: X01Match }) {
   </>;
 }
 
-/** 121 and Catch 40: the route and the attempt bar on the left, the target axis at the right edge. */
+/** 121 and Catch 40: the route and the attempt bar over the full width, the target axis along the bottom edge. */
 function AttemptScene({ m, onRecords }: { m: Extract<MiniMatch, { game: '121' | 'catch40' }>; onRecords: () => void }) {
   const v = m.view;
   const c40 = m.game === 'catch40';
@@ -184,11 +184,9 @@ function AttemptScene({ m, onRecords }: { m: Extract<MiniMatch, { game: '121' | 
     ? (rows[0]?.t !== null && rows[0].t! > FIRST_TARGET ? { t: rows[0].t! - 1, state: 'done' as const, note: null, flags: [] } : null)
     : v.target - 2 >= START_TARGET ? { t: v.target - 2, state: 'done' as const, note: null, flags: [] } : null;
   return <>
-    <div className="scol">
-      <RouteHint key={`${v.current}:${v.target}`} checkout={v.checkout} setup={v.setup} thrown={thrownOf(v.visit)} bust={v.visit.bust} done={v.visit.checkout} />
-      <AttemptBar label={c40 ? t('Checkout now') : t('Darts left')} value={c40 ? (v.attemptLeft ? checkoutPoints(used + 1) : 0) : v.attemptLeft} unit={c40 ? t('pts') : undefined}
-        visits={bar.visits} now={bar.now} end={attemptEnd(m)} attempt={m.game === 'catch40' ? `${v.current}:${v.target}` : `${v.target}:${m.view.lives}`} />
-    </div>
+    <RouteHint key={`${v.current}:${v.target}`} checkout={v.checkout} setup={v.setup} thrown={thrownOf(v.visit)} bust={v.visit.bust} done={v.visit.checkout} />
+    <AttemptBar label={c40 ? t('Checkout now') : t('Darts left')} value={c40 ? (v.attemptLeft ? checkoutPoints(used + 1) : 0) : v.attemptLeft} unit={c40 ? t('pts') : undefined}
+      visits={bar.visits} now={bar.now} end={attemptEnd(m)} attempt={m.game === 'catch40' ? `${v.current}:${v.target}` : `${v.target}:${m.view.lives}`} />
     <TargetAxis rows={rows} ghost={ghost} target={v.target} onOpen={m.record ? onRecords : undefined} />
   </>;
 }
