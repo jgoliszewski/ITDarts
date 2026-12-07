@@ -43,6 +43,18 @@ describe('Board', () => {
     expect(board.status.log.map(l => l.text)).toContain('Throw detected · S7');
   });
 
+  it('gives a miss that Board Manager could not place (0,0) no coords, and keeps the coords of a placed miss', () => {
+    const board = new Board('localhost:1');
+    const got: Array<[number, { x: number; y: number } | undefined]> = [];
+    board.on('throw', (d, c) => got.push([d.n, c]));
+    board.countedOnBoard = () => 0;
+    const flat = (n: number, m: number, x: number, y: number) => ({ segmentNumber: n, multiplier: m, segmentName: 'x', coordsX: x, coordsY: y });
+    const lost = flat(0, 0, 0, 0), placed = flat(3, 0, 0.42, -1.05), bull = flat(25, 2, 0, 0);
+    (board as any).onState({ throws: [lost, placed, bull, { segment: { number: 0, multiplier: 0 }, coords: { x: 0, y: 0 } }] });
+    expect(got).toEqual([[0, undefined], [0, { x: 0.42, y: -1.05 }], [25, { x: 0, y: 0 }], [0, undefined]]);
+    expect(board.status.log.filter(l => l.coords).length).toBe(2);
+  });
+
   it('still reads the 2.0.2 format and event names', () => {
     const board = new Board('localhost:1');
     const log: string[] = [];
