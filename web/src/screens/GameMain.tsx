@@ -13,6 +13,7 @@ import { DartTile } from '../components/DartTile.tsx';
 import { AttemptBar, Hearts, PlayerTile, RecordPanel, RouteHint, TargetAxis, TurnStrip, VisitBars } from '../components/GameHero.tsx';
 import { RoleToken } from '../components/HeroBoard.tsx';
 import { Pips } from '../components/PlayerRow.tsx';
+import { t } from '../i18n.ts';
 import type { MiniMatch, X01Match } from '../match.ts';
 import { cricketHeaders, dartFace, dartTone, heroCorner, isX01, legTarget, playOrder, removedNote, x01Dead } from '../match.ts';
 import { attemptBar, axis121, axisCatch40, ladderMarks, recordPanel } from '../records.ts';
@@ -68,7 +69,7 @@ function StripDarts({ m, flash, onDart, canEdit }: { m: LiveMatch; flash: number
       const face = dartFace(m, d);
       const tone = isX01(m) ? (dead![i] ? 'dead' : '') : dartTone(m, m.view.visit.good[i], d);
       return <DartTile key={`${i}-${flash}`} face={face} tone={tone} corrected={flash === i}
-        onClick={canEdit ? () => onDart(i) : undefined} actionLabel={`Fix dart ${i + 1}: ${face.field}`} />;
+        onClick={canEdit ? () => onDart(i) : undefined} actionLabel={t('Fix dart {n}: {field}', { n: i + 1, field: face.field })} />;
     })}
   </>;
 }
@@ -142,7 +143,7 @@ export function PlayerColumn({ m, board, overflow, onRecords }: { m: LiveMatch; 
       )}
       {rec && <RecordPanel cells={rec} onOpen={onRecords} />}
       {panel.stats.length > 0 && (
-        <div className={`slist ${rec ? 'after' : ''}`} aria-label={`${m.roster[p].name} · This match`}>
+        <div className={`slist ${rec ? 'after' : ''}`} aria-label={`${m.roster[p].name} · ${t('This match')}`}>
           {panel.stats.map(([l, val]) => <div key={l}><span>{l}</span><b className="num">{val}</b></div>)}
         </div>
       )}
@@ -185,7 +186,7 @@ function AttemptScene({ m, onRecords }: { m: Extract<MiniMatch, { game: '121' | 
   return <>
     <div className="scol">
       <RouteHint key={`${v.current}:${v.target}`} checkout={v.checkout} setup={v.setup} thrown={thrownOf(v.visit)} bust={v.visit.bust} done={v.visit.checkout} />
-      <AttemptBar label={c40 ? 'Checkout now' : 'Darts left'} value={c40 ? (v.attemptLeft ? checkoutPoints(used + 1) : 0) : v.attemptLeft} unit={c40 ? 'pts' : undefined}
+      <AttemptBar label={c40 ? t('Checkout now') : t('Darts left')} value={c40 ? (v.attemptLeft ? checkoutPoints(used + 1) : 0) : v.attemptLeft} unit={c40 ? t('pts') : undefined}
         visits={bar.visits} now={bar.now} end={attemptEnd(m)} attempt={m.game === 'catch40' ? `${v.current}:${v.target}` : `${v.target}:${m.view.lives}`} />
     </div>
     <TargetAxis rows={rows} ghost={ghost} target={v.target} onOpen={m.record ? onRecords : undefined} />

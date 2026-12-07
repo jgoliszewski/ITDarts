@@ -1,6 +1,7 @@
 // Board Manager adapter: the only client of its websocket and REST API (ADR 0001).
 import { EventEmitter } from 'node:events';
 import type { Coords, Dart } from '../games/darts.ts';
+import { t } from '../games/i18n.ts';
 import type { BoardAction, BoardStatus } from './protocol.ts';
 
 export interface BoardEvents {
@@ -259,7 +260,7 @@ export class Board extends EventEmitter<BoardEvents> {
       const r = await fetch(`http://${this.address}${path}`, { method, signal: AbortSignal.timeout(slow ? 120_000 : 5000) });
       if (!r.ok) {
         const text = (await r.text().catch(() => '')).trim().slice(0, 120);
-        throw new Error(text ? `Board Manager: ${text}` : `Board Manager answered ${r.status}`);
+        throw new Error(text ? `Board Manager: ${text}` : t('Board Manager answered {status}', { status: r.status }));
       }
       if (a === 'start') this.status.detecting = true;
       if (a === 'stop') this.status.detecting = false;

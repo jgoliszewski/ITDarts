@@ -1,3 +1,5 @@
+import { t } from '../i18n.ts';
+
 interface DartFace {
   field: string;
   value: string | number;
@@ -18,7 +20,7 @@ export function DartTile({ layout = 'scoreboard', face, tone = '', corrected, on
   const className = [pilot ? 'p-dart' : 'dart-tile', face ? tone : 'empty', corrected ? 'flash' : ''].filter(Boolean).join(' ');
   const content = face
     ? <><span className="num">{pilot ? face.value : face.field}</span><span className="lbl">{pilot ? face.field : face.value}</span></>
-    : onClick && <span className="lbl">{pilot ? '+ Add dart' : '+ Add'}</span>;
+    : onClick && <span className="lbl">{pilot ? t('+ Add dart') : t('+ Add')}</span>;
 
   return onClick
     ? <button type="button" className={className} onClick={onClick} aria-label={actionLabel}>{content}</button>

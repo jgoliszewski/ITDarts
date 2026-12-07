@@ -3,7 +3,8 @@ import type { Happening } from './effects.ts';
 import { value } from './darts.ts';
 import type { BullOff } from './x01/rules.ts';
 import type { GameModule, MiniView, OptionDef, Turn, TurnEvent, Turns } from './turns.ts';
-import { BULL_OFF, compactTurns, cutShort, frame, goneAt, isValidTurnEvent, livesLabel, normalizeByDefs, replayTurns, rotate, turnHappenings, walk } from './turns.ts';
+import { m, t as tl, tn } from './i18n.ts';
+import { BULL_OFF, compactTurns, cutShort, frame, goneAt, isValidTurnEvent, normalizeByDefs, replayTurns, rotate, turnHappenings, walk } from './turns.ts';
 
 export interface KnockoutOptions {
   bullOff: BullOff;
@@ -148,12 +149,12 @@ export interface KnockoutView extends MiniView {
 
 /** What the last round did, in words, for the turn card and the hero (docs/GRY.md). */
 export function roundEndText(e: RoundEnd, names: string[]): string {
-  if (e.replayed) return 'Round replayed: everyone would be out';
+  if (e.replayed) return tl('Round replayed: everyone would be out');
   const list = (xs: number[]) => xs.map(i => names[i]).join(', ');
   const kept = e.losers.filter(q => !e.out.includes(q));
   const parts = [];
-  if (kept.length) parts.push(`${list(kept)} ${kept.length === 1 ? 'loses' : 'lose'} a life`);
-  if (e.out.length) parts.push(`${list(e.out)} ${e.out.length === 1 ? 'is' : 'are'} out`);
+  if (kept.length) parts.push(tn(kept.length, '{names} loses a life', '{names} lose a life', { names: list(kept) }));
+  if (e.out.length) parts.push(tn(e.out.length, '{names} is out', '{names} are out', { names: list(e.out) }));
   return parts.join(' · ');
 }
 
@@ -167,13 +168,13 @@ function view(events: TurnEvent[], players: number, o: KnockoutOptions): Knockou
     ...f,
     winners: s.winners,
     // The score to beat is a tile next to the visit (web/src/screens/MiniBoard.tsx), so the note stays free for the round's end.
-    hero: { big: String(s.visitScore), caption: 'Visit', note: '' },
+    hero: { big: String(s.visitScore), caption: tl('Visit'), note: '' },
     rows: s.lives.map((l, i) => ({
       value: s.roundTotals[i] === null ? '–' : String(s.roundTotals[i]),
-      meta: s.out[i] ? 'Out' : hearts(l),
+      meta: s.out[i] ? tl('Out|elimination') : hearts(l),
       out: s.out[i],
     })),
-    result: s.winners.length ? `${livesLabel(s.lives[s.winners[0]])} left` : '',
+    result: s.winners.length ? tn(s.lives[s.winners[0]], '{n} life left', '{n} lives left') : '',
     scores: s.lives.map(() => null),
     stats: s.points.map((p, i) => ({ points: p, visits: s.visits[i] })),
     lives: s.lives,
@@ -191,19 +192,19 @@ const DEFAULTS: KnockoutOptions = { bullOff: 'off' };
 export const knockout: GameModule<KnockoutOptions, KnockoutView> = {
   id: 'knockout',
   name: 'Knockout',
-  blurb: 'Lowest visit each round loses a life. Last one standing wins.',
+  blurb: m('Lowest visit each round loses a life. Last one standing wins.'),
   group: 'versus',
   minPlayers: 2,
   defaults: DEFAULTS,
   options: OPTIONS,
   howTo: {
-    goal: 'Don’t throw the lowest visit. Last one standing wins.',
-    turn: 'Everyone throws one visit per round. The starter moves on by one each round.',
-    counts: 'The total of your three darts, as in X01. A miss scores 0.',
-    win: 'The lowest visit of the round loses a life, ties included. Three lives each; lose the last and you’re out. If everyone left would go out together, the round doesn’t count.',
+    goal: m('Don’t throw the lowest visit. Last one standing wins.'),
+    turn: m('Everyone throws one visit per round. The starter moves on by one each round.'),
+    counts: m('The total of your three darts, as in X01. A miss scores 0.'),
+    win: m('The lowest visit of the round loses a life, ties included. Three lives each; lose the last and you’re out. If everyone left would go out together, the round doesn’t count.'),
   },
   normalizeOptions: input => normalizeByDefs(OPTIONS, DEFAULTS, input),
-  describe: () => `Knockout · ${livesLabel(KNOCKOUT_LIVES)}`,
+  describe: () => `Knockout · ${tn(KNOCKOUT_LIVES, '{n} life', '{n} lives')}`,
   view,
   compact: (events, players, o) => {
     const t = replayTurns(events, players, o.bullOff, x => play(x, players));

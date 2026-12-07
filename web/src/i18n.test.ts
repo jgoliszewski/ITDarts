@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { setLang, t, tn, tr } from './i18n.ts';
+import { pl } from '../../games/pl.ts';
 import { ago, shortDate } from './util.ts';
 
 afterEach(() => setLang('en'));
@@ -55,5 +56,13 @@ describe('dates and times', () => {
     setLang('pl');
     expect(shortDate(at)).toBe('4 gru');
     expect(ago(0, 120_000)).toBe('2 min temu');
+  });
+});
+
+describe('pl.ts', () => {
+  it('keeps the places of every key (of the singular, in a counted text)', () => {
+    const places = (s: string) => [...s.matchAll(/\{\w+\}/g)].map(m => m[0]).sort().join();
+    const off = Object.entries(pl).filter(([key, value]) => places(typeof value === 'string' ? value : value[0]) !== places(key)).map(([key]) => key);
+    expect(off).toEqual([]);
   });
 });

@@ -14,6 +14,7 @@ import type { RecordPage } from '../records.ts';
 import type { Gesture, GestureResult, PointerStep } from '../records.ts';
 import { ROTATE_RESPONSE, SWIPE_RESPONSE, attemptCommand, attemptHint, attemptReady, dotWeight, gestureClick, gestureDown, gestureEnd, gestureMove, groupByGame, groupSpan, groupTitle, idleGesture, nextPage, recordPages, splitValue, springStep, togglePick } from '../records.ts';
 import { BigHeader } from './Scoreboard.tsx';
+import { t } from '../i18n.ts';
 
 /**
  * Office records of the minigames on the phone pilot's home (D6): one tile per variant with a record, in two columns,
@@ -30,7 +31,7 @@ export function Records({ lastId, onPick }: { lastId: number | undefined; onPick
   if (records === null) return null;
   return (
     <section className="lobby-records">
-      <div className="caps">Office records</div>
+      <div className="caps">{t('Office records')}</div>
       {records.length === 0
         ? <NoRecords layout="pilot" />
         : <div className="record-list">{[...groupByGame(records)].flatMap(([, items]) => items).map(r => <RecordTile key={r.key} r={r} layout="pilot" onPick={onPick} />)}</div>}
@@ -208,12 +209,12 @@ function RecordGrid({ lastId, paused, onPick }: { lastId: number | undefined; pa
         {n > 1 && (
           <>
             <div className="rec-dots">
-              {pages.map((_, i) => <button key={i} className="rec-dot" aria-label={`Records page ${i + 1} of ${n}`} aria-current={i === cur ? 'true' : undefined} onClick={() => onDot(i)}><i ref={el => { if (el) dots.current[i] = el; }} /></button>)}
+              {pages.map((_, i) => <button key={i} className="rec-dot" aria-label={t('Records page {i} of {n}', { i: i + 1, n })} aria-current={i === cur ? 'true' : undefined} onClick={() => onDot(i)}><i ref={el => { if (el) dots.current[i] = el; }} /></button>)}
             </div>
             <div className="rec-names">{pages[cur].groups.map(groupTitle).join(' · ')}</div>
           </>
         )}
-        <a className="all-link" href="/stats">All records <span className="arrow" aria-hidden="true">→</span></a>
+        <a className="all-link" href="/stats">{t('All records')} <span className="arrow" aria-hidden="true">→</span></a>
       </div>
     </>
   );
@@ -262,13 +263,13 @@ export function AttemptDialog({ record: r, players, onStart, onClose }: { record
   return (
     <>
       <div className="scrim" onClick={onClose} />
-      <div ref={box} tabIndex={-1} className="dialog attempt" role="dialog" aria-modal="true" aria-label="Record attempt">
+      <div ref={box} tabIndex={-1} className="dialog attempt" role="dialog" aria-modal="true" aria-label={t('Record attempt')}>
         <section className="attempt-rec">
           <div className="attempt-game"><GameIcon game={r.game} /><span>{r.title}</span></div>
           <div className="attempt-pills">{r.sub.split(' · ').map(x => <span key={x}>{x}</span>)}</div>
           <RecordPodium steps={steps} />
           <div className={`attempt-team ${ready ? 'ok' : ''}`}>
-            <div className="caps">{r.coop ? 'Your team' : 'Challenger'}</div>
+            <div className="caps">{r.coop ? t('Your team') : t('Challenger')}</div>
             {team.length
               ? <div className="attempt-who">
                   <span className="attempt-avs">{team.map(i => <Avatar key={players[i].id} a={faces[i]} name={players[i].name} decorative />)}</span>
@@ -279,12 +280,12 @@ export function AttemptDialog({ record: r, players, onStart, onClose }: { record
         </section>
         <section className="attempt-pick">
           <header>
-            <div><div className="caps">Record attempt</div><h2>Who's throwing?</h2></div>
-            <button className="icon-btn" aria-label="Close" onClick={onClose}>{Icon.close(22)}</button>
+            <div><div className="caps">{t('Record attempt')}</div><h2>{t("Who's throwing?")}</h2></div>
+            <button className="icon-btn" aria-label={t('Close')} onClick={onClose}>{Icon.close(22)}</button>
           </header>
           <div className={`attempt-hint ${ready ? 'ok' : ''}`}>
             <span>{attemptHint(r)}</span>
-            <span className="num">{r.coop ? `${shown.length} of max ${r.maxPlayers}` : `${shown.length} of 1`}</span>
+            <span className="num">{r.coop ? t('{n} of max {max}', { n: shown.length, max: r.maxPlayers }) : t('{n} of 1', { n: shown.length })}</span>
           </div>
           <div className={`attempt-tiles ${players.length > 8 ? 'many' : ''}`} style={{ '--cols': attemptColumns(players.length) } as CSSProperties}>
             {players.map((p, i) => {
@@ -300,8 +301,8 @@ export function AttemptDialog({ record: r, players, onStart, onClose }: { record
             })}
           </div>
           <div className="actions">
-            <button className="btn" onClick={onClose}>Cancel</button>
-            <button className="btn primary" disabled={!ready || busy} onClick={() => void start()}>Start attempt</button>
+            <button className="btn" onClick={onClose}>{t('Cancel')}</button>
+            <button className="btn primary" disabled={!ready || busy} onClick={() => void start()}>{t('Start attempt')}</button>
           </div>
         </section>
       </div>
@@ -322,22 +323,22 @@ export function Lobby({ s, onMenu, onBoard, onNew, overlay }: {
   return (
     <div className="big">
       <BigHeader s={s} onBoard={onBoard} onMenu={onMenu} />
-      {!s.board.connected && <div className="banner">Board offline · check Board Manager on {s.board.address}</div>}
+      {!s.board.connected && <div className="banner">{t('Board offline · check Board Manager on {address}', { address: s.board.address })}</div>}
       {s.rotateBoardDue && !s.match && (
         <div className="banner info">
-          Rotate the board 3 sectors
-          <button className="btn banner-btn" onClick={() => takeThen(() => act({ type: 'boardRotated' }))}>Done</button>
+          {t('Rotate the board 3 sectors')}
+          <button className="btn banner-btn" onClick={() => takeThen(() => act({ type: 'boardRotated' }))}>{t('Done')}</button>
         </div>
       )}
       <main className="lobby-main">
         <div className="lobby-records-col">
-          <div className="rec-head"><span className="caps">Office records</span><span className="muted">Tap one to beat it</span></div>
+          <div className="rec-head"><span className="caps">{t('Office records')}</span><span className="muted">{t('Tap one to beat it')}</span></div>
           <RecordGrid lastId={last?.id} paused={attempt !== null} onPick={r => takeThen(() => setAttempt(r))} />
         </div>
         <aside className="lobby-col">
           <div className="lobby-text">
-            <div className="kicker">{last ? 'READY FOR THE NEXT ONE' : 'NO MATCH YET'}</div>
-            <h1>Game on?</h1>
+            <div className="kicker">{last ? t('READY FOR THE NEXT ONE') : t('NO MATCH YET')}</div>
+            <h1>{t('Game on?')}</h1>
           </div>
           <NewMatchButton onClick={() => takeThen(onNew)} />
           {last && <RematchButton last={last} players={s.players} onClick={() => takeThen(() => act({ type: 'rematch' }))} />}

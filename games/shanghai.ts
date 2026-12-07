@@ -2,7 +2,8 @@
 import type { Happening } from './effects.ts';
 import type { BullOff } from './x01/rules.ts';
 import type { GameModule, MiniView, OptionDef, Turn, TurnEvent, Turns } from './turns.ts';
-import { BULL_OFF, compactTurns, cutShort, frame, goneAt, isValidTurnEvent, normalizeByDefs, plural, replayTurns, turnHappenings, walk } from './turns.ts';
+import { m, t as tl, tn } from './i18n.ts';
+import { BULL_OFF, compactTurns, cutShort, frame, goneAt, isValidTurnEvent, normalizeByDefs, replayTurns, turnHappenings, walk } from './turns.ts';
 
 export interface ShanghaiOptions {
   rounds: 7 | 20;
@@ -155,21 +156,21 @@ function view(events: TurnEvent[], players: number, o: ShanghaiOptions): Shangha
   const tiebreak = s.round > o.rounds;
   const w = s.winners[0];
   const result = w === undefined ? ''
-    : s.byShanghai ? `Shanghai on ${s.sector}`
-    : players === 1 ? `${plural(s.points[w], 'point')}`
-    : `${plural(s.points[w], 'point')}${tiebreak ? ' · Tiebreak' : ''}`;
+    : s.byShanghai ? tl('Shanghai on {sector}', { sector: s.sector })
+    : players === 1 ? tn(s.points[w], '{n} point', '{n} points')
+    : `${tn(s.points[w], '{n} point', '{n} points')}${tiebreak ? ` · ${tl('Tiebreak')}` : ''}`;
   return {
     ...frame(t, s),
     winners: s.winners,
     hero: {
       big: String(s.sector),
-      caption: tiebreak ? 'Tiebreak' : `Round ${s.round} / ${o.rounds}`,
+      caption: tiebreak ? tl('Tiebreak') : tl('Round {n} / {total}', { n: s.round, total: o.rounds }),
       // The total too, so the record pills have something to compare with (“61 points · 12 this visit”).
-      note: `${plural(s.points[s.current], 'point')} · ${s.visitPoints} this visit`,
+      note: `${tn(s.points[s.current], '{n} point', '{n} points')} · ${tl('{n} this visit', { n: s.visitPoints })}`,
     },
     rows: s.points.map((p, i) => ({
       value: String(p),
-      meta: s.playing[i] ? `${plural(s.hits[i], 'hit')}${s.shanghais[i] ? ` · ${s.shanghais[i]}× Shanghai` : ''}` : 'Out of tiebreak',
+      meta: s.playing[i] ? `${tn(s.hits[i], '{n} hit', '{n} hits')}${s.shanghais[i] ? ` · ${s.shanghais[i]}× Shanghai` : ''}` : tl('Out of tiebreak'),
       out: !s.playing[i],
     })),
     result,
@@ -187,8 +188,8 @@ function view(events: TurnEvent[], players: number, o: ShanghaiOptions): Shangha
 const OPTIONS: OptionDef<ShanghaiOptions>[] = [
   {
     key: 'rounds',
-    label: 'Rounds',
-    info: 'One sector per round, from 1 up: 7 rounds is sectors 1–7, 20 rounds is 1–20. A tie at the top is decided on 20.',
+    label: m('Rounds'),
+    info: m('One sector per round, from 1 up: 7 rounds is sectors 1–7, 20 rounds is 1–20. A tie at the top is decided on 20.'),
     choices: [[7, '7'], [20, '20']],
   },
   BULL_OFF as OptionDef<ShanghaiOptions>,
@@ -199,21 +200,21 @@ const DEFAULTS: ShanghaiOptions = { rounds: 7, bullOff: 'off' };
 export const shanghai: GameModule<ShanghaiOptions, ShanghaiView> = {
   id: 'shanghai',
   name: 'Shanghai',
-  blurb: "Score on the round's number. Single, double and treble in one visit wins.",
+  blurb: m('Score on the round\'s number. Single, double and treble in one visit wins.'),
   group: 'versus',
   minPlayers: 1,
   defaults: DEFAULTS,
   options: OPTIONS,
   howTo: {
-    goal: 'Collect the most points over the rounds. Each round has one target number, starting at 1.',
-    turn: 'Three darts per visit, at the number of the round. Everyone throws once per round.',
-    counts: 'Only the round number scores: its value times the multiplier (S5 is 5, D5 is 10, T5 is 15). Other numbers, the bull and misses score nothing.',
-    win: 'A single, a double and a treble of the round number in one visit is a Shanghai and wins the game at once; alone it only scores. Otherwise the most points after the last round wins. A tie at the top goes to a tiebreak on 20 for the tied players only, repeated until someone leads.',
+    goal: m('Collect the most points over the rounds. Each round has one target number, starting at 1.'),
+    turn: m('Three darts per visit, at the number of the round. Everyone throws once per round.'),
+    counts: m('Only the round number scores: its value times the multiplier (S5 is 5, D5 is 10, T5 is 15). Other numbers, the bull and misses score nothing.'),
+    win: m('A single, a double and a treble of the round number in one visit is a Shanghai and wins the game at once; alone it only scores. Otherwise the most points after the last round wins. A tie at the top goes to a tiebreak on 20 for the tied players only, repeated until someone leads.'),
   },
   record: {
-    variant: (o, players) => (players === 1 ? { key: `shanghai:solo:${o.rounds}`, label: `Shanghai · Solo · ${o.rounds} rounds` } : null),
+    variant: (o, players) => (players === 1 ? { key: `shanghai:solo:${o.rounds}`, label: tn(o.rounds, 'Shanghai · Solo · {n} round', 'Shanghai · Solo · {n} rounds') } : null),
     better: 'higher',
-    format: v => plural(v, 'point'),
+    format: v => tn(v, '{n} point', '{n} points'),
     // Trebles with every dart left: the rest of this round, then the rounds after it.
     bound: (v, p) => {
       let max = v.points[p] + v.visit.dartsLeft * 3 * v.sector;
@@ -222,7 +223,7 @@ export const shanghai: GameModule<ShanghaiOptions, ShanghaiView> = {
     },
   },
   normalizeOptions: input => normalizeByDefs(OPTIONS, DEFAULTS, input),
-  describe: o => `Shanghai · ${o.rounds} rounds`,
+  describe: o => `Shanghai · ${tn(o.rounds, '{n} round', '{n} rounds')}`,
   view,
   compact: (events, players, o) => {
     const t = replayTurns(events, players, o.bullOff, x => play(x, players, o));

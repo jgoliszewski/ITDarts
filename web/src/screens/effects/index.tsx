@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Dialog, Icon, Logo, Presence } from '../../components/ui.tsx';
+import { m, t, tr } from '../../i18n.ts';
 import { useMedia } from '../../util.ts';
 import type { EffectsData } from './api.ts';
 import { discardAnswer, go, saveSettings, useEffectsData, useNav } from './api.ts';
@@ -15,7 +16,7 @@ import { TABS, parseRoute } from './route.ts';
 import { RuleList, RuleModal } from './Rules.tsx';
 import { SoundsTab } from './Sounds.tsx';
 
-const SWITCHES = [['sounds', 'Sounds', Icon.sound], ['caller', 'Caller', Icon.caller], ['leds', 'LEDs', Icon.bulb]] as const;
+const SWITCHES = [['sounds', m('Sounds'), Icon.sound], ['caller', m('Caller'), Icon.caller], ['leds', m('LEDs'), Icon.bulb]] as const;
 
 function Content({ d, tab, rule, group, wide }: { d: EffectsData; tab: Tab; rule: string | null; group: string; wide: boolean }) {
   if (tab === 'sounds') return <SoundsTab d={d} wide={wide} />;
@@ -37,10 +38,10 @@ function Desk({ d }: { d: EffectsData }) {
   return (
     <div className="fx-desk">
       {SWITCHES.map(([k, label, icon]) => (
-        <div key={k} className="fx-desk-key">{icon(16)}<b className="grow">{label}</b><Switch on={s[k]} label={label} onChange={v => saveSettings(d, { [k]: v })} /></div>
+        <div key={k} className="fx-desk-key">{icon(16)}<b className="grow">{tr(label)}</b><Switch on={s[k]} label={tr(label)} onChange={v => saveSettings(d, { [k]: v })} /></div>
       ))}
-      <Volume label="Effects" value={s.volume} onSave={volume => saveSettings(d, { volume })} />
-      <Volume label="Caller" value={s.callerVolume} onSave={callerVolume => saveSettings(d, { callerVolume })} />
+      <Volume label={t('Effects')} value={s.volume} onSave={volume => saveSettings(d, { volume })} />
+      <Volume label={t('Caller')} value={s.callerVolume} onSave={callerVolume => saveSettings(d, { callerVolume })} />
     </div>
   );
 }
@@ -52,19 +53,19 @@ function LiveKeys({ d }: { d: EffectsData }) {
   return (
     <div className="fx-keys">
       {SWITCHES.map(([k, label, icon]) => (
-        <button key={k} className={`fx-key ${s[k] ? 'on' : ''}`} aria-pressed={s[k]} aria-label={label} onClick={() => saveSettings(d, { [k]: !s[k] })}>
-          {icon(18)}<span>{label}</span>
+        <button key={k} className={`fx-key ${s[k] ? 'on' : ''}`} aria-pressed={s[k]} aria-label={tr(label)} onClick={() => saveSettings(d, { [k]: !s[k] })}>
+          {icon(18)}<span>{tr(label)}</span>
         </button>
       ))}
-      <button className="fx-key mix" aria-label="Volume" onClick={() => setOpen(true)}>{Icon.sliders(18)}<span>{s.volume}%</span></button>
+      <button className="fx-key mix" aria-label={t('Volume')} onClick={() => setOpen(true)}>{Icon.sliders(18)}<span>{s.volume}%</span></button>
       {open && (
-        <Sheet title="Volume" wide={false} onClose={() => setOpen(false)}>
-          <Volume label="Effects" value={s.volume} onSave={volume => saveSettings(d, { volume })} />
-          <Volume label="Caller" value={s.callerVolume} onSave={callerVolume => saveSettings(d, { callerVolume })} />
+        <Sheet title={t('Volume')} wide={false} onClose={() => setOpen(false)}>
+          <Volume label={t('Effects')} value={s.volume} onSave={volume => saveSettings(d, { volume })} />
+          <Volume label={t('Caller')} value={s.callerVolume} onSave={callerVolume => saveSettings(d, { callerVolume })} />
           <button className="fx-link" onClick={() => { setOpen(false); go('/effects/caller'); }}>
-            <span className="grow">Caller voice: {voiceName(s.callerVoice)}</span>{Icon.right(18)}
+            <span className="grow">{t('Caller voice: {voice}', { voice: voiceName(s.callerVoice) })}</span>{Icon.right(18)}
           </button>
-          <span className="muted">Overall loudness is set in Windows.</span>
+          <span className="muted">{t('Overall loudness is set in Windows.')}</span>
         </Sheet>
       )}
     </div>
@@ -80,19 +81,19 @@ export function EffectsPage() {
   const [chosen, setChosen] = useState('all');
   // A broken effects file (e.g. git conflict markers after a pull): the last good version stays in use.
   const fileError = d?.file.error && (
-    <div className="banner" role="alert">{d.file.path} has an error, so ITDarts keeps the last good version. {d.file.error}</div>
+    <div className="banner" role="alert">{t('{path} has an error, so ITDarts keeps the last good version. {error}', { path: d.file.path, error: d.file.error })}</div>
   );
   const discard = asking && (
-    <Dialog title="Discard changes?" onClose={() => discardAnswer(false)} actions={<>
-      <button className="btn" onClick={() => discardAnswer(false)}>Keep editing</button>
-      <button className="btn danger" onClick={() => discardAnswer(true)}>Discard</button>
+    <Dialog title={t('Discard changes?')} onClose={() => discardAnswer(false)} actions={<>
+      <button className="btn" onClick={() => discardAnswer(false)}>{t('Keep editing')}</button>
+      <button className="btn danger" onClick={() => discardAnswer(true)}>{t('Discard')}</button>
     </>}>
-      <p>This rule has changes that are not saved.</p>
+      <p>{t('This rule has changes that are not saved.')}</p>
     </Dialog>
   );
   const toLobby = () => go('/');
 
-  if (!d) return <div className="center-msg" style={{ height: '100%' }}><Logo /><p>Loading…</p></div>;
+  if (!d) return <div className="center-msg" style={{ height: '100%' }}><Logo /><p>{t('Loading…')}</p></div>;
 
   if (wide) {
     const groups = ruleSections(d.rules);
@@ -106,17 +107,17 @@ export function EffectsPage() {
     const toGroup = (id: string) => () => { setChosen(id); go('/effects/rules'); };
     return (
       <div className="fx-wide">
-        <nav className="fx-side" aria-label="Effects sections">
+        <nav className="fx-side" aria-label={t('Effects sections')}>
           <button className="btn ghost fx-back" onClick={toLobby}>{Icon.back(20)}ITDarts</button>
-          <h1>Effects</h1>
+          <h1>{t('Effects')}</h1>
           <Desk d={d} />
-          <span className="fx-side-cap">Rules</span>
-          {item('all', 'All rules', d.rules.length, tab === 'rules' && group === 'all', toGroup('all'))}
+          <span className="fx-side-cap">{t('Rules')}</span>
+          {item('all', t('All rules'), d.rules.length, tab === 'rules' && group === 'all', toGroup('all'))}
           {groups.map(g => item(g.id, g.title, g.items.length, tab === 'rules' && group === g.id, toGroup(g.id)))}
-          <span className="fx-side-cap">Library</span>
-          {item('sounds', 'Sounds', d.sounds.filter(x => !x.builtin).length, tab === 'sounds', () => go('/effects/sounds'), Icon.sound(16))}
-          {item('leds', 'LEDs', d.presets.list?.length ?? '', tab === 'leds', () => go('/effects/leds'), Icon.bulb(16))}
-          {item('caller', 'Caller', voiceName(d.settings.callerVoice), tab === 'caller', () => go('/effects/caller'), Icon.caller(16))}
+          <span className="fx-side-cap">{t('Library')}</span>
+          {item('sounds', t('Sounds'), d.sounds.filter(x => !x.builtin).length, tab === 'sounds', () => go('/effects/sounds'), Icon.sound(16))}
+          {item('leds', t('LEDs'), d.presets.list?.length ?? '', tab === 'leds', () => go('/effects/leds'), Icon.bulb(16))}
+          {item('caller', t('Caller'), voiceName(d.settings.callerVoice), tab === 'caller', () => go('/effects/caller'), Icon.caller(16))}
         </nav>
         <main className="fx-main">{fileError}<Content d={d} tab={tab} rule={rule} group={group} wide /></main>
         {discard}
@@ -127,17 +128,17 @@ export function EffectsPage() {
   return (
     <div className="fx-phone">
       <header className="fx-head">
-        <button className="icon-btn" aria-label="Back to ITDarts" onClick={toLobby}>{Icon.back(22)}</button>
-        <h1>Effects</h1>
+        <button className="icon-btn" aria-label={t('Back to ITDarts')} onClick={toLobby}>{Icon.back(22)}</button>
+        <h1>{t('Effects')}</h1>
         <LiveKeys d={d} />
       </header>
-      <nav className="seg fx-tabs" aria-label="Effects sections">
-        {TABS.map(([t, label]) => <button key={t} aria-pressed={t === tab} onClick={() => go(`/effects/${t}`)}>{label}</button>)}
+      <nav className="seg fx-tabs" aria-label={t('Effects sections')}>
+        {TABS.map(([k, label]) => <button key={k} aria-pressed={k === tab} onClick={() => go(`/effects/${k}`)}>{tr(label)}</button>)}
       </nav>
       <main className="fx-body">{fileError}<Content d={d} tab={tab} rule={rule} group="all" wide={false} /></main>
       {tab === 'rules' && (
         <div className="fx-bottom">
-          <button className="btn primary block" onClick={() => go('/effects/rules/new')}>{Icon.plus()}New rule</button>
+          <button className="btn primary block" onClick={() => go('/effects/rules/new')}>{Icon.plus()}{t('New rule')}</button>
         </div>
       )}
       {discard}

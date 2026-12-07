@@ -1,6 +1,7 @@
 // What the records show during a game: the hero's record pills, the 121 ladder flags, the record screen and the records
 // modal (docs/GRY.md#rekordy-i-ekran-rekordu). Pure, so it can be tested without a DOM.
 import type { GameId } from '../../games/index.ts';
+import { t, tn } from './i18n.ts';
 import type { Command, LobbyRecord, PlayerInfo, RecordInfo, RecordResult, RosterEntry } from '../../server/protocol.ts';
 
 export type RecordKind = 'best' | 'pb' | 'both';
@@ -20,6 +21,9 @@ export function ownRecord(r: RecordInfo, roster: RosterEntry[], player: number):
   return roster[player]?.playerId == null ? null : { label: 'PB', res: r.personal[player] ?? null };
 }
 
+/** The pill's name for the own record: PB, or Team for the lineup's. */
+const ownLabel = (l: 'PB' | 'Team') => (l === 'Team' ? t('Team') : l);
+
 /** Their own best is the office record itself (a tie set later is not). */
 const holds = (res: RecordResult | null | undefined) => res?.place === 1;
 
@@ -28,9 +32,9 @@ export function recordPills(r: RecordInfo, roster: RosterEntry[], player: number
   // A tie beats nothing, as at the end of the game.
   const out = (v: number | null) => v !== null && bound !== null && (r.better === 'lower' ? bound >= v : bound <= v);
   const own = ownRecord(r, roster, player);
-  if (own && holds(own.res)) return [{ kind: 'both', label: `Best · ${own.label}`, value: r.raw, out: out(r.raw) }];
-  const pills: Pill[] = [{ kind: 'best', label: 'Best', value: r.raw, out: out(r.raw) }];
-  if (own) pills.push({ kind: 'pb', label: own.label, value: own.res?.raw ?? null, out: out(own.res?.raw ?? null) });
+  if (own && holds(own.res)) return [{ kind: 'both', label: `${t('Best')} · ${ownLabel(own.label)}`, value: r.raw, out: out(r.raw) }];
+  const pills: Pill[] = [{ kind: 'best', label: t('Best'), value: r.raw, out: out(r.raw) }];
+  if (own) pills.push({ kind: 'pb', label: ownLabel(own.label), value: own.res?.raw ?? null, out: out(own.res?.raw ?? null) });
   return pills;
 }
 
@@ -44,8 +48,8 @@ export interface LadderMark {
 export function ladderMarks(r: RecordInfo | null, roster: RosterEntry[]): LadderMark[] {
   if (!r || r.raw === null) return [];
   const own = ownRecord(r, roster, 0);
-  if (own && holds(own.res)) return [{ value: r.raw, kind: 'both', label: `Best · ${own.label}` }];
-  return [...(own?.res ? [{ value: own.res.raw, kind: 'pb' as const, label: own.label }] : []), { value: r.raw, kind: 'best', label: 'Best' }];
+  if (own && holds(own.res)) return [{ value: r.raw, kind: 'both', label: `${t('Best')} · ${ownLabel(own.label)}` }];
+  return [...(own?.res ? [{ value: own.res.raw, kind: 'pb' as const, label: ownLabel(own.label) }] : []), { value: r.raw, kind: 'best', label: t('Best') }];
 }
 
 /** A cell of the record panel (docs/UI.md, Panel rekordu): this game's number, the PB (co-op: Team), the office best. */
@@ -63,7 +67,7 @@ export interface PanelCell {
 export function recordPanel(r: RecordInfo, roster: RosterEntry[], player: number, bound: number | null, now: { label: string; value: number | null }): PanelCell[] {
   const pills = recordPills(r, roster, player, bound);
   const own = pills.filter(p => p.kind === 'pb');
-  const best = pills.filter(p => p.kind !== 'pb').map(p => (p.kind === 'best' ? { ...p, label: r.by ?? 'Best' } : p));
+  const best = pills.filter(p => p.kind !== 'pb').map(p => (p.kind === 'best' ? { ...p, label: r.by ?? t('Best') } : p));
   return [{ kind: 'now', label: now.label, value: now.value, out: false }, ...own, ...best];
 }
 
@@ -210,7 +214,7 @@ export interface RecordGroup {
 /** A page: always the 4×2 grid (a lone group of 5–8 records fills it, small groups share its two rows); only 1–4 records in all get 1 / 2×1 / 2×2. */
 export interface RecordPage { cols: number; rows: number; groups: RecordGroup[] }
 
-export const groupTitle = (g: Pick<RecordGroup, 'title' | 'cont'>) => (g.cont ? `${g.title} (cont.)` : g.title);
+export const groupTitle = (g: Pick<RecordGroup, 'title' | 'cont'>) => (g.cont ? t('{game} (cont.)', { game: g.title }) : g.title);
 
 /** The grid cells a group takes on its page: as many columns as tiles (up to the page's), and a second row only when its tiles wrap. */
 export function groupSpan(g: Pick<RecordGroup, 'items'>, page: Pick<RecordPage, 'cols'>): { cols: number; rows: number } {
@@ -408,7 +412,7 @@ export const gestureClick = (g: Gesture): { gesture: Gesture; blocked: boolean }
 /** What a record attempt takes (the lobby's “Record attempt” popup): a solo record exactly one player, a co-op one two or more up to the game's limit. */
 export interface AttemptRule { coop: boolean; minPlayers: number; maxPlayers: number }
 
-export const attemptHint = (r: AttemptRule) => (r.minPlayers === r.maxPlayers ? `Pick ${r.minPlayers} player${r.minPlayers === 1 ? '' : 's'}` : `Pick ${r.minPlayers} or more players`);
+export const attemptHint = (r: AttemptRule) => (r.minPlayers === r.maxPlayers ? tn(r.minPlayers, 'Pick {n} player', 'Pick {n} players') : t('Pick {n} or more players', { n: r.minPlayers }));
 
 /** Start is enabled only for a count the record allows. */
 export const attemptReady = (r: AttemptRule, picked: number) => picked >= r.minPlayers && picked <= r.maxPlayers;

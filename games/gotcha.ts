@@ -3,7 +3,8 @@ import type { Change, Happening } from './effects.ts';
 import { value } from './darts.ts';
 import type { BullOff } from './x01/rules.ts';
 import type { GameModule, MiniView, OptionDef, Turn, TurnEvent, Turns } from './turns.ts';
-import { BULL_OFF, compactTurns, dartSlot, frame, isGone, isGoneAtDart, isValidTurnEvent, nextUp, normalizeByDefs, plural, replayTurns, rotate, turnHappenings, walk } from './turns.ts';
+import { m, t as tl, tn } from './i18n.ts';
+import { BULL_OFF, compactTurns, dartSlot, frame, isGone, isGoneAtDart, isValidTurnEvent, nextUp, normalizeByDefs, replayTurns, rotate, turnHappenings, walk } from './turns.ts';
 
 export interface GotchaOptions {
   target: 101 | 201 | 301;
@@ -124,11 +125,11 @@ function view(events: TurnEvent[], players: number, o: GotchaOptions): GotchaVie
   const multi = o.firstTo > 1;
   return {
     ...f,
-    visit: { ...f.visit, verdict: f.visit.verdict ?? (s.gameWon ? { text: 'Game won', tone: 'good' } : null) },
+    visit: { ...f.visit, verdict: f.visit.verdict ?? (s.gameWon ? { text: tl('Game won'), tone: 'good' } : null) },
     winners: s.winners,
-    hero: { big: String(s.totals[f.current]), caption: 'Score', note: `${multi ? `Game ${s.gameWon ? s.game : s.game + 1} · ` : ''}Left ${left(f.current)}` },
-    rows: s.totals.map((x, i) => ({ value: String(x), meta: `Left ${left(i)}${multi ? ` · ${plural(s.points[i], 'point')}` : ''}`, out: false })),
-    result: !s.over ? '' : multi ? `Points ${[...s.points].sort((a, b) => b - a).join('–')}` : `Hit ${o.target} exactly`,
+    hero: { big: String(s.totals[f.current]), caption: tl('Score'), note: `${multi ? `${tl('Game {n}', { n: s.gameWon ? s.game : s.game + 1 })} · ` : ''}${tl('Left {n}', { n: left(f.current) })}` },
+    rows: s.totals.map((x, i) => ({ value: String(x), meta: `${tl('Left {n}', { n: left(i) })}${multi ? ` · ${tn(s.points[i], '{n} point', '{n} points')}` : ''}`, out: false })),
+    result: !s.over ? '' : multi ? tl('Points {scores}', { scores: [...s.points].sort((a, b) => b - a).join('–') }) : tl('Hit {target} exactly', { target: o.target }),
     scores: s.totals.map(() => null),
     stats: s.gotchas.map(g => ({ gotchas: g })),
     target: o.target,
@@ -151,14 +152,14 @@ export const callerLinesGotcha = (cs: Change[]): string[] =>
 const OPTIONS: OptionDef<GotchaOptions>[] = [
   {
     key: 'target',
-    label: 'Target',
-    info: 'The exact score to reach, counting up from 0. No double needed; going over is a bust.',
+    label: m('Target'),
+    info: m('The exact score to reach, counting up from 0. No double needed; going over is a bust.'),
     choices: [[101, '101'], [201, '201'], [301, '301']],
   },
   {
     key: 'firstTo',
-    label: 'First to',
-    info: 'Games to win the match. Each game starts again from 0 with the same target.',
+    label: m('First to'),
+    info: m('Games to win the match. Each game starts again from 0 with the same target.'),
     choices: [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']],
   },
   BULL_OFF as OptionDef<GotchaOptions>,
@@ -169,20 +170,20 @@ const DEFAULTS: GotchaOptions = { target: 201, firstTo: 1, bullOff: 'off' };
 export const gotcha: GameModule<GotchaOptions, GotchaView> = {
   id: 'gotcha',
   name: 'Gotcha',
-  blurb: 'Race to an exact score. Match a rival to send them back to zero.',
+  blurb: m('Race to an exact score. Match a rival to send them back to zero.'),
   group: 'versus',
   minPlayers: 2,
   defaults: DEFAULTS,
   options: OPTIONS,
   howTo: {
-    goal: 'Be the first to reach the target score exactly, counting up from 0.',
-    turn: 'Three darts per visit. Your points add to your score.',
-    counts: 'Every dart counts at face value; no double is needed. Going over the target is a bust: your score goes back to where the visit started and the visit ends.',
-    win: 'Hit the target exactly and you win the game at once, even in the middle of a visit; first to the set number of games wins the match. Gotcha: if your visit ends on the same score as a rival, that rival goes back to 0. A bust or a visit that scores nothing zeroes nobody.',
+    goal: m('Be the first to reach the target score exactly, counting up from 0.'),
+    turn: m('Three darts per visit. Your points add to your score.'),
+    counts: m('Every dart counts at face value; no double is needed. Going over the target is a bust: your score goes back to where the visit started and the visit ends.'),
+    win: m('Hit the target exactly and you win the game at once, even in the middle of a visit; first to the set number of games wins the match. Gotcha: if your visit ends on the same score as a rival, that rival goes back to 0. A bust or a visit that scores nothing zeroes nobody.'),
   },
   points: { of: v => v.points, show: o => o.firstTo > 1 },
   normalizeOptions: input => normalizeByDefs(OPTIONS, DEFAULTS, input),
-  describe: o => `Gotcha · ${o.target}${o.firstTo > 1 ? ` · First to ${o.firstTo}` : ''}`,
+  describe: o => `Gotcha · ${o.target}${o.firstTo > 1 ? ` · ${tl('First to {n}', { n: o.firstTo })}` : ''}`,
   view,
   compact: (events, players, o) => {
     const t = replayTurns(events, players, o.bullOff, x => play(x, players, o));

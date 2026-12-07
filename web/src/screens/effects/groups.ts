@@ -1,6 +1,7 @@
 // Groups of the Effects page: the rules, sounds and presets in the groups of the map (games/effects.ts, FX_GROUPS), and
 // the files in groups their owner typed (docs/EFEKTY.md, Układ strony).
 import { FX_GROUPS, groupOfTrigger, priority } from '../../../../games/effects.ts';
+import { getLang, m, tr } from '../../i18n.ts';
 import { LEDS, PRESET_RANGE } from '../../../../server/effects/leds.ts';
 import type { Rule } from '../../../../server/effects/store.ts';
 import type { WledPreset } from '../../../../server/effects/wled.ts';
@@ -11,13 +12,13 @@ export interface Section<T> {
   items: T[];
 }
 
-const OTHER = 'Other';
+const OTHER = m('Other');
 
 /** The groups of the map in their order, with their items; a group without items is left out. */
 function byMapGroup<T>(items: T[], groupOf: (i: T) => string | undefined): Section<T>[] {
-  const known = FX_GROUPS.map(([id, title]) => ({ id: id as string, title, items: items.filter(i => groupOf(i) === id) }));
+  const known = FX_GROUPS.map(([id, title]) => ({ id: id as string, title: tr(title), items: items.filter(i => groupOf(i) === id) }));
   const rest = items.filter(i => !FX_GROUPS.some(([id]) => id === groupOf(i)));
-  return [...known, { id: 'other', title: OTHER, items: rest }].filter(s => s.items.length > 0);
+  return [...known, { id: 'other', title: tr(OTHER), items: rest }].filter(s => s.items.length > 0);
 }
 
 /** A rule's most important trigger decides its group and its place in it. */
@@ -38,14 +39,14 @@ export function fileSections<T extends { group: string }>(files: T[]): Section<T
   const map = new Map<string, Section<T>>();
   for (const f of files) {
     // A group typed as “Other” is the same as none.
-    const key = f.group.toLowerCase() === OTHER.toLowerCase() ? '' : f.group.toLowerCase();
+    const key = [OTHER, tr(OTHER)].some(o => f.group.toLowerCase() === o.toLowerCase()) ? '' : f.group.toLowerCase();
     const s = map.get(key) ?? { id: key, title: f.group, items: [] };
     s.items.push(f);
     map.set(key, s);
   }
   const [none, named] = [map.get('') ?? null, [...map.values()].filter(s => s.id !== '')];
-  named.sort((a, b) => a.title.localeCompare(b.title, 'en', { sensitivity: 'base' }));
-  return none ? [...named, { ...none, title: OTHER, id: '' }] : named;
+  named.sort((a, b) => a.title.localeCompare(b.title, getLang(), { sensitivity: 'base' }));
+  return none ? [...named, { ...none, title: tr(OTHER), id: '' }] : named;
 }
 
 const ITDARTS_GROUP = new Map(Object.values(LEDS).map(l => [l.preset, l.group]));

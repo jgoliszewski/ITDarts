@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import type { GameId } from '../../../games/index.ts';
+import type { Key } from '../../../games/i18n.ts';
 import { GAMES, GAME_GROUPS, isGameId } from '../../../games/index.ts';
 import type { AvatarSpec } from '../../../server/avatar.ts';
 import { freeColor } from '../../../server/avatar.ts';
@@ -20,6 +21,7 @@ import {
   MIN_TREND, WINDOWS, X01_METRICS, delta, doubleName, fmtPct, noTrendNote, percent, previousLabel, profileMetrics, visitShare,
   windowLabel, windowPhrase, windowsShown, winTile, x01Delta,
 } from '../stats.ts';
+import { m, t, tn, tr } from '../i18n.ts';
 import { getJson, useAsync, useJson } from '../useJson.ts';
 import { fmtAvg, fmtNum, shortDate, store } from '../util.ts';
 
@@ -38,9 +40,9 @@ function WindowPicker({ value, onChange, unit = 'legs' }: { value: StatsWindow; 
   const shown = windowsShown(more, value);
   return (
     <div className="windows">
-      <div className="seg" role="group" aria-label="Window">
+      <div className="seg" role="group" aria-label={t('Window')}>
         {shown.map(w => <button key={w} aria-pressed={value === w} onClick={() => onChange(w)}>{windowLabel(w, unit)}</button>)}
-        {shown.length < WINDOWS.length && <button className="more" onClick={() => setMore(true)}>More</button>}
+        {shown.length < WINDOWS.length && <button className="more" onClick={() => setMore(true)}>{t('More')}</button>}
       </div>
     </div>
   );
@@ -51,11 +53,11 @@ function H2H({ a, b, w }: { a: number; b: number; w: StatsWindow }) {
   if (!data) return null;
   return (
     <div className="box">
-      <div className="caps">Head to head{w.startsWith('l') ? ' · last meetings' : ''}</div>
+      <div className="caps">{w.startsWith('l') ? t('Head to head · last meetings') : t('Head to head')}</div>
       <div className="h2h">
-        <div><b>{data.players[0].name}</b><div className="num">{data.wins[0]}</div><span className="muted">avg {fmtAvg(data.avg[0])}</span></div>
-        <span className="muted">{data.played} {data.played === 1 ? 'match' : 'matches'}</span>
-        <div><b>{data.players[1].name}</b><div className="num">{data.wins[1]}</div><span className="muted">avg {fmtAvg(data.avg[1])}</span></div>
+        <div><b>{data.players[0].name}</b><div className="num">{data.wins[0]}</div><span className="muted">{t('avg {n}', { n: fmtAvg(data.avg[0]) })}</span></div>
+        <span className="muted">{tn(data.played, '{n} match', '{n} matches')}</span>
+        <div><b>{data.players[1].name}</b><div className="num">{data.wins[1]}</div><span className="muted">{t('avg {n}', { n: fmtAvg(data.avg[1]) })}</span></div>
       </div>
     </div>
   );
@@ -66,9 +68,9 @@ function TrendChartBox({ trend, avg }: { trend: PlayerStatsResponse['trend']; av
   if (trend.length < MIN_TREND) return null;
   return (
     <div className="section">
-      <div className="caps">Average · match by match</div>
+      <div className="caps">{t('Average · match by match')}</div>
       <TrendChart points={trend.map(t => t.avg)} dates={trend.map(t => t.endedAt)} avg={avg} />
-      <p className="muted note">The dashed line is the average of the whole window.</p>
+      <p className="muted note">{t('The dashed line is the average of the whole window.')}</p>
     </div>
   );
 }
@@ -78,8 +80,8 @@ function DoubleTable({ rows }: { rows: PlayerStatsResponse['x01']['doubles'] }) 
   if (rows.length === 0) return null;
   return (
     <div className="section">
-      <div className="caps">Doubles</div>
-      <div className="dbl head"><span>Double</span><span /><span>Hit</span><span>Attempts</span><span>%</span></div>
+      <div className="caps">{t('Doubles')}</div>
+      <div className="dbl head"><span>{t('Double')}</span><span /><span>{t('Hit|doubles')}</span><span>{t('Attempts')}</span><span>%</span></div>
       {rows.map(r => {
         const share = percent(r.hits, r.attempts) ?? 0;
         return (
@@ -101,14 +103,18 @@ function FunFacts({ distance, darts }: { distance?: number; darts?: number }) {
   if (darts === undefined && !distance) return null;
   return (
     <div className="section fun">
-      <div className="caps">Fun facts</div>
+      <div className="caps">{t('Fun facts')}</div>
       <div className="stat-grid">
-        {darts !== undefined && <Stat l="Darts" v={String(darts)} />}
-        {distance ? <Stat l="Distance walked" v={fmtDistance(distance)} /> : null}
+        {darts !== undefined && <Stat l={t('Darts')} v={String(darts)} />}
+        {distance ? <Stat l={t('Distance walked')} v={fmtDistance(distance)} /> : null}
       </div>
     </div>
   );
 }
+
+const resultLabel: Record<RecentMatch['result'], () => string> = {
+  won: () => t('WON'), lost: () => t('LOST'), saved: () => t('ENDED'), played: () => t('PLAYED'), left: () => t('LEFT'),
+};
 
 /** The player's last matches of this game in the Okno, the result from their side. */
 function RecentMatches({ rows, game }: { rows: RecentMatch[]; game: GameId }) {
@@ -116,13 +122,13 @@ function RecentMatches({ rows, game }: { rows: RecentMatch[]; game: GameId }) {
   const prefix = `${GAMES[game].name} · `;
   return (
     <div className="section">
-      <div className="caps">Recent matches</div>
+      <div className="caps">{t('Recent matches')}</div>
       {rows.map(r => (
         <div key={r.id} className="match-row">
-          <span className={`res ${r.result === 'played' ? 'saved' : r.result}`}>{r.result === 'saved' ? 'ENDED' : r.result.toUpperCase()}</span>
-          <div className="grow">{r.opponents === null ? 'Solo' : `vs ${r.opponents}`}<small>{r.description.startsWith(prefix) ? r.description.slice(prefix.length) : r.description} · {shortDate(r.endedAt)}</small></div>
+          <span className={`res ${r.result === 'played' ? 'saved' : r.result}`}>{resultLabel[r.result]()}</span>
+          <div className="grow">{r.opponents === null ? 'Solo' : t('vs {names}', { names: r.opponents })}<small>{r.description.startsWith(prefix) ? r.description.slice(prefix.length) : r.description} · {shortDate(r.endedAt)}</small></div>
           {/* A bare “Won” only repeats the result on the left. */}
-          {r.score && r.score !== 'Won' && <span className="num">{r.score}</span>}
+          {r.score && r.score !== t('Won') && <span className="num">{r.score}</span>}
         </div>
       ))}
     </div>
@@ -135,12 +141,12 @@ function RecentMatches({ rows, game }: { rows: RecentMatch[]; game: GameId }) {
  */
 function NoData({ name, game, w, setW }: { name: string; game: GameId; w: StatsWindow; setW: (w: StatsWindow) => void }) {
   const phrase = windowPhrase(w);
-  const what = game === 'x01' ? '' : ` ${GAMES[game].name}`;
-  if (!phrase) return <div className="box"><EmptyState title={`${name} hasn't played${what} yet`} text={`Pick ${name} in New match.`} /></div>;
+  const title = game === 'x01' ? t("{name} hasn't played yet", { name }) : t("{name} hasn't played {game} yet", { name, game: GAMES[game].name });
+  if (!phrase) return <div className="box"><EmptyState title={title} text={t('Pick {name} in New match.', { name })} /></div>;
   return (
     <div className="box">
-      <EmptyState title={`Nothing in ${phrase}`} text={`No${what || ' X01'} for ${name} in this window.`}
-        action={<button className="btn" onClick={() => setW('all')}>Show all time</button>} />
+      <EmptyState title={t('Nothing in {phrase}', { phrase })} text={t('No {game} for {name} in this window.', { game: GAMES[game].name, name })}
+        action={<button className="btn" onClick={() => setW('all')}>{t('Show all time')}</button>} />
     </div>
   );
 }
@@ -153,7 +159,7 @@ function Profile({ id, name, w, setW }: { id: number; name: string; w: StatsWind
   return (
     <div className="profile">
       {!never && <WindowPicker value={w} onChange={setW} />}
-      {error ? <p className="muted">This player does not exist.</p> : !data ? <p className="muted">Loading…</p>
+      {error ? <p className="muted">{t('This player does not exist.')}</p> : !data ? <p className="muted">{t('Loading…')}</p>
         : <ProfileBody id={id} name={name} w={w} setW={setW} data={data} heat={heat} vs={vs} setVs={setVs} />}
     </div>
   );
@@ -173,30 +179,30 @@ function ProfileBody({ id, name, w, setW, data, heat, vs, setVs }: {
   return (
     <>
       <div className="stat-grid main">
-        <Stat main hl l={X01_METRICS.avg.label} v={fmtAvg(x.avg)} delta={x01Delta('avg', x, prev)} vs={since} noTrend={none} />
-        <Stat main l={X01_METRICS.first9.label} v={fmtAvg(x.first9)} delta={x01Delta('first9', x, prev)} vs={since} noTrend={none} />
-        <Stat main l={X01_METRICS.checkoutPct.label} v={X01_METRICS.checkoutPct.plain(x.checkoutPct)} s={`${x.checkoutHits} / ${x.checkoutAttempts} darts`}
+        <Stat main hl l={tr(X01_METRICS.avg.label)} v={fmtAvg(x.avg)} delta={x01Delta('avg', x, prev)} vs={since} noTrend={none} />
+        <Stat main l={tr(X01_METRICS.first9.label)} v={fmtAvg(x.first9)} delta={x01Delta('first9', x, prev)} vs={since} noTrend={none} />
+        <Stat main l={tr(X01_METRICS.checkoutPct.label)} v={X01_METRICS.checkoutPct.plain(x.checkoutPct)} s={tn(x.checkoutAttempts, '{hits} / {n} dart', '{hits} / {n} darts', { hits: x.checkoutHits })}
           delta={x01Delta('checkoutPct', x, prev)} vs={since}
-          noTrend={w !== 'all' && x.checkoutAttempts < 10 ? 'No trend · fewer than 10 attempts' : none} />
+          noTrend={w !== 'all' && x.checkoutAttempts < 10 ? t('No trend · fewer than 10 attempts') : none} />
       </div>
       <TrendChartBox trend={data.trend} avg={x.avg} />
       <div className="stat-grid">
-        <Stat l="Legs" v={`${x.legsWon}/${x.legs}`} s="won / played" />
-        <Stat l="Bust rate" v={fmtPct(x.bustRate)} s={`${x.busts} of ${x.visits} visits`} />
-        <Stat l="Highest visit" v={fmtNum(x.highestVisit)} />
-        <Stat l="Highest checkout" v={fmtNum(x.highestCheckout)} />
-        <Stat l="Best leg" v={fmtNum(x.bestLeg)} s={<span className="nobreak">{x.bestLegStart === null ? 'darts' : `darts · ${x.bestLegStart}`}</span>} />
-        <Stat l="60+" v={fmtPct(visitShare(x.c60, x))} s={`${x.c60} visits`} />
-        <Stat l="80+" v={fmtPct(visitShare(x.c80, x))} s={`${x.c80} visits`} />
-        <Stat l="100+" v={fmtPct(visitShare(x.c100, x))} s={`${x.c100} visits`} />
-        <Stat l="Winrate" v={data.results.winrate === null ? '–' : `${data.results.winrate}%`} s={`${data.results.won} of ${data.results.played} matches`} />
+        <Stat l={t('Legs')} v={`${x.legsWon}/${x.legs}`} s={t('won / played')} />
+        <Stat l={tr(X01_METRICS.bustRate.label)} v={fmtPct(x.bustRate)} s={tn(x.visits, '{c} of {n} visit', '{c} of {n} visits', { c: x.busts })} />
+        <Stat l={tr(X01_METRICS.highestVisit.label)} v={fmtNum(x.highestVisit)} />
+        <Stat l={tr(X01_METRICS.highestCheckout.label)} v={fmtNum(x.highestCheckout)} />
+        <Stat l={tr(X01_METRICS.bestLeg.label)} v={fmtNum(x.bestLeg)} s={<span className="nobreak">{x.bestLegStart === null ? dartsUnit(x.bestLeg) : `${dartsUnit(x.bestLeg)} · ${x.bestLegStart}`}</span>} />
+        <Stat l="60+" v={fmtPct(visitShare(x.c60, x))} s={tn(x.c60, '{n} visit', '{n} visits')} />
+        <Stat l="80+" v={fmtPct(visitShare(x.c80, x))} s={tn(x.c80, '{n} visit', '{n} visits')} />
+        <Stat l="100+" v={fmtPct(visitShare(x.c100, x))} s={tn(x.c100, '{n} visit', '{n} visits')} />
+        <Stat l={t('Winrate')} v={data.results.winrate === null ? '–' : `${data.results.winrate}%`} s={tn(data.results.played, '{won} of {n} match', '{won} of {n} matches', { won: data.results.won })} />
       </div>
-      <p className="muted note">Winrate counts finished matches between registered players only. Matches with guests count for averages, not for wins.</p>
+      <p className="muted note">{t('Winrate counts finished matches between registered players only. Matches with guests count for averages, not for wins.')}</p>
       <DoubleTable rows={x.doubles} />
       <PlayerHeat data={heat} />
       {data.opponents.length > 0 && (
         <div className="section">
-          <div className="caps">Opponents</div>
+          <div className="caps">{t('Opponents')}</div>
           <div className="chip-row">
             {data.opponents.map(o => (
               <button key={o.id} className={`chip ${vs === o.id ? 'on' : ''}`} onClick={() => setVs(vs === o.id ? null : o.id)}>
@@ -215,6 +221,9 @@ function ProfileBody({ id, name, w, setW, data, heat, vs, setVs }: {
 
 const GAME_KEY = 'itdarts.statsGame';
 
+/** The unit of a figure shown apart from its number (Best leg): “darts”, in the form the number takes. */
+const dartsUnit = (n: number | null) => tn(n ?? 0, 'darts|unit', 'darts');
+
 function GameProfile({ id, name, game, w, setW }: { id: number; name: string; game: GameId; w: StatsWindow; setW: (w: StatsWindow) => void }) {
   const { data, error } = useJson<GameStatsResponse>(`/api/stats/players/${id}?game=${game}&window=${w}`);
   const { data: heat } = useJson<HeatResponse>(`/api/stats/heat?ids=${id}&game=${game}&window=${w}`);
@@ -222,7 +231,7 @@ function GameProfile({ id, name, game, w, setW }: { id: number; name: string; ga
   return (
     <div className="profile">
       {!never && <WindowPicker value={w} onChange={setW} unit="matches" />}
-      {error ? <p className="muted">This player does not exist.</p> : !data ? <p className="muted">Loading…</p>
+      {error ? <p className="muted">{t('This player does not exist.')}</p> : !data ? <p className="muted">{t('Loading…')}</p>
         : <GameBody name={name || data.player.name} game={game} w={w} setW={setW} data={data} heat={heat} />}
     </div>
   );
@@ -236,19 +245,19 @@ function GameBody({ name, game, w, setW, data, heat }: { name: string; game: Gam
     <>
       <div className="stat-grid main">
         {shown.filter(m => m.main).map(m => (
-          <Stat key={m.label} main hl l={m.label} v={m.value} s={m.sub} delta={m.delta} vs={previousLabel(w, 'matches')} noTrend={noTrendNote(w, 'matches')} />
+          <Stat key={m.label} main hl l={tr(m.label)} v={m.value} s={m.sub} delta={m.delta} vs={previousLabel(w, 'matches')} noTrend={noTrendNote(w, 'matches')} />
         ))}
-        <Stat main l={win.label} v={win.value} s={win.sub} />
+        <Stat main l={tr(win.label)} v={win.value} s={win.sub} />
       </div>
       {shown.some(m => !m.main) && (
         <div className="stat-grid">
-          {shown.filter(m => !m.main).map(m => <Stat key={m.label} l={m.label} v={m.value} s={m.sub} />)}
+          {shown.filter(m => !m.main).map(m => <Stat key={m.label} l={tr(m.label)} v={m.value} s={m.sub} />)}
         </div>
       )}
       <PlayerHeat data={heat} />
       {data.bests.length > 0 && (
         <div className="section">
-          <div className="caps">Personal bests · all time</div>
+          <div className="caps">{t('Personal bests · all time')}</div>
           {data.bests.map(b => (
             <div key={b.label} className="match-row"><div className="grow">{b.label}</div><span className="num">{b.value}</span></div>
           ))}
@@ -266,7 +275,7 @@ function PlayerHeat({ data }: { data: HeatResponse | null }) {
   if (!data || data.length === 0 || data.every(p => p.heat.visits === 0)) return null;
   return (
     <div className="section">
-      <div className="caps">Heatmap</div>
+      <div className="caps">{t('Heatmap')}</div>
       <Heatmap players={data.map((p, i) => ({ name: p.player.name, color: playerColor(i), heat: p.heat }))} />
     </div>
   );
@@ -285,7 +294,7 @@ function GamePicker({ game, setGame }: { game: GameId; setGame: (g: GameId) => v
     <div className="stats-groups">
       {GAME_GROUPS.map(({ group, title, ids }) => (
         <div key={group} className="stats-group">
-          <h3 className="caps">{title}</h3>
+          <h3 className="caps">{tr(title)}</h3>
           <div className="stats-game">
             {ids.map(g => <button key={g} className={`chip ${g === game ? 'on' : ''}`} aria-pressed={g === game} onClick={() => setGame(g)}><GameIcon game={g} size={16} className="chip-icon" />{GAMES[g].name}</button>)}
           </div>
@@ -342,12 +351,12 @@ function PlayerCard({ p, face, x01 }: { p: PlayerListItem; face: AvatarSpec; x01
     <button className="pcard" style={{ '--c': tone(face) } as CSSProperties} onClick={() => go(`/stats/${p.id}`)}>
       <span className="pcard-top">
         <Avatar a={face} name={p.name} size="72px" decorative />
-        {p.records.length > 0 && <span className="rec-pill" title={p.records.join('\n')} aria-label={`${p.records.length} ${p.records.length === 1 ? 'record' : 'records'}`}>{Icon.star(14)} {p.records.length}</span>}
+        {p.records.length > 0 && <span className="rec-pill" title={p.records.join('\n')} aria-label={tn(p.records.length, '{n} record', '{n} records')}>{Icon.star(14)} {p.records.length}</span>}
       </span>
       <b className="pcard-name">{p.name}</b>
       {x01 && <span className="vrow"><span className="num pcard-avg">{fmtAvg(p.avg)}</span><DeltaTag d={delta(p.avg, p.avgPrev, 'higher')} /></span>}
       {x01 && p.spark.length > 1 && <Spark pts={p.spark} color={tone(face)} />}
-      <small>{p.matches} {p.matches === 1 ? 'match' : 'matches'}{p.lastPlayed ? ` · last ${shortDate(p.lastPlayed)}` : ''}</small>
+      <small>{tn(p.matches, '{n} match', '{n} matches')}{p.lastPlayed ? ` · ${t('last {date}', { date: shortDate(p.lastPlayed) })}` : ''}</small>
     </button>
   );
 }
@@ -357,16 +366,16 @@ function NewPlayerCard({ taken }: { taken: (string | null)[] }) {
   const [color, setColor] = useState<string | null | undefined>(undefined);
   const [name, setName] = useState('');
   const close = () => { setColor(undefined); setName(''); };
-  if (color === undefined) return <button className="pcard new" onClick={() => setColor(freeColor(taken, String(taken.length)))}>{Icon.plus(28)}<b>New player</b></button>;
+  if (color === undefined) return <button className="pcard new" onClick={() => setColor(freeColor(taken, String(taken.length)))}>{Icon.plus(28)}<b>{t('New player')}</b></button>;
   const create = async () => {
     if ((await act({ type: 'player', cmd: { action: 'create', name, color } })).ok) close();
   };
   return (
     <form className="pcard new on" style={{ '--c': color ?? NO_COLOR } as CSSProperties} onSubmit={e => { e.preventDefault(); void create(); }}>
-      <b>New player</b>
-      <input className="field" autoFocus value={name} maxLength={24} placeholder="Name" aria-label="New player name" onChange={e => setName(e.target.value)} />
-      <Swatches label="Colour" value={color} taken={taken} onChange={setColor} />
-      <span className="pcard-btns"><button className="btn primary" disabled={!name.trim()}>Create</button><button type="button" className="btn" onClick={close}>Cancel</button></span>
+      <b>{t('New player')}</b>
+      <input className="field" autoFocus value={name} maxLength={24} placeholder={t('Name')} aria-label={t('New player name')} onChange={e => setName(e.target.value)} />
+      <Swatches label={t('Colour')} value={color} taken={taken} onChange={setColor} />
+      <span className="pcard-btns"><button className="btn primary" disabled={!name.trim()}>{t('Create')}</button><button type="button" className="btn" onClick={close}>{t('Cancel')}</button></span>
     </form>
   );
 }
@@ -393,13 +402,13 @@ function ThisMonth({ list, faces }: { list: PlayerListItem[]; faces: Map<number,
     );
   };
   const spots = [
-    data.form && spot('form', 'Form of the month', data.form.id, null, fmtAvg(data.form.avg)),
-    data.record && spot('record', 'Newest record', null, data.record.who, data.record.value, data.record.label),
-    data.most && spot('most', 'Most matches', data.most.id, null, String(data.most.matches)),
-    data.streak && spot('streak', 'Hot streak', data.streak.id, null, String(data.streak.wins), 'wins in a row'),
+    data.form && spot('form', t('Form of the month'), data.form.id, null, fmtAvg(data.form.avg)),
+    data.record && spot('record', t('Newest record'), null, data.record.who, data.record.value, data.record.label),
+    data.most && spot('most', t('Most matches'), data.most.id, null, String(data.most.matches)),
+    data.streak && spot('streak', t('Hot streak'), data.streak.id, null, String(data.streak.wins), tn(data.streak.wins, 'wins in a row', 'wins in a row')),
   ].filter(Boolean);
   if (spots.length === 0) return null;
-  return <div className="section"><div className="caps">This month</div><div className="spots">{spots}</div></div>;
+  return <div className="section"><div className="caps">{t('This month')}</div><div className="spots">{spots}</div></div>;
 }
 
 /** Records of the game picked, each as a podium of the top 3. */
@@ -409,8 +418,8 @@ function Podiums({ game }: { game: GameId }) {
   if (!data) return null;
   return (
     <div className="section">
-      <div className="caps">Records · all time</div>
-      {data.length === 0 ? <p className="muted">No records yet.</p> : (
+      <div className="caps">{t('Records · all time')}</div>
+      {data.length === 0 ? <p className="muted">{t('No records yet.')}</p> : (
         <div className="podiums">
           {data.map(t => (
             <div key={t.key} className="pl-podium">
@@ -447,10 +456,10 @@ function PlayersHome() {
       <GamePicker game={game} setGame={setGame} />
       <div key={game} className="players-home game-fade">
         <div className="players-col">
-          {!list ? <p className="muted">Loading…</p> : active.length === 0 && !pilot
-            ? <div className="box"><EmptyState title="No players yet" text="Take control, then create them here." /></div> : (
+          {!list ? <p className="muted">{t('Loading…')}</p> : active.length === 0 && !pilot
+            ? <div className="box"><EmptyState title={t('No players yet')} text={t('Take control, then create them here.')} /></div> : (
             <div className="section">
-              <div className="caps">{game === 'x01' ? 'Players · average last 30 days' : 'Players'}</div>
+              <div className="caps">{game === 'x01' ? t('Players · average last 30 days') : t('Players')}</div>
               <div className="pcards">
                 {active.map(p => <PlayerCard key={p.id} p={p} face={faces.get(p.id)!} x01={game === 'x01'} />)}
                 {pilot && <NewPlayerCard taken={taken} />}
@@ -458,12 +467,12 @@ function PlayersHome() {
             </div>
           )}
           {gone.length > 0 && <>
-            <button className="btn ghost arch-btn" aria-expanded={archived} onClick={() => setArchived(!archived)}>{archived ? 'Hide' : 'Show'} archived ({gone.length})</button>
+            <button className="btn ghost arch-btn" aria-expanded={archived} onClick={() => setArchived(!archived)}>{archived ? t('Hide archived ({n})', { n: gone.length }) : t('Show archived ({n})', { n: gone.length })}</button>
             <Collapse open={archived}>
               <div className="arch-list">{gone.map(p => (
                 <button key={p.id} className="arch-row" onClick={() => go(`/stats/${p.id}`)}>
                   <Avatar a={faces.get(p.id)!} name={p.name} size="40px" left decorative />
-                  <span className="grow"><b>{p.name}</b><small>Archived{p.lastPlayed ? ` · last played ${shortDate(p.lastPlayed)}` : ''}</small></span>
+                  <span className="grow"><b>{p.name}</b><small>{t('Archived')}{p.lastPlayed ? ` · ${t('last played {date}', { date: shortDate(p.lastPlayed) })}` : ''}</small></span>
                 </button>
               ))}</div>
             </Collapse>
@@ -489,39 +498,39 @@ function Manage({ p, list, onClose }: { p: PlayerListItem; list: PlayerListItem[
   const archive = async () => {
     const to = !p.archived;
     if (!(await act({ type: 'player', cmd: { action: 'archive', id: p.id, archived: to } })).ok) return;
-    toast({ text: `${p.name} ${to ? 'archived' : 'restored'}`, action: { label: 'Undo', run: () => void act({ type: 'player', cmd: { action: 'archive', id: p.id, archived: !to } }) } });
+    toast({ text: to ? t('{name} archived', { name: p.name }) : t('{name} restored', { name: p.name }), action: { label: t('Undo'), run: () => void act({ type: 'player', cmd: { action: 'archive', id: p.id, archived: !to } }) } });
   };
   if (pending === 'delete') return (
-    <Dialog title={`Delete ${p.name}?`} onClose={() => setPending(null)} actions={<>
-      <button className="btn" onClick={() => setPending(null)}>Cancel</button>
-      <button className="btn danger" onClick={async () => { if ((await act({ type: 'player', cmd: { action: 'anonymize', id: p.id } })).ok) go('/stats'); }}>Delete name</button>
+    <Dialog title={t('Delete {name}?', { name: p.name })} onClose={() => setPending(null)} actions={<>
+      <button className="btn" onClick={() => setPending(null)}>{t('Cancel')}</button>
+      <button className="btn danger" onClick={async () => { if ((await act({ type: 'player', cmd: { action: 'anonymize', id: p.id } })).ok) go('/stats'); }}>{t('Delete name')}</button>
     </>}>
-      <p>The name is removed for good and the player disappears from lists. Their matches stay, shown as “Deleted player”, so other players' stats don't change.</p>
+      <p>{t('The name is removed for good and the player disappears from lists. Their matches stay, shown as “Deleted player”, so other players\' stats don\'t change.')}</p>
     </Dialog>
   );
   if (pending === 'merge') return (
-    <Dialog title={`Merge ${p.name} into…`} onClose={() => setPending(null)} actions={<>
-      <button className="btn" onClick={() => setPending(null)}>Cancel</button>
-      <button className="btn primary" disabled={into === null} onClick={async () => { if ((await act({ type: 'player', cmd: { action: 'merge', from: p.id, into: into! } })).ok) go(`/stats/${into}`); }}>Merge</button>
+    <Dialog title={t('Merge {name} into…', { name: p.name })} onClose={() => setPending(null)} actions={<>
+      <button className="btn" onClick={() => setPending(null)}>{t('Cancel')}</button>
+      <button className="btn primary" disabled={into === null} onClick={async () => { if ((await act({ type: 'player', cmd: { action: 'merge', from: p.id, into: into! } })).ok) go(`/stats/${into}`); }}>{t('Merge')}</button>
     </>}>
-      <p>All matches of {p.name} move to the player you pick, and {p.name} is removed. Use it for typos and duplicates.</p>
+      <p>{t('All matches of {name} move to the player you pick, and {name} is removed. Use it for typos and duplicates.', { name: p.name })}</p>
       <div className="chip-row">
         {list.filter(o => o.id !== p.id).map(o => <button key={o.id} className={`chip ${into === o.id ? 'on' : ''}`} onClick={() => setInto(o.id)}>{o.name}</button>)}
       </div>
     </Dialog>
   );
   return (
-    <Dialog title={`Manage ${p.name}`} className="manage-dialog" onClose={onClose} actions={<button className="btn primary" onClick={onClose}>Done</button>}>
+    <Dialog title={t('Manage {name}', { name: p.name })} className="manage-dialog" onClose={onClose} actions={<button className="btn primary" onClick={onClose}>{t('Done')}</button>}>
       <form className="rename" onSubmit={e => { e.preventDefault(); void act({ type: 'player', cmd: { action: 'rename', id: p.id, name } }); }}>
-        <input className="field" value={name} maxLength={24} aria-label={`New name for ${p.name}`} onChange={e => setName(e.target.value)} />
-        <button className="btn" disabled={!name.trim() || name.trim() === p.name}>Rename</button>
+        <input className="field" value={name} maxLength={24} aria-label={t('New name for {name}', { name: p.name })} onChange={e => setName(e.target.value)} />
+        <button className="btn" disabled={!name.trim() || name.trim() === p.name}>{t('Rename')}</button>
       </form>
       <div className="manage-btns">
-        <button className="btn" onClick={() => { setInto(null); setPending('merge'); }}>Merge…</button>
-        <button className="btn" onClick={() => void archive()}>{p.archived ? 'Restore' : 'Archive'}</button>
-        <button className="btn danger" onClick={() => setPending('delete')}>Delete…</button>
+        <button className="btn" onClick={() => { setInto(null); setPending('merge'); }}>{t('Merge…')}</button>
+        <button className="btn" onClick={() => void archive()}>{p.archived ? t('Restore') : t('Archive')}</button>
+        <button className="btn danger" onClick={() => setPending('delete')}>{t('Delete…')}</button>
       </div>
-      <small className="muted">Archive hides {p.name} from lists and keeps the stats. Delete removes the name; matches stay as “Deleted player”.</small>
+      <small className="muted">{t('Archive hides {name} from lists and keeps the stats. Delete removes the name; matches stay as “Deleted player”.', { name: p.name })}</small>
     </Dialog>
   );
 }
@@ -532,19 +541,19 @@ function ProfileHero({ p, face, list }: { p: PlayerListItem; face: AvatarSpec; l
   const [open, setOpen] = useState(false);
   const avatar = <Avatar a={face} name={p.name} size="128px" ring={tone(face)} left={p.archived} decorative={pilot} />;
   const line = [
-    `${p.matches} ${p.matches === 1 ? 'match' : 'matches'} in 30 days`,
-    p.lastPlayed && `last played ${shortDate(p.lastPlayed)}`,
-    p.fav && `plays ${GAMES[p.fav].name} most`,
+    tn(p.matches, '{n} match in 30 days', '{n} matches in 30 days'),
+    p.lastPlayed && t('last played {date}', { date: shortDate(p.lastPlayed) }),
+    p.fav && t('plays {game} most', { game: GAMES[p.fav].name }),
   ].filter(Boolean).join(' · ');
   return (
     <section className="pl-hero" style={{ '--c': tone(face) } as CSSProperties}>
-      {pilot ? <button className="av-edit" aria-label={`Change ${p.name}'s avatar`} onClick={() => go(`/stats/${p.id}/avatar`)}>{avatar}<span className="pen" aria-hidden>✎</span></button> : avatar}
+      {pilot ? <button className="av-edit" aria-label={t('Change {name}\'s avatar', { name: p.name })} onClick={() => go(`/stats/${p.id}/avatar`)}>{avatar}<span className="pen" aria-hidden>✎</span></button> : avatar}
       <div className="pl-hero-id">
-        <h2>{p.name}{p.archived && <small className="muted"> · archived</small>}</h2>
+        <h2>{p.name}{p.archived && <small className="muted"> · {t('archived')}</small>}</h2>
         {p.records.length > 0 && <div className="chip-row">{p.records.map(r => <span key={r} className="rec-pill">{Icon.star(14)} {r}</span>)}</div>}
         <small>{line}</small>
       </div>
-      {pilot && <button className="btn ghost manage-btn" aria-haspopup="dialog" onClick={() => setOpen(true)}>Manage</button>}
+      {pilot && <button className="btn ghost manage-btn" aria-haspopup="dialog" onClick={() => setOpen(true)}>{t('Manage')}</button>}
       <Presence>{open && <Manage p={p} list={list} onClose={() => setOpen(false)} />}</Presence>
     </section>
   );
@@ -556,13 +565,13 @@ function PlayerPage({ id }: { id: number }) {
   const list = usePlayers();
   const faces = useListFaces(list);
   const p = list?.find(x => x.id === id);
-  if (!list) return <p className="muted">Loading…</p>;
-  if (!p) return <div className="box"><EmptyState title="No such player" text="The player was deleted or merged." action={<button className="btn" onClick={() => go('/stats')}>All players</button>} /></div>;
+  if (!list) return <p className="muted">{t('Loading…')}</p>;
+  if (!p) return <div className="box"><EmptyState title={t('No such player')} text={t('The player was deleted or merged.')} action={<button className="btn" onClick={() => go('/stats')}>{t('All players')}</button>} /></div>;
   return (
     <>
       <ProfileHero p={p} face={faces.get(id)!} list={list} />
       {/* Never played anything: no pickers, just the way in (AUDIT C#9). */}
-      {p.lastPlayed === null ? <div className="box"><EmptyState title={`${p.name} hasn't played yet`} text={`Pick ${p.name} in New match.`} /></div> : <>
+      {p.lastPlayed === null ? <div className="box"><EmptyState title={t("{name} hasn't played yet", { name: p.name })} text={t('Pick {name} in New match.', { name: p.name })} /></div> : <>
         <GamePicker game={game} setGame={setGame} />
         <div key={game} className="game-fade">
           {game === 'x01' ? <Profile key={id} id={id} name={p.name} w={w} setW={setW} /> : <GameProfile key={`${id}-${game}`} id={id} name={p.name} game={game} w={w} setW={setW} />}
@@ -578,9 +587,9 @@ function AvatarPage({ id }: { id: number }) {
   const faces = useListFaces(list);
   const pilot = usePilot();
   const p = list?.find(x => x.id === id);
-  if (!list) return <p className="muted">Loading…</p>;
-  if (!p) return <div className="box"><EmptyState title="No such player" text="The player was deleted or merged." /></div>;
-  if (!pilot) return <div className="box"><EmptyState title="Only the Pilot changes avatars" text="Take control first." action={<button className="btn" onClick={() => go(`/stats/${id}`)}>Back</button>} /></div>;
+  if (!list) return <p className="muted">{t('Loading…')}</p>;
+  if (!p) return <div className="box"><EmptyState title={t('No such player')} text={t('The player was deleted or merged.')} /></div>;
+  if (!pilot) return <div className="box"><EmptyState title={t('Only the Pilot changes avatars')} text={t('Take control first.')} action={<button className="btn" onClick={() => go(`/stats/${id}`)}>{t('Back')}</button>} /></div>;
   const taken = list.filter(o => o.id !== id).map(o => o.avatar.color).filter(Boolean);
   const save = async (a: AvatarSpec) => { if ((await act({ type: 'player', cmd: { action: 'avatar', id, avatar: a } })).ok) go(`/stats/${id}`); };
   const context = (a: AvatarSpec) => (
@@ -602,23 +611,23 @@ type Bar = Row & { max?: number };
  * percentages run to 100, a visit to 180, a checkout to 170, a leg to 30 darts (docs/STATYSTYKI.md, Nowy wygląd, V1).
  */
 function x01Groups(ps: PlayerStatsResponse[], distance: string[]): { title: string; rows: Bar[] }[] {
-  const row = (label: string, f: (p: PlayerStatsResponse) => number | null, show: (n: number | null) => string, max: number, better: 'higher' | 'lower' = 'higher'): Bar => {
+  const row = (label: Key, f: (p: PlayerStatsResponse) => number | null, show: (n: number | null) => string, max: number, better: 'higher' | 'lower' = 'higher'): Bar => {
     const nums = ps.map(f);
     return { label, values: nums.map(show), nums, better, max };
   };
   return [
-    { title: 'Scoring', rows: [
+    { title: t('Scoring'), rows: [
       row('Average', p => p.x01.avg, fmtAvg, 100),
       row('First 9', p => p.x01.first9, fmtAvg, 100),
       row('Highest visit', p => p.x01.highestVisit, fmtNum, 180),
     ] },
-    { title: 'Finishing', rows: [
+    { title: t('Finishing'), rows: [
       row('Checkout %', p => p.x01.checkoutPct, fmtPct, 100),
       row('Highest checkout', p => p.x01.highestCheckout, fmtNum, 170),
       row('Best leg · darts', p => p.x01.bestLeg, fmtNum, 30, 'lower'),
       row('Bust rate', p => p.x01.bustRate, fmtPct, 100, 'lower'),
     ] },
-    { title: 'Results', rows: [row('Winrate', p => p.results.winrate, fmtPct, 100), { label: 'Distance walked', values: distance }] },
+    { title: t('Results'), rows: [row('Winrate', p => p.results.winrate, fmtPct, 100), { label: m('Distance walked'), values: distance }] },
   ];
 }
 
@@ -641,7 +650,7 @@ function CompareBar({ r, colors }: { r: Bar; colors: string[] }) {
     <div className={`vrow-cmp ${r.nums ? '' : 'plain'}`}>
       <span className={`num ${w === -1 ? 'win' : ''}`}>{r.values[0]}</span>
       {bar(0)}
-      <span className="vlabel">{r.label}{r.better === 'lower' && <small>lower is better</small>}</span>
+      <span className="vlabel">{tr(r.label)}{r.better === 'lower' && <small>{t('lower is better')}</small>}</span>
       {bar(1)}
       <span className={`num ${w === 1 ? 'win' : ''}`}>{r.values[1]}</span>
     </div>
@@ -656,11 +665,11 @@ function CompareData({ ids, game, w, colors, tape }: { ids: number[]; game: Game
     Promise.all(ids.map(id => getJson<PlayerStatsResponse | GameStatsResponse>(`/api/stats/players/${id}?window=${w}${game === 'x01' ? '' : `&game=${game}`}`))),
     getJson<HeatResponse>(`/api/stats/heat?ids=${key}&game=${game}&window=${w}`),
   ]).then(([stats, heat]) => ({ stats, heat })));
-  if (!data) return <>{tape}<p className="muted">Loading…</p></>;
+  if (!data) return <>{tape}<p className="muted">{t('Loading…')}</p></>;
   const distance = data.heat.map(h => fmtDistance(h.distance));
   const groups = game === 'x01'
     ? x01Groups(data.stats as PlayerStatsResponse[], distance)
-    : [{ title: 'Stats', rows: [...gameCompareRows(game, data.stats as GameStatsResponse[]), { label: 'Distance walked', values: distance }] }];
+    : [{ title: t('Stats'), rows: [...gameCompareRows(game, data.stats as GameStatsResponse[]), { label: m('Distance walked'), values: distance }] }];
   const wins = groups.flatMap(g => g.rows).map(winner);
   // A player without data is not a player with zeros: say so above the rows.
   const missing = data.stats.filter(d => ('x01' in d ? d.x01.darts === 0 && d.results.played === 0 : d.played === 0)).map(d => d.player.name);
@@ -669,15 +678,15 @@ function CompareData({ ids, game, w, colors, tape }: { ids: number[]; game: Game
       {tape}
       <div className="cmp-score">
         <span className="num" style={{ color: colors[0] }}>{wins.filter(x => x === -1).length}</span>
-        <span className="muted">better in</span>
+        <span className="muted">{t('better in')}</span>
         <span className="num" style={{ color: colors[1] }}>{wins.filter(x => x === 1).length}</span>
       </div>
-      {missing.map(n => <p key={n} className="cmp-note">{n} has no {GAMES[game].name} in this window.</p>)}
+      {missing.map(n => <p key={n} className="cmp-note">{t('{name} has no {game} in this window.', { name: n, game: GAMES[game].name })}</p>)}
       {groups.map(g => (
         <div key={g.title} className="section"><div className="caps">{g.title}</div><div className="vrows">{g.rows.map(r => <CompareBar key={r.label} r={r} colors={colors} />)}</div></div>
       ))}
       {data.heat.some(h => h.heat.visits > 0) && (
-        <div className="section"><div className="caps">Heatmap</div><Heatmap players={data.heat.map((p, i) => ({ name: p.player.name, color: colors[i], heat: p.heat }))} /></div>
+        <div className="section"><div className="caps">{t('Heatmap')}</div><Heatmap players={data.heat.map((p, i) => ({ name: p.player.name, color: colors[i], heat: p.heat }))} /></div>
       )}
     </>
   );
@@ -698,7 +707,7 @@ function ComparePage() {
     return (
       <div className="tape-side">
         <Avatar a={faces.get(p.id)!} name={p.name} size="96px" ring={colors[i]} decorative />
-        <Dropdown value={p.id} color={colors[i]} label={`Player ${i + 1}`} onChange={id => setIds(i ? [pair[0], id] : [id, pair[1]])}
+        <Dropdown value={p.id} color={colors[i]} label={t('Player {n}', { n: i + 1 })} onChange={id => setIds(i ? [pair[0], id] : [id, pair[1]])}
           options={list!.filter(o => o.id !== pair[1 - i]).map(o => ({ value: o.id, label: o.name }))} />
       </div>
     );
@@ -708,7 +717,7 @@ function ComparePage() {
       <GamePicker game={game} setGame={setGame} />
       <div className="profile">
         <WindowPicker value={w} onChange={setW} unit={game === 'x01' ? 'legs' : 'matches'} />
-        {!list ? <p className="muted">Loading…</p> : pair.length < 2 ? <div className="box"><EmptyState title="Comparing needs two players" text="Create another player under Players." /></div> : (
+        {!list ? <p className="muted">{t('Loading…')}</p> : pair.length < 2 ? <div className="box"><EmptyState title={t('Comparing needs two players')} text={t('Create another player under Players.')} /></div> : (
           <CompareData ids={pair} game={game} w={w} colors={colors}
             tape={<div className="tape" style={{ '--a': colors[0], '--b': colors[1] } as CSSProperties}>{side(0)}<span className="tape-vs">VS</span>{side(1)}</div>} />
         )}
@@ -726,9 +735,9 @@ export function StatsPage({ path }: { path: string }) {
   return (
     <div className="stats-page">
       <header className="stats-head">
-        <button className="icon-btn" aria-label="Back" onClick={() => go(back)}>{Icon.back(22)}</button>
-        <h1>{compare ? 'Compare' : avatar ? 'Avatar' : id ? 'Player' : 'Players'}</h1>
-        {!id && !compare ? <button className="btn primary" onClick={() => go('/stats/compare')}>Compare</button> : <Logo />}
+        <button className="icon-btn" aria-label={t('Back')} onClick={() => go(back)}>{Icon.back(22)}</button>
+        <h1>{compare ? t('Compare') : avatar ? t('Avatar') : id ? t('Player') : t('Players')}</h1>
+        {!id && !compare ? <button className="btn primary" onClick={() => go('/stats/compare')}>{t('Compare')}</button> : <Logo />}
       </header>
       {compare ? <ComparePage /> : avatar ? <AvatarPage id={id} /> : id ? <PlayerPage id={id} /> : <PlayersHome />}
     </div>

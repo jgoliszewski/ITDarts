@@ -2,8 +2,9 @@
 import type { Happening } from './effects.ts';
 import type { BullOff } from './x01/rules.ts';
 import type { GameModule, MiniView, OptionDef, Turn, TurnEvent, Turns } from './turns.ts';
+import { m, t as tl, tn, tr } from './i18n.ts';
 import { drawNumbers } from './killer.ts';
-import { BULL_OFF, choiceLabel, compactTurns, dartSlot, frame, isGone, isValidTurnEvent, nextUp, normalizeByDefs, plural, replayTurns, seeded, turnHappenings, walk } from './turns.ts';
+import { BULL_OFF, choiceLabel, compactTurns, dartSlot, frame, isGone, isValidTurnEvent, nextUp, normalizeByDefs, replayTurns, seeded, turnHappenings, walk } from './turns.ts';
 
 export interface CricketOptions {
   mode: 'standard' | 'cutthroat';
@@ -110,10 +111,10 @@ function view(events: TurnEvent[], players: number, o: CricketOptions): CricketV
     ...f,
     winners: s.winners,
     hero: solo
-      ? { big: String(s.darts[p]), caption: 'Darts', note: `MPR ${mpr(s.scoredMarks[p], s.darts[p]).toFixed(2)}` }
-      : { big: String(s.points[p]), caption: 'Points', note: `MPR ${mpr(s.scoredMarks[p], s.darts[p]).toFixed(2)}` },
+      ? { big: String(s.darts[p]), caption: tl('Darts'), note: `MPR ${mpr(s.scoredMarks[p], s.darts[p]).toFixed(2)}` }
+      : { big: String(s.points[p]), caption: tl('Points'), note: `MPR ${mpr(s.scoredMarks[p], s.darts[p]).toFixed(2)}` },
     rows: s.points.map((pts, i) => ({ value: solo ? String(s.darts[i]) : String(pts), meta: `MPR ${mpr(s.scoredMarks[i], s.darts[i]).toFixed(2)}`, out: false })),
-    result: w === undefined ? '' : solo ? `Closed in ${plural(s.darts[w], 'dart')}` : `${plural(s.points[w], 'point')} · MPR ${mpr(s.scoredMarks[w], s.darts[w]).toFixed(2)}`,
+    result: w === undefined ? '' : solo ? tn(s.darts[w], 'Closed in {n} dart', 'Closed in {n} darts') : `${tn(s.points[w], '{n} point', '{n} points')} · MPR ${mpr(s.scoredMarks[w], s.darts[w]).toFixed(2)}`,
     scores: s.darts.map(d => (solo && s.winners.length ? d : null)),
     stats: s.darts.map((d, i) => ({ darts: d, marks: s.scoredMarks[i] })),
     sectors: cricketSectors(o, t.seed),
@@ -128,16 +129,16 @@ function view(events: TurnEvent[], players: number, o: CricketOptions): CricketV
 const OPTIONS: OptionDef<CricketOptions>[] = [
   {
     key: 'mode',
-    label: 'Mode',
-    info: 'Standard: your points go to you. Cut-throat: your points go to the rivals who still have the sector open, and the lowest score wins.',
-    choices: [['standard', 'Standard'], ['cutthroat', 'Cut-throat']],
+    label: m('Mode'),
+    info: m('Standard: your points go to you. Cut-throat: your points go to the rivals who still have the sector open, and the lowest score wins.'),
+    choices: [['standard', m('Standard')], ['cutthroat', m('Cut-throat')]],
     when: (_o, players) => players >= 2,
   },
   {
     key: 'sectors',
-    label: 'Sectors',
-    info: '15–20 is classic cricket. Random draws six numbers from 1 to 20 each game; the bull stays.',
-    choices: [['classic', '15–20'], ['random', 'Random']],
+    label: m('Sectors'),
+    info: m('15–20 is classic cricket. Random draws six numbers from 1 to 20 each game; the bull stays.'),
+    choices: [['classic', '15–20'], ['random', m('Random|sectors')]],
   },
   BULL_OFF as OptionDef<CricketOptions>,
 ];
@@ -147,26 +148,26 @@ const DEFAULTS: CricketOptions = { mode: 'standard', bullOff: 'off', sectors: 'c
 export const cricket: GameModule<CricketOptions, CricketView> = {
   id: 'cricket',
   name: 'Cricket',
-  blurb: 'Close 15 to 20 (or six random numbers) and the bull, score on open ones.',
+  blurb: m('Close 15 to 20 (or six random numbers) and the bull, score on open ones.'),
   group: 'versus',
   minPlayers: 1,
   defaults: DEFAULTS,
   options: OPTIONS,
   howTo: {
-    goal: 'Close 15, 16, 17, 18, 19, 20 and the bull before your rivals, and stay ahead on points. In Random, the six numbers are drawn for each game and shown on the grid.',
-    turn: 'Three darts per visit, at any of the cricket numbers. Other numbers do nothing.',
-    counts: 'A single is 1 mark, a double 2, a treble 3; 25 is 1 mark and the bullseye 2. Three marks close a number. Extra marks on a number you closed score its value while a rival still has it open.',
-    win: 'Standard: close everything with at least as many points as each rival. Cut-throat: your points go to rivals who have the number open, and you win by closing everything with the fewest points. Alone, close everything in as few darts as you can.',
+    goal: m('Close 15, 16, 17, 18, 19, 20 and the bull before your rivals, and stay ahead on points. In Random, the six numbers are drawn for each game and shown on the grid.'),
+    turn: m('Three darts per visit, at any of the cricket numbers. Other numbers do nothing.'),
+    counts: m('A single is 1 mark, a double 2, a treble 3; 25 is 1 mark and the bullseye 2. Three marks close a number. Extra marks on a number you closed score its value while a rival still has it open.'),
+    win: m('Standard: close everything with at least as many points as each rival. Cut-throat: your points go to rivals who have the number open, and you win by closing everything with the fewest points. Alone, close everything in as few darts as you can.'),
   },
   record: {
-    variant: (o, players) => (players === 1 ? (o.sectors === 'random' ? { key: 'cricket:solo:random', label: 'Cricket · Solo · Random' } : { key: 'cricket:solo', label: 'Cricket · Solo' }) : null),
+    variant: (o, players) => (players === 1 ? (o.sectors === 'random' ? { key: 'cricket:solo:random', label: tl('Cricket · Solo · Random') } : { key: 'cricket:solo', label: 'Cricket · Solo' }) : null),
     better: 'lower',
-    format: v => plural(v, 'dart'),
+    format: v => tn(v, '{n} dart', '{n} darts'),
     // A treble closes a number in one dart, the bull takes at most 2 marks a dart.
     bound: (v, p) => v.stats[p].darts + v.marks[p].reduce((a, m, k) => a + Math.ceil((3 - m) / (v.sectors[k] === 25 ? 2 : 3)), 0),
   },
   normalizeOptions: input => normalizeByDefs(OPTIONS, DEFAULTS, input),
-  describe: (o, players) => `Cricket · ${players === 1 ? 'Solo' : choiceLabel(OPTIONS, o, 'mode')}${o.sectors === 'random' ? ' · Random' : ''}`,
+  describe: (o, players) => `Cricket · ${players === 1 ? 'Solo' : tr(choiceLabel(OPTIONS, o, 'mode'))}${o.sectors === 'random' ? ` · ${tl('Random|sectors')}` : ''}`,
   view,
   compact: (events, players, o) => {
     const t = replayTurns(events, players, o.bullOff, x => play(x, players, o));

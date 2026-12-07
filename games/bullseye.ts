@@ -4,6 +4,7 @@ import { isBigSingle } from './darts.ts';
 import type { Happening } from './effects.ts';
 import type { BullOff } from './x01/rules.ts';
 import type { GameModule, MiniView, OptionDef, Turn, TurnEvent, Turns } from './turns.ts';
+import { m, t as tl } from './i18n.ts';
 import { BULL_OFF, compactTurns, cutShort, frame, goneAt, isGone, isValidTurnEvent, normalizeByDefs, signed, replayTurns, turnHappenings, walk } from './turns.ts';
 
 export interface BullseyeOptions {
@@ -132,9 +133,9 @@ function view(events: TurnEvent[], players: number, o: BullseyeOptions): Bullsey
     ...f,
     winners: s.winners,
     // Non-breaking spaces keep each value with its field when the note wraps on a phone.
-    hero: { big: signed(s.points[p]), caption: s.tiebreak ? 'Tiebreak' : 'Points', note: 'Bull +2 · 25 +1 · inner single 0 · rest −1' },
-    rows: s.points.map((n, i) => ({ value: signed(n), meta: s.playing[i] ? 'points' : 'Out of tiebreak', out: !s.playing[i] })),
-    result: s.winners.length ? `Points ${[...s.points].sort((a, b) => b - a).map(n => signed(n)).join(' / ')}` : '',
+    hero: { big: signed(s.points[p]), caption: s.tiebreak ? tl('Tiebreak') : tl('Points'), note: tl('Bull +2 · 25 +1 · inner single 0 · rest −1') },
+    rows: s.points.map((n, i) => ({ value: signed(n), meta: s.playing[i] ? tl('points') : tl('Out of tiebreak'), out: !s.playing[i] })),
+    result: s.winners.length ? tl('Points {scores}', { scores: [...s.points].sort((a, b) => b - a).map(n => signed(n)).join(' / ') }) : '',
     scores: s.points.map(() => null),
     stats: s.points.map(n => ({ points: n })),
     points: s.points,
@@ -145,8 +146,8 @@ function view(events: TurnEvent[], players: number, o: BullseyeOptions): Bullsey
 const OPTIONS: OptionDef<BullseyeOptions>[] = [
   {
     key: 'firstTo',
-    label: 'First to',
-    info: 'Points that end the game: checked at the end of each round, the most points win.',
+    label: m('First to'),
+    info: m('Points that end the game: checked at the end of each round, the most points win.'),
     choices: [[3, '3'], [5, '5'], [10, '10']],
   },
   BULL_OFF as OptionDef<BullseyeOptions>,
@@ -157,19 +158,19 @@ const DEFAULTS: BullseyeOptions = { firstTo: 5, bullOff: 'off' };
 export const bullseye: GameModule<BullseyeOptions, BullseyeView> = {
   id: 'bullseye',
   name: 'Bullseye',
-  blurb: 'Points for the bull, minus for straying wide.',
+  blurb: m('Points for the bull, minus for straying wide.'),
   group: 'versus',
   minPlayers: 1,
   defaults: DEFAULTS,
   options: OPTIONS,
   howTo: {
-    goal: 'Collect points near the bull. Once someone has the set number of points at the end of a round, the most points win.',
-    turn: 'Three darts each, in turn.',
-    counts: 'Bull +2, 25 +1, a single between the 25 and the treble 0. A treble, a double, a single outside the treble or a miss −1. Your score can go below zero.',
-    win: 'The score is checked when everyone has thrown their visit for the round. If someone has the target or more, the most points win; the visit that reaches the target is played to the end. A tie at the top goes to a tiebreak for the tied players only: one visit each, added to the total, repeated until someone leads. End match with Save: the most points win, ties share the win, and nobody wins at 0 or below.',
+    goal: m('Collect points near the bull. Once someone has the set number of points at the end of a round, the most points win.'),
+    turn: m('Three darts each, in turn.'),
+    counts: m('Bull +2, 25 +1, a single between the 25 and the treble 0. A treble, a double, a single outside the treble or a miss −1. Your score can go below zero.'),
+    win: m('The score is checked when everyone has thrown their visit for the round. If someone has the target or more, the most points win; the visit that reaches the target is played to the end. A tie at the top goes to a tiebreak for the tied players only: one visit each, added to the total, repeated until someone leads. End match with Save: the most points win, ties share the win, and nobody wins at 0 or below.'),
   },
   normalizeOptions: input => normalizeByDefs(OPTIONS, DEFAULTS, input),
-  describe: o => `Bullseye · First to ${o.firstTo}`,
+  describe: o => `Bullseye · ${tl('First to {n}', { n: o.firstTo })}`,
   view,
   compact: (events, players, o) => {
     const t = replayTurns(events, players, o.bullOff, x => play(x, players, o));

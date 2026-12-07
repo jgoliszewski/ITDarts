@@ -3,6 +3,7 @@ import { callerLines121 } from './121.ts';
 import type { Dart } from './darts.ts';
 import { label, value } from './darts.ts';
 import type { Change, Happening } from './effects.ts';
+import { m, t, tn } from './i18n.ts';
 import type { BullOff, CheckOut } from './x01/rules.ts';
 import { finishesLeg, scoreDart } from './x01/rules.ts';
 import type { Setup } from './x01/checkout.ts';
@@ -10,7 +11,7 @@ import { hint, hintLines, NO_HINT } from './x01/checkout.ts';
 import { X01_OPTIONS } from './x01/index.ts';
 import type { GameModule, MiniView, OptionDef, Turn, TurnEvent, Turns } from './turns.ts';
 import {
-  BULL_OFF, OFF_ON, ON_OFF, choiceLabel, compactTurns, frame, isGone, isValidTurnEvent, nextUp, normalizeByDefs, plural, replayTurns, seeded, turnHappenings, walk,
+  BULL_OFF, OFF_ON, ON_OFF, choiceLabel, compactTurns, frame, isGone, isValidTurnEvent, nextUp, normalizeByDefs, replayTurns, seeded, turnHappenings, walk,
 } from './turns.ts';
 
 export interface RcOptions {
@@ -51,10 +52,12 @@ export const numbersIn = (o: Pick<RcOptions, 'min' | 'max' | 'checkOut'>) =>
   Array.from({ length: o.max - o.min + 1 }, (_, i) => o.min + i).filter(n => canCheckOut(n, o.checkOut));
 
 /** Range presets in setup; Any is the whole range for the check-out rule. */
-export const RANGE_PRESETS: [string, number, number][] = [['2–40', 2, 40], ['41–80', 41, 80], ['81–120', 81, 120], ['121–170', 121, 170], ['Any', 0, Infinity]];
+export const RANGE_PRESETS: [string, number, number][] = [['2–40', 2, 40], ['41–80', 41, 80], ['81–120', 81, 120], ['121–170', 121, 170], [m('Any'), 0, Infinity]];
 
 export const rangeLabel = (o: Pick<RcOptions, 'min' | 'max' | 'checkOut'>) =>
-  o.min === lowestNumber(o.checkOut) && o.max === highestNumber(o.checkOut) ? 'Any' : `${o.min}–${o.max}`;
+  o.min === lowestNumber(o.checkOut) && o.max === highestNumber(o.checkOut) ? t('Any') : `${o.min}–${o.max}`;
+
+const checkouts = (n: number) => tn(n, '{n} checkout', '{n} checkouts');
 
 interface Shown {
   number: number;
@@ -193,22 +196,22 @@ export interface RcView extends MiniView {
 
 function view(events: TurnEvent[], players: number, o: RcOptions): RcView {
   const coop = o.coop && players > 1;
-  const t = replayTurns(events, players, o.bullOff, x => play(x, players, o));
-  const s = play(t, players, o);
-  const f = frame(t, s);
+  const turns = replayTurns(events, players, o.bullOff, x => play(x, players, o));
+  const s = play(turns, players, o);
+  const f = frame(turns, s);
   const remaining = s.left[f.current];
   const thrown = f.visit.darts.map(d => d.dart);
   const hints = o.hints && f.visit.dartsLeft > 0 ? hintLines(remaining, f.visit.dartsLeft, o.checkOut, s.scored, thrown) : NO_HINT;
   const total = s.points.reduce((a, b) => a + b, 0);
   const best = Math.max(...s.points);
-  const result = coop ? `${plural(total, 'checkout')} together`
-    : s.winners.length > 1 ? `Shared win · ${plural(best, 'checkout')}`
-    : s.winners.length === 1 ? `Won with ${plural(best, 'checkout')}` : 'No checkouts';
+  const result = coop ? t('{checkouts} together', { checkouts: checkouts(total) })
+    : s.winners.length > 1 ? t('Shared win · {value}', { value: checkouts(best) })
+    : s.winners.length === 1 ? t('Won with {checkouts}', { checkouts: checkouts(best) }) : t('No checkouts');
   return {
     ...f,
     winners: s.winners,
-    hero: { big: String(remaining), caption: `Number ${s.number}`, note: '' },
-    rows: s.points.map((x, i) => ({ value: String(x), meta: coop ? plural(x, 'checkout') : `${s.left[i]} left`, out: false })),
+    hero: { big: String(remaining), caption: t('Number {n}', { n: s.number }), note: '' },
+    rows: s.points.map((x, i) => ({ value: String(x), meta: coop ? checkouts(x) : t('{n} left', { n: s.left[i] }), out: false })),
     result,
     scores: s.points.map(() => null),
     stats: s.points.map((x, i) => ({ checkouts: x, checkoutDarts: s.checkoutDarts[i], firstVisit: s.firstVisit[i] })),
@@ -228,21 +231,21 @@ export const callerLinesRc = (cs: Change[], v: RcView, turnStart: boolean) => ca
 
 const OPTIONS: OptionDef<RcOptions>[] = [
   {
-    label: 'Range',
-    info: 'Numbers are drawn between Min and Max. Numbers no three darts can check out are never drawn.',
+    label: m('Range'),
+    info: m('Numbers are drawn between Min and Max. Numbers no three darts can check out are never drawn.'),
     choices: RANGE_PRESETS.map(([l]) => [l, l]),
   },
   X01_OPTIONS.find(d => d.key === 'checkOut') as unknown as OptionDef<RcOptions>,
   {
     key: 'hints',
-    label: 'Hints',
-    info: 'Shows the checkout route from X01 on the screen.',
+    label: m('Hints'),
+    info: m('Shows the checkout route from X01 on the screen.'),
     choices: ON_OFF,
   },
   {
     key: 'coop',
     label: 'Co-op',
-    info: 'Everyone throws in turn at one shared score. A checkout counts for whoever hits it and for the team.',
+    info: m('Everyone throws in turn at one shared score. A checkout counts for whoever hits it and for the team.'),
     choices: OFF_ON,
     when: (_o, players) => players >= 2,
   },
@@ -273,16 +276,16 @@ export const describeRc = (o: RcOptions, players: number) =>
 export const randomCheckouts: GameModule<RcOptions, RcView> = {
   id: 'randomco',
   name: 'Random Checkouts',
-  blurb: 'Check out random numbers. Most checkouts wins.',
+  blurb: m('Check out random numbers. Most checkouts wins.'),
   group: 'practice',
   minPlayers: 1,
   defaults: DEFAULTS,
   options: OPTIONS,
   howTo: {
-    goal: 'Check out numbers drawn at random from the range. Each checkout is a point.',
-    turn: 'Everyone gets the same number and plays it down from their own score, one visit each in turn. In Co-op you share one score and take turns.',
-    counts: 'Like X01 with the chosen check-out. A bust puts your score back to where the visit started. There is no limit on darts.',
-    win: 'The first to check out gets the point at once, then everyone gets a new number and the closer throws first. The game has no end: End match and Save, and the most points wins. Equal points share the win.',
+    goal: m('Check out numbers drawn at random from the range. Each checkout is a point.'),
+    turn: m('Everyone gets the same number and plays it down from their own score, one visit each in turn. In Co-op you share one score and take turns.'),
+    counts: m('Like X01 with the chosen check-out. A bust puts your score back to where the visit started. There is no limit on darts.'),
+    win: m('The first to check out gets the point at once, then everyone gets a new number and the closer throws first. The game has no end: End match and Save, and the most points wins. Equal points share the win.'),
   },
   normalizeOptions,
   describe: describeRc,

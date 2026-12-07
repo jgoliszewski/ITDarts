@@ -213,6 +213,22 @@ describe('the lang command', () => {
     expect(db.lang()).toBe('en');
   });
 
+  it('rebuilds the match in the new language: the game wrote its sentences in the old one', async () => {
+    const pilot = client(true);
+    const state = stateOf();
+    await pilot({ type: 'startMatch', game: 'bobs27', options: { target: 'singles' }, roster: roster(1) });
+    await new Promise(r => setImmediate(r));
+    const en = state().match!;
+    expect(en.description).toBe("Bob's 27 · Singles");
+    await pilot({ type: 'lang', lang: 'pl' });
+    await new Promise(r => setImmediate(r));
+    const pl = state().match!;
+    expect(pl.description).toBe("Bob's 27 · Pojedyncze");
+    expect(JSON.stringify(pl.view)).not.toBe(JSON.stringify(en.view));
+    expect(await client(false)({ type: 'endMatch', save: false })).toMatchObject({ error: 'Najpierw przejmij sterowanie' });
+    await pilot({ type: 'lang', lang: 'en' });
+  });
+
   it('refuses an unknown language and a device that is not the Pilot', async () => {
     const pilot = client(true);
     const phone = client(false);

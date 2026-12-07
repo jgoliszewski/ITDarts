@@ -10,6 +10,7 @@ import { Button, Icon, act } from '../components/ui.tsx';
 import { RecordsModal } from '../components/RecordPills.tsx';
 import { PbRows, RecordBanner, RecordPodium, ResultCard } from '../components/ResultCard.tsx';
 import { HeroBoard } from '../components/HeroBoard.tsx';
+import { t } from '../i18n.ts';
 import type { MiniMatch } from '../match.ts';
 import { cricketHeaders, pickProps, playOrder, winnersOf } from '../match.ts';
 import { recordPodium, modalRows, ownRecord } from '../records.ts';
@@ -31,7 +32,7 @@ export function HolScale({ lo, hi, sum, failed }: { lo: number; hi: number; sum:
   const loAt = Math.min(lo, mid - gap), hiAt = Math.max(hi, mid + gap);
   const n = sum ?? 0;
   return (
-    <div className={`hol-scale ${failed ? 'failed' : ''}`} aria-label={`Sum ${n}, forbidden range ${lo} to ${hi}`}>
+    <div className={`hol-scale ${failed ? 'failed' : ''}`} aria-label={t('Sum {n}, forbidden range {lo} to {hi}', { n, lo, hi })}>
       <div className="num pin-num" style={at(n)}>{n}</div>
       <div className="stem" style={at(n)} />
       <div className="bar">
@@ -40,7 +41,7 @@ export function HolScale({ lo, hi, sum, failed }: { lo: number; hi: number; sum:
       {TICKS.filter(t => Math.abs(t - loAt) > 18 && Math.abs(t - hiAt) > 18).map(t => <span key={t} className="tick num" style={at(t)}>{t}</span>)}
       <span className="edge num" style={at(loAt)}>{lo}</span>
       <span className="edge num" style={at(hiAt)}>{hi}</span>
-      <span className="legend">Lose a life inside {lo}–{hi}</span>
+      <span className="legend">{t('Lose a life inside {lo}–{hi}', { lo, hi })}</span>
     </div>
   );
 }
@@ -53,7 +54,7 @@ export function ToBeat({ lowest, visit }: { lowest: number | null; visit: number
   const safe = lowest !== null && visit > lowest;
   return (
     <div className={`mini-big ${safe ? 'safe' : ''}`}>
-      <div className="caps">{lowest === null ? 'First to throw' : safe ? 'Beaten' : 'To beat'}</div>
+      <div className="caps">{lowest === null ? t('First to throw') : safe ? t('Beaten') : t('To beat')}</div>
       {lowest !== null && <div className="num">{lowest}</div>}
     </div>
   );
@@ -76,7 +77,7 @@ export function RaceBoard({ m }: { m: BoardMatch }) {
 
 /** Gotcha: who the last visit sent to zero, on the hero once that visit's card is gone (docs/GRY.md). */
 export const gotchaNote = (m: MiniMatch): string | null =>
-  m.game === 'gotcha' && m.view.zeroed.length && m.view.visit.darts.length === 0 ? `Gotcha! ${m.view.zeroed.map(i => m.roster[i].name).join(', ')} → 0` : null;
+  m.game === 'gotcha' && m.view.zeroed.length && m.view.visit.darts.length === 0 ? t('Gotcha! {names} → 0', { names: m.view.zeroed.map(i => m.roster[i].name).join(', ') }) : null;
 
 /** Knockout: how the last round ended, in words, or null when no round has ended since the last dart. */
 export const knockoutNote = (m: MiniMatch): string | null =>
@@ -97,13 +98,13 @@ export const attemptEnd = (m: Extract<MiniMatch, { game: '121' | 'catch40' }>): 
   m.view.attemptLeft === 0 && m.view.phase !== 'matchWon' ? (m.view.remaining === 0 ? 'out' : 'failed') : null;
 
 // Drawn, not typed: in the condensed font an X's strokes don't cross at a right angle.
-const MARK = [null, 1, 2, 3].map(n => n && (
-  <svg width="0.8em" height="0.8em" viewBox="-12 -12 24 24" fill="none" stroke="currentColor" strokeWidth={n === 3 ? 2.6 : 3} strokeLinecap="round" aria-label={`${n} of 3`}>
+const mark = (n: number) => n > 0 && (
+  <svg width="0.8em" height="0.8em" viewBox="-12 -12 24 24" fill="none" stroke="currentColor" strokeWidth={n === 3 ? 2.6 : 3} strokeLinecap="round" aria-label={t('{n} of 3', { n })}>
     {n === 3 && <circle r="10.5" />}
     <path d={n === 3 ? 'M-5 5L5-5' : 'M-8 8L8-8'} />
     {n > 1 && <path d={n === 3 ? 'M-5-5L5 5' : 'M-8-8L8 8'} />}
   </svg>
-));
+);
 
 /** `overflow` comes from the parent, which also gives it to the hero; the layout effect sets it, so both change before paint. */
 export function CricketGrid({ m, onPick, overflow = false, onOverflow }: { m: Extract<MiniMatch, { game: 'cricket' }>; onPick?: (i: number) => void; overflow?: boolean; onOverflow?: (on: boolean) => void }) {
@@ -134,13 +135,13 @@ export function CricketGrid({ m, onPick, overflow = false, onOverflow }: { m: Ex
           <Avatar a={faces[i]} name={m.roster[i].name} left={!!v.removed[i]} size={headers === 'avatars' ? 'var(--cr-av, min(calc(64 * var(--u)), 80cqi))' : 'var(--cr-av-sm, min(calc(44 * var(--u)), 80cqi))'} decorative={headers === 'names'} />
           {headers !== 'numbers' && <span className="n">{m.roster[i].name}</span>}
           {!v.solo && <span className="num">{v.points[i]}</span>}
-          {v.removed[i] && <span className="left">Left</span>}
+          {v.removed[i] && <span className="left">{t('Left')}</span>}
         </div>
       ))}
       {v.sectors.map((s, k) => (
         <div key={s} className={`crow ${v.dead[k] ? 'dead' : ''}`} style={{ display: 'contents' }}>
           <span className="sector num">{s === 25 ? 'Bull' : s}</span>
-          {playOrder(m).map(i => <span key={i} className={`mk num ${i === v.current ? 'active' : ''} ${v.removed[i] ? 'out' : ''}`}>{MARK[v.marks[i][k]]}</span>)}
+          {playOrder(m).map(i => <span key={i} className={`mk num ${i === v.current ? 'active' : ''} ${v.removed[i] ? 'out' : ''}`}>{mark(v.marks[i][k])}</span>)}
         </div>
       ))}
     </div>
@@ -151,8 +152,8 @@ export function CricketGrid({ m, onPick, overflow = false, onOverflow }: { m: Ex
 /** What the record screen says, on the scoreboard and on the pilot: the office podium and the PBs of players not on it. */
 export function recordIntro(m: MiniMatch) {
   const r = m.record!;
-  const kicker = `Office record · ${r.label}`;
-  if (!r.value) return { kicker, tone: 'record' as const, title: 'No record yet' };
+  const kicker = t('Office record · {label}', { label: r.label });
+  if (!r.value) return { kicker, tone: 'record' as const, title: t('No record yet') };
   const p = recordPodium(r, m.roster);
   return {
     kicker, tone: 'record' as const, icon: Icon.trophy(),
@@ -182,16 +183,16 @@ export function RecordModal({ m, onClose }: { m: MiniMatch; onClose: () => void 
   const p = m.view.current;
   const own = ownRecord(r, m.roster, p);
   const merged = own?.res?.place === 1;
-  const date = (at: number | null | undefined) => (at ? shortDate(at) : 'First game');
+  const date = (at: number | null | undefined) => (at ? shortDate(at) : t('First game'));
   const many = !r.coop && m.roster.length > 1;
   return (
     <RecordsModal title={r.label} coop={r.coop} onClose={onClose} top={modalRows(r, m.roster, p)}
-      best={{ cls: `best ${merged ? 'me' : ''}`, label: merged ? `Office best · ${own!.label}` : 'Office best', who: r.by ?? 'No record yet', value: r.value, when: r.at ? shortDate(r.at) : '' }}
-      own={!many && own && !merged ? { label: own.label === 'Team' ? 'Team best' : 'PB', who: own.res?.by ?? (r.coop ? m.roster.map(x => x.name).join(' & ') : m.roster[p].name), value: own.res?.value ?? null, when: date(own.res?.at) } : null}
-      note={own ? null : r.coop ? 'Co-op with a guest keeps no Team best.' : 'Guests have no PB.'}
+      best={{ cls: `best ${merged ? 'me' : ''}`, label: merged ? t('Office best · {label}', { label: own!.label }) : t('Office best'), who: r.by ?? t('No record yet'), value: r.value, when: r.at ? shortDate(r.at) : '' }}
+      own={!many && own && !merged ? { label: own.label === 'Team' ? t('Team best') : 'PB', who: own.res?.by ?? (r.coop ? m.roster.map(x => x.name).join(' & ') : m.roster[p].name), value: own.res?.value ?? null, when: date(own.res?.at) } : null}
+      note={own ? null : r.coop ? t('Co-op with a guest keeps no Team best.') : t('Guests have no PB.')}
       players={many ? playOrder(m).map(i => {
         const guest = m.roster[i].playerId === null, res = r.personal[i];
-        return { cls: `small ${i === p ? 'me' : ''}`, label: 'PB', who: m.roster[i].name, value: res?.value ?? null, when: guest ? 'Guest' : date(res?.at), now: i === p };
+        return { cls: `small ${i === p ? 'me' : ''}`, label: 'PB', who: m.roster[i].name, value: res?.value ?? null, when: guest ? t('Guest') : date(res?.at), now: i === p };
       }) : []} />
   );
 }
@@ -202,7 +203,7 @@ export function miniEnd(m: MiniMatch) {
   // Free throw has no winner, but its one player's numbers are the result.
   const who = v.winners.length === 1 ? v.winners[0] : m.game === 'freethrow' ? 0 : null;
   return {
-    kicker: v.winners.length > 1 ? 'Shared win' : v.winners.length === 1 ? 'Winner' : 'Game over',
+    kicker: v.winners.length > 1 ? t('Shared win') : v.winners.length === 1 ? t('Winner') : t('Game over'),
     title: winnersOf(m),
     who: { roster: m.roster, winners: v.winners },
     note: v.result,
@@ -214,7 +215,7 @@ export function MiniEnd({ m, isPilot }: { m: MiniMatch; isPilot: boolean }) {
   return (
     <div className="overlay result-overlay turn-surface">
       <ResultCard {...miniEnd(m)} banner={m.newRecord && <RecordBanner n={m.newRecord} />}
-        actions={isPilot && <Button variant="primary" onClick={() => act({ type: 'closeMatch', then: 'summary' })}>Summary</Button>} />
+        actions={isPilot && <Button variant="primary" onClick={() => act({ type: 'closeMatch', then: 'summary' })}>{t('Summary')}</Button>} />
     </div>
   );
 }

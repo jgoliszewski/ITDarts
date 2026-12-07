@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useRef } from 'react';
+import { getLang, t } from '../i18n.ts';
 import type { MiniMatch } from '../match.ts';
 import type { PbRow as PbRowData, PodiumStep } from '../records.ts';
 import { shortDate } from '../util.ts';
@@ -89,8 +90,8 @@ export function RecordBanner({ n }: { n: MiniMatch['newRecord'] }) {
     <div className="record-band" role="status">
       {Icon.trophy()}
       <span>
-        <b>{n.office ? 'New office record' : n.team ? 'New team best' : 'New personal best'}</b>
-        {n.personal.length > 0 && <i>{n.office ? 'Personal best: ' : ''}{n.personal.join(', ')}</i>}
+        <b>{n.office ? t('New office record') : n.team ? t('New team best') : t('New personal best')}</b>
+        {n.personal.length > 0 && <i>{n.office ? `${t('Personal best')}: ` : ''}{n.personal.join(', ')}</i>}
       </span>
     </div>
   );
@@ -117,7 +118,7 @@ export function RecordPodium({ steps }: { steps: PodiumStep[] }) {
   );
 }
 
-const ordinal = (n: number) => `${n}${[11, 12, 13].includes(n % 100) ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
+const ordinal = (n: number) => (getLang() === 'pl' ? `${n}.` : `${n}${[11, 12, 13].includes(n % 100) ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`);
 
 /** The record screen's rows under the podium: who and their best, a small label line over a big value line. */
 export function PbRows({ rows, two }: { rows: PbRowData[]; two: boolean }) {
@@ -125,10 +126,10 @@ export function PbRows({ rows, two }: { rows: PbRowData[]; two: boolean }) {
   return (
     <div className={`pb-rows ${two ? 'two' : ''}`}>
       {rows.map(r => {
-        const meta = [r.place !== null && `${ordinal(r.place)} place`, r.when === 'first' ? 'First game' : r.when !== null && shortDate(r.when)].filter(Boolean).join(' · ');
+        const meta = [r.place !== null && t('{n} place', { n: ordinal(r.place) }), r.when === 'first' ? t('First game') : r.when !== null && shortDate(r.when)].filter(Boolean).join(' · ');
         return (
           <div key={r.who} className="pb-row">
-            <span className="l">{r.label === 'Team' ? 'Team best' : 'Personal best'}</span>
+            <span className="l">{r.label === 'Team' ? t('Team best') : t('Personal best')}</span>
             <span className="l end">{meta}</span>
             <b className="who"><HolderAvatars who={r.who} />{r.who}</b>
             <span className="v end"><span className="num">{r.num ?? '–'}</span>{r.num !== null && r.unit && <span className="u">{r.unit}</span>}</span>

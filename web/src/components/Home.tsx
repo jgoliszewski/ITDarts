@@ -4,6 +4,7 @@ import type { ClientState, MatchSummary } from '../../../server/protocol.ts';
 import { facesOf, rematchLine } from '../match.ts';
 import { splitValue } from '../records.ts';
 import { ago } from '../util.ts';
+import { t, tn } from '../i18n.ts';
 import { Avatar } from './Avatar.tsx';
 import { GameIcon } from './GameIcon.tsx';
 import { Icon } from './primitives.tsx';
@@ -24,14 +25,14 @@ export function RematchButton({ last, players, onClick }: { last: MatchSummary; 
   return (
     <button className="home-rematch" onClick={onClick}>
       <Stack people={staying} players={players} max={4} />
-      <span className="home-t"><b>Rematch</b><small>{rematchLine(last.description, staying.map(p => p.name))}</small></span>
+      <span className="home-t"><b>{t('Rematch')}</b><small>{rematchLine(last.description, staying.map(p => p.name))}</small></span>
       {Icon.restart()}
     </button>
   );
 }
 
 export function NewMatchButton({ onClick }: { onClick: () => void }) {
-  return <button className="home-new" onClick={onClick}>{Icon.plus()}<span>New match</span></button>;
+  return <button className="home-new" onClick={onClick}>{Icon.plus()}<span>{t('New match')}</span></button>;
 }
 
 /**
@@ -40,15 +41,15 @@ export function NewMatchButton({ onClick }: { onClick: () => void }) {
  * into a hidden column), so the game line says how many played.
  */
 export function LastMatchCard({ last, players }: { last: MatchSummary | null; players: ClientState['players'] }) {
-  if (!last) return <section className="home-card home-last empty"><span className="caps">Last match</span><p>The first match shows up here, with its winner and averages.</p></section>;
+  if (!last) return <section className="home-card home-last empty"><span className="caps">{t('Last match')}</span><p>{t('The first match shows up here, with its winner and averages.')}</p></section>;
   const faces = facesOf(last.players, players);
   const solo = last.players.length === 1;
   const order = last.players.map((_, i) => i).sort((a, b) => Number(last.players[b].winner) - Number(last.players[a].winner) || Number(last.players[a].left) - Number(last.players[b].left));
   const n = last.players.length;
   return (
     <section className="home-card home-last">
-      <div className="home-card-h"><span className="caps">Last match</span><span className="muted">{ago(last.endedAt)}</span></div>
-      <div className="home-last-g"><span className="home-gi"><GameIcon game={last.game} stroke={1.6} /></span><span>{last.description.replace(/^X01 · /, '')}{last.status === 'ended' ? ' · ended early' : ''}{n > 2 ? ` · ${n} players` : ''}</span></div>
+      <div className="home-card-h"><span className="caps">{t('Last match')}</span><span className="muted">{ago(last.endedAt)}</span></div>
+      <div className="home-last-g"><span className="home-gi"><GameIcon game={last.game} stroke={1.6} /></span><span>{last.description.replace(/^X01 · /, '')}{last.status === 'ended' ? ` · ${t('ended early')}` : ''}{n > 2 ? ` · ${tn(n, '{n} player', '{n} players')}` : ''}</span></div>
       <div className="home-last-rows">
         {order.map(i => {
           const p = last.players[i];
@@ -56,7 +57,7 @@ export function LastMatchCard({ last, players }: { last: MatchSummary | null; pl
           return (
             <div key={i} className={`home-last-r ${p.winner || solo ? 'win' : ''} ${p.left ? 'left' : ''}`}>
               <Avatar a={faces[i]} name={p.name} left={p.left} decorative />
-              <span className="home-t"><b>{p.name}</b><small>{p.left ? 'Left' : p.avg !== null ? `avg ${p.avg.toFixed(1)}` : p.winner ? 'Winner' : ' '}</small></span>
+              <span className="home-t"><b>{p.name}</b><small>{p.left ? t('Left|player') : p.avg !== null ? t('avg {n}', { n: p.avg.toFixed(1) }) : p.winner ? t('Winner') : ' '}</small></span>
               <span className="num home-score">{num}{unit && <small>{unit}</small>}</span>
             </div>
           );
@@ -71,30 +72,30 @@ export function PlayersTile({ players }: { players: ClientState['players'] }) {
   const active = players.filter(p => !p.archived);
   return (
     <a className="home-card home-tile" href="/stats">
-      <span className="home-card-h"><span className="caps">Players</span>{Icon.right()}</span>
+      <span className="home-card-h"><span className="caps">{t('Players')}</span>{Icon.right()}</span>
       <Stack people={active.map(p => ({ playerId: p.id, name: p.name }))} players={players} max={4} />
-      <small className="muted">{active.length} {active.length === 1 ? 'player' : 'players'}</small>
+      <small className="muted">{tn(active.length, '{n} player', '{n} players')}</small>
     </a>
   );
 }
 
 /** “Sounds and caller on”, “LEDs on”; all three on is “All on”, so the tile keeps one line. */
 export function effectsLine(fx: Pick<ClientState['effects'], 'muted' | 'sounds' | 'caller' | 'leds'>): string {
-  if (fx.muted) return 'Muted';
-  const on = ([['Sounds', fx.sounds], ['caller', fx.caller], ['LEDs', fx.leds]] as const).filter(p => p[1]).map(p => p[0]);
-  if (on.length === 3) return 'All on';
-  if (!on.length) return 'All off';
-  const first = on[0] === 'caller' ? 'Caller' : on[0];
-  return `${[first, ...on.slice(1)].join(' and ')} on`;
+  if (fx.muted) return t('Muted');
+  // Only the second name is lowercase: “Sounds and caller on”.
+  const on = ([[t('Sounds'), fx.sounds], [t('Caller'), fx.caller], [t('LEDs'), fx.leds]] as const).filter(p => p[1]).map(p => p[0]);
+  if (on.length === 3) return t('All on');
+  if (!on.length) return t('All off');
+  return on.length === 1 ? t('{a} on', { a: on[0] }) : t('{a} and {b} on', { a: on[0], b: on[1] === t('Caller') ? on[1].toLowerCase() : on[1] });
 }
 
 /** The way into Effects, with what is on: Sounds, Caller and LEDs as icons, lit when on. */
 export function EffectsTile({ fx }: { fx: ClientState['effects'] }) {
-  const parts = [['Sounds', fx.sounds, Icon.sound()], ['Caller', fx.caller, Icon.caller()], ['LEDs', fx.leds, Icon.bulb()]] as const;
+  const parts = [[t('Sounds'), fx.sounds, Icon.sound()], [t('Caller'), fx.caller, Icon.caller()], [t('LEDs'), fx.leds, Icon.bulb()]] as const;
   return (
     <a className="home-card home-tile" href="/effects">
-      <span className="home-card-h"><span className="caps">Effects</span>{Icon.right()}</span>
-      <span className="home-fx">{parts.map(([l, v, ic]) => <span key={l} className={v && !fx.muted ? 'on' : ''} title={`${l} ${v ? 'on' : 'off'}`}>{ic}</span>)}</span>
+      <span className="home-card-h"><span className="caps">{t('Effects')}</span>{Icon.right()}</span>
+      <span className="home-fx">{parts.map(([l, v, ic]) => <span key={l} className={v && !fx.muted ? 'on' : ''} title={t(v ? '{a} on' : '{a} off', { a: l })}>{ic}</span>)}</span>
       <small className="muted">{effectsLine(fx)}</small>
     </a>
   );

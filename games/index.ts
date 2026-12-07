@@ -9,6 +9,7 @@ import { catch40 } from './catch40.ts';
 import { gotcha } from './gotcha.ts';
 import { hareAndHounds } from './hare.ts';
 import { hol } from './hol.ts';
+import { m } from './i18n.ts';
 import { killer } from './killer.ts';
 import { knockout } from './knockout.ts';
 import { atc, fullBoard } from './race.ts';
@@ -24,7 +25,7 @@ export const GAMES: Record<GameId, GameModule> = { x01, atc, fullboard: fullBoar
 /** In the order of the setup tiles within their groups (object keys would put '121' first). */
 export const GAME_IDS: GameId[] = ['x01', 'atc', 'fullboard', '121', 'randomco', 'freethrow', 'catch40', 'bobs27', 'cricket', 'killer', 'hol', 'shanghai', 'gotcha', 'knockout', 'football', 'bullseye', 'hare'];
 
-const GROUP_TITLES: [GameGroup, string][] = [['classic', 'Classic'], ['practice', 'Practice'], ['versus', 'Versus']];
+const GROUP_TITLES: [GameGroup, string][] = [['classic', m('Classic')], ['practice', m('Practice')], ['versus', 'Versus']];
 
 export const GAME_GROUPS = GROUP_TITLES.map(([group, title]) => ({ group, title, ids: GAME_IDS.filter(id => GAMES[id].group === group) }));
 

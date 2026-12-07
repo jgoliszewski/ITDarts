@@ -5,6 +5,7 @@ import { beforeStart, bullView, fromStarter, undoStart } from './bulloff.ts';
 import type { Coords, Dart } from './darts.ts';
 import { MISS, isValidDart } from './darts.ts';
 import type { GameEvent, Happening } from './effects.ts';
+import { m, t, tn, tr } from './i18n.ts';
 import type { DartRec, LegRecord } from './x01/engine.ts';
 import type { BullOff } from './x01/rules.ts';
 
@@ -283,12 +284,12 @@ export function verdictOf(fx: Happening[], vi: number): Verdict | null {
   const mine = fx.filter(h => h.slot.startsWith(`V${vi + 1}:`)).map(h => h.fact);
   const game = (e: GameEvent) => mine.find(f => f.kind === 'game' && f.event === e);
   if (mine.some(f => f.kind === 'checkout')) return { text: 'Checkout', tone: 'good' };
-  if (game('attemptFailed')) return { text: 'Life lost', tone: 'bad' };
+  if (game('attemptFailed')) return { text: t('Life lost'), tone: 'bad' };
   if (mine.some(f => f.kind === 'bust')) return { text: 'Bust', tone: 'bad' };
-  if (game('eliminated')) return { text: 'Out', tone: 'bad' };
+  if (game('eliminated')) return { text: t('Out|bobs27'), tone: 'bad' };
   if (game('shanghai')) return { text: 'Shanghai', tone: 'good' };
   const marks = game('marks');
-  if (marks?.kind === 'game') return { text: marks.whiteHorse ? 'White Horse' : `${marks.marks} marks`, tone: 'good' };
+  if (marks?.kind === 'game') return { text: marks.whiteHorse ? 'White Horse' : tn(marks.marks ?? 0, '{n} mark', '{n} marks'), tone: 'good' };
   return null;
 }
 
@@ -416,9 +417,9 @@ export interface GameModule<O = any, V = any> {
 
 export const BULL_OFF: OptionDef<{ bullOff: BullOff }> = {
   key: 'bullOff',
-  label: 'Bull-off',
-  info: 'Who throws first. Random: the order is drawn at the start. Closest: one dart each at the bull, closest starts. PDC rules: the PDC bull-off.',
-  choices: [['off', 'Random'], ['closest', 'Closest'], ['pdc', 'PDC rules']],
+  label: m('Bull-off|option'),
+  info: m('Who throws first. Random: the order is drawn at the start. Closest: one dart each at the bull, closest starts. PDC rules: the PDC bull-off.'),
+  choices: [['off', m('Random')], ['closest', m('Closest')], ['pdc', m('PDC rules')]],
   when: (_o, players) => players >= 2,
 };
 
@@ -431,10 +432,10 @@ export function normalizeByDefs<O>(defs: OptionDef<O>[], defaults: O, input: unk
 }
 
 export const choiceLabel = <O>(defs: OptionDef<O>[], o: O, key: keyof O & string) =>
-  defs.find(d => d.key === key)?.choices.find(([v]) => v === o[key])?.[1] ?? '';
+  tr(defs.find(d => d.key === key)?.choices.find(([v]) => v === o[key])?.[1] ?? '');
 
-export const ON_OFF: [unknown, string][] = [[true, 'On'], [false, 'Off']];
-export const OFF_ON: [unknown, string][] = [[false, 'Off'], [true, 'On']];
+export const ON_OFF: [unknown, string][] = [[true, m('On')], [false, m('Off')]];
+export const OFF_ON: [unknown, string][] = [[false, m('Off')], [true, m('On')]];
 
 /** Deterministic random numbers in [0, 1) from a logged seed (mulberry32), so every replay draws the same. */
 export function seeded(seed: number): () => number {
@@ -456,7 +457,7 @@ export const signed = (n: number, plus = false) => (n < 0 ? `−${-n}` : plus &&
 
 export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-export const livesLabel = (n: number) => `${n} ${n === 1 ? 'life' : 'lives'}`;
+export const livesLabel = (n: number) => tn(n, '{n} life', '{n} lives');
 
 /**
  * Hit or Miss for a new dart (docs/EFEKTY.md, Wbudowane dźwięki), fired by the hub as the Next player, Hit and Miss
@@ -482,14 +483,14 @@ export function removeBlock(
   p: number,
   scope: 'match' | 'leg',
 ): string | null {
-  if (scope === 'leg' && game !== 'x01') return 'Only X01 has legs';
-  if (v.phase === 'bulloff') return 'Not during the bull-off';
-  if (v.phase === 'matchWon' || (v.phase !== 'throwing' && scope === 'leg')) return 'This game is over';
-  if (v.removed[p] === undefined) return 'Unknown player';
-  if (v.removed[p] === 'match' || (v.removed[p] === 'leg' && scope === 'leg')) return 'This player is already out';
+  if (scope === 'leg' && game !== 'x01') return t('Only X01 has legs');
+  if (v.phase === 'bulloff') return t('Not during the bull-off');
+  if (v.phase === 'matchWon' || (v.phase !== 'throwing' && scope === 'leg')) return t('This game is over');
+  if (v.removed[p] === undefined) return t('Unknown player');
+  if (v.removed[p] === 'match' || (v.removed[p] === 'leg' && scope === 'leg')) return t('This player is already out');
   const after = v.removed.map((r, i) => (i === p ? scope : r));
   const lost = (i: number) => (game === 'killer' || game === 'knockout' || game === 'bobs27') && !!v.rows?.[i].out;
   const inMatch = after.filter((r, i) => r !== 'match' && !lost(i)).length;
   const inLeg = after.filter((r, i) => r === null && !lost(i)).length;
-  return Math.min(inMatch, inLeg) < 2 ? 'Fewer than two players would be left: use End match' : null;
+  return Math.min(inMatch, inLeg) < 2 ? t('Fewer than two players would be left: use End match') : null;
 }

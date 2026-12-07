@@ -5,6 +5,7 @@ import { SHOWN, coordsSpot } from './Dartboard.tsx';
 import { TargetBoard, VIEW } from './HeroBoard.tsx';
 import { sidewaysDrag } from './interaction.ts';
 import { Dropdown } from './ui.tsx';
+import { t } from '../i18n.ts';
 
 // The same board as everywhere else (TargetBoard); heat is painted on a canvas laid over it.
 const W = 600, C = W / 2, K = W / (2 * VIEW); // canvas pixels per unit of the board drawing
@@ -88,7 +89,7 @@ export function Heatmap({ players }: { players: HeatPlayer[] }) {
       options={players.map((q, i) => ({ value: i, label: q.name }))} />
   );
 
-  if (shown.every(p => p.heat.darts.length === 0)) return <p className="muted heat-empty">No positions recorded</p>;
+  if (shown.every(p => p.heat.darts.length === 0)) return <p className="muted heat-empty">{t('No positions recorded')}</p>;
   return (
     <div className="heatmap">
       {/* Names sit on the line; pickers only when there are more players than halves. */}
@@ -110,7 +111,7 @@ export function Heatmap({ players }: { players: HeatPlayer[] }) {
           drag(e);
         } : undefined}
         onPointerUp={() => { press.current = null; }} onPointerCancel={() => { press.current = null; }}>
-        <TargetBoard label="Heatmap" />
+        <TargetBoard label={t('Heatmap')} />
         <Layer darts={a.heat.darts} clip={b ? `inset(0 calc(100% - ${pct}) 0 0)` : 'none'} />
         {b && <Layer darts={b.heat.darts} clip={`inset(0 0 0 ${pct})`} />}
         {b && (

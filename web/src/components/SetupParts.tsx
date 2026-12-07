@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import type { GameId } from '../../../games/index.ts';
 import type { BullOff } from '../../../games/x01/rules.ts';
 import type { AvatarSpec } from '../../../server/avatar.ts';
+import { m, t, tr } from '../i18n.ts';
 import { Avatar } from './Avatar.tsx';
 import { GameIcon } from './GameIcon.tsx';
 import { Icon } from './primitives.tsx';
@@ -11,7 +12,7 @@ import { Icon } from './primitives.tsx';
 /** Game → Players → Options; the done steps are buttons back, the steps ahead are not (Q10). */
 export function Steps({ steps, at, onGo }: { steps: { label: string }[]; at: number; onGo: (i: number) => void }) {
   return (
-    <nav className="ns-steps" aria-label="Steps">
+    <nav className="ns-steps" aria-label={t('Steps')}>
       {steps.map((s, i) => (
         <button key={s.label} className={i < at ? 'done' : i === at ? 'cur' : ''} disabled={i >= at} aria-current={i === at ? 'step' : undefined} onClick={() => onGo(i)}>
           <span className="n">{i < at ? Icon.check() : i + 1}</span><span className="l">{s.label}</span>
@@ -24,9 +25,9 @@ export function Steps({ steps, at, onGo }: { steps: { label: string }[]; at: num
 export function Stepper({ value, min, max, onChange, label }: { value: number; min: number; max: number; onChange: (v: number) => void; label: string }) {
   return (
     <div className="stepper">
-      <button aria-label={`Fewer ${label}`} disabled={value <= min} onClick={() => onChange(Math.max(min, value - 1))}>−</button>
+      <button aria-label={t('Fewer {label}', { label })} disabled={value <= min} onClick={() => onChange(Math.max(min, value - 1))}>−</button>
       <span className="num">{value}</span>
-      <button aria-label={`More ${label}`} disabled={value >= max} onClick={() => onChange(Math.min(max, value + 1))}>+</button>
+      <button aria-label={t('More {label}', { label })} disabled={value >= max} onClick={() => onChange(Math.min(max, value + 1))}>+</button>
     </div>
   );
 }
@@ -50,7 +51,7 @@ export function PlayerCard({ name, face, guest, on, locked, onToggle }: { name: 
   return (
     <button className={`ns-card ${on ? 'on' : ''} ${locked ? 'locked' : ''}`} aria-pressed={on} aria-disabled={locked || undefined} onClick={onToggle}>
       <Avatar a={face} name={name} decorative />
-      <span className="ns-card-n"><span>{name}</span>{guest && <small>Guest</small>}</span>
+      <span className="ns-card-n"><span>{name}</span>{guest && <small>{t('Guest')}</small>}</span>
       <span className="chk" aria-hidden><span className="tick">{Icon.check()}</span></span>
     </button>
   );
@@ -60,7 +61,7 @@ export function PlayerCard({ name, face, guest, on, locked, onToggle }: { name: 
 export function LineupHead({ n, max, hint, need }: { n: number; max: number; hint: string; need: boolean }) {
   return (
     <div className="ns-lineup-h">
-      <span className="caps">Lineup</span>
+      <span className="caps">{t('Lineup')}</span>
       <b className="num">{n} / {max}</b>
       <span className={`ns-hint ${need ? 'need' : ''}`}>{hint}</span>
     </div>
@@ -77,11 +78,11 @@ export function LineupSlots({ max, min, players, onTake }: { max: number; min: n
       {Array.from({ length: max }, (_, i) => {
         const p = players[i];
         if (p) return (
-          <button key={p.key} className="ns-slot full" aria-label={`Take ${p.name} out`} onClick={() => onTake(i)}>
+          <button key={p.key} className="ns-slot full" aria-label={t('Take {name} out', { name: p.name })} onClick={() => onTake(i)}>
             <Avatar a={p.face} name={p.name} decorative /><span className="ns-slot-n">{p.name}</span>
           </button>
         );
-        return <span key={`e${i}`} className={`ns-slot ${i < min ? 'need' : ''}`}><span className="ns-empty" /><span className="ns-slot-n">{i < min ? 'Needed' : ''}</span></span>;
+        return <span key={`e${i}`} className={`ns-slot ${i < min ? 'need' : ''}`}><span className="ns-empty" /><span className="ns-slot-n">{i < min ? t('Needed') : ''}</span></span>;
       })}
     </div>
   );
@@ -92,14 +93,14 @@ export type ThrowFirstOption<T extends string> = { value: T; label: string; text
 const ico = (c: ReactNode) => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{c}</svg>;
 /** Who throws first: the BullOff value ('off' is Random), its name, one sentence and an icon. */
 export const THROW_FIRST: ThrowFirstOption<BullOff>[] = [
-  { value: 'off', label: 'Random', text: 'Order drawn when the match starts.', icon: ico(<><rect x="4" y="4" width="16" height="16" rx="3" /><circle cx="9" cy="9" r="1" fill="currentColor" /><circle cx="15" cy="15" r="1" fill="currentColor" /><circle cx="15" cy="9" r="1" fill="currentColor" /><circle cx="9" cy="15" r="1" fill="currentColor" /></>) },
-  { value: 'closest', label: 'Closest', text: 'Bull-off: closest to the bull throws first.', icon: ico(<><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3" /></>) },
-  { value: 'pdc', label: 'PDC', text: 'Bull-off by PDC rules, a bull re-throws.', icon: ico(<><circle cx="12" cy="12" r="8" /><path d="M12 7v10M7 12h10" /></>) },
+  { value: 'off', label: m('Random'), text: m('Order drawn when the match starts.'), icon: ico(<><rect x="4" y="4" width="16" height="16" rx="3" /><circle cx="9" cy="9" r="1" fill="currentColor" /><circle cx="15" cy="15" r="1" fill="currentColor" /><circle cx="15" cy="9" r="1" fill="currentColor" /><circle cx="9" cy="15" r="1" fill="currentColor" /></>) },
+  { value: 'closest', label: m('Closest'), text: m('Bull-off: closest to the bull throws first.'), icon: ico(<><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3" /></>) },
+  { value: 'pdc', label: m('PDC'), text: m('Bull-off by PDC rules, a bull re-throws.'), icon: ico(<><circle cx="12" cy="12" r="8" /><path d="M12 7v10M7 12h10" /></>) },
 ];
 
 /** The caption over who-throws-first, with “With 2 or more players” always in place so nothing moves. */
 export function ThrowFirstHead({ off }: { off: boolean }) {
-  return <div className="ns-th"><span className="caps" id="tf-label">Who throws first</span><span className={`ns-th-note ${off ? 'shown' : ''}`}>With 2 or more players</span></div>;
+  return <div className="ns-th"><span className="caps" id="tf-label">{t('Who throws first')}</span><span className={`ns-th-note ${off ? 'shown' : ''}`}>{t('With 2 or more players')}</span></div>;
 }
 
 /**
@@ -123,7 +124,7 @@ export function ThrowFirst<T extends string>({ value, options, disabled, onChang
       {options.map((o, k) => (
         <button key={o.value} data-v={o.value} role="radio" aria-checked={value === o.value} tabIndex={value === o.value ? 0 : -1}
           disabled={disabled} style={{ gridRow: k + 1 }} onClick={() => onChange(o.value)}>
-          <span className="ic">{o.icon}</span><span className="tx"><b>{o.label}</b><span>{o.text}</span></span>
+          <span className="ic">{o.icon}</span><span className="tx"><b>{tr(o.label)}</b><span>{tr(o.text)}</span></span>
         </button>
       ))}
     </div>

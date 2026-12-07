@@ -1,8 +1,11 @@
 // Bob's 27: doubles practice. 21 rounds, D1 to D20 and then the bull, 27 points to start (docs/GRY.md#bobs-27). 1-8 players on their own. Pure, no I/O.
 import type { Happening } from './effects.ts';
+import { m, t, tn } from './i18n.ts';
 import type { BullOff } from './x01/rules.ts';
 import type { GameModule, MiniView, OptionDef, Turn, TurnEvent, Turns } from './turns.ts';
-import { BULL_OFF, compactTurns, cutShort, frame, isGone, isValidTurnEvent, nextUp, normalizeByDefs, plural, replayTurns, signed, turnHappenings, walk } from './turns.ts';
+import { BULL_OFF, compactTurns, cutShort, frame, isGone, isValidTurnEvent, nextUp, normalizeByDefs, replayTurns, signed, turnHappenings, walk } from './turns.ts';
+
+const pointsText = (n: number) => tn(n, '{n} point', '{n} points');
 
 export interface Bobs27Options {
   bullOff: BullOff;
@@ -127,10 +130,10 @@ export interface Bobs27View extends MiniView {
 }
 
 function view(events: TurnEvent[], players: number, o: Bobs27Options): Bobs27View {
-  const t = replayTurns(events, players, o.bullOff, x => play(x, players, o.target === 'singles'));
+  const turns = replayTurns(events, players, o.bullOff, x => play(x, players, o.target === 'singles'));
   const singles = o.target === 'singles';
-  const s = play(t, players, singles);
-  const f = frame(t, s);
+  const s = play(turns, players, singles);
+  const f = frame(turns, s);
   const c = f.current;
   // A visit's headline: what it gave or cost; going out says so (the card adds the name).
   if (!f.visit.verdict && f.visit.darts.length > 0 && f.visit.dartsLeft === 0) f.visit.verdict = { text: signed(s.delta, true), tone: s.delta > 0 ? 'good' : 'bad' };
@@ -142,16 +145,19 @@ function view(events: TurnEvent[], players: number, o: Bobs27Options): Bobs27Vie
     hero: {
       big: signed(s.points[c]),
       // The bull round is short so the caption stays on one line.
-      caption: s.round > 20 ? 'Round 21 · Bull' : `Round ${s.round} / ${ROUNDS} · ${roundName(s.round, singles)}`,
-      note: s.missed ? `${signed(s.delta)} · missed visit` : s.delta > 0 ? `+${s.delta} this visit` : '',
+      caption: s.round > 20 ? t('Round 21 · Bull') : t('Round {n} / {of} · {name}', { n: s.round, of: ROUNDS, name: roundName(s.round, singles) }),
+      note: s.missed ? t('{delta} · missed visit', { delta: signed(s.delta) }) : s.delta > 0 ? t('+{n} this visit', { n: s.delta }) : '',
     },
     rows: s.points.map((pts, i) => ({
       value: signed(pts),
       // The player up keeps the round of the visit on screen, like the hero.
-      meta: s.outAt[i] ? `Out at ${roundName(s.outAt[i], singles)}` : finished(i) ? 'Finished' : (i === c ? s.round : s.done[i] + 1) > 20 ? 'Bull round' : `Round ${i === c ? s.round : s.done[i] + 1} · ${roundName(i === c ? s.round : s.done[i] + 1, singles)}`,
+      meta: s.outAt[i] ? t('Out at {round}', { round: roundName(s.outAt[i], singles) }) : finished(i) ? t('Finished') : (i === c ? s.round : s.done[i] + 1) > 20 ? t('Bull round') : t('Round {n} · {name}', { n: i === c ? s.round : s.done[i] + 1, name: roundName(i === c ? s.round : s.done[i] + 1, singles) }),
       out: s.outAt[i] > 0,
     })),
-    result: !s.over ? '' : `${s.winners.length > 1 ? 'Shared win · ' : ''}${s.outAt[w] ? `Out at ${roundName(s.outAt[w], singles)}` : plural(s.points[w], 'point')}`,
+    result: !s.over ? '' : (() => {
+      const own = s.outAt[w] ? t('Out at {round}', { round: roundName(s.outAt[w], singles) }) : pointsText(s.points[w]);
+      return s.winners.length > 1 ? t('Shared win · {value}', { value: own }) : own;
+    })(),
     // Only a game the player played through the bull round counts for the record.
     scores: s.points.map((pts, i) => (s.over && !s.ended && finished(i) ? pts : null)),
     stats: s.points.map((pts, i) => ({ darts: s.darts[i], hits: s.hits[i], points: s.outAt[i] ? 0 : pts, outAt: s.outAt[i], completed: finished(i) ? 1 : 0 })),
@@ -167,30 +173,30 @@ function view(events: TurnEvent[], players: number, o: Bobs27Options): Bobs27Vie
 
 const OPTIONS: OptionDef<Bobs27Options>[] = [
   BULL_OFF as OptionDef<Bobs27Options>,
-  { key: 'target', label: 'Target', info: 'Doubles: the double of the round, the bullseye in the bull round. Singles: either single of the round, the outer bull in the bull round.', choices: [['doubles', 'Doubles'], ['singles', 'Singles']] },
+  { key: 'target', label: m('Target'), info: m('Doubles: the double of the round, the bullseye in the bull round. Singles: either single of the round, the outer bull in the bull round.'), choices: [['doubles', 'Doubles'], ['singles', m('Singles')]] },
 ];
 const DEFAULTS: Bobs27Options = { bullOff: 'off', target: 'doubles' };
-const describe = (o: Bobs27Options) => (o.target === 'singles' ? "Bob's 27 · Singles" : "Bob's 27");
+const describe = (o: Bobs27Options) => (o.target === 'singles' ? `Bob's 27 · ${t('Singles')}` : "Bob's 27");
 
 export const bobs27: GameModule<Bobs27Options, Bobs27View> = {
   id: 'bobs27',
   name: "Bob's 27",
-  blurb: 'Hit the double of the round. Miss the visit and lose it.',
+  blurb: m('Hit the double of the round. Miss the visit and lose it.'),
   group: 'practice',
   minPlayers: 1,
   defaults: DEFAULTS,
   options: OPTIONS,
   howTo: {
-    goal: 'Start on 27 points and play 21 rounds: D1 to D20, then the bull. Finish with as many points as you can.',
-    turn: 'One visit of three darts per round, at the double of the round. With more players you take turns, each on your own round.',
-    counts: 'Every dart in the double of the round adds its value (D5 adds 10, the bull round 50). A visit with no hit takes that value away once. In the bull round only the bullseye counts, not the outer bull. With Target Singles, either single of the round counts instead (S5 adds 5, the outer bull 25).',
-    win: 'A score of 0 or less after a visit puts you out. The game ends when everyone has played the bull round or is out. Those who finished rank by points, then those who went out, the later the better; ties share the win. Alone, finishing wins and going out ends the game.',
+    goal: m('Start on 27 points and play 21 rounds: D1 to D20, then the bull. Finish with as many points as you can.'),
+    turn: m('One visit of three darts per round, at the double of the round. With more players you take turns, each on your own round.'),
+    counts: m('Every dart in the double of the round adds its value (D5 adds 10, the bull round 50). A visit with no hit takes that value away once. In the bull round only the bullseye counts, not the outer bull. With Target Singles, either single of the round counts instead (S5 adds 5, the outer bull 25).'),
+    win: m('A score of 0 or less after a visit puts you out. The game ends when everyone has played the bull round or is out. Those who finished rank by points, then those who went out, the later the better; ties share the win. Alone, finishing wins and going out ends the game.'),
   },
   record: {
     // Doubles keep the key the record had before the option existed.
     variant: o => ({ key: o.target === 'singles' ? 'bobs27:singles' : 'bobs27', label: describe(o) }),
     better: 'higher',
-    format: v => plural(v, 'point'),
+    format: pointsText,
     // Three doubles in every round left, the darts of this one included; nothing once out.
     bound: (v, p, o) => {
       const singles = o.target === 'singles';

@@ -3,9 +3,10 @@ import { attemptVisit } from './attempt.ts';
 import type { Setup } from './x01/checkout.ts';
 import { hintLines, NO_HINT } from './x01/checkout.ts';
 import type { Change, Happening } from './effects.ts';
+import { m, t, tn } from './i18n.ts';
 import type { BullOff } from './x01/rules.ts';
 import type { GameModule, MiniView, OptionDef, Turn, TurnEvent, Turns } from './turns.ts';
-import { BULL_OFF, ON_OFF, compactTurns, frame, isGone, isValidTurnEvent, nextIn, nextUp, normalizeByDefs, plural, replayTurns, turnHappenings } from './turns.ts';
+import { BULL_OFF, ON_OFF, compactTurns, frame, isGone, isValidTurnEvent, nextIn, nextUp, normalizeByDefs, replayTurns, turnHappenings } from './turns.ts';
 
 export interface O121 {
   visits: 3 | 4;
@@ -105,16 +106,16 @@ export interface View121 extends MiniView {
 }
 
 function view(events: TurnEvent[], players: number, o: O121): View121 {
-  const t = replayTurns(events, players, o.bullOff, x => play(x, players, o));
-  const s = play(t, players, o);
-  const f = frame(t, s);
+  const turns = replayTurns(events, players, o.bullOff, x => play(x, players, o));
+  const s = play(turns, players, o);
+  const f = frame(turns, s);
   const hints = f.visit.dartsLeft === 0 ? NO_HINT : hintLines(s.remaining, f.visit.dartsLeft, 'double', s.scored, f.visit.darts.map(d => d.dart), s.attemptLeft > f.visit.dartsLeft);
   return {
     ...f,
     winners: [],
-    hero: { big: String(s.remaining), caption: `Target ${s.target}`, note: '' },
-    rows: s.checkouts.map((c, i) => ({ value: String(c), meta: `${plural(c, 'checkout')} · ${plural(s.attempts[i], 'attempt')}`, out: false })),
-    result: s.best === null ? 'No target checked out' : `Highest target ${s.best}`,
+    hero: { big: String(s.remaining), caption: t('Target {n}', { n: s.target }), note: '' },
+    rows: s.checkouts.map((c, i) => ({ value: String(c), meta: `${tn(c, '{n} checkout', '{n} checkouts')} · ${tn(s.attempts[i], '{n} attempt', '{n} attempts')}`, out: false })),
+    result: s.best === null ? t('No target checked out') : t('Highest target {n}', { n: s.best }),
     scores: s.checkouts.map(() => s.best),
     stats: s.checkouts.map((c, i) => ({ attempts: s.attempts[i], checkouts: c })),
     target: s.target,
@@ -147,14 +148,14 @@ export function callerLines121(cs: Change[], view: Pick<View121, 'phase' | 'visi
 const OPTIONS: OptionDef<O121>[] = [
   {
     key: 'visits',
-    label: 'Visits per target',
-    info: 'Visits you get to check out each target: 3 visits is 9 darts, 4 is 12.',
+    label: m('Visits per target'),
+    info: m('Visits you get to check out each target: 3 visits is 9 darts, 4 is 12.'),
     choices: [[3, '3'], [4, '4']],
   },
   {
     key: 'refill',
-    label: 'Refill lives on checkout',
-    info: 'A checkout gives back all 3 lives. Off: 3 lives for the whole game.',
+    label: m('Refill lives on checkout'),
+    info: m('A checkout gives back all 3 lives. Off: 3 lives for the whole game.'),
     choices: ON_OFF,
   },
   BULL_OFF as OptionDef<O121>,
@@ -162,30 +163,33 @@ const OPTIONS: OptionDef<O121>[] = [
 
 const DEFAULTS: O121 = { visits: 3, refill: true, bullOff: 'off' };
 
+const describe = (o: O121, players: number) =>
+  ['121', tn(o.visits, '{n} visit', '{n} visits'), o.refill ? t('Refill lives') : t('No refill'), ...(players > 1 ? ['Co-op'] : [])].join(' · ');
+
 export const oneTwentyOne: GameModule<O121, View121> = {
   id: '121',
   name: '121',
-  blurb: 'Check out 121, then 122, and on. Solo or together.',
+  blurb: m('Check out 121, then 122, and on. Solo or together.'),
   group: 'practice',
   minPlayers: 1,
   defaults: DEFAULTS,
   options: OPTIONS,
   howTo: {
-    goal: 'Check out 121 with a double, then 122, 123 and up. How high can you go?',
-    turn: 'Each target gets 3 or 4 visits. With more players you play together: everyone throws a visit in turn at the same target.',
-    counts: 'Like X01 with double out. A bust puts the score back to where the visit started, and the attempt goes on while darts are left.',
-    win: 'Check out and the target goes up by one. Run out of darts and you lose a life on the same target. The game ends with the last life; your result is the highest target checked out.',
+    goal: m('Check out 121 with a double, then 122, 123 and up. How high can you go?'),
+    turn: m('Each target gets 3 or 4 visits. With more players you play together: everyone throws a visit in turn at the same target.'),
+    counts: m('Like X01 with double out. A bust puts the score back to where the visit started, and the attempt goes on while darts are left.'),
+    win: m('Check out and the target goes up by one. Run out of darts and you lose a life on the same target. The game ends with the last life; your result is the highest target checked out.'),
   },
   record: {
     variant: (o, players) => ({
       key: ['121', `v${o.visits}`, o.refill ? 'refill' : 'norefill', players > 1 ? 'coop' : 'solo'].join(':'),
-      label: ['121', `${o.visits} visits`, o.refill ? 'Refill lives' : 'No refill', ...(players > 1 ? ['Co-op'] : [])].join(' · '),
+      label: describe(o, players),
     }),
     better: 'higher',
-    format: v => `Target ${v}`,
+    format: v => t('Target {n}', { n: v }),
   },
   normalizeOptions: input => normalizeByDefs(OPTIONS, DEFAULTS, input),
-  describe: (o, players) => ['121', `${o.visits} visits`, o.refill ? 'Refill lives' : 'No refill', ...(players > 1 ? ['Co-op'] : [])].join(' · '),
+  describe,
   view,
   compact: (events, players, o) => {
     const t = replayTurns(events, players, o.bullOff, x => play(x, players, o));

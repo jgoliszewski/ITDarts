@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { roundName } from '../games/bobs27.ts';
 import { label } from '../games/darts.ts';
+import { t } from '../games/i18n.ts';
 import type { GameId } from '../games/index.ts';
 import { GAMES } from '../games/index.ts';
 import type { LegRecord } from '../games/x01/index.ts';
@@ -196,17 +197,17 @@ export function resultValue(gameId: GameId, options: unknown, p: { score: number
   // Bob's 27 keeps a record score only from a finished game: a player who went out shows where, the rest their final points.
   if (gameId === 'bobs27' && p.stats) {
     const s = JSON.parse(p.stats) as { points?: number; outAt?: number };
-    return s.outAt ? `Out at ${roundName(s.outAt, (options as { target?: string } | null)?.target === 'singles')}` : game.record!.format(s.points ?? 0);
+    return s.outAt ? t('Out at {round}', { round: roundName(s.outAt, (options as { target?: string } | null)?.target === 'singles') }) : game.record!.format(s.points ?? 0);
   }
-  return p.won ? 'Won' : '';
+  return p.won ? t('Won') : '';
 }
 
 const nameKey = (name: string) => name.trim().toLocaleLowerCase('en');
 
 export function cleanName(name: unknown): string {
   const n = typeof name === 'string' ? name.trim().replace(/\s+/g, ' ') : '';
-  if (!n) throw new UserError('Name is empty');
-  if (n.length > 24) throw new UserError('Name is too long (max 24)');
+  if (!n) throw new UserError(t('Name is empty'));
+  if (n.length > 24) throw new UserError(t('Name is too long (max {n})', { n: 24 }));
   return n;
 }
 
@@ -298,19 +299,19 @@ export class Db {
   private assertColorFree(color: string | null, except: number | null = null) {
     if (color === null) return;
     const row = this.sql.prepare("SELECT id FROM players WHERE anonymized = 0 AND json_extract(avatar, '$.color') = ? AND id IS NOT ?").get(color, except);
-    if (row) throw new UserError('That colour is taken');
+    if (row) throw new UserError(t('That colour is taken'));
   }
 
   /** The configurator's save: avatar and colour together. */
   setAvatar(id: number, raw: unknown) {
     const a = cleanAvatar(raw);
     this.assertColorFree(a.color, id);
-    if (!this.sql.prepare('UPDATE players SET avatar = ? WHERE id = ? AND anonymized = 0').run(JSON.stringify(a), id).changes) throw new UserError('No such player');
+    if (!this.sql.prepare('UPDATE players SET avatar = ? WHERE id = ? AND anonymized = 0').run(JSON.stringify(a), id).changes) throw new UserError(t('No such player'));
   }
 
   private assertFree(name: string, except?: number) {
     const row = this.sql.prepare('SELECT id FROM players WHERE name_key = ?').get(nameKey(name)) as { id: number } | undefined;
-    if (row && row.id !== except) throw new UserError(`“${name}” already exists`);
+    if (row && row.id !== except) throw new UserError(t('“{name}” already exists', { name }));
   }
 
   /** `color` one of the 18 or null for grey; a taken colour is refused. */
@@ -327,7 +328,7 @@ export class Db {
   renamePlayer(id: number, raw: string) {
     const name = cleanName(raw);
     this.assertFree(name, id);
-    if (!this.sql.prepare('UPDATE players SET name = ?, name_key = ? WHERE id = ?').run(name, nameKey(name), id).changes) throw new UserError('No such player');
+    if (!this.sql.prepare('UPDATE players SET name = ?, name_key = ? WHERE id = ?').run(name, nameKey(name), id).changes) throw new UserError(t('No such player'));
   }
 
   archivePlayer(id: number, archived: boolean) {
@@ -341,8 +342,8 @@ export class Db {
 
   /** Moves all history of `from` to `into` and removes `from`. */
   mergePlayers(from: number, into: number) {
-    if (from === into) throw new UserError('Pick two different players');
-    if (!this.player(from) || !this.player(into)) throw new UserError('No such player');
+    if (from === into) throw new UserError(t('Pick two different players'));
+    if (!this.player(from) || !this.player(into)) throw new UserError(t('No such player'));
     this.tx(() => {
       this.sql.prepare('UPDATE visits SET player_id = ? WHERE player_id = ?').run(into, from);
       this.sql.prepare('UPDATE match_players SET player_id = ? WHERE player_id = ?').run(into, from);

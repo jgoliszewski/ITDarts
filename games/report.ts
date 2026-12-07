@@ -1,4 +1,5 @@
 // Match summary (docs/UI.md, Podsumowanie meczu): numbers and dart positions of one match, guests included. Pure.
+import { t } from './i18n.ts';
 import type { CheckoutRow, RcView } from './randomco.ts';
 import type { GameId, MiniView } from './turns.ts';
 import type { LegRecord, X01View } from './x01/engine.ts';
@@ -86,8 +87,8 @@ export function matchReport(m: {
   let kicker: string, title: string, line: string;
   if ('winners' in m.view) {
     const w = m.view.winners;
-    kicker = m.ended ? 'MATCH ENDED' : w.length > 1 ? 'SHARED WIN' : w.length === 1 ? 'WINNER' : 'GAME OVER';
-    title = w.length ? w.map(i => m.names[i]).join(' & ') : n > 1 ? 'Team' : m.names[0];
+    kicker = m.ended ? t('MATCH ENDED') : w.length > 1 ? t('SHARED WIN') : w.length === 1 ? t('WINNER') : t('GAME OVER');
+    title = w.length ? w.map(i => m.names[i]).join(' & ') : n > 1 ? t('Team') : m.names[0];
     line = m.view.result;
   } else {
     const v = m.view;
@@ -98,7 +99,7 @@ export function matchReport(m: {
     const best = Math.max(...v.legs);
     const leader = v.matchWinner ?? (v.legs.filter(x => x === best).length === 1 ? v.legs.indexOf(best) : null);
     // The same words as the minigames (docs/UI.md, Start i koniec meczu).
-    kicker = m.ended ? 'MATCH ENDED' : 'WINNER';
+    kicker = m.ended ? t('MATCH ENDED') : t('WINNER');
     title = !m.ended && leader !== null ? m.names[leader] : m.names.join(' vs ');
   }
   const gone = (i: number) => m.view.removed[i] === 'match';

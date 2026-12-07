@@ -1,6 +1,7 @@
 // Motion of the route block (docs/UI.md, Checkout i Setup): one move for every change. A dart that changes flips like a
 // departure-board flap, out downwards and in from above; darts both routes share stay put, hits turn green in place.
 // Plain DOM with the Web Animations API, driven by RouteHint; the prototype is .scratch/checkout-anim.
+import { t } from '../i18n.ts';
 import type { RouteEvent, RouteShow, RouteSub } from './route.ts';
 
 const P = 'perspective(600px) ';
@@ -160,16 +161,16 @@ export class RouteAnimator {
   }
 }
 
-const subKey = (s: RouteSub | null) => (!s ? '' : s.kind === 'alt' ? `or ${s.route}` : `leaves ${s.leaves}`);
+const subKey = (s: RouteSub | null) => (!s ? '' : s.kind === 'alt' ? t('or {route}', { route: s.route }) : `leaves ${s.leaves}`);
 
 function fillSub(el: HTMLElement, s: RouteSub | null) {
   el.replaceChildren();
   if (!s) return;
   if (s.kind === 'alt') {
-    el.textContent = `or ${s.route}`;
+    el.textContent = t('or {route}', { route: s.route });
     return;
   }
   const b = document.createElement('b');
   b.textContent = String(s.leaves);
-  el.append('leaves ', b);
+  el.append(t('leaves {n}').replace('{n}', ''), b);
 }

@@ -2,7 +2,8 @@
 import type { Happening } from './effects.ts';
 import type { BullOff } from './x01/rules.ts';
 import type { GameModule, MiniView, OptionDef, Turn, TurnEvent, Turns } from './turns.ts';
-import { BULL_OFF, compactTurns, dartSlot, frame, goneAt, isValidTurnEvent, livesLabel, nextUp, normalizeByDefs, replayTurns, turnHappenings, walk } from './turns.ts';
+import { m, t as tl, tn } from './i18n.ts';
+import { BULL_OFF, compactTurns, dartSlot, frame, goneAt, isValidTurnEvent, nextUp, normalizeByDefs, replayTurns, turnHappenings, walk } from './turns.ts';
 
 export interface KillerOptions {
   lives: number;
@@ -95,15 +96,15 @@ function view(events: TurnEvent[], players: number, o: KillerOptions): KillerVie
     winners: s.winners,
     hero: {
       big: String(s.numbers[p]),
-      caption: s.killer[p] ? 'Killer' : 'Your double',
-      note: `${hearts(s.lives[p])} ${s.killer[p] ? '· hit a rival double' : '· hit your double to become a killer'}`,
+      caption: s.killer[p] ? 'Killer' : tl('Your double'),
+      note: `${hearts(s.lives[p])} · ${s.killer[p] ? tl('hit a rival double') : tl('hit your double to become a killer')}`,
     },
     rows: s.numbers.map((n, i) => ({
       value: String(n),
-      meta: s.out[i] ? 'Out' : `${hearts(s.lives[i])}${s.killer[i] ? ' · KILLER' : ''}`,
+      meta: s.out[i] ? tl('Out|elimination') : `${hearts(s.lives[i])}${s.killer[i] ? ' · KILLER' : ''}`,
       out: s.out[i],
     })),
-    result: s.winners.length ? `${livesLabel(s.lives[s.winners[0]])} left` : '',
+    result: s.winners.length ? tn(s.lives[s.winners[0]], '{n} life left', '{n} lives left') : '',
     scores: s.numbers.map(() => null),
     stats: s.taken.map(x => ({ taken: x })),
     numbers: s.numbers,
@@ -116,8 +117,8 @@ function view(events: TurnEvent[], players: number, o: KillerOptions): KillerVie
 const OPTIONS: OptionDef<KillerOptions>[] = [
   {
     key: 'lives',
-    label: 'Lives',
-    info: 'Lives each player starts with.',
+    label: m('Lives'),
+    info: m('Lives each player starts with.'),
     choices: [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']],
   },
   BULL_OFF as OptionDef<KillerOptions>,
@@ -128,19 +129,19 @@ const DEFAULTS: KillerOptions = { lives: 3, bullOff: 'off' };
 export const killer: GameModule<KillerOptions, KillerView> = {
   id: 'killer',
   name: 'Killer',
-  blurb: 'Become a killer on your double, then take lives.',
+  blurb: m('Become a killer on your double, then take lives.'),
   group: 'versus',
   minPlayers: 2,
   defaults: DEFAULTS,
   options: OPTIONS,
   howTo: {
-    goal: 'Be the last player with lives left.',
-    turn: 'Everyone gets a random number from 1 to 20. Three darts per visit.',
-    counts: 'Only doubles count. Hit your own double to become a killer for the rest of the game. As a killer, each hit on a rival’s double takes one of their lives, and a hit on your own double costs you one.',
-    win: 'A player with no lives is out at once, even mid-visit. The last one standing wins.',
+    goal: m('Be the last player with lives left.'),
+    turn: m('Everyone gets a random number from 1 to 20. Three darts per visit.'),
+    counts: m('Only doubles count. Hit your own double to become a killer for the rest of the game. As a killer, each hit on a rival’s double takes one of their lives, and a hit on your own double costs you one.'),
+    win: m('A player with no lives is out at once, even mid-visit. The last one standing wins.'),
   },
   normalizeOptions: input => normalizeByDefs(OPTIONS, DEFAULTS, input),
-  describe: o => `Killer · ${livesLabel(o.lives)}`,
+  describe: o => `Killer · ${tn(o.lives, '{n} life', '{n} lives')}`,
   view,
   compact: (events, players, o) => {
     const t = replayTurns(events, players, o.bullOff, x => play(x, players, o));

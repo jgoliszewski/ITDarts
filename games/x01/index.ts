@@ -1,4 +1,5 @@
 import { isValidDart } from '../darts.ts';
+import { m } from '../i18n.ts';
 import type { GameModule, OptionDef } from '../turns.ts';
 import { BULL_OFF } from '../turns.ts';
 import type { X01Event, X01View } from './engine.ts';
@@ -43,31 +44,31 @@ export function isValidEvent(e: X01Event): boolean {
 }
 
 export const X01_OPTIONS: OptionDef<X01Options>[] = [
-  { key: 'startScore', label: 'Start score', info: 'Points everyone starts from.', choices: [[201, '201'], [301, '301'], [501, '501']] },
-  { key: 'checkIn', label: 'Check-in', info: 'Double: your score starts counting with your first double.', choices: [['straight', 'Straight'], ['double', 'Double']] },
+  { key: 'startScore', label: m('Start score'), info: m('Points everyone starts from.'), choices: [[201, '201'], [301, '301'], [501, '501']] },
+  { key: 'checkIn', label: 'Check-in', info: m('Double: your score starts counting with your first double.'), choices: [['straight', m('Straight')], ['double', 'Double']] },
   {
     key: 'checkOut',
     label: 'Check-out',
-    info: 'How the last dart must land: on anything (Single), on a double, or on a double or treble (Master).',
+    info: m('How the last dart must land: on anything (Single), on a double, or on a double or treble (Master).'),
     choices: [['single', 'Single'], ['double', 'Double'], ['master', 'Master']],
   },
-  { label: 'Match mode', info: 'Off: play leg after leg until you end it. Legs or Sets: first to N wins the match.', choices: [] },
+  { label: m('Match mode'), info: m('Off: play leg after leg until you end it. Legs or Sets: first to N wins the match.'), choices: [] },
   BULL_OFF as OptionDef<X01Options>,
 ];
 
 export const x01: GameModule<X01Options, X01View> = {
   id: 'x01',
   name: 'X01',
-  blurb: 'Count down from 501 and finish on a double.',
+  blurb: m('Count down from 501 and finish on a double.'),
   group: 'classic',
   minPlayers: 1,
   defaults: DEFAULT_OPTIONS,
   options: X01_OPTIONS,
   howTo: {
-    goal: 'Get from the start score (501) down to exactly zero before your rivals.',
-    turn: 'Three darts per visit. Your visit total comes off your score.',
-    counts: 'Every dart scores its value: doubles twice, trebles three times, 25 and the bullseye 50. Going below zero, to exactly 1 with double out, or finishing on the wrong ring is a bust: the score goes back to where the visit started.',
-    win: 'The finishing dart must match the check-out rule, usually a double. That wins the leg; first to the set number of legs (or sets) wins the match.',
+    goal: m('Get from the start score (501) down to exactly zero before your rivals.'),
+    turn: m('Three darts per visit. Your visit total comes off your score.'),
+    counts: m('Every dart scores its value: doubles twice, trebles three times, 25 and the bullseye 50. Going below zero, to exactly 1 with double out, or finishing on the wrong ring is a bust: the score goes back to where the visit started.'),
+    win: m('The finishing dart must match the check-out rule, usually a double. That wins the leg; first to the set number of legs (or sets) wins the match.'),
   },
   normalizeOptions,
   describe: describeOptions,

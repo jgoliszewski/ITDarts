@@ -19,8 +19,8 @@ import type { Catch40View } from '../games/catch40.ts';
 import { callerLinesRc } from '../games/randomco.ts';
 import type { MiniView } from '../games/turns.ts';
 import type { Removed } from '../games/turns.ts';
-import { setLang } from '../games/i18n.ts';
-import { dartCue, newSeed, plural, removeBlock } from '../games/turns.ts';
+import { setLang, t, tn } from '../games/i18n.ts';
+import { dartCue, newSeed, removeBlock } from '../games/turns.ts';
 import type { X01View } from '../games/x01/index.ts';
 import { callerLines } from '../games/x01/index.ts';
 import type { Change, Fact, Happening } from '../games/effects.ts';
@@ -205,7 +205,7 @@ export class Hub {
         this.run(client, msg.cmd)
           .then(extra => this.send(ws, { type: 'result', id: msg.id, ok: true, ...extra }))
           .catch((e: unknown) => {
-            const error = e instanceof UserError ? e.message : 'Something went wrong';
+            const error = e instanceof UserError ? e.message : t('Something went wrong');
             if (!(e instanceof UserError)) console.error(e);
             this.send(ws, { type: 'result', id: msg.id, ok: false, error });
           })
@@ -294,8 +294,8 @@ export class Hub {
 
   private apply(e: { t: string; [k: string]: unknown }) {
     const l = this.live;
-    if (!l) throw new UserError('No match in progress');
-    if (!GAMES[l.rec.game].isValidEvent(e)) throw new UserError('Invalid input');
+    if (!l) throw new UserError(t('No match in progress'));
+    if (!GAMES[l.rec.game].isValidEvent(e)) throw new UserError(t('Invalid input'));
     const before = l.view.phase;
     const dartsBefore = 'visit' in l.view ? l.view.visit.darts.length : 0;
     const oldView = l.view;
@@ -423,26 +423,26 @@ export class Hub {
   }
 
   private checkRoster(input: unknown): RosterEntry[] {
-    if (!Array.isArray(input) || input.length < 1) throw new UserError('Add at least one player');
-    if (input.length > MAX_PLAYERS) throw new UserError(`At most ${MAX_PLAYERS} players`);
+    if (!Array.isArray(input) || input.length < 1) throw new UserError(t('Add at least one player'));
+    if (input.length > MAX_PLAYERS) throw new UserError(tn(MAX_PLAYERS, 'At most {n} player', 'At most {n} players'));
     const seen = new Set<number>();
     return input.map((r: RosterEntry) => {
       if (r.playerId === null) return { playerId: null, name: cleanName(r.name) };
       const p = this.db.player(Number(r.playerId));
-      if (!p) throw new UserError('Unknown player');
-      if (seen.has(p.id)) throw new UserError(`${p.name} is in the match twice`);
+      if (!p) throw new UserError(t('Unknown player'));
+      if (seen.has(p.id)) throw new UserError(t('{name} is in the match twice', { name: p.name }));
       seen.add(p.id);
       return { playerId: p.id, name: p.name };
     });
   }
 
   private startMatch(gameId: unknown, options: unknown, rosterInput: unknown) {
-    if (this.live) throw new UserError('A match is already in progress');
-    if (!isGameId(gameId)) throw new UserError('Unknown game');
+    if (this.live) throw new UserError(t('A match is already in progress'));
+    if (!isGameId(gameId)) throw new UserError(t('Unknown game'));
     const game = GAMES[gameId];
     const roster = this.checkRoster(rosterInput);
-    if (roster.length < game.minPlayers) throw new UserError(game.maxPlayers === game.minPlayers ? `${game.name} is for ${plural(game.minPlayers, 'player')}` : `${game.name} needs ${game.minPlayers} or more players`);
-    if (game.maxPlayers !== undefined && roster.length > game.maxPlayers) throw new UserError(`${game.name} is for ${plural(game.maxPlayers, 'player')}`);
+    if (roster.length < game.minPlayers) throw new UserError(game.maxPlayers === game.minPlayers ? tn(game.minPlayers, '{game} is for {n} player', '{game} is for {n} players', { game: game.name }) : t('{game} needs {n} or more players', { game: game.name, n: game.minPlayers }));
+    if (game.maxPlayers !== undefined && roster.length > game.maxPlayers) throw new UserError(tn(game.maxPlayers, '{game} is for {n} player', '{game} is for {n} players', { game: game.name }));
     this.summary = null;
     // Alone there is nobody to bull off against, whatever the setup says.
     const opts = { ...game.normalizeOptions(options), ...(roster.length === 1 && { bullOff: 'off' }) };
@@ -481,7 +481,7 @@ export class Hub {
   /** Saves or drops the live match, with `report` also keeping its summary on screen. Returns the saved setup for a rematch. */
   private finish(save: boolean, report = false) {
     const l = this.live;
-    if (!l) throw new UserError('No match in progress');
+    if (!l) throw new UserError(t('No match in progress'));
     const { rec, view } = l;
     const game = GAMES[rec.game];
     const n = rec.roster.length;
@@ -540,7 +540,7 @@ export class Hub {
   /** One file per bug report in bugs/, under git; the fix commit deletes it (docs/UI.md#zgłaszanie-błędów). */
   private report(client: Client, cmd: Extract<Command, { type: 'report' }>) {
     const text = String(cmd.text ?? '').trim().slice(0, 4000);
-    if (!text) throw new UserError('Describe the bug first');
+    if (!text) throw new UserError(t('Describe the bug first'));
     const at = new Date().toISOString();
     mkdirSync(BUGS_DIR, { recursive: true });
     writeFileSync(join(BUGS_DIR, `${at.replace(/[:.]/g, '-')}.json`), JSON.stringify({
@@ -559,12 +559,12 @@ export class Hub {
   }
 
   private setQuickGame(cmd: Extract<Command, { type: 'setQuickGame' }>) {
-    if ((cmd.set !== 'solo' && cmd.set !== 'multi') || !Number.isInteger(cmd.index) || cmd.index < 0 || cmd.index >= QUICK_SLOTS) throw new UserError('Invalid input');
+    if ((cmd.set !== 'solo' && cmd.set !== 'multi') || !Number.isInteger(cmd.index) || cmd.index < 0 || cmd.index >= QUICK_SLOTS) throw new UserError(t('Invalid input'));
     let slot = null;
     if (cmd.slot !== null) {
-      if (!isGameId(cmd.slot?.game)) throw new UserError('Unknown game');
+      if (!isGameId(cmd.slot?.game)) throw new UserError(t('Unknown game'));
       slot = normalizeSlot(cmd.slot, cmd.set);
-      if (!slot) throw new UserError(cmd.set === 'solo' ? `${GAMES[cmd.slot.game].name} needs ${GAMES[cmd.slot.game].minPlayers} or more players` : `${GAMES[cmd.slot.game].name} is for 1 player`);
+      if (!slot) throw new UserError(cmd.set === 'solo' ? t('{game} needs {n} or more players', { game: GAMES[cmd.slot.game].name, n: GAMES[cmd.slot.game].minPlayers }) : tn(1, '{game} is for {n} player', '{game} is for {n} players', { game: GAMES[cmd.slot.game].name }));
     }
     const q = normalizeQuickGames(this.db.quickGames());
     this.db.setQuickGames({ ...q, [cmd.set]: q[cmd.set].map((s, i) => (i === cmd.index ? slot : s)) });
@@ -599,7 +599,7 @@ export class Hub {
       this.report(client, cmd);
       return {};
     }
-    if (!this.isPilot(client)) throw new UserError('Take control first');
+    if (!this.isPilot(client)) throw new UserError(t('Take control first'));
     const v = this.live?.view;
 
     switch (cmd.type) {
@@ -608,7 +608,7 @@ export class Hub {
         return {};
       case 'rematch': {
         const last = this.db.lastMatchSetup();
-        if (!last) throw new UserError('No match to repeat');
+        if (!last) throw new UserError(t('No match to repeat'));
         this.rematch(last.game, last.options, last.roster, last.removed, last.starter);
         return {};
       }
@@ -616,27 +616,27 @@ export class Hub {
         this.endIntro();
         return {};
       case 'reroll':
-        if (!v || !('canReroll' in v) || !v.canReroll) throw new UserError('Numbers are fixed once the first dart is in');
+        if (!v || !('canReroll' in v) || !v.canReroll) throw new UserError(t('Numbers are fixed once the first dart is in'));
         this.apply({ t: 'numbers', numbers: drawNumbers(this.live!.rec.roster.length) });
         return {};
       case 'showHowTo':
         this.howTo = isGameId(cmd.game) ? { game: cmd.game, options: cmd.options ?? this.live?.rec.options ?? null } : null;
         return {};
       case 'bullOff':
-        if (v?.phase !== 'bulloff') throw new UserError('Bull-off is over');
+        if (v?.phase !== 'bulloff') throw new UserError(t('Bull-off is over'));
         this.bullOut = false;
         this.apply({ t: 'start', starter: cmd.starter });
         void this.board.action('reset').catch(() => undefined);
         return {};
       case 'dart':
-        if (!isValidDart(cmd.dart)) throw new UserError('Invalid dart');
-        if (cmd.coords !== undefined && !validCoords(cmd.coords)) throw new UserError('Invalid input');
-        if (v?.phase !== 'throwing' || v.visit.dartsLeft === 0) throw new UserError('This visit is complete');
+        if (!isValidDart(cmd.dart)) throw new UserError(t('Invalid dart'));
+        if (cmd.coords !== undefined && !validCoords(cmd.coords)) throw new UserError(t('Invalid input'));
+        if (v?.phase !== 'throwing' || v.visit.dartsLeft === 0) throw new UserError(t('This visit is complete'));
         this.apply({ t: 'dart', dart: cmd.dart, at: Date.now(), ...(cmd.coords && { coords: cmd.coords }) });
         return {};
       case 'fix':
         // One check for every game, X01 included: its engine drops the coords, but they must not reach the log.
-        if (cmd.coords !== undefined && !validCoords(cmd.coords)) throw new UserError('Invalid input');
+        if (cmd.coords !== undefined && !validCoords(cmd.coords)) throw new UserError(t('Invalid input'));
         this.apply({ t: 'fix', index: cmd.index, dart: cmd.dart, ...(cmd.coords && { coords: cmd.coords }) });
         this.live!.lastFix = { index: cmd.index, at: Date.now() };
         return {};
@@ -665,7 +665,7 @@ export class Hub {
         this.apply({ t: 'nextLeg' });
         return {};
       case 'remove': {
-        if (!this.live || !v) throw new UserError('No match in progress');
+        if (!this.live || !v) throw new UserError(t('No match in progress'));
         const why = removeBlock(this.live.rec.game, v, cmd.player, cmd.scope);
         if (why) throw new UserError(why);
         this.apply({ t: 'remove', player: cmd.player, scope: cmd.scope });
@@ -694,12 +694,12 @@ export class Hub {
         if (this.live) this.live.resumed = false;
         return {};
       case 'board':
-        if (!['reset', 'start', 'stop', 'calibrate', 'restart'].includes(cmd.action)) throw new UserError('Unknown action');
-        if (!this.board.status.connected) throw new UserError('Board is offline');
+        if (!['reset', 'start', 'stop', 'calibrate', 'restart'].includes(cmd.action)) throw new UserError(t('Unknown action'));
+        if (!this.board.status.connected) throw new UserError(t('Board is offline'));
         try {
           await this.board.action(cmd.action);
         } catch (e) {
-          throw new UserError(e instanceof Error ? e.message : 'Board Manager did not answer');
+          throw new UserError(e instanceof Error ? e.message : t('Board Manager did not answer'));
         }
         return {};
       case 'fakeBoard':
@@ -719,7 +719,7 @@ export class Hub {
         this.db.setBoardRotatedAt(new Date().toISOString());
         return {};
       case 'lang':
-        if (cmd.lang !== 'en' && cmd.lang !== 'pl') throw new UserError('Invalid input');
+        if (cmd.lang !== 'en' && cmd.lang !== 'pl') throw new UserError(t('Invalid input'));
         this.db.setLang(cmd.lang);
         setLang(cmd.lang);
         // The view and the record line hold sentences the game built in the old language.
@@ -753,7 +753,7 @@ export class Hub {
         return {};
       }
       case 'ledsWhite':
-        if (!this.effects.wled.configured) throw new UserError('Set the WLED address first');
+        if (!this.effects.wled.configured) throw new UserError(t('Set the WLED address first'));
         this.effects.ledsWhite();
         return {};
       case 'closeApp':

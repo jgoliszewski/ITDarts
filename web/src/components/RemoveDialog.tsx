@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { removeBlock } from '../../../games/turns.ts';
 import type { LiveMatch } from '../../../server/protocol.ts';
+import { t } from '../i18n.ts';
 import { isX01, removeIntro } from '../match.ts';
 import { Dialog, act } from './ui.tsx';
 
@@ -20,24 +21,24 @@ export function RemoveDialog({ m, player, onClose, onEndMatch }: { m: LiveMatch;
 
   if (scope) {
     return (
-      <Dialog title={`Remove ${name} from ${scope === 'match' ? 'the match' : 'this leg'}?`} onClose={onClose} actions={<>
-        <button className="btn" onClick={onClose}>Cancel</button>
-        <button className="btn danger" onClick={() => void remove(scope)}>Remove</button>
+      <Dialog title={scope === 'match' ? t('Remove {name} from the match?', { name }) : t('Remove {name} from this leg?', { name })} onClose={onClose} actions={<>
+        <button className="btn" onClick={onClose}>{t('Cancel')}</button>
+        <button className="btn danger" onClick={() => void remove(scope)}>{t('Remove')}</button>
       </>}>
         <p>{scope === 'match'
-          ? `${name} stays on the list, greyed out with what they scored, and is skipped to the end of the match. Undo takes it back.`
-          : `${name} sits out the rest of this leg, which counts as lost, and is back in the next one. Undo takes it back.`}</p>
+          ? t('{name} stays on the list, greyed out with what they scored, and is skipped to the end of the match. Undo takes it back.', { name })
+          : t('{name} sits out the rest of this leg, which counts as lost, and is back in the next one. Undo takes it back.', { name })}</p>
       </Dialog>
     );
   }
   const canLeg = x01 && !why('leg');
   const canMatch = !why('match');
   return (
-    <Dialog title={canLeg || canMatch ? `Remove ${name}?` : `Can't remove ${name}`} className="one-row" onClose={onClose} actions={<>
-      <button className="btn" onClick={onClose}>Cancel</button>
-      {canLeg && <button className="btn" onClick={() => setScope('leg')}>Remove from leg</button>}
-      {canMatch && <button className="btn danger" onClick={() => setScope('match')}>{x01 ? 'Remove from match' : 'Remove player'}</button>}
-      {!canLeg && !canMatch && <button className="btn danger" onClick={() => { onClose(); onEndMatch(); }}>End match</button>}
+    <Dialog title={canLeg || canMatch ? t('Remove {name}?', { name }) : t("Can't remove {name}", { name })} className="one-row" onClose={onClose} actions={<>
+      <button className="btn" onClick={onClose}>{t('Cancel')}</button>
+      {canLeg && <button className="btn" onClick={() => setScope('leg')}>{t('Remove from leg')}</button>}
+      {canMatch && <button className="btn danger" onClick={() => setScope('match')}>{x01 ? t('Remove from match') : t('Remove player')}</button>}
+      {!canLeg && !canMatch && <button className="btn danger" onClick={() => { onClose(); onEndMatch(); }}>{t('End match')}</button>}
     </>}>
       <p>{removeIntro(canLeg, canMatch, why('match'))}</p>
     </Dialog>

@@ -2,6 +2,7 @@
 import { createReadStream, existsSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import type { FastifyInstance, FastifyReply } from 'fastify';
+import { t } from '../../games/i18n.ts';
 import { UserError } from '../db.ts';
 import { CALLER_DIR, type Effects } from './index.ts';
 import { MAX_SOUND_BYTES, SOUND_FILE } from './store.ts';
@@ -67,7 +68,7 @@ export function effectsRoutes(app: FastifyInstance, fx: Effects, changed: () => 
   });
 
   app.post<{ Querystring: { name?: string; duration?: string; group?: string } }>('/api/sounds', async (req, reply) => {
-    if (!Buffer.isBuffer(req.body)) return reply.code(400).send({ error: 'Send the file as the request body' });
+    if (!Buffer.isBuffer(req.body)) return reply.code(400).send({ error: t('Send the file as the request body') });
     const body = req.body;
     return guard(reply, () => ({ id: store.addSound(body, req.query.name, Number(req.query.duration), req.query.group) }));
   });
@@ -77,7 +78,7 @@ export function effectsRoutes(app: FastifyInstance, fx: Effects, changed: () => 
   app.get<{ Params: { file: string } }>('/sounds/:file', async (req, reply) => {
     const m = req.params.file.match(SOUND_FILE);
     const path = m && join(store.soundsDir, req.params.file);
-    if (!m || !path || !existsSync(path)) return reply.code(404).send({ error: 'Not found' });
+    if (!m || !path || !existsSync(path)) return reply.code(404).send({ error: t('Not found') });
     // Readable names can come back with other content (deleted, uploaded again, or changed by git), so always revalidate.
     return reply.type(MIME[m[1]]).header('cache-control', 'no-cache').send(createReadStream(path));
   });
@@ -86,14 +87,14 @@ export function effectsRoutes(app: FastifyInstance, fx: Effects, changed: () => 
     try {
       return await fx.wled.info();
     } catch (e) {
-      return reply.code(502).send({ error: e instanceof Error ? e.message : 'WLED did not answer' });
+      return reply.code(502).send({ error: e instanceof Error ? e.message : t('WLED did not answer') });
     }
   });
   app.post<{ Body: { preset?: unknown; seconds?: unknown } }>('/api/wled/preview', async (req, reply) => {
     const { preset, seconds = 3 } = req.body ?? {};
-    if (!Number.isInteger(preset) || (preset as number) < 1 || (preset as number) > 250) return reply.code(400).send({ error: 'Preset is 1–250' });
-    if (typeof seconds !== 'number' || seconds < 0.1 || seconds > 60) return reply.code(400).send({ error: 'Duration is 0.1–60 s' });
-    if (!fx.wled.configured) return reply.code(400).send({ error: 'Set the WLED address first' });
+    if (!Number.isInteger(preset) || (preset as number) < 1 || (preset as number) > 250) return reply.code(400).send({ error: t('Preset is 1–250') });
+    if (typeof seconds !== 'number' || seconds < 0.1 || seconds > 60) return reply.code(400).send({ error: t('Duration is 0.1–60 s') });
+    if (!fx.wled.configured) return reply.code(400).send({ error: t('Set the WLED address first') });
     fx.previewLed(preset as number, seconds);
     return { ok: true };
   });
@@ -101,7 +102,7 @@ export function effectsRoutes(app: FastifyInstance, fx: Effects, changed: () => 
     try {
       return await fx.wled.presets();
     } catch (e) {
-      return reply.code(502).send({ error: e instanceof Error ? e.message : 'WLED did not answer' });
+      return reply.code(502).send({ error: e instanceof Error ? e.message : t('WLED did not answer') });
     }
   });
 }
