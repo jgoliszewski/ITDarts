@@ -6,7 +6,7 @@ import { compact, replay, view } from './index.ts';
 import { removeBlock } from '../turns.ts';
 
 const opts = (o: Partial<X01Options> = {}): X01Options => ({
-  startScore: 101, checkIn: 'straight', checkOut: 'double', matchMode: { kind: 'legs', firstTo: 3 }, bullOff: 'off', ...o,
+  startScore: 101, checkIn: 'straight', checkOut: 'double', matchMode: { kind: 'legs', firstTo: 3 }, bullOff: 'off', maxRounds: 0, ...o,
 });
 let clock = 0;
 const d = (s: string): X01Event => ({ t: 'dart', dart: parseDart(s)!, at: ++clock });

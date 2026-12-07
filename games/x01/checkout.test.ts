@@ -76,7 +76,7 @@ describe('checkout hint', () => {
 describe('the match view with the hint that used to crash', () => {
   let clock = 0;
   it('X01 201: 7 left with two darts after S1 from 8', () => {
-    const o: X01Options = { startScore: 201, checkIn: 'straight', checkOut: 'double', matchMode: { kind: 'legs', firstTo: 1 }, bullOff: 'off' };
+    const o: X01Options = { startScore: 201, checkIn: 'straight', checkOut: 'double', matchMode: { kind: 'legs', firstTo: 1 }, bullOff: 'off', maxRounds: 0 };
     const d = (s: string): X01Event => ({ t: 'dart', dart: D(s), at: ++clock });
     const next: X01Event = { t: 'next', at: 0 };
     const v = view(replay([d('T20'), d('T20'), d('T20'), next, d('S13'), next, d('S1')], 1, o), 1, o);

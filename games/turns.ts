@@ -44,6 +44,8 @@ export interface Removal {
   cut: boolean;
   /** State right after it; an undo while the state is still this takes the removal back. */
   mark: string;
+  /** X01: made once the leg was decided, so it counts from the next leg for the round limit. */
+  late?: boolean;
 }
 
 export interface Visit {

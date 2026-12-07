@@ -24,6 +24,7 @@ const visit = (v: V): StatVisit => {
   return {
     legId: v.leg,
     legFinished: v.finished ?? true,
+    legWon: !!v.checkout,
     startScore: v.startScore ?? 301,
     visitNo: v.no ?? 1,
     start: v.start,

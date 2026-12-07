@@ -7,8 +7,10 @@ import { oneDartFinish } from './rules.ts';
 /** One stored visit of the player, with what the leg needs to know. */
 export interface StatVisit {
   legId: number;
-  /** The leg was played to the end (somebody checked out). */
+  /** The leg was played to the end (somebody checked out, or the round limit decided it). */
   legFinished: boolean;
+  /** The player won the leg, by a checkout or on the round limit (docs/UI.md#limit-tur). */
+  legWon: boolean;
   /** Start score of the match the leg belongs to. */
   startScore: number;
   visitNo: number;
@@ -78,7 +80,9 @@ export function x01Stats(visits: StatVisit[]): X01Stats {
   const legDarts = new Map<number, number>();
   const legStart = new Map<number, number>();
   const table = new Map<number, DoubleRow>();
+  /** Legs won by a checkout: only these count for the best leg. */
   const won = new Set<number>();
+  const legsWon = new Set<number>();
 
   for (const v of visits) {
     points += v.scored;
@@ -94,6 +98,7 @@ export function x01Stats(visits: StatVisit[]): X01Stats {
     else if (v.scored >= 60) c60++;
     legDarts.set(v.legId, (legDarts.get(v.legId) ?? 0) + v.dartsCount);
     legStart.set(v.legId, v.startScore);
+    if (v.legWon) legsWon.add(v.legId);
 
     if (!v.legFinished) continue;
     // Checkout %: darts thrown while the score was finishable with one dart.
@@ -126,7 +131,7 @@ export function x01Stats(visits: StatVisit[]): X01Stats {
 
   return {
     legs: legDarts.size,
-    legsWon: won.size,
+    legsWon: legsWon.size,
     darts,
     visits: visits.length,
     busts,

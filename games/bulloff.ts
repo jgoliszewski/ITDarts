@@ -30,8 +30,12 @@ export interface BullOffView {
   /** Who throws next, null once decided. */
   next: number | null;
   winner: number | null;
-  /** Playing order once decided: the winner, then everyone by standings. */
+  /** Playing order once decided: the winner, then everyone by standings. Null in a leg's tie-break. */
   order: number[] | null;
+  /** Who takes part, in throwing order: everyone, or the players tied on a round limit. */
+  field: number[];
+  /** A tie-break for the leg after a round limit (docs/UI.md#limit-tur), not for the start. */
+  leg?: boolean;
 }
 
 const mmOf = (d: BullDart) => (d.coords ? Math.hypot(d.coords.x, d.coords.y) * BOARD_RADIUS_MM : null);
@@ -52,21 +56,24 @@ function leaders(round: BullThrow[], rule: 'closest' | 'pdc'): number[] {
  * Everyone by their last throw: a later round first, then closer, then setup order (no coords ranks after coords).
  * Players with no throw yet come last.
  */
-export function standings(throws: BullThrow[], players: number): number[] {
+export function standings(throws: BullThrow[], field: number[]): number[] {
   const last = new Map(throws.map(t => [t.player, t]));
-  return Array.from({ length: players }, (_, i) => i).sort((a, b) => {
+  const setup = (a: number, b: number) => field.indexOf(a) - field.indexOf(b);
+  return [...field].sort((a, b) => {
     const ta = last.get(a), tb = last.get(b);
-    if (!ta || !tb) return cmp(ta ? 0 : 1, tb ? 0 : 1) || a - b;
-    return tb.round - ta.round || cmp(rank(ta), rank(tb)) || a - b;
+    if (!ta || !tb) return cmp(ta ? 0 : 1, tb ? 0 : 1) || setup(a, b);
+    return tb.round - ta.round || cmp(rank(ta), rank(tb)) || setup(a, b);
   });
 }
 
-/** One dart each in roster order; tied leaders throw again in reverse order until one is left. */
-export function bullOff(darts: BullDart[], players: number, rule: 'closest' | 'pdc'): BullOffView {
+export const everyone = (players: number) => Array.from({ length: players }, (_, i) => i);
+
+/** One dart each in `field` order (default: the roster); tied leaders throw again in reverse order until one is left. */
+export function bullOff(darts: BullDart[], players: number, rule: 'closest' | 'pdc', field = everyone(players)): BullOffView {
   const throws: BullThrow[] = [];
-  let contenders = Array.from({ length: players }, (_, i) => i);
+  let contenders = [...field];
   let round = 0, used = 0;
-  let winner: number | null = players === 1 ? 0 : null;
+  let winner: number | null = field.length === 1 ? field[0] : null;
   while (winner === null) {
     const r = darts.slice(used, used + contenders.length).map((d, k) => ({ ...d, player: contenders[k], round, mm: mmOf(d) }));
     throws.push(...r);
@@ -80,8 +87,8 @@ export function bullOff(darts: BullDart[], players: number, rule: 'closest' | 'p
     }
   }
   const thrown = throws.filter(t => t.round === round).length;
-  const order = winner === null ? null : [winner, ...standings(throws, players).filter(p => p !== winner)];
-  return { rule, throws, contenders, round, next: winner === null ? contenders[thrown] : null, winner, order };
+  const order = winner === null ? null : [winner, ...standings(throws, field).filter(p => p !== winner)];
+  return { rule, throws, contenders, round, next: winner === null ? contenders[thrown] : null, winner, order, field };
 }
 
 /** Setup order from `starter` on: a pick on the pilot, or no bull-off. */

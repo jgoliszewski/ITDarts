@@ -107,7 +107,7 @@ export function legEnd(m: X01Match) {
     kicker: `${m.options.matchMode.kind === 'sets' ? `Set ${v.set} · ` : ''}Leg ${v.legNo} won`,
     title: m.roster[leg.winner].name,
     who: { roster: m.roster, winners: [leg.winner] },
-    tiles: [{ label: 'Checkout', value: label(leg.checkout) }, { label: 'Darts', value: leg.darts }, { label: 'Leg avg', value: fmtAvg(leg.avg) }],
+    tiles: [leg.checkout ? { label: 'Checkout', value: label(leg.checkout) } : { label: 'Won on', value: 'Rounds' }, { label: 'Darts', value: leg.darts }, { label: 'Leg avg', value: fmtAvg(leg.avg) }],
   };
 }
 
@@ -122,7 +122,7 @@ export function matchEnd(m: X01Match) {
     tiles: [
       { label: sets ? 'Sets' : 'Legs', value: [...(sets ? v.sets : v.legs)].sort((a, b) => b - a).join('–') },
       { label: 'Match avg', value: fmtAvg(v.stats[w].matchAvg) },
-      { label: 'Checkout', value: v.lastLeg ? label(v.lastLeg.checkout) : '–' },
+      v.lastLeg && !v.lastLeg.checkout ? { label: 'Won on', value: 'Rounds' } : { label: 'Checkout', value: v.lastLeg ? label(v.lastLeg.checkout!) : '–' },
     ],
   };
 }
@@ -218,8 +218,9 @@ export function Scoreboard({ s, onMenu, onBoard, onFix, onEnd, onPlayer, overlay
           if (takeout && isPilot && v.visit.darts.length === 0) void act({ type: 'endTakeout' });
         }} />
       )}</Presence>
-      {isX01(m) && m.view.phase === 'legWon' && <LegEnd m={m} />}
-      {v.phase === 'matchWon' && (isX01(m) ? <MatchEnd m={m} isPilot={isPilot} /> : <MiniEnd m={m} isPilot={isPilot} />)}
+      {/* After a tie on the round limit the bull-off stays up until its dart is out (docs/UI.md#limit-tur). */}
+      {isX01(m) && m.view.phase === 'legWon' && !m.bullTakeout && <LegEnd m={m} />}
+      {v.phase === 'matchWon' && !m.bullTakeout && (isX01(m) ? <MatchEnd m={m} isPilot={isPilot} /> : <MiniEnd m={m} isPilot={isPilot} />)}
       <Presence>{records === m.key && !isX01(m) && m.record && <RecordModal m={m} onClose={() => setRecords(null)} />}</Presence>
       <HowToOverlay s={s} />
       {/* The 140+ badge shows the visit total in X01, Free throw and Gotcha (docs/EFEKTY.md). */}

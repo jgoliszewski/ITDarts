@@ -6,7 +6,7 @@ import type { X01Event, X01Options } from './index.ts';
 import { CALLER_KEYS, callerLines, happenings, replay, view } from './index.ts';
 
 const opts = (o: Partial<X01Options> = {}): X01Options => ({
-  startScore: 501, checkIn: 'straight', checkOut: 'double', matchMode: { kind: 'legs', firstTo: 2 }, bullOff: 'off', ...o,
+  startScore: 501, checkIn: 'straight', checkOut: 'double', matchMode: { kind: 'legs', firstTo: 2 }, bullOff: 'off', maxRounds: 0, ...o,
 });
 
 let clock = 0;

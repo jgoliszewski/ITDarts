@@ -55,6 +55,7 @@ export function x01Of(legs: LegRecord[], players: number, checkOut: CheckOut, st
   return Array.from({ length: players }, (_, p) => x01Stats(legs.flatMap((leg, legId) => leg.visits.filter(v => v.player === p).map(v => ({
     legId,
     legFinished: leg.winner !== null,
+    legWon: leg.winner === p,
     startScore,
     visitNo: v.visitNo,
     start: v.start,

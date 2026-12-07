@@ -4,7 +4,7 @@ import type { X01Event, X01Options } from './index.ts';
 import { compact, formatRoute, hint, hintLines, replay, view, x01Stats } from './index.ts';
 
 const opts = (o: Partial<X01Options> = {}): X01Options => ({
-  startScore: 501, checkIn: 'straight', checkOut: 'double', matchMode: { kind: 'legs', firstTo: 2 }, bullOff: 'off', ...o,
+  startScore: 501, checkIn: 'straight', checkOut: 'double', matchMode: { kind: 'legs', firstTo: 2 }, bullOff: 'off', maxRounds: 0, ...o,
 });
 
 let clock = 0;
@@ -215,7 +215,7 @@ describe('history stats', () => {
     ];
     const legs = compact(replay(events, 2, o), 2, o);
     const mine = legs.flatMap((l, legId) =>
-      l.visits.filter(v => v.player === 0).map(v => ({ ...v, legId, startScore: o.startScore, legFinished: l.winner !== null, darts: v.darts.map(x => x.dart), checkOut: o.checkOut })));
+      l.visits.filter(v => v.player === 0).map(v => ({ ...v, legId, startScore: o.startScore, legFinished: l.winner !== null, legWon: l.winner === 0, darts: v.darts.map(x => x.dart), checkOut: o.checkOut })));
     const s = x01Stats(mine);
     expect(s.avg).toBe(Math.round((501 / 11) * 300) / 100);
     expect(s.first9).toBe(163);
