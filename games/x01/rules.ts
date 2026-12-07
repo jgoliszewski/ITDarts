@@ -18,6 +18,8 @@ export interface X01Options {
   checkOut: CheckOut;
   matchMode: MatchMode;
   bullOff: BullOff;
+  /** Limit Tur: visits each player gets in a leg, 0 for no limit (docs/UI.md#limit-tur). */
+  maxRounds: number;
 }
 
 export const DEFAULT_OPTIONS: X01Options = {
@@ -26,6 +28,7 @@ export const DEFAULT_OPTIONS: X01Options = {
   checkOut: 'double',
   matchMode: { kind: 'legs', firstTo: 3 },
   bullOff: 'off',
+  maxRounds: 0,
 };
 
 /** Can this dart open scoring under the check-in rule? */
@@ -77,6 +80,7 @@ export function describeOptions(o: X01Options): string {
   const parts = ['X01', String(o.startScore)];
   if (o.checkIn === 'double') parts.push('Double in');
   parts.push(o.checkOut === 'double' ? 'Double out' : o.checkOut === 'master' ? 'Master out' : 'Single out');
+  if (o.maxRounds) parts.push(tn(o.maxRounds, '{n} round', '{n} rounds'));
   const mm = o.matchMode;
   if (mm.kind === 'off') parts.push(t('Match mode off'));
   else if (mm.kind === 'legs') parts.push(tn(mm.firstTo, 'First to {n} leg', 'First to {n} legs'));

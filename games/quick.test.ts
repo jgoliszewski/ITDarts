@@ -80,7 +80,7 @@ describe('normalizeQuickGames', () => {
 
   it('starts with X01 501 for 2+ and 121 for solo, two empty slots each', () => {
     expect(QUICK_START.multi).toEqual([
-      { game: 'x01', options: { startScore: 501, checkIn: 'straight', checkOut: 'double', matchMode: { kind: 'off' } } }, null, null]);
+      { game: 'x01', options: { startScore: 501, checkIn: 'straight', checkOut: 'double', matchMode: { kind: 'off' }, maxRounds: 0 } }, null, null]);
     expect(QUICK_START.solo).toEqual([{ game: '121', options: { visits: 4, refill: false } }, null, null]);
   });
 

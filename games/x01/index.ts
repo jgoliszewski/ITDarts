@@ -14,6 +14,7 @@ export * from './rules.ts';
 export * from './stats.ts';
 
 const START_SCORES = [101, 170, 201, 301, 501, 701, 901];
+const MAX_ROUNDS = [10, 15, 20];
 
 /** Accepts options from the pilot, falling back to defaults for anything malformed. */
 export function normalizeOptions(input: unknown): X01Options {
@@ -29,6 +30,7 @@ export function normalizeOptions(input: unknown): X01Options {
       : mm?.kind === 'sets' ? { kind: 'sets', firstTo: int(mm.firstTo, 1, 11, 2), legsPerSet: int(mm.legsPerSet, 1, 7, 3) }
       : { kind: 'legs', firstTo: int(mm?.firstTo, 1, 21, 3) },
     bullOff: o.bullOff === 'closest' || o.bullOff === 'pdc' ? o.bullOff : 'off',
+    maxRounds: MAX_ROUNDS.includes(o.maxRounds as number) ? o.maxRounds! : 0,
   };
 }
 
@@ -51,6 +53,12 @@ export const X01_OPTIONS: OptionDef<X01Options>[] = [
     label: 'Check-out',
     info: m('How the last dart must land: on anything (Single), on a double, or on a double or treble (Master).'),
     choices: [['single', 'Single'], ['double', 'Double'], ['master', 'Master']],
+  },
+  {
+    key: 'maxRounds',
+    label: m('Max rounds'),
+    info: m('Visits each player gets in a leg. Then the lowest score wins the leg, and a tie goes to a bull-off.'),
+    choices: [[0, m('Off')], [10, '10'], [15, '15'], [20, '20']],
   },
   { label: m('Match mode'), info: m('Off: play leg after leg until you end it. Legs or Sets: first to N wins the match.'), choices: [] },
   BULL_OFF as OptionDef<X01Options>,

@@ -14,7 +14,7 @@ import { GAMES } from '../games/index.ts';
 
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = 1000 * DAY;
-const OPTS: X01Options = { startScore: 101, checkIn: 'straight', checkOut: 'double', matchMode: { kind: 'legs', firstTo: 1 }, bullOff: 'off' };
+const OPTS: X01Options = { startScore: 101, checkIn: 'straight', checkOut: 'double', matchMode: { kind: 'legs', firstTo: 1 }, bullOff: 'off', maxRounds: 0 };
 
 let dir: string;
 let db: Db;
@@ -323,6 +323,14 @@ describe('X01 office records', () => {
   it('keeps guests out, since they leave no visits', () => {
     saveX01([{ playerId: null, name: 'Guest 1' }, A()], [...throws(NOW, 'S1', 'S1', 'S1'), ...throws(NOW, 'T20', 'S1', 'D20')], 1);
     for (const t of stats.records('x01')) expect(t.rows.every(r => r.who === 'Anna')).toBe(true);
+  });
+
+  it('counts a leg won on the round limit as won, with no record (docs/UI.md#limit-tur)', () => {
+    // 101, one round each: Anna ends on 41, Bob on 98.
+    saveX01([A(), B()], [...throws(NOW - DAY, 'S20', 'S20', 'S20', 'S1', 'S1', 'S1'), { t: 'next', at: NOW - DAY }], 1, { ...OPTS, maxRounds: 1 });
+    expect(stats.player(anna, '7d')!.x01).toMatchObject({ legs: 1, legsWon: 1, highestCheckout: null, bestLeg: null });
+    expect(stats.player(bob, '7d')!.x01).toMatchObject({ legs: 1, legsWon: 0 });
+    expect(stats.records('x01').map(x => x.key)).toEqual(['visit']);
   });
 
   it('leaves out legs that were not finished', () => {

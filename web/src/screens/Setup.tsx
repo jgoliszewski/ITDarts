@@ -67,7 +67,7 @@ function OptSeg<O>({ def, value, onChange }: { def: OptionDef<O>; value: unknown
 
 const x01Def = (key: string) => X01_OPTIONS.find(d => d.key === key || d.label === key)!;
 
-/** X01 in two columns: Start score | Match mode, Check-out | Check-in. Match mode keeps First to (and Legs per set) in its own box. */
+/** X01 in two columns: Start score | Match mode, Check-out | Check-in, Max rounds. Match mode keeps First to (and Legs per set) in its own box. */
 function X01Section({ options, setOptions }: { options: X01Options; setOptions: (o: X01Options) => void }) {
   const mm = options.matchMode;
   const set = (k: keyof X01Options) => (v: unknown) => setOptions({ ...options, [k]: v });
@@ -93,6 +93,7 @@ function X01Section({ options, setOptions }: { options: X01Options; setOptions: 
       </Opt>
       <OptSeg def={x01Def('checkOut')} value={options.checkOut} onChange={set('checkOut')} />
       <OptSeg def={x01Def('checkIn')} value={options.checkIn} onChange={set('checkIn')} />
+      <OptSeg def={x01Def('maxRounds')} value={options.maxRounds ?? 0} onChange={set('maxRounds')} />
     </>
   );
 }

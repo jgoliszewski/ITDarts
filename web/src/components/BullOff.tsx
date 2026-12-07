@@ -45,7 +45,7 @@ function tieText(b: BullOffView, round: number, ties: number[]) {
 export function bullStatus(m: LiveMatch, b: BullOffView): { tone: '' | 'tie' | 'done'; main: string; sub: string } {
   const name = (p: number) => m.roster[p].name;
   const s = scene(m, b);
-  if (b.winner !== null) return { tone: 'done', main: t('{name} starts', { name: name(b.winner) }), sub: m.bullTakeout ? t('Take out the dart') : '' };
+  if (b.winner !== null) return { tone: 'done', main: b.leg ? t('{name} wins the leg', { name: name(b.winner) }) : t('{name} starts', { name: name(b.winner) }), sub: m.bullTakeout ? t('Take out the dart') : '' };
   if (s.tie) {
     const { gap, bed } = tieText(b, s.round, s.tied);
     return { tone: 'tie', main: bed ? t('Tie in the {bed}', { bed }) : gap !== null && gap > 0 ? t('Too close: {gap} mm', { gap: gap.toFixed(1) }) : t('Tie'), sub: t('{names} throw again · take out the dart', { names: names(m, s.tied) }) };
@@ -143,7 +143,7 @@ function BullRows({ m, b }: { m: LiveMatch; b: BullOffView }) {
   const s = scene(m, b);
   const inRound = new Set(s.shown.map(t => t.player));
   const waiting = s.tie ? [] : b.contenders.filter(p => !inRound.has(p));
-  const earlier = s.round > 0 ? standings(b.throws.filter(t => t.round < s.round), m.roster.length).filter(p => !inRound.has(p) && !b.contenders.includes(p)) : [];
+  const earlier = s.round > 0 ? standings(b.throws.filter(t => t.round < s.round), b.field).filter(p => !inRound.has(p) && !b.contenders.includes(p)) : [];
   const last = (p: number) => b.throws.filter(t => t.player === p).at(-1)!;
   return (
     <div className="bull-rows">
@@ -184,8 +184,10 @@ export function BullOffPanel({ m, b, picks }: { m: LiveMatch; b: BullOffView; pi
       </div>
       {picks && b.winner === null && (
         <div className="bo-picks">
-          <span className="hint">{t('Detection wrong? Pick who starts:')}</span>
-          {m.roster.map((r, i) => <button key={i} className="btn" onClick={() => act({ type: 'bullOff', starter: i })}>{r.name}<span className="starts"> {t('starts')}</span></button>)}
+          <span className="hint">{b.leg ? t('Detection wrong? Pick who wins the leg:') : t('Detection wrong? Pick who starts:')}</span>
+          {b.field.map(i => (
+            <button key={i} className="btn" onClick={() => act({ type: 'bullOff', starter: i })}>{m.roster[i].name}<span className="starts"> {b.leg ? t('wins') : t('starts')}</span></button>
+          ))}
         </div>
       )}
     </div>

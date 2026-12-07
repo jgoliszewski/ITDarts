@@ -10,6 +10,10 @@ Stan na 2026-12-07. Aktualizuj przy każdym większym kroku.
 
 ## Gotowe
 
+- **Limit Tur w X01** (2026-12-07, [#16](https://github.com/jgoliszewski/ITDarts/issues/16), [UI.md](UI.md#limit-tur)): opcja „Max rounds” (Off, 10, 15, 20). Po N Turach każdego gracza leg wygrywa najmniejszy wynik, a remis rozstrzyga bull-off między remisującymi (`BullOffView.field` i `leg`, wynik nie zmienia rotacji). Karta końca legu i meczu pokazuje „Won on: Rounds” i czeka na takeout lotki z bull-offu, a następny leg startuje pierwsza lotka z tarczy albo „Next leg”. Profil liczy taki leg do „Legs won”.
+  - **Sprawdzone:** `npm test` i `npm run typecheck`; `games/x01/rounds.test.ts`, `server/hub.test.ts` i `server/stats.test.ts` z mutacjami; na osobnej instancji (atrapa tarczy) przy 800×600: remis 101–101 po 10 rundach, bull-off z atrapy, „Ania wins the leg”, karta „Won on: Rounds” po takeoucie, opcja w Options.
+  - **Niesprawdzone:** telefon (Pilot w bull-offie o leg), duży ekran 1920×1080, remis 3+ graczy na żywo, prawdziwa tarcza, czy dźwięki startu legu i pierwszej lotki się nie nakładają.
+
 - **Stats v3, krok 1: Podsumowanie meczu** (2026-12-07, gałąź `jgoliszewskiitboom/stats-v3`, [#18](https://github.com/jgoliszewski/ITDarts/issues/18), [STATYSTYKI.md](STATYSTYKI.md#stats-v3-podsumowanie-i-profil-wszystkich-gier), plan w `.scratch/stats-v3/`): każda minigierka ma w Podsumowaniu liczby w kolejności Szkieletu podsumowania (Higher or Lower nie miało żadnej), procent z licznikami, bez „Distance walked” i bez linii „vs your 30-day average”. Gra wspólna (121, Random Checkouts Co-op, ATC i Full Board Co-op) pokazuje liczby składu i pod nimi Wkład graczy; w 121 co-op podejście nie liczy się już każdemu graczowi osobno. Silniki zapisują nowe klucze `stats`, a zakończony mecz ma w `options` ziarno losowania i numery Killera.
   - **Sprawdzone:** `npm test` i `npm run typecheck`; testy z mutacjami silników (`games/*.test.ts`, nowe `*.stats.test.ts`), `web/src/summary.test.ts`, `web/src/tiles.test.ts`, `server/hub.test.ts`; na `dev:shot` przy 1600×900: 121 co-op z dwoma Gośćmi (kafelki składu, Wkład, kafelek „Attempts won” w trakcie gry) i Higher or Lower na dwóch graczy.
   - **Niesprawdzone:** Podsumowanie pozostałych gier na żywo, telefon, jasny motyw, 1280×720 i 1920×1080, 3–8 graczy z licznikami w kolumnach, prawdziwa tarcza.
@@ -304,7 +308,6 @@ Brak otwartych. Ostatnie cztery poprawione 2026-10-30 (wyżej, w „Gotowe”).
    - [#18](https://github.com/jgoliszewski/ITDarts/issues/18): statystyki do przerobienia. Podsumowanie meczu gotowe (wpis w „Gotowe”), zostaje krok 2: profil i Compare.
    - [#6](https://github.com/jgoliszewski/ITDarts/issues/6): ranking.
    - [#15](https://github.com/jgoliszewski/ITDarts/issues/15): tryb turniejowy (turnieje lokalne).
-   - [#16](https://github.com/jgoliszewski/ITDarts/issues/16): limit rund w legu X01 (w turniejach soft-tip zwykle 15 dla 301 i 501).
    - [#17](https://github.com/jgoliszewski/ITDarts/issues/17): polska wersja językowa. Grilling zamknięty 2026-12-07: decyzje w [UI.md](UI.md#język) i [ADR 0006](adr/0006-angielski-tekst-kluczem-slownika.md). Wdrożona: przełącznik „Language” w menu Pilota, słownik w `games/pl.ts`.
 5. Hosting w internecie, gdy się zdecydujemy: plan i kolejność prac w [HOSTING.md](HOSTING.md), zaczynając od prototypu kiosku jako przekaźnika.
 

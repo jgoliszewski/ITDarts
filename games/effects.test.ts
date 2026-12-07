@@ -11,7 +11,7 @@ import { shanghai } from './shanghai.ts';
 import type { X01Options } from './x01/index.ts';
 import { x01 } from './x01/index.ts';
 
-const X01: X01Options = { startScore: 501, checkIn: 'straight', checkOut: 'double', matchMode: { kind: 'legs', firstTo: 1 }, bullOff: 'off' };
+const X01: X01Options = { startScore: 501, checkIn: 'straight', checkOut: 'double', matchMode: { kind: 'legs', firstTo: 1 }, bullOff: 'off', maxRounds: 0 };
 
 let clock = 0;
 const d = (s: string) => ({ t: 'dart', dart: parseDart(s)!, at: ++clock });

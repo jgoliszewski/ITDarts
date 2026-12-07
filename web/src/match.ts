@@ -52,7 +52,8 @@ function baseControls(s: ClientState): Omit<Controls, 'finish'> {
   if (m.bullTakeout) return { hint: t('Take out the bull-off dart'), primary: { label: t('Takeout done'), cmd: { type: 'next' } }, endInstead: false, canUndo: true };
   switch (v.phase) {
     case 'bulloff':
-      return { hint: t('Bull-off: one dart each at the bull'), primary: null, endInstead: false, canUndo: !!v.bullOff?.throws.length };
+      // A leg's tie-break can undo back into the leg (docs/UI.md#limit-tur).
+      return { hint: t('Bull-off: one dart each at the bull'), primary: null, endInstead: false, canUndo: !!v.bullOff?.throws.length || !!v.bullOff?.leg };
     case 'matchWon':
       // Random Checkouts ends only by End match: an undo there takes the end back and play goes on.
       return { hint: m.game === 'randomco' || m.game === 'freethrow' ? t('Game over. Undo plays on.') : isX01(m) ? t('Match over. Undo fixes the last dart.') : t('Game over. Undo fixes the last dart.'), primary: null, endInstead: false, canUndo: true };
@@ -60,7 +61,7 @@ function baseControls(s: ClientState): Omit<Controls, 'finish'> {
       if (takeout) return { hint: t('Board stuck? End the takeout by hand'), primary: { label: t('Takeout done'), cmd: { type: 'next' } }, endInstead: false, canUndo: true };
       return off
         ? { hint: t('Match mode is off'), primary: { label: t('Next leg'), cmd: { type: 'nextLeg' } }, endInstead: true, canUndo: true }
-        : { hint: t('Next leg starts after the takeout'), primary: { label: t('Next leg'), cmd: { type: 'next' } }, endInstead: false, canUndo: true };
+        : { hint: isX01(m) && m.view.lastLeg?.checkout === null ? t('Next leg starts with the first dart') : t('Next leg starts after the takeout'), primary: { label: t('Next leg'), cmd: { type: 'next' } }, endInstead: false, canUndo: true };
     case 'throwing': {
       if (takeout) return { hint: t('Board stuck? End the takeout by hand'), primary: { label: t('Takeout done'), cmd: { type: 'next' } }, endInstead: false, canUndo: true };
       const bust = isX01(m) && m.view.visit.bust;

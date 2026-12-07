@@ -260,6 +260,35 @@ describe('the lang command', () => {
   });
 });
 
+describe('the round limit in X01 (docs/UI.md#limit-tur)', () => {
+  const events = () => db.loadLive()!.events;
+  /** Ten rounds of two players, one dart from the board each visit; `last` is player 1's dart in the last round. */
+  async function tenRounds(last: string) {
+    const pilot = client(true);
+    await pilot({ type: 'startMatch', game: 'x01', options: { bullOff: 'off', startScore: 301, maxRounds: 10, matchMode: { kind: 'legs', firstTo: 2 } }, roster: roster(2) });
+    for (let i = 0; i < 20; i++) {
+      board.emit('throw', parseDart(i === 19 ? last : 'S1'), undefined);
+      await pilot({ type: 'next' });
+    }
+    return pilot;
+  }
+
+  it('starts the next leg with the first dart after a leg won on the limit', async () => {
+    await tenRounds('S20');
+    expect(events().filter(e => e.t === 'next')).toHaveLength(20);
+    board.emit('throw', parseDart('T20'), undefined);
+    expect(events().slice(-2).map(e => e.t)).toEqual(['next', 'dart']);
+  });
+
+  it('turns a dart from the board into a bull-off dart on a tie', async () => {
+    await tenRounds('S1');
+    board.emit('throw', parseDart('DB'), { x: 0, y: 0 });
+    expect(events().at(-1)!.t).toBe('bull');
+    board.emit('takeoutFinished');
+    expect(events().at(-1)!.t).toBe('bull');
+  });
+});
+
 describe('the boardRotated command', () => {
   /** The latest state a device got. */
   function stateOf(isLocal: boolean) {
@@ -865,7 +894,7 @@ describe('quick games (GLOSSARY: Szybka gra)', () => {
   it('start with X01 for 2+ and 121 for solo, two empty slots each', () => {
     client(true);
     const q = stateOf()().quickGames;
-    expect(q.multi).toEqual([{ game: 'x01', options: { startScore: 501, checkIn: 'straight', checkOut: 'double', matchMode: { kind: 'off' } } }, null, null]);
+    expect(q.multi).toEqual([{ game: 'x01', options: { startScore: 501, checkIn: 'straight', checkOut: 'double', matchMode: { kind: 'off' }, maxRounds: 0 } }, null, null]);
     expect(q.solo).toEqual([{ game: '121', options: { visits: 4, refill: false } }, null, null]);
     expect(db.quickGames()).toBeNull();
   });
@@ -876,7 +905,7 @@ describe('quick games (GLOSSARY: Szybka gra)', () => {
     expect(await pilot({ type: 'setQuickGame', set: 'multi', index: 2, slot: { game: 'killer', options: { lives: 5 } } })).toMatchObject({ ok: true });
     await settled();
     expect(state().quickGames.multi).toEqual([
-      { game: 'x01', options: { startScore: 501, checkIn: 'straight', checkOut: 'double', matchMode: { kind: 'off' } } }, null, { game: 'killer', options: { lives: 5 } }]);
+      { game: 'x01', options: { startScore: 501, checkIn: 'straight', checkOut: 'double', matchMode: { kind: 'off' }, maxRounds: 0 } }, null, { game: 'killer', options: { lives: 5 } }]);
     expect(state().quickGames.solo[0]).toMatchObject({ game: '121' });
     expect(db.quickGames()).toEqual(state().quickGames);
   });
@@ -911,7 +940,7 @@ describe('quick games (GLOSSARY: Szybka gra)', () => {
     const pilot = client(true);
     await pilot({ type: 'setQuickGame', set: 'multi', index: 1, slot: { game: 'x01', options: { startScore: 999, checkOut: 'master', matchMode: { kind: 'legs', firstTo: 99 }, bullOff: 'pdc' } } });
     expect((db.quickGames() as { multi: unknown[] }).multi[1]).toEqual(
-      { game: 'x01', options: { startScore: 501, checkIn: 'straight', checkOut: 'master', matchMode: { kind: 'legs', firstTo: 3 } } });
+      { game: 'x01', options: { startScore: 501, checkIn: 'straight', checkOut: 'master', matchMode: { kind: 'legs', firstTo: 3 }, maxRounds: 0 } });
   });
 });
 
