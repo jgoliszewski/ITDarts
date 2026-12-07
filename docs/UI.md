@@ -35,7 +35,7 @@ Wzorce podpatrzone w Scolii (wynik i poprawka lotki), HomeDarts (minimalizm), Au
 
 Postanowienia z grillingu z 2026-12-07 ([#17](https://github.com/jgoliszewski/ITDarts/issues/17)), **jeszcze niewdrożone**. Technika: [ADR 0006](adr/0006-angielski-tekst-kluczem-slownika.md).
 
-- **Dwa języki:** angielski (domyślny) i polski. Jeden język dla całej aplikacji: wartość leży na serwerze w `settings`, idzie w stanie do wszystkich urządzeń i zostaje po restarcie.
+- **Dwa języki:** angielski (domyślny) i polski. Jeden język dla całej aplikacji: wartość leży na serwerze w `settings`, idzie w stanie do wszystkich urządzeń i zostaje po restarcie. Zdania składane przez silniki gier serwer wysyła już w tym języku.
 - **Przełącznik:** wiersz „Language” (English | Polski) w menu obok Theme ([Menu Pilota](#menu-pilota)). Zmienia tylko Pilot, jak Sounds, Caller i LEDs. Działa od razu, także w trakcie meczu, bez potwierdzenia.
 - **Zakres:** wszystko, co widzi gracz: kiosk, Pilot, Nowy mecz, Podsumowanie, `/stats`, `/effects`, How to play, toasty i błędy z serwera, nazwy Reguł bazowych i Dźwięków wbudowanych. Poza zakresem: katalog komponentów, symulator ledów, fake board i log zdarzeń w Panelu tarczy.
 - **Zostaje po angielsku w polskiej wersji:**

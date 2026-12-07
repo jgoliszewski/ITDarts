@@ -19,6 +19,7 @@ import type { Catch40View } from '../games/catch40.ts';
 import { callerLinesRc } from '../games/randomco.ts';
 import type { MiniView } from '../games/turns.ts';
 import type { Removed } from '../games/turns.ts';
+import { setLang } from '../games/i18n.ts';
 import { dartCue, newSeed, plural, removeBlock } from '../games/turns.ts';
 import type { X01View } from '../games/x01/index.ts';
 import { callerLines } from '../games/x01/index.ts';
@@ -118,6 +119,7 @@ export class Hub {
     private useFakeBoard: (on: boolean) => void,
   ) {
     this.urls = lanUrls(cfg.port);
+    setLang(db.lang());
     const rec = db.loadLive();
     if (rec) {
       const view = this.compute(rec);
@@ -719,6 +721,12 @@ export class Hub {
       case 'lang':
         if (cmd.lang !== 'en' && cmd.lang !== 'pl') throw new UserError('Invalid input');
         this.db.setLang(cmd.lang);
+        setLang(cmd.lang);
+        // The view and the record line hold sentences the game built in the old language.
+        if (this.live) {
+          this.live.view = this.compute(this.live.rec);
+          this.live.record = this.recordInfo(this.live.rec, this.live.view.removed);
+        }
         return {};
       case 'setQuickGame':
         this.setQuickGame(cmd);
