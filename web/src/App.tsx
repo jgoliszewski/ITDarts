@@ -20,13 +20,15 @@ import { QrOverlay, Scoreboard } from './screens/Scoreboard.tsx';
 import { Setup } from './screens/Setup.tsx';
 import { StatsPage } from './screens/Stats.tsx';
 import { Summary } from './screens/Summary.tsx';
+import { TournamentScreen } from './screens/tournament/TournamentScreen.tsx';
+import { TournamentSetup } from './screens/tournament/TournamentSetup.tsx';
 import { SegmentedControl } from './components/controls.tsx';
 import type { Theme } from './util.ts';
 import { theme, useWide } from './util.ts';
 import type { Lang } from './i18n.ts';
 import { t } from './i18n.ts';
 
-type Screen = 'main' | 'setup' | 'board' | 'howto';
+type Screen = 'main' | 'setup' | 'board' | 'howto' | 'tournamentSetup';
 
 function usePath(): string {
   const [path, setPath] = useState(location.pathname);
@@ -93,7 +95,11 @@ export function Menu({ s, wide, onClose, open }: { s: ClientState; wide: boolean
     </button>
   );
   const tiles = pilot
-    ? [s.match && tile(t('How to play'), s.match.description, Icon.help(26), () => open('howto')), !wide && tile(t('Show QR'), t('On the big screen'), Icon.qr(26), () => open('qr'))].filter(Boolean)
+    ? [
+      s.match && tile(t('How to play'), s.match.description, Icon.help(26), () => open('howto')),
+      !s.match && tile(t('Tournaments'), t('Bracket and League'), Icon.trophy(26), () => void act({ type: 'showTournament', id: 'list' })),
+      !wide && tile(t('Show QR'), t('On the big screen'), Icon.qr(26), () => open('qr')),
+    ].filter(Boolean)
     : [tile(t('Take control'), t('Become the pilot'), Icon.phone(26), () => void act({ type: 'takeControl' }), true), tile(t('Players'), t('Stats and records'), Icon.stats(26), () => (location.href = '/stats'))];
   // The one destructive item, apart from the rest (A#14).
   const end = pilot && (s.match ? { label: t('End match'), run: () => open('end') } : s.you.isLocal ? { label: t('Close app'), run: () => open('close') } : null);
@@ -304,14 +310,16 @@ function Main({ s }: { s: ClientState }) {
 
   // Screen changes fade in (DESIGN.md, Ruch: crossfade ~200 ms). The key names the screen, never match data, so a new
   // dart or a new active player never fades anything.
-  const screenKey = pilotOnly === 'setup' || (pilotOnly === 'howto' && m && !wide) || (pilotOnly === 'board' && !wide)
+  const screenKey = pilotOnly === 'setup' || pilotOnly === 'tournamentSetup' || (pilotOnly === 'howto' && m && !wide) || (pilotOnly === 'board' && !wide)
     ? pilotOnly
     : !m && s.summary && pilotOnly !== 'board' ? 'summary'
+      : !m && s.shownTournament && pilotOnly !== 'board' ? 'tournament'
       : wide ? (m ? 'scoreboard' : 'lobby')
         : !s.you.isPilot ? 'watch' : m ? 'pilot' : 'home';
   useScreenFade(screenKey);
 
   if (pilotOnly === 'setup') return <><Setup s={s} preset={preset} onClose={() => setScreen('main')} />{dialogs}</>;
+  if (pilotOnly === 'tournamentSetup') return <><TournamentSetup s={s} onClose={() => setScreen('main')} />{dialogs}</>;
 
   if (pilotOnly === 'howto' && m && !wide) return <><HowToScreen game={m.game} options={m.options} onClose={() => setScreen('main')} />{dialogs}</>;
   if (pilotOnly === 'board' && !wide) {
@@ -319,6 +327,10 @@ function Main({ s }: { s: ClientState }) {
   }
 
   if (!m && s.summary && pilotOnly !== 'board') return <><Summary s={s} wide={wide} onNew={() => setScreen('setup')} onMenu={() => setMenu(true)} />{dialogs}</>;
+  // What the Pilot put on every screen, like the summary (docs/TURNIEJE.md, Ekrany).
+  if (!m && s.shownTournament && pilotOnly !== 'board') {
+    return <><TournamentScreen s={s} wide={wide} onMenu={() => setMenu(true)} onNewTournament={() => setScreen('tournamentSetup')} />{dialogs}</>;
+  }
 
   if (wide) {
     const overlay = (
@@ -331,7 +343,7 @@ function Main({ s }: { s: ClientState }) {
     );
     return m
       ? <Scoreboard s={s} onMenu={() => setMenu(true)} onBoard={s.you.isPilot ? () => setScreen('board') : undefined} onFix={openFix} onEnd={() => askEnd('end')} onPlayer={s.you.isPilot ? setRemoveOf : undefined} overlay={overlay} />
-      : <Lobby s={s} onMenu={() => setMenu(true)} onBoard={s.you.isPilot ? () => setScreen('board') : undefined} onNew={() => setScreen('setup')} overlay={overlay} />;
+      : <Lobby s={s} onMenu={() => setMenu(true)} onBoard={s.you.isPilot ? () => setScreen('board') : undefined} onNew={() => setScreen('setup')} onNewTournament={() => setScreen('tournamentSetup')} overlay={overlay} />;
   }
 
   if (!s.you.isPilot) return <><PhoneWatch s={s} onMenu={() => setMenu(true)} />{dialogs}</>;
@@ -339,7 +351,7 @@ function Main({ s }: { s: ClientState }) {
     <>
       {m
         ? <PhonePilot s={s} onMenu={() => setMenu(true)} onBoard={() => setScreen('board')} onFix={openFix} onEnd={() => askEnd('end')} onPlayer={setRemoveOf} />
-        : <PhoneHome s={s} onMenu={() => setMenu(true)} onBoard={() => setScreen('board')} onNew={() => setScreen('setup')} onRecord={openRecord} />}
+        : <PhoneHome s={s} onMenu={() => setMenu(true)} onBoard={() => setScreen('board')} onNew={() => setScreen('setup')} onNewTournament={() => setScreen('tournamentSetup')} onRecord={openRecord} />}
       {dialogs}
     </>
   );

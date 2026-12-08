@@ -23,6 +23,8 @@ export type Fact =
   | { kind: 'setWon' }
   | { kind: 'matchWon' }
   | { kind: 'legStart' }
+  /** The winning dart of the match that decides a tournament (docs/TURNIEJE.md); reported by the hub, before Match won. */
+  | { kind: 'tournamentWon' }
   | { kind: 'game'; event: GameEvent; marks?: number; whiteHorse?: boolean }
   // Reported by the hub, not by the game log.
   | { kind: 'matchStart' }
@@ -114,7 +116,7 @@ export function matches(t: Trigger, f: Fact): boolean {
 
 /** Most important first. Game events and the hub's own triggers are not in the list from the grilling, so they sit around it. */
 const ORDER = [
-  'newRecord', 'shanghai', 'goal', 'matchWon', 'setWon', 'onlyCheckout', 'checkout', 'bust',
+  'tournamentWon', 'newRecord', 'shanghai', 'goal', 'matchWon', 'setWon', 'onlyCheckout', 'checkout', 'bust',
   'eliminated', 'lifeLost', 'lowest', 'becameKiller', 'attemptFailed', 'whiteHorse', 'gotcha', 'marks', 'sectorClosed', 'sectorCleared', 'targetHit',
   'combo', 'total', 'range', 'left', 'dart', 'hit', 'miss', 'matchStart', 'legStart', 'nextPlayer', 'takeoutStart', 'takeoutEnd', 'boardOffline', 'boardOnline',
 ] as const;
@@ -136,7 +138,7 @@ export function groupOfTrigger(t: Trigger): FxGroup {
     case 'dart': case 'left': return 'darts';
     case 'total': case 'range': case 'combo': return t.checkout === 'only' ? 'legEnd' : 'visits';
     case 'bust': return 'visits';
-    case 'checkout': case 'setWon': case 'matchWon': return 'legEnd';
+    case 'checkout': case 'setWon': case 'matchWon': case 'tournamentWon': return 'legEnd';
     case 'game': case 'hit': case 'miss': return 'minigames';
     case 'takeoutStart': case 'takeoutEnd': case 'boardOffline': case 'boardOnline': return 'board';
     default: return 'match';
@@ -194,7 +196,7 @@ export function isValidTrigger(t: unknown): t is Trigger {
     case 'left': return Number.isInteger(x.score) && (x.score as number) >= 1 && (x.score as number) <= MAX_LEFT;
     case 'game':
       return GAME_EVENTS.includes(x.event as GameEvent) && (x.event !== 'marks' || (Number.isInteger(x.marks) && (x.marks as number) >= 5 && (x.marks as number) <= 9));
-    default: return ['bust', 'checkout', 'setWon', 'matchWon', 'matchStart', 'legStart', 'nextPlayer', 'hit', 'miss', 'takeoutStart', 'takeoutEnd', 'boardOffline', 'boardOnline'].includes(x.kind as string);
+    default: return ['bust', 'checkout', 'setWon', 'matchWon', 'tournamentWon', 'matchStart', 'legStart', 'nextPlayer', 'hit', 'miss', 'takeoutStart', 'takeoutEnd', 'boardOffline', 'boardOnline'].includes(x.kind as string);
   }
 }
 
@@ -240,6 +242,7 @@ export const SIMPLE_LABELS: Record<Exclude<TriggerKind, 'dart' | 'total' | 'rang
   checkout: m('Checkout / leg won'),
   setWon: m('Set won'),
   matchWon: m('Match won'),
+  tournamentWon: m('Tournament won'),
   matchStart: m('Match start'),
   legStart: m('Leg start'),
   nextPlayer: m('Next player'),

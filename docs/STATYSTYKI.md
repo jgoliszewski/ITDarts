@@ -30,6 +30,7 @@ Postanowienia z grillingu z 2026-10-25 ([#4](https://github.com/jgoliszewski/ITD
   - „Discard” usuwa mecz całkowicie, także z historii;
   - „Save” dodaje wszystkie tury do statystyk rzutowych. Checkout %, najkrótszy leg i rekordy liczą tylko dokończone legi. Mecz nie wchodzi do winrate.
 - „End match” po skończonym legu bez match mode to zwykły koniec meczu i o nic nie pyta.
+- **Mecz turniejowy** liczy się jak zwykły mecz; wolny los i walkower nie są meczami. Profil Gracza ma licznik „Tournaments won” (`tournamentsWon` w liście `GET /api/stats/players`): turnieje zakończone ze zwycięzcą, ex aequo też, bez względu na Okno ([TURNIEJE.md](TURNIEJE.md#statystyki-i-rekordy)).
 
 ## Statystyki X01
 

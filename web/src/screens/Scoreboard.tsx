@@ -16,7 +16,7 @@ import { ResultCard } from '../components/ResultCard.tsx';
 import { Button, Icon, Logo, Presence, Qr, act, pilotUrl } from '../components/ui.tsx';
 import { t, tn } from '../i18n.ts';
 import type { X01Match } from '../match.ts';
-import { controls, dartFace, dartTone, isX01, visitScored, x01Dead } from '../match.ts';
+import { controls, dartFace, dartTone, isX01, visitScored, withTournament, x01Dead } from '../match.ts';
 import { FxLayer, useAnim } from '../components/FxLayer.tsx';
 import { fmtAvg, useNow } from '../util.ts';
 import { GameMain } from './GameMain.tsx';
@@ -119,6 +119,7 @@ export function matchEnd(m: X01Match) {
   return {
     kicker: t('Winner'),
     title: m.roster[w].name,
+    advance: m.tournament?.note,
     who: { roster: m.roster, winners: [w] },
     tiles: [
       { label: sets ? t('Sets') : t('Legs'), value: [...(sets ? v.sets : v.legs)].sort((a, b) => b - a).join('–') },
@@ -207,7 +208,7 @@ export function Scoreboard({ s, onMenu, onBoard, onFix, onEnd, onPlayer, overlay
 
   return (
     <div className="big">
-      <BigHeader s={s} sub={m.description} game={m.game} onBoard={onBoard} onMenu={onMenu} />
+      <BigHeader s={s} sub={withTournament(m, m.description)} game={m.game} onBoard={onBoard} onMenu={onMenu} />
       {!s.board.connected && <div className="banner">{t('Board offline · tap a dart to enter it by hand')}</div>}
       <GameMain m={m} flash={flash} onFix={onFix} isPilot={isPilot} onRecords={() => setRecords(m.key)} onPlayer={onPlayer} actions={actions} />
       {m.intro && !isX01(m) ? <RecordIntro m={m} />

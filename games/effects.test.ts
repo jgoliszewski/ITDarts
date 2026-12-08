@@ -123,6 +123,13 @@ describe('rule matching', () => {
     expect(pickRule([rule(1, { kind: 'checkout' }), rule(2, { kind: 'total', total: 170, checkout: 'only' })], out)?.id).toBe(2);
   });
 
+  it('plays Tournament won over Match won and a new record, which fall with the same dart', () => {
+    const cs: Change[] = [{ fact: { kind: 'checkout' }, before: null }, { fact: { kind: 'matchWon' }, before: null }, { fact: { kind: 'game', event: 'newRecord' }, before: null }, { fact: { kind: 'tournamentWon' }, before: null }];
+    const rules = [rule(1, { kind: 'matchWon' }), rule(2, { kind: 'game', event: 'newRecord' }), rule(3, { kind: 'tournamentWon' })];
+    expect(pickRule(rules, cs)?.id).toBe(3);
+    expect(pickRule(rules, cs.slice(0, 3))?.id).toBe(2);
+  });
+
   it('checks stored triggers and words them', () => {
     expect(isValidTrigger({ kind: 'range', min: 140, max: 180, checkout: 'any' })).toBe(true);
     expect(isValidTrigger({ kind: 'left', score: 2 })).toBe(true);
@@ -201,7 +208,7 @@ describe('groupOfTrigger', () => {
     expect(g({ kind: 'combo', darts: [T20, T20, T20], ordered: false, checkout: 'only' })).toBe('legEnd');
   });
   it('puts leg, set and match results in Leg end', () => {
-    for (const kind of ['checkout', 'setWon', 'matchWon'] as const) expect(g({ kind }), kind).toBe('legEnd');
+    for (const kind of ['checkout', 'setWon', 'matchWon', 'tournamentWon'] as const) expect(g({ kind }), kind).toBe('legEnd');
   });
   it('puts minigame triggers in Minigames', () => {
     expect(g({ kind: 'game', event: 'newRecord' })).toBe('minigames');

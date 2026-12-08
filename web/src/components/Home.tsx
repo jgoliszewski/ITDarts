@@ -2,6 +2,8 @@
 // and Effects tiles. The kiosk's lobby and the phone pilot's home use the same parts; `.big` scales them to the TV.
 import type { ClientState, MatchSummary } from '../../../server/protocol.ts';
 import { facesOf, rematchLine } from '../match.ts';
+import type { ReadyMatch } from '../tournaments.ts';
+import { readyAll } from '../tournaments.ts';
 import { splitValue } from '../records.ts';
 import { ago } from '../util.ts';
 import { t, tn } from '../i18n.ts';
@@ -98,5 +100,41 @@ export function EffectsTile({ fx }: { fx: ClientState['effects'] }) {
       <span className="home-fx">{parts.map(([l, v, ic]) => <span key={l} className={v && !fx.muted ? 'on' : ''} title={t(v ? '{a} on' : '{a} off', { a: l })}>{ic}</span>)}</span>
       <small className="muted">{effectsLine(fx)}</small>
     </a>
+  );
+}
+
+/**
+ * Active tournaments (docs/TURNIEJE.md, Ekrany): the first `max` ready matches with Start, the way to all tournaments and,
+ * on the Pilot, to a new one. Without a ready match each tournament opens its page (a League tie waits there).
+ */
+export function TournamentsCard({ s, max, onStart, onOpen, onNew }: {
+  s: ClientState; max: number; onStart: (r: ReadyMatch) => void; onOpen: (id: number | 'list') => void; onNew?: () => void;
+}) {
+  const ready = readyAll(s.tournaments);
+  return (
+    <section className="home-card home-tour">
+      <div className="home-card-h">
+        <span className="caps">{t('Tournaments')}</span>
+        <span className="grow" />
+        {onNew && <button className="btn ghost home-tour-new" onClick={onNew}>{Icon.plus()}{t('New')}</button>}
+        <button className="home-tour-all" onClick={() => onOpen('list')}>
+          {ready.length > 0 ? tn(ready.length, '{n} ready|match', '{n} ready') : t('All')}{Icon.right()}
+        </button>
+      </div>
+      {ready.length > 0
+        ? ready.slice(0, max).map(r => (
+          <button key={`${r.tournament.id}-${r.match.slot}`} className="home-tour-r" onClick={() => onStart(r)}>
+            <Stack people={[r.a, r.b]} players={s.players} />
+            <span className="home-t"><b>{r.a.name} vs {r.b.name}</b><small>{r.round} · {r.tournament.name}</small></span>
+            <span className="home-tour-go">{Icon.play()}</span>
+          </button>
+        ))
+        : s.tournaments.slice(0, max).map(tm => (
+          <button key={tm.id} className="home-tour-r" onClick={() => onOpen(tm.id)}>
+            <span className="home-t"><b>{tm.name}</b><small>{tm.view.tie ? t('Tie for first place') : t('No match ready')}</small></span>
+            {Icon.right()}
+          </button>
+        ))}
+    </section>
   );
 }

@@ -57,7 +57,7 @@ npm run typecheck
 
 ## Struktura
 
-- `games/`: czysta logika gier, bez I/O. Tu też leży język UI: `games/i18n.ts` i słownik `games/pl.ts` ([ADR 0006](docs/adr/0006-angielski-tekst-kluczem-slownika.md)). Każda gra odtwarza mecz z logu zdarzeń ([ADR 0004](docs/adr/0004-log-zdarzen-i-sqlite.md)). X01 jest w `games/x01/`, a minigierki ([GRY.md](docs/GRY.md)) dzielą log tur z `games/turns.ts`. Katalog gier jest w `games/index.ts`.
+- `games/`: czysta logika gier, bez I/O. Tu też leży język UI: `games/i18n.ts` i słownik `games/pl.ts` ([ADR 0006](docs/adr/0006-angielski-tekst-kluczem-slownika.md)). Każda gra odtwarza mecz z logu zdarzeń ([ADR 0004](docs/adr/0004-log-zdarzen-i-sqlite.md)). X01 jest w `games/x01/`, a minigierki ([GRY.md](docs/GRY.md)) dzielą log tur z `games/turns.ts`. Katalog gier jest w `games/index.ts`. Drabinkę i tabelę turnieju liczy `games/tournament.ts` z wyników meczów ([TURNIEJE.md](docs/TURNIEJE.md), [ADR 0007](docs/adr/0007-turniej-liczony-z-wynikow-meczow.md)).
 - `server/`: Fastify, adapter Board Managera, SQLite (`node:sqlite`), websocket do przeglądarek, API statystyk. Efekty (reguły, Biblioteka dźwięków, WLED) są w `server/effects/`, a wyzwalacze w `games/effects.ts` ([EFEKTY.md](docs/EFEKTY.md)).
 - `effects/`: konfiguracja efektów wyklikana na stronie, pod gitem. `effects.json` trzyma reguły, dźwięki i ustawienia, a `sounds/` pliki dźwięków.
 - `bugs/`: zgłoszenia z „Report a bug” w menu, jeden plik JSON na zgłoszenie ([UI.md](docs/UI.md#zgłaszanie-błędów)).

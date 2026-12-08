@@ -88,6 +88,8 @@ export const BASE_RULES: BaseRule[] = [
   { id: 'b-bullseye', name: m('Bullseye'), triggers: [{ kind: 'dart', dart: { n: 25, m: 2 } }], sound: builtinId('bull'), led: 'bull' },
   ...[15, 16, 17, 18, 19, 20].map(treble),
   { id: 'b-match-won', name: m('Match won'), triggers: [{ kind: 'matchWon' }], sound: builtinId('match-won'), led: 'match-won' },
+  // Added 2026-12-08 (docs/TURNIEJE.md): Match won's sound and LEDs until the Moment gets its own.
+  { id: 'b-tournament-won', name: m('Tournament won'), triggers: [{ kind: 'tournamentWon' }], sound: builtinId('match-won'), led: 'match-won' },
   { id: 'b-set-won', name: m('Set won'), triggers: [{ kind: 'setWon' }], sound: builtinId('set-won'), led: 'set-won' },
   { id: 'b-game-on', name: m('Game on'), triggers: [{ kind: 'matchStart' }], sound: builtinId('game-on'), led: 'game-on' },
   { id: 'b-new-record', name: m('New record'), triggers: [{ kind: 'game', event: 'newRecord' }], sound: builtinId('new-record'), led: 'new-record' },

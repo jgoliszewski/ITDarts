@@ -213,6 +213,7 @@ export function miniEnd(m: MiniMatch) {
     title: winnersOf(m),
     who: { roster: m.roster, winners: v.winners },
     note: v.result,
+    advance: m.tournament?.note,
     tiles: who === null ? [] : gameStats(m.game, v.stats[who] ?? {}).map(([label, value]) => ({ label: tr(label), value })),
   };
 }

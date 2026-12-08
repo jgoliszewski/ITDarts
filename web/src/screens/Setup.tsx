@@ -51,7 +51,7 @@ const playersText = (g: GameId) => {
 const groupTitle = (g: GameId) => GAME_GROUPS.find(x => x.ids.includes(g))!.title;
 
 /** An option: its name, the module's sentence about it, and its control. */
-function Opt({ label, info, full, children }: { label: string; info?: string; full?: boolean; children: ReactNode }) {
+export function Opt({ label, info, full, children }: { label: string; info?: string; full?: boolean; children: ReactNode }) {
   return <div className={`ns-opt ${full ? 'full' : ''}`}><div className="ns-opt-l"><b>{tr(label)}</b>{info && <span>{tr(info)}</span>}</div><div className="ns-opt-c">{children}</div></div>;
 }
 
@@ -68,7 +68,7 @@ function OptSeg<O>({ def, value, onChange }: { def: OptionDef<O>; value: unknown
 const x01Def = (key: string) => X01_OPTIONS.find(d => d.key === key || d.label === key)!;
 
 /** X01 in two columns: Start score | Match mode, Check-out | Check-in, Max rounds. Match mode keeps First to (and Legs per set) in its own box. */
-function X01Section({ options, setOptions }: { options: X01Options; setOptions: (o: X01Options) => void }) {
+export function X01Section({ options, setOptions }: { options: X01Options; setOptions: (o: X01Options) => void }) {
   const mm = options.matchMode;
   const set = (k: keyof X01Options) => (v: unknown) => setOptions({ ...options, [k]: v });
   return (
@@ -132,7 +132,7 @@ function RangeSection({ options, setOptions }: { options: RcOptions; setOptions:
 }
 
 /** Minigame options straight from the module's definitions, without the bull-off; options for 2+ only with 2+ players. */
-function MiniSection({ game, options, players, setOptions: save }: { game: GameId; options: Record<string, unknown>; players: number; setOptions: (o: Record<string, unknown>) => void }) {
+export function MiniSection({ game, options, players, setOptions: save }: { game: GameId; options: Record<string, unknown>; players: number; setOptions: (o: Record<string, unknown>) => void }) {
   const keyed = GAMES[game].options.filter(d => d.key && d.key !== 'bullOff');
   const defs = keyed.filter(d => !d.when || d.when(options, players));
   const later = players === 1 ? keyed.filter(d => d.when && !d.when(options, 1) && d.when(options, 2)).map(d => tr(d.label)) : [];

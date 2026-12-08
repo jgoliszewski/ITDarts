@@ -34,6 +34,8 @@ interface ResultCardProps {
   /** Under the tiles: the record screen's podium and PB pills. */
   badge?: ReactNode;
   actions?: ReactNode;
+  /** A tournament match: what the result decides (“Ania → Final”, docs/TURNIEJE.md). */
+  advance?: string | null;
   /** Leg won / Match won: the winners' avatars over the name, each ringed in its place colour (docs/UI.md, Własne awatary). */
   who?: { roster: RosterEntry[]; winners: number[] };
 }
@@ -60,7 +62,7 @@ export function HolderAvatars({ who, max = Infinity }: { who: string; max?: numb
 }
 
 /** Leg end, match end and the record screen: one card on the scoreboard and on the pilot (DESIGN.md, Nakładki Ekranu wyników). */
-export function ResultCard({ layout = 'scoreboard', kicker, icon, tone = 'win', title, numeric, note, tiles = [], banner, badge, actions, who }: ResultCardProps) {
+export function ResultCard({ layout = 'scoreboard', kicker, icon, tone = 'win', title, numeric, note, tiles = [], banner, badge, actions, who, advance }: ResultCardProps) {
   const card = useRef<HTMLElement>(null);
   const pilot = layout === 'pilot';
   usePopupFit(card, 'parent', !pilot);
@@ -75,6 +77,7 @@ export function ResultCard({ layout = 'scoreboard', kicker, icon, tone = 'win', 
       <div className="kicker">{icon}{kicker}</div>
       {who && <WinnerAvatars {...who} />}
       {title !== undefined && <div className={`winner ${numeric ? 'num' : ''} ${typeof title === 'string' && title.length > LONG_TITLE ? 'long' : ''}`}>{title}</div>}
+      {advance && <div className="advance">{advance}</div>}
       {note && <div className="so-far">{note}</div>}
       {grid}
       {badge}

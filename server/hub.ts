@@ -28,14 +28,18 @@ import { changes } from '../games/effects.ts';
 import type { MatchReport } from '../games/report.ts';
 import { matchReport } from '../games/report.ts';
 import { QUICK_SLOTS, normalizeQuickGames, normalizeSlot } from '../games/quick.ts';
+import type { Result } from '../games/tournament.ts';
+import { LIMITS, advanceNote, readyMatches, roundName, tournamentView } from '../games/tournament.ts';
 import type { Board } from './board.ts';
 import type { Config } from './config.ts';
-import type { Db, LiveRecord } from './db.ts';
+import type { Db, LiveRecord, TournamentRow } from './db.ts';
 import { UserError, cleanName } from './db.ts';
 import { builtinId } from './effects/builtin.ts';
 import type { Effects, Fx } from './effects/index.ts';
 import { rotateBoardDue } from './rotate.ts';
-import type { ClientMessage, ClientState, Command, LiveMatch, PlayerCommand, RecordInfo, RecordResult, RosterEntry, ServerMessage } from './protocol.ts';
+import type {
+  ClientMessage, ClientState, Command, LiveMatch, PlayerCommand, RecordInfo, RecordResult, RosterEntry, ServerMessage, TournamentInfo,
+} from './protocol.ts';
 
 interface Client {
   clientId: string;
@@ -54,6 +58,8 @@ interface Live {
   turnPass: number;
   /** Wyzwalacz occurrences as of the last event, to tell what the next one adds. */
   happenings: Happening[];
+  /** A tournament match: its round and what the result decides, `won` once it decides the tournament (docs/TURNIEJE.md). */
+  tournament: (Omit<NonNullable<LiveMatch['tournament']>, 'id' | 'slot'> & { won: boolean }) | null;
 }
 
 const QR_TIMEOUT_MS = 60_000;
@@ -109,6 +115,10 @@ export class Hub {
   private buildSummary: (() => MatchReport) | null = null;
   /** A bull-off dart is in the board: the next dart counts only after the takeout. */
   private bullOut = false;
+  /** What the Pilot put on every screen instead of the lobby, like the summary (docs/TURNIEJE.md, Ekrany). */
+  private shownTournament: number | 'list' | null = null;
+  /** The summary on screen is of a match of this tournament. */
+  private summaryTournament: ClientState['summaryTournament'] = null;
   private urls: string[];
 
   constructor(
@@ -126,9 +136,10 @@ export class Hub {
       const view = this.compute(rec);
       this.live = {
         rec, view, resumed: true, lastFix: null, record: this.recordInfo(rec, view.removed), intro: false, newRecord: null, turnPass: 0,
-        happenings: GAMES[rec.game].happenings(rec.events, rec.roster.length, rec.options),
+        happenings: GAMES[rec.game].happenings(rec.events, rec.roster.length, rec.options), tournament: null,
       };
       this.live.newRecord = this.newRecords(this.live);
+      this.live.tournament = this.tournamentLine(this.live);
     }
 
     // Darts in the board during a visit are already in the match; later ones are new.
@@ -276,6 +287,7 @@ export class Hub {
         newRecord: l.newRecord,
         bullTakeout: this.bullOut,
         turnPass: l.turnPass,
+        tournament: l.rec.tournament && l.tournament && { id: l.rec.tournament.id, slot: l.rec.tournament.slot, name: l.tournament.name, round: l.tournament.round, note: l.tournament.note },
       } as LiveMatch),
       lastMatch: this.db.lastMatch(),
       summary: this.summary,
@@ -290,7 +302,72 @@ export class Hub {
       effects: { ...(({ sounds, caller, leds, master, muted, volume }) => ({ sounds, caller, leds, master, muted, volume }))(this.effects.store.settings()), rev: this.effects.store.rev },
       quickGames: normalizeQuickGames(this.db.quickGames()),
       lang: this.db.lang(),
+      ...this.tournamentState(),
     };
+  }
+
+  // ponytail: tournaments are counted from the database on each broadcast; a cache keyed by the last saved match if a dart ever feels slow.
+  private tournamentState(): Pick<ClientState, 'tournaments' | 'tournamentHistory' | 'shownTournament' | 'summaryTournament'> {
+    const tournaments = this.db.tournaments('active').map(r => this.tournamentInfo(r));
+    const s = this.shownTournament;
+    const row = typeof s === 'number' ? this.db.tournament(s) : null;
+    const shown = typeof s !== 'number' ? s : row && (tournaments.find(x => x.id === s) ?? this.tournamentInfo(row));
+    return {
+      tournaments,
+      tournamentHistory: this.db.tournaments('done', HISTORY).map(r => ({
+        id: r.id, name: r.name, format: r.format, game: r.game as 'x01' | 'cricket', status: r.status as 'finished' | 'ended', endedAt: r.endedAt ?? r.createdAt,
+        winners: this.db.entrants(r.id).filter(e => e.won).map(e => e.name),
+      })),
+      shownTournament: shown ?? null,
+      summaryTournament: this.summaryTournament,
+    };
+  }
+
+  /** The tournament with its bracket or table counted from the saved results (ADR 0007); `extra`: one more result, the live match's. */
+  private tournamentInfo(row: TournamentRow, extra?: Result): TournamentInfo {
+    const entrants = this.db.entrants(row.id);
+    const results = this.db.tournamentResults(row.id, entrants);
+    // A finished League keeps the Pilot's call on a tie in the entrants' `won`.
+    const pick = row.status === 'finished' ? entrants.filter(e => e.won).map(e => e.seed) : null;
+    const view = tournamentView(row.format, entrants.map(e => ({ seed: e.seed, withdrawn: e.withdrawn, withdrawnAt: e.withdrawnAt })), extra ? [...results, extra] : results, pick);
+    return {
+      id: row.id, name: row.name, format: row.format, game: row.game as 'x01' | 'cricket', options: row.options, finalOptions: row.finalOptions,
+      description: GAMES[row.game].describe(row.options, 2), status: row.status, createdAt: row.createdAt, endedAt: row.endedAt,
+      entrants, view, played: view.matches.filter(m => m.state === 'played').length,
+    };
+  }
+
+  private activeTournament(id: unknown): TournamentRow {
+    const row = Number.isInteger(id) ? this.db.tournament(id as number) : null;
+    if (!row) throw new UserError(t('Unknown tournament'));
+    if (row.status !== 'active') throw new UserError(t('This tournament is over'));
+    return row;
+  }
+
+  /** Round and note of a live tournament match; the note and `won` count the match as if saved now. */
+  private tournamentLine(l: Live): Live['tournament'] {
+    const tm = l.rec.tournament;
+    const row = tm ? this.db.tournament(tm.id) : null;
+    if (!tm || !row) return null;
+    let info = this.tournamentInfo(row);
+    const m = info.view.matches.find(x => x.slot === tm.slot);
+    const round = row.format === 'league' ? t('League') : m ? roundName(m.round, info.view.rounds) : '';
+    const { status, winners } = outcome(l.rec, l.view);
+    if (status !== 'finished' || winners.length !== 1 || l.rec.roster.length !== 2) return { name: row.name, round, note: null, won: false };
+    const seeds = l.rec.roster.map(r => info.entrants.find(e => (r.playerId !== null ? e.playerId === r.playerId : e.playerId === null && e.name === r.name))?.seed);
+    const legs = legsWon(l.rec, l.view);
+    const w = winners[0], lo = 1 - w;
+    if (seeds[w] === undefined || seeds[lo] === undefined) return { name: row.name, round, note: null, won: false };
+    info = this.tournamentInfo(row, { slot: tm.slot, winner: seeds[w], loser: seeds[lo], winnerLegs: legs[w] ?? 0, loserLegs: legs[lo] ?? 0 });
+    return { name: row.name, round, note: advanceNote(info.view, tm.slot, info.entrants.map(e => e.name)), won: !!info.view.winners?.length };
+  }
+
+  /** Closes the tournament once its last result is in; a League tie waits for the Pilot. */
+  private settleTournament(id: number) {
+    const row = this.db.tournament(id);
+    if (!row || row.status !== 'active') return;
+    const { view } = this.tournamentInfo(row);
+    if (view.done && view.winners) this.db.closeTournament(id, 'finished', view.winners, Date.now());
   }
 
   // ---------- match ----------
@@ -337,6 +414,9 @@ export class Hub {
     const cs = changes(l.happenings, happenings, e.t === 'fix' ? 'fix' : e.t === 'undo' || e.t === 'remove' ? 'undo' : 'other');
     l.happenings = happenings;
     if (firesRecord(l.newRecord) && !hadRecord && e.t !== 'undo' && e.t !== 'remove') cs.push({ fact: { kind: 'game', event: 'newRecord' }, before: null });
+    const wonBefore = !!l.tournament?.won;
+    l.tournament = this.tournamentLine(l);
+    if (l.tournament?.won && !wonBefore && e.t !== 'undo' && e.t !== 'remove') cs.push({ fact: { kind: 'tournamentWon' }, before: null });
     // Hit and Miss come from a fresh dart only, like the dart triggers.
     const cue = e.t === 'dart' ? dartCue(l.rec.game, l.view as MiniView, dartsBefore) : null;
     if (cue) cs.push({ fact: { kind: cue }, before: null });
@@ -429,21 +509,21 @@ export class Hub {
     return isOffice || personal.length || team ? { office: isOffice, personal, team } : null;
   }
 
-  private checkRoster(input: unknown): RosterEntry[] {
+  private checkRoster(input: unknown, max = MAX_PLAYERS, twice = (name: string) => t('{name} is in the match twice', { name })): RosterEntry[] {
     if (!Array.isArray(input) || input.length < 1) throw new UserError(t('Add at least one player'));
-    if (input.length > MAX_PLAYERS) throw new UserError(tn(MAX_PLAYERS, 'At most {n} player', 'At most {n} players'));
+    if (input.length > max) throw new UserError(tn(max, 'At most {n} player', 'At most {n} players'));
     const seen = new Set<number>();
     return input.map((r: RosterEntry) => {
       if (r.playerId === null) return { playerId: null, name: cleanName(r.name) };
       const p = this.db.player(Number(r.playerId));
       if (!p) throw new UserError(t('Unknown player'));
-      if (seen.has(p.id)) throw new UserError(t('{name} is in the match twice', { name: p.name }));
+      if (seen.has(p.id)) throw new UserError(twice(p.name));
       seen.add(p.id);
       return { playerId: p.id, name: p.name };
     });
   }
 
-  private startMatch(gameId: unknown, options: unknown, rosterInput: unknown) {
+  private startMatch(gameId: unknown, options: unknown, rosterInput: unknown, tournament: LiveRecord['tournament'] = null) {
     if (this.live) throw new UserError(t('A match is already in progress'));
     if (!isGameId(gameId)) throw new UserError(t('Unknown game'));
     const game = GAMES[gameId];
@@ -451,11 +531,12 @@ export class Hub {
     if (roster.length < game.minPlayers) throw new UserError(game.maxPlayers === game.minPlayers ? tn(game.minPlayers, '{game} is for {n} player', '{game} is for {n} players', { game: game.name }) : t('{game} needs {n} or more players', { game: game.name, n: game.minPlayers }));
     if (game.maxPlayers !== undefined && roster.length > game.maxPlayers) throw new UserError(tn(game.maxPlayers, '{game} is for {n} player', '{game} is for {n} players', { game: game.name }));
     this.summary = this.buildSummary = null;
+    this.shownTournament = this.summaryTournament = null;
     // Alone there is nobody to bull off against, whatever the setup says.
     const opts = { ...game.normalizeOptions(options), ...(roster.length === 1 && { bullOff: 'off' }) };
     // With a bull-off the throwing order of the bull-off itself is drawn (docs/UI.md#bull-off-z-tarczy); the saved roster is already shuffled, so replay stays deterministic.
     if (opts.bullOff === 'closest' || opts.bullOff === 'pdc') shuffle(roster);
-    const rec: LiveRecord = { key: randomUUID(), game: gameId, options: opts, roster, startedAt: Date.now(), events: [] };
+    const rec: LiveRecord = { key: randomUUID(), game: gameId, options: opts, roster, startedAt: Date.now(), events: [], tournament };
     this.db.startLive(rec);
     if (gameId === 'killer') {
       const e = { t: 'numbers', numbers: drawNumbers(roster.length) };
@@ -470,7 +551,8 @@ export class Hub {
     }
     const record = this.recordInfo(rec);
     const happenings = game.happenings(rec.events, roster.length, rec.options);
-    this.live = { rec, view: this.compute(rec), resumed: false, lastFix: null, record, intro: !!record, newRecord: null, turnPass: 0, happenings };
+    this.live = { rec, view: this.compute(rec), resumed: false, lastFix: null, record, intro: !!record, newRecord: null, turnPass: 0, happenings, tournament: null };
+    this.live.tournament = this.tournamentLine(this.live);
     const cs = changes([], happenings, 'other');
     this.effects.fire([{ fact: { kind: 'matchStart' }, before: null }, ...cs], this.caller(this.live, cs, true));
     this.howTo = null;
@@ -492,19 +574,7 @@ export class Hub {
     const { rec, view } = l;
     const game = GAMES[rec.game];
     const n = rec.roster.length;
-    let status: 'finished' | 'ended' = 'ended';
-    let winners: number[] = [];
-    if (view.phase === 'matchWon') {
-      status = 'finished';
-      winners = 'winners' in view ? view.winners : view.matchWinner === null ? [] : [view.matchWinner];
-    } else if (view.phase === 'legWon' && rec.game === 'x01' && rec.options.matchMode.kind === 'off') {
-      // Without match mode, ending after a leg is the normal end; most legs wins.
-      status = 'finished';
-      // A player removed from the match has no place in it.
-      const legs = (view as X01View).legs.map((x, i) => (view.removed[i] === 'match' ? -1 : x));
-      const best = Math.max(...legs);
-      winners = legs.filter(x => x === best).length === 1 ? [legs.indexOf(best)] : [];
-    }
+    const { status, winners } = outcome(rec, view);
     if (status === 'finished' || save) {
       const mini = 'winners' in view ? view : null;
       const scores = this.recordScores(l);
@@ -525,7 +595,12 @@ export class Hub {
         scores: scores ?? undefined,
         stats: mini?.stats,
         removed: view.removed.map(r => r === 'match'),
+        tournament: rec.tournament,
       });
+      if (rec.tournament) {
+        this.settleTournament(rec.tournament.id);
+        if (report) this.summaryTournament = { id: rec.tournament.id, note: l.tournament?.note ?? null };
+      }
       this.backup();
     } else {
       this.db.clearLive();
@@ -590,6 +665,49 @@ export class Hub {
     }
   }
 
+  // ---------- tournaments ----------
+
+  private createTournament(cmd: Extract<Command, { type: 'createTournament' }>): number {
+    const name = String(cmd.name ?? '').trim().slice(0, 40);
+    if (!name) throw new UserError(t('Name the tournament'));
+    if (cmd.format !== 'cup' && cmd.format !== 'league') throw new UserError(t('Invalid input'));
+    if (cmd.game !== 'x01' && cmd.game !== 'cricket') throw new UserError(t('Unknown game'));
+    const { min, max } = LIMITS[cmd.format];
+    const n = Array.isArray(cmd.entrants) ? cmd.entrants.length : 0;
+    if (n < min || n > max) throw new UserError(cmd.format === 'cup' ? t('A Bracket is for {min} to {max} players', { min, max }) : t('A League is for {min} to {max} players', { min, max }));
+    const twice = (name: string) => t('{name} is in the tournament twice', { name });
+    const entrants = this.checkRoster(cmd.entrants, max, twice);
+    // Guests are told apart by name in the results (ADR 0007).
+    const guests = new Set<string>();
+    for (const e of entrants) {
+      if (e.playerId !== null) continue;
+      if (guests.has(e.name.toLowerCase())) throw new UserError(twice(e.name));
+      guests.add(e.name.toLowerCase());
+    }
+    const game = GAMES[cmd.game];
+    const options = game.normalizeOptions(cmd.options);
+    // Only a Bracket in X01 has a final of its own First to (docs/TURNIEJE.md); Cricket has no legs.
+    const finalOptions = cmd.format === 'cup' && cmd.game === 'x01' && cmd.finalOptions ? game.normalizeOptions(cmd.finalOptions) : null;
+    // Match mode Off never finishes a match by itself, and only a finished match gives a result (ADR 0007).
+    if ([options, finalOptions].some(o => (o as { matchMode?: { kind: string } } | null)?.matchMode?.kind === 'off')) throw new UserError(t('A tournament match needs a winner: pick Legs or Sets.'));
+    return this.db.createTournament({ name, format: cmd.format, game: cmd.game, options, finalOptions, createdAt: Date.now() }, entrants);
+  }
+
+  private startTournamentMatch(id: unknown, slot: unknown) {
+    const row = this.activeTournament(id);
+    const info = this.tournamentInfo(row);
+    const m = readyMatches(info.view).find(x => x.slot === slot);
+    if (!m || m.a === null || m.b === null) throw new UserError(t('This match is not ready to play'));
+    const roster = [m.a, m.b].map(s => info.entrants[s - 1]).map(e => ({ playerId: e.playerId, name: e.name }));
+    // Who throws first comes from a bull-off in every tournament match (docs/TURNIEJE.md).
+    const options = { ...(m.final && row.finalOptions ? row.finalOptions : row.options), bullOff: 'closest' };
+    this.startMatch(row.game, options, roster, { id: row.id, slot: m.slot });
+  }
+
+  private checkNotPlaying(id: number) {
+    if (this.live?.rec.tournament?.id === id) throw new UserError(t('A match of this tournament is in progress'));
+  }
+
   // ---------- commands ----------
 
   /** Ends a takeout by hand (Board Manager reset); Board Manager sends no takeoutFinished then, so the effect fires here. */
@@ -598,7 +716,7 @@ export class Hub {
     this.hubFx({ kind: 'takeoutEnd' });
   }
 
-  private async run(client: Client, cmd: Command): Promise<{ playerId?: number }> {
+  private async run(client: Client, cmd: Command): Promise<{ playerId?: number; tournamentId?: number }> {
     if (cmd.type === 'takeControl') {
       this.pilot = { ...client };
       return {};
@@ -690,6 +808,8 @@ export class Hub {
         this.finish(cmd.save, cmd.save);
         return {};
       case 'closeMatch': {
+        // A tournament match has no rematch: the next one comes from the bracket or the table.
+        if (cmd.then === 'rematch' && this.live?.rec.tournament) throw new UserError(t('Invalid input'));
         const removed = this.live?.view.removed ?? [];
         const starter = this.live?.view.order?.[0] ?? null;
         const rec = this.finish(true, cmd.then === 'summary');
@@ -698,6 +818,63 @@ export class Hub {
       }
       case 'closeSummary':
         this.summary = this.buildSummary = null;
+        this.summaryTournament = null;
+        return {};
+      case 'createTournament': {
+        const tournamentId = this.createTournament(cmd);
+        this.summary = this.buildSummary = null;
+        this.summaryTournament = null;
+        this.shownTournament = tournamentId;
+        return { tournamentId };
+      }
+      case 'startTournamentMatch':
+        this.startTournamentMatch(cmd.id, cmd.slot);
+        return {};
+      case 'withdrawEntrant': {
+        const row = this.activeTournament(cmd.id);
+        const e = this.db.entrants(row.id).find(x => x.seed === cmd.seed);
+        if (!e || e.withdrawn) throw new UserError(t('Invalid input'));
+        // Out of a Bracket already: nothing left to withdraw from (the tournament page offers only players still in).
+        const lost = this.tournamentInfo(row).view.matches.some(m => (m.a === e.seed || m.b === e.seed) && m.winner !== null && m.winner !== e.seed);
+        if (row.format === 'cup' && lost) throw new UserError(t('Invalid input'));
+        const tm = this.live?.rec.tournament;
+        if (tm?.id === row.id && this.live!.rec.roster.some(r => (r.playerId !== null ? r.playerId === e.playerId : e.playerId === null && r.name === e.name))) {
+          throw new UserError(t('{name} is playing now: end the match first', { name: e.name }));
+        }
+        this.db.withdrawEntrant(row.id, e.seed, Date.now());
+        // A walkover can decide the tournament.
+        this.settleTournament(row.id);
+        return {};
+      }
+      case 'pickTournamentWinner': {
+        const row = this.activeTournament(cmd.id);
+        const tie = this.tournamentInfo(row).view.tie;
+        const seeds = Array.isArray(cmd.seeds) ? [...new Set(cmd.seeds)] : [];
+        // One winner after a bull-off, or all the tied ones (Shared), as the tournament page offers (docs/TURNIEJE.md).
+        if (!tie || (seeds.length !== 1 && seeds.length !== tie.length) || !seeds.every(s => tie.includes(s))) throw new UserError(t('Invalid input'));
+        this.db.closeTournament(row.id, 'finished', seeds, Date.now());
+        return {};
+      }
+      case 'endTournament': {
+        const row = this.activeTournament(cmd.id);
+        this.checkNotPlaying(row.id);
+        this.db.closeTournament(row.id, 'ended', [], Date.now());
+        return {};
+      }
+      case 'deleteTournament': {
+        if (!Number.isInteger(cmd.id) || !this.db.tournament(cmd.id)) throw new UserError(t('Unknown tournament'));
+        this.checkNotPlaying(cmd.id);
+        this.db.deleteTournament(cmd.id);
+        if (this.shownTournament === cmd.id) this.shownTournament = 'list';
+        if (this.summaryTournament?.id === cmd.id) this.summaryTournament = null;
+        return {};
+      }
+      case 'showTournament':
+        if (cmd.id !== null && cmd.id !== 'list' && !(Number.isInteger(cmd.id) && this.db.tournament(cmd.id))) throw new UserError(t('Unknown tournament'));
+        // Back to tournament closes the summary.
+        this.summary = this.buildSummary = null;
+        this.summaryTournament = null;
+        this.shownTournament = cmd.id;
         return {};
       case 'dismissResumed':
         if (this.live) this.live.resumed = false;
@@ -737,6 +914,7 @@ export class Hub {
           this.live.record = this.recordInfo(this.live.rec, this.live.view.removed);
         }
         if (this.buildSummary) this.summary = this.buildSummary();
+        if (this.live) this.live.tournament = this.tournamentLine(this.live);
         return {};
       case 'setQuickGame':
         this.setQuickGame(cmd);
@@ -771,6 +949,32 @@ export class Hub {
         return {};
     }
   }
+}
+
+/** Tournaments in the history on the tournament list. */
+const HISTORY = 20;
+
+/** Status and winners (roster indexes) the match is saved with when it ends now. */
+function outcome(rec: LiveRecord, view: X01View | MiniView): { status: 'finished' | 'ended'; winners: number[] } {
+  if (view.phase === 'matchWon') {
+    return { status: 'finished', winners: 'winners' in view ? view.winners : view.matchWinner === null ? [] : [view.matchWinner] };
+  }
+  if (view.phase === 'legWon' && rec.game === 'x01' && rec.options.matchMode.kind === 'off') {
+    // Without match mode, ending after a leg is the normal end; most legs wins. A player removed from the match has no place in it.
+    const legs = (view as X01View).legs.map((x, i) => (view.removed[i] === 'match' ? -1 : x));
+    const best = Math.max(...legs);
+    return { status: 'finished', winners: legs.filter(x => x === best).length === 1 ? [legs.indexOf(best)] : [] };
+  }
+  return { status: 'ended', winners: [] };
+}
+
+/** Legs won by each player, as saved with the match (Db.saveMatch). */
+function legsWon(rec: LiveRecord, view: X01View | MiniView): number[] {
+  const game = GAMES[rec.game];
+  const pts = game.points?.of(view as never);
+  if (pts) return pts;
+  const legs = game.compact(rec.events, rec.roster.length, rec.options);
+  return rec.roster.map((_, i) => legs.filter(l => l.winner === i).length);
 }
 
 /** Fisher–Yates, in place. */

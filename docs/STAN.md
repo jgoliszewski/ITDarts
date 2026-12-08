@@ -1,6 +1,6 @@
 # ITDarts: stan prac
 
-Stan na 2026-12-07. Aktualizuj przy każdym większym kroku.
+Stan na 2026-12-08. Aktualizuj przy każdym większym kroku.
 
 ## Gałęzie
 
@@ -9,6 +9,10 @@ Stan na 2026-12-07. Aktualizuj przy każdym większym kroku.
 - **`jgoliszewskiitboom/game-screens`** (od 2026-12-04, z `jgoliszewskiitboom/bobs27-singles`): nowy Ekran wyników w trzech kolumnach, wmergowana do `main` 2026-12-04.
 
 ## Gotowe
+
+- **Turnieje: Puchar i Liga** (2026-12-08, gałąź `jgoliszewskiitboom/tournaments`, [#15](https://github.com/jgoliszewski/ITDarts/issues/15), [TURNIEJE.md](TURNIEJE.md), [ADR 0007](adr/0007-turniej-liczony-z-wynikow-meczow.md), [UI.md](UI.md#turnieje)): drabinka i tabela liczone w `games/tournament.ts` z wyników meczów, tabele `tournaments` i `tournament_players`, komendy huba (tworzenie, start meczu, wycofanie, remis w Lidze, koniec, usunięcie), Moment „Tournament won”, kreator, strona turnieju z drabinką, tabelą i podium (`web/src/screens/tournament/`), karta „Tournaments” w lobby i na telefonie, runda w nagłówku meczu, „G2 → Final” na karcie wyniku, „Back to tournament” i „Next match” w Podsumowaniu, „N tournaments won” w profilu. Turniej nie przyjmuje X01 z Match mode Off, a walkower raz dany zostaje, gdy wycofają się obaj gracze meczu.
+  - **Sprawdzone:** `npm test` i `npm run typecheck`; testy z mutacjami (`games/tournament.test.ts`, `server/hub.test.ts`, `web/src/screens/tournament/*.test.ts`); na `dev:shot` przy 1600×900: karta w lobby, start z karty, nagłówek z rundą, karta wyniku z awansem, Podsumowanie, drabinka, finał z „Tournament won” i podium, profil; telefon 375 i 360 px: karta, Podsumowanie, kreator Ligi, drabinka w bok, wycofanie, koniec i usunięcie turnieju.
+  - **Niesprawdzone:** jasny motyw, 1920×1080 i 1280×720, drabinka na 32 na żywo, dźwięk i LED-y Momentu na prawdziwym sprzęcie, prawdziwa tarcza.
 
 - **Pozioma oś celów w 121 i Catch 40** (2026-12-07, gałąź `jgoliszewskiitboom/axis-horizontal`, [UI.md](UI.md#ekran-wyników)): `TargetAxis` stoi wzdłuż dolnej krawędzi sceny zamiast przy prawej, a blok trasy ma całą szerokość karty (przy 1920×1080 trasa 142 u zamiast około 99 u). Pasek podejścia stoi tuż nad osią. Kolumny przesuwają się w lewo, flaga dalszego rekordu ma „→”, a flagi pierwszej i ostatniej kolumny są dosunięte do krawędzi osi. Na starcie 121 pierwsza kolumna to 120 na zielono zamiast pustej.
   - **Sprawdzone:** `npm test` i `npm run typecheck`; na osobnej instancji `dev:shot` (porty 3310/3480/3490, bo 3300 był zajęty) przy 1920×1080 i 1280×720: 121 z flagą „Best · PB” z prawdziwego rekordu, Catch 40 z 8 kolumnami (zaliczone, zero, bieżący), animacja o jedną kolumnę po checkoucie, flaga „Best · PB →” na ostatniej kolumnie, baner „Board offline” przy 1280×720 (ucina tylko pusty dół osi).
@@ -311,7 +315,7 @@ Brak otwartych. Ostatnie cztery poprawione 2026-10-30 (wyżej, w „Gotowe”).
 4. Otwarte issues (backlog minigierek z #7 zamknięty 2026-10-30):
    - [#18](https://github.com/jgoliszewski/ITDarts/issues/18): statystyki do przerobienia. Oba kroki gotowe (wpisy w „Gotowe”); issue do zamknięcia z podsumowaniem.
    - [#6](https://github.com/jgoliszewski/ITDarts/issues/6): ranking.
-   - [#15](https://github.com/jgoliszewski/ITDarts/issues/15): tryb turniejowy (turnieje lokalne).
+   - [#15](https://github.com/jgoliszewski/ITDarts/issues/15): tryb turniejowy. Grilling zamknięty 2026-12-08: decyzje w [TURNIEJE.md](TURNIEJE.md) i [ADR 0007](adr/0007-turniej-liczony-z-wynikow-meczow.md). Wdrożenie w gałęzi `jgoliszewskiitboom/tournaments`.
    - [#17](https://github.com/jgoliszewski/ITDarts/issues/17): polska wersja językowa. Grilling zamknięty 2026-12-07: decyzje w [UI.md](UI.md#język) i [ADR 0006](adr/0006-angielski-tekst-kluczem-slownika.md). Wdrożona: przełącznik „Language” w menu Pilota, słownik w `games/pl.ts`.
 5. Hosting w internecie, gdy się zdecydujemy: plan i kolejność prac w [HOSTING.md](HOSTING.md), zaczynając od prototypu kiosku jako przekaźnika.
 

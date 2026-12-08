@@ -109,6 +109,9 @@ export function shortDescription(m: LiveMatch): string {
   return `${m.options.startScore} · Leg ${m.view.legNo} · ${target}`;
 }
 
+/** A tournament match's header line ends with its round and tournament (“501 · Leg 2 · Semi-final · Friday”). */
+export const withTournament = (m: LiveMatch, line: string) => (m.tournament ? `${line} · ${m.tournament.round} · ${m.tournament.name}` : line);
+
 /** Names of the winners, for end screens. */
 export function winnersOf(m: MiniMatch): string {
   const names = m.view.winners.map(i => m.roster[i].name);
