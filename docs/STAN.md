@@ -311,7 +311,7 @@ Brak otwartych. Ostatnie cztery poprawione 2026-10-30 (wyżej, w „Gotowe”).
 4. Otwarte issues (backlog minigierek z #7 zamknięty 2026-10-30):
    - [#18](https://github.com/jgoliszewski/ITDarts/issues/18): statystyki do przerobienia. Oba kroki gotowe (wpisy w „Gotowe”); issue do zamknięcia z podsumowaniem.
    - [#6](https://github.com/jgoliszewski/ITDarts/issues/6): ranking.
-   - [#15](https://github.com/jgoliszewski/ITDarts/issues/15): tryb turniejowy (turnieje lokalne).
+   - [#15](https://github.com/jgoliszewski/ITDarts/issues/15): tryb turniejowy. Grilling zamknięty 2026-12-08: decyzje w [TURNIEJE.md](TURNIEJE.md) i [ADR 0007](adr/0007-turniej-liczony-z-wynikow-meczow.md). Wdrożenie w gałęzi `jgoliszewskiitboom/tournaments`.
    - [#17](https://github.com/jgoliszewski/ITDarts/issues/17): polska wersja językowa. Grilling zamknięty 2026-12-07: decyzje w [UI.md](UI.md#język) i [ADR 0006](adr/0006-angielski-tekst-kluczem-slownika.md). Wdrożona: przełącznik „Language” w menu Pilota, słownik w `games/pl.ts`.
 5. Hosting w internecie, gdy się zdecydujemy: plan i kolejność prac w [HOSTING.md](HOSTING.md), zaczynając od prototypu kiosku jako przekaźnika.
 

@@ -1,0 +1,66 @@
+# ITDarts: turnieje
+
+Postanowienia z grillingu z 2026-12-08 ([#15](https://github.com/jgoliszewski/ITDarts/issues/15)). Pojęcia są w [GLOSSARY.md](../GLOSSARY.md#turnieje), model danych w [ADR 0007](adr/0007-turniej-liczony-z-wynikow-meczow.md).
+
+## Czym jest
+
+Turniej to wydarzenie w biurze na jednej tarczy. Zwykle trwa jedno popołudnie, ale może się ciągnąć kilka dni. Kilka turniejów może trwać jednocześnie, a jeden Gracz może grać w kilku naraz.
+
+Każdy mecz turniejowy to zwykły mecz 1 na 1. Mecze dla wielu graczy, pary i drużyny są poza zakresem.
+
+## Format
+
+Turniej ma jeden z dwóch formatów:
+
+- **Puchar** (single elimination), 3–32 uczestników. Drabinka ma rozmiar najbliższej potęgi 2 (6 graczy daje drabinkę na 8). Wolne losy są w 1. rundzie i są rozłożone tak, żeby w 2. rundzie nikt nie trafił na puste miejsce. Wolny los oznacza automatyczny awans i nie jest meczem.
+- **Liga** (każdy z każdym, raz), 3–8 uczestników. O miejscu w tabeli decydują kolejno:
+  1. liczba wygranych meczów,
+  2. różnica legów,
+  3. mecz bezpośredni.
+
+  Jeśli to nie rozstrzyga (także przy remisie trzech graczy), organizator rozgrywa bull-off albo zostawia ex aequo. Remisów meczów nie ma, więc tabela nie ma punktów 3/1/0.
+
+Na później: grupy z fazą pucharową, double elimination, rewanże w lidze i rozstawienie z rankingu ([#6](https://github.com/jgoliszewski/ITDarts/issues/6)).
+
+## Gra i ustawienia
+
+- Gra: X01 albo Cricket, wybrana raz na cały turniej.
+- Ustawienia meczu (np. 501, Double out, Best of 3 legs) są wspólne dla wszystkich meczów.
+- W pucharze finał może mieć osobny „Best of”.
+- Każdy mecz turniejowy zaczyna się bull-offem (Closest). Turniej nie ma wyboru „Who throws first”.
+
+## Uczestnicy i rozstawienie
+
+- Uczestnikiem może być Gracz albo Gość.
+- Rozstawienie jest losowe. Przed startem organizator może zamienić miejscami dwóch uczestników albo wylosować drabinkę od nowa.
+- Przed startem skład i pary można dowolnie zmieniać. Po starcie nie można nikogo dopisać, można tylko wycofać uczestnika.
+
+## Przebieg
+
+- **Gotowe mecze:** mecz turniejowy jest gotowy, gdy znani są obaj gracze, a mecz nie ma jeszcze wyniku. Lobby pokazuje gotowe mecze ze wszystkich aktywnych turniejów. Pilot stuka w mecz, a ten startuje z gotowym Składem i ustawieniami turnieju. Kolejność rozgrywania meczów jest dowolna.
+- **Zwykły mecz** między uczestnikami, rozegrany przez Nowy mecz, nie liczy się do turnieju.
+- **Przerwany mecz:** mecz turniejowy zakończony przez End match przed zwycięstwem nie daje wyniku w turnieju i wraca na listę gotowych.
+- **Wycofanie z turnieju** daje walkower:
+  - w pucharze przeciwnik przechodzi dalej,
+  - w lidze wszystkie nierozegrane mecze wycofanego gracza są przegrane walkowerem (w tabeli jako wygrana przeciwnika z legami 0:0), a rozegrane zostają.
+- **Walkower** nie jest meczem i nie trafia do statystyk.
+- **Koniec turnieju:** puchar kończy wynik finału, ligę ostatni mecz. „End tournament” z potwierdzeniem zamyka turniej wcześniej: turniej zostaje w historii jako niedokończony, bez zwycięzcy, a rozegrane mecze zostają w statystykach. Turniej nie wygasa sam.
+- **Kto zarządza:** każdy Pilot, bez uprawnień (jak w całej aplikacji, [WIZJA.md](WIZJA.md)). Usunięcie turnieju wymaga potwierdzenia.
+
+## Ekrany
+
+- **Kreator turnieju na Pilocie:** Format (Puchar / Liga) → Players → Game i Options (w pucharze także „Final: Best of”) → Draw → Start. Draw to podgląd drabinki albo listy meczów z zamianą dwóch uczestników i „Draw again”. Nazwa domyślna to gra i data, np. „501 · 8 Dec”, i można ją zmienić.
+- **Lobby:** sekcja „Tournaments” z gotowymi meczami (para, nazwa turnieju, runda) i wejściem na stronę turnieju.
+- **Strona turnieju** (Ekran wyników i telefon): drabinka albo tabela, mecze gotowe, rozegrane i czekające na rywala.
+- **Koniec meczu turniejowego:** karta wyniku z dopiskiem o awansie („Ania → Final”), przyciski „Back to tournament” i „Next match” (gdy jakiś mecz jest gotowy). Bez Rematch.
+- **Zwycięstwo w turnieju:** Moment `tournamentWon` (efekty i LED) i ekran zwycięzcy z podium.
+- **Historia:** lista zakończonych turniejów ze zwycięzcą na stronie Tournaments.
+
+Podglądu drabinki w trakcie meczu nie robimy, bo Ekran wyników nie ma na niego miejsca.
+
+## Statystyki i rekordy
+
+- Mecz turniejowy liczy się do statystyk, rekordów i Okna jak zwykły mecz.
+- Profil Gracza ma licznik „Tournaments won”.
+- Wolny los i walkower nie trafiają do statystyk.
+- Filtra „tylko turnieje” w statystykach nie ma.

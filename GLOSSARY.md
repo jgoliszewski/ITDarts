@@ -217,6 +217,32 @@ _Avoid_: okres, filtr
 Okno tuż przed wybranym, z którego liczymy strzałkę zmiany: okres tej samej długości przed oknem czasowym albo poprzednie 10 / 100 legów (minigierki: meczów). Nie istnieje dla „All time”, gdy wybrane Okno jest puste (nie ma w nim żadnego legu ani meczu) ani przy mniej niż 3 legach (meczach).
 _Avoid_: okres bazowy, baseline
 
+## Turnieje
+
+**Turniej**:
+Seria meczów 1 na 1 w X01 albo Cricketa z jednymi ustawieniami, w formacie Puchar albo Liga, z jednym zwycięzcą ([TURNIEJE.md](docs/TURNIEJE.md)). Może trwać kilka dni, a kilka turniejów może trwać jednocześnie.
+_Avoid_: rozgrywki, event, zawody
+
+**Puchar**:
+Format turnieju z drabinką single elimination: przegrany odpada, zwycięzca finału wygrywa turniej. W UI „Bracket”.
+_Avoid_: knockout (to minigierka Knockout), eliminacje, play-off
+
+**Liga**:
+Format turnieju, w którym każdy gra z każdym raz, a o zwycięstwie decyduje tabela. W UI „League”.
+_Avoid_: round robin, grupa
+
+**Gotowy mecz**:
+Mecz turniejowy, w którym znani są obaj gracze, a wyniku jeszcze nie ma. Lobby pokazuje gotowe mecze ze wszystkich aktywnych turniejów.
+_Avoid_: kolejka, następny mecz
+
+**Wolny los**:
+Miejsce w 1. rundzie Pucharu bez przeciwnika, gdy liczba uczestników nie jest potęgą 2. Daje automatyczny awans i nie jest meczem. W UI „Bye”.
+_Avoid_: pauza, puste miejsce
+
+**Walkower**:
+Wynik meczu turniejowego bez gry, gdy jeden z graczy wycofał się z turnieju. W Lidze liczy się jako wygrana z legami 0:0. Nie trafia do statystyk.
+_Avoid_: forfeit (w dokumentacji), techniczna przegrana
+
 ## Efekty
 
 **Wyzwalacz**:
