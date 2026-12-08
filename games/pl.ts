@@ -1243,4 +1243,11 @@ export const pl = {
   'Next leg starts with the first dart': 'Następny leg zaczyna pierwsza lotka',
   'Won on': 'Wygrana przez',
   'Rounds|won': 'Limit tur',
+  'Final': 'Finał',
+  'Semi-final': 'Półfinał',
+  'Quarter-final': 'Ćwierćfinał',
+  'Round {n}': 'Runda {n}',
+  '{name} → {round}': '{name} → {round}',
+  '{name} wins the tournament': '{name} wygrywa turniej',
+  '{name} · place {n}': '{name} · miejsce {n}',
 } as const satisfies Record<string, Entry>;
