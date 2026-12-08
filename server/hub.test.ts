@@ -1141,6 +1141,9 @@ describe('tournaments (docs/TURNIEJE.md, ADR 0007)', () => {
     expect(s.summaryTournament).toEqual({ id, note: 'G2 → Final' });
     expect(ready(s, id)).toEqual(['R2M1']);
     expect(s.lastMatch!.players.map(p => p.name)).toEqual(['G2', 'G3']);
+    // No Rematch in the lobby after a tournament match.
+    expect(s.lastMatch!.tournament).toBe(true);
+    expect(await pilot({ type: 'rematch' })).toMatchObject({ ok: false });
     // Back to tournament closes the summary.
     await pilot({ type: 'showTournament', id });
     expect(await state()).toMatchObject({ summary: null, summaryTournament: null, shownTournament: { id } });
@@ -1254,7 +1257,7 @@ describe('tournaments (docs/TURNIEJE.md, ADR 0007)', () => {
     expect(await pilot({ type: 'deleteTournament', id })).toMatchObject({ ok: true });
     const s = await state();
     expect(s.tournamentHistory).toEqual([]);
-    expect(s.lastMatch!.players.map(p => p.name)).toEqual(['G2', 'G3']);
+    expect(s.lastMatch).toMatchObject({ tournament: false, players: [{ name: 'G2' }, { name: 'G3' }] });
   });
 
   it('refuses what would break the live match of the tournament', async () => {

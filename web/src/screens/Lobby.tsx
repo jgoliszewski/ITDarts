@@ -344,7 +344,7 @@ export function Lobby({ s, onMenu, onBoard, onNew, onNewTournament, overlay }: {
             </div>
           )}
           <NewMatchButton onClick={() => takeThen(onNew)} />
-          {last && <RematchButton last={last} players={s.players} onClick={() => takeThen(() => act({ type: 'rematch' }))} />}
+          {last && !last.tournament && <RematchButton last={last} players={s.players} onClick={() => takeThen(() => act({ type: 'rematch' }))} />}
           {s.tournaments.length > 0 && (
             <TournamentsCard s={s} max={1} onNew={() => takeThen(onNewTournament)}
               onStart={r => takeThen(() => act({ type: 'startTournamentMatch', id: r.tournament.id, slot: r.match.slot }))}

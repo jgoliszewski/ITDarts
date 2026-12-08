@@ -237,7 +237,7 @@ export function PhoneHome({ s, onMenu, onBoard, onNew, onNewTournament, onRecord
       </div>
       <div className="p-actions" style={{ gridTemplateColumns: '1fr' }}>
         <NewMatchButton onClick={onNew} />
-        {last && <RematchButton last={last} players={s.players} onClick={() => act({ type: 'rematch' })} />}
+        {last && !last.tournament && <RematchButton last={last} players={s.players} onClick={() => act({ type: 'rematch' })} />}
       </div>
     </div>
   );

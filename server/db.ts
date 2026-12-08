@@ -485,8 +485,8 @@ export class Db {
   /** The last match's full roster with who left it; the hub's rematchSetup turns it into the rematch. */
   /** `starter`: who threw first (roster index), from the first stored leg; null when the match has no visits. */
   lastMatchSetup(): { game: GameId; options: unknown; roster: RosterEntry[]; removed: Removed[]; starter: number | null } | null {
-    const m = this.sql.prepare('SELECT id, game, options FROM matches ORDER BY ended_at DESC, id DESC LIMIT 1').get() as { id: number; game: GameId; options: string } | undefined;
-    if (!m || !(m.game in GAMES)) return null;
+    const m = this.sql.prepare('SELECT id, game, options, tournament_id FROM matches ORDER BY ended_at DESC, id DESC LIMIT 1').get() as { id: number; game: GameId; options: string; tournament_id: number | null } | undefined;
+    if (!m || !(m.game in GAMES) || m.tournament_id !== null) return null;
     const rows = this.sql.prepare(`
       SELECT mp.player_id AS playerId, COALESCE(p.name, mp.guest_name) AS name, mp.removed FROM match_players mp
       LEFT JOIN players p ON p.id = mp.player_id WHERE mp.match_id = ? ORDER BY mp.position`).all(m.id) as unknown as (RosterEntry & { removed: number })[];
@@ -501,7 +501,7 @@ export class Db {
 
   lastMatch(): MatchSummary | null {
     const m = this.sql.prepare('SELECT * FROM matches ORDER BY ended_at DESC, id DESC LIMIT 1').get() as
-      { id: number; game: GameId; options: string; ended_at: number; status: 'finished' | 'ended'; winner_position: number | null } | undefined;
+      { id: number; game: GameId; options: string; ended_at: number; status: 'finished' | 'ended'; winner_position: number | null; tournament_id: number | null } | undefined;
     if (!m || !(m.game in GAMES)) return null;
     const game = GAMES[m.game];
     const players = this.sql.prepare(`
@@ -523,6 +523,7 @@ export class Db {
       description: game.describe(options, players.length),
       endedAt: m.ended_at,
       status: m.status,
+      tournament: m.tournament_id !== null,
       players: players.map(p => ({
         playerId: p.playerId,
         name: p.name,

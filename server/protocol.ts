@@ -140,6 +140,8 @@ export interface MatchSummary {
   /** `value` is what the lobby shows big: legs or sets in X01, the result in minigames. `left`: removed from the match. */
   players: { playerId: number | null; name: string; value: string; avg: number | null; winner: boolean; left: boolean }[];
   checkout: string | null;
+  /** A tournament match has no Rematch in the lobby: the next one comes from the bracket or the table (docs/TURNIEJE.md). */
+  tournament?: boolean;
 }
 
 /** An entrant of a tournament by seed; `won` once the tournament is decided. */
