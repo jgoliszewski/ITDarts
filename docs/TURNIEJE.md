@@ -20,6 +20,8 @@ Turniej ma jeden z dwóch formatów:
 
   Jeśli to nie rozstrzyga (także przy remisie trzech graczy), organizator rozgrywa bull-off albo zostawia ex aequo. Remisów meczów nie ma, więc tabela nie ma punktów 3/1/0.
 
+  Remis na 1. miejscu po ostatnim meczu rozstrzyga Pilot na stronie turnieju: wskazuje zwycięzcę bull-offu, rzuconego na tarczy poza aplikacją, albo wybiera „Shared”. Przy ex aequo każdy remisujący wygrywa turniej i dostaje go do „Tournaments won” (2026-12-08, przy planie wdrożenia).
+
 Na później: grupy z fazą pucharową, double elimination, rewanże w lidze i rozstawienie z rankingu ([#6](https://github.com/jgoliszewski/ITDarts/issues/6)).
 
 ## Gra i ustawienia
@@ -51,9 +53,9 @@ Na później: grupy z fazą pucharową, double elimination, rewanże w lidze i r
 
 - **Kreator turnieju na Pilocie:** Format (Puchar / Liga) → Players → Game i Options (w pucharze także „Final: Best of”) → Draw → Start. Draw to podgląd drabinki albo listy meczów z zamianą dwóch uczestników i „Draw again”. Nazwa domyślna to gra i data, np. „501 · 8 Dec”, i można ją zmienić.
 - **Lobby:** sekcja „Tournaments” z gotowymi meczami (para, nazwa turnieju, runda) i wejściem na stronę turnieju.
-- **Strona turnieju** (Ekran wyników i telefon): drabinka albo tabela, mecze gotowe, rozegrane i czekające na rywala.
-- **Koniec meczu turniejowego:** karta wyniku z dopiskiem o awansie („Ania → Final”), przyciski „Back to tournament” i „Next match” (gdy jakiś mecz jest gotowy). Bez Rematch.
-- **Zwycięstwo w turnieju:** Moment `tournamentWon` (efekty i LED) i ekran zwycięzcy z podium.
+- **Strona turnieju** (Ekran wyników i telefon): drabinka albo tabela, mecze gotowe, rozegrane i czekające na rywala. Działa jak Podsumowanie meczu: Pilot ją otwiera i zamyka, a do tego czasu pokazują ją wszystkie ekrany, także podium po finale na dużym ekranie.
+- **Koniec meczu turniejowego:** karta wyniku z dopiskiem o awansie („Ania → Final”), przyciski „Back to tournament” i „Next match” (gdy jakiś mecz jest gotowy). Bez Rematch. „Next match” startuje pierwszy gotowy mecz tego samego turnieju; inny mecz Pilot wybiera ze strony turnieju.
+- **Zwycięstwo w turnieju:** Moment `tournamentWon` (efekty i LED) i ekran zwycięzcy z podium. Moment pada zwycięską lotką ostatniego meczu, przed „Match won”. Na start gra dźwięk i ledy Match won. Podium Pucharu ma dwóch graczy na 3. miejscu (przegrani półfinałów), bo nie ma meczu o 3. miejsce.
 - **Historia:** lista zakończonych turniejów ze zwycięzcą na stronie Tournaments.
 
 Podglądu drabinki w trakcie meczu nie robimy, bo Ekran wyników nie ma na niego miejsca.
