@@ -341,6 +341,10 @@ describe('advanceNote', () => {
     expect(advanceNote(cup(6, all), 'R3M1', names)).toBe('Bob wygrywa turniej');
     expect(advanceNote(cup(6, r1), 'R1M2', names)).toBe('Dan → Półfinał');
   });
+  it('Cup: names the tournament win after the match that decides it, also before the final (the other finalist withdrew)', () => {
+    // 1 has a bye and withdraws: the winner of R1M2 walks over 1 in the final.
+    expect(advanceNote(tournamentView('cup', entrants(3, [1]), [res('R1M2', 3, 2)]), 'R1M2', names)).toBe('Cleo wins the tournament');
+  });
   it('Cup: says nothing for an unknown, unplayed, bye or walkover match', () => {
     const v = cup(6, [res('R1M2', 4, 5)], [3]);
     expect(advanceNote(v, 'R9M9', names)).toBeNull();

@@ -833,6 +833,9 @@ export class Hub {
         const row = this.activeTournament(cmd.id);
         const e = this.db.entrants(row.id).find(x => x.seed === cmd.seed);
         if (!e || e.withdrawn) throw new UserError(t('Invalid input'));
+        // Out of a Bracket already: nothing left to withdraw from (the tournament page offers only players still in).
+        const lost = this.tournamentInfo(row).view.matches.some(m => (m.a === e.seed || m.b === e.seed) && m.winner !== null && m.winner !== e.seed);
+        if (row.format === 'cup' && lost) throw new UserError(t('Invalid input'));
         const tm = this.live?.rec.tournament;
         if (tm?.id === row.id && this.live!.rec.roster.some(r => (r.playerId !== null ? r.playerId === e.playerId : e.playerId === null && r.name === e.name))) {
           throw new UserError(t('{name} is playing now: end the match first', { name: e.name }));
@@ -846,7 +849,8 @@ export class Hub {
         const row = this.activeTournament(cmd.id);
         const tie = this.tournamentInfo(row).view.tie;
         const seeds = Array.isArray(cmd.seeds) ? [...new Set(cmd.seeds)] : [];
-        if (!tie || !seeds.length || !seeds.every(s => tie.includes(s))) throw new UserError(t('Invalid input'));
+        // One winner after a bull-off, or all the tied ones (Shared), as the tournament page offers (docs/TURNIEJE.md).
+        if (!tie || (seeds.length !== 1 && seeds.length !== tie.length) || !seeds.every(s => tie.includes(s))) throw new UserError(t('Invalid input'));
         this.db.closeTournament(row.id, 'finished', seeds, Date.now());
         return {};
       }

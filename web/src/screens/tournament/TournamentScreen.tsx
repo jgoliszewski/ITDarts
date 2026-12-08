@@ -169,7 +169,8 @@ function TournamentPage({ s, info, wide, onMenu }: { s: ClientState; info: Tourn
   );
 
   // The winner's screen until the Pilot looks at the bracket or the table.
-  if (info.status === 'finished' && v.winners && !board) {
+  // Everyone withdrew: finished with nobody to put on the podium, so the bracket or the table instead.
+  if (info.status === 'finished' && v.winners?.length && !board) {
     const actions = pilot && <>
       <button className="btn" onClick={() => setBoard(true)}>{info.format === 'cup' ? t('Bracket') : t('Table')}</button>
       <button className="btn primary" onClick={() => show(null)}>{t('Back to lobby')}</button>

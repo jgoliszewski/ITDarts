@@ -207,7 +207,7 @@ export interface TournamentRow {
   format: Format;
   game: GameId;
   options: any;
-  /** The final's options in a Bracket with its own Best of; null when the final plays like the rest. */
+  /** The final's options in a Bracket with its own First to; null when the final plays like the rest. */
   finalOptions: any | null;
   status: 'active' | 'finished' | 'ended';
   createdAt: number;

@@ -125,7 +125,7 @@ interface LiveBase {
   bullTakeout: boolean;
   /** Counts visits handed to the next player since the server started; the kiosk plays the turn sound when it goes up. */
   turnPass: number;
-  /** A tournament match (docs/TURNIEJE.md): its round ("Final", or the league's name), and once the game is won the line about what it decides (“Ania → Final”). */
+  /** A tournament match (docs/TURNIEJE.md): its round ("Final", or "League"), and once the game is won the line about what it decides (“Ania → Final”). */
   tournament: { id: number; name: string; slot: string; round: string; note: string | null } | null;
 }
 
@@ -263,7 +263,7 @@ export type Command =
   | { type: 'ledsWhite' }
   | { type: 'closeApp' }
   | { type: 'report'; text: string; where: string; userAgent: string }
-  /** `entrants` in seed order, as drawn on the Pilot (docs/TURNIEJE.md, Uczestnicy i rozstawienie). `finalOptions` only for a Bracket whose final has its own Best of. */
+  /** `entrants` in seed order, as drawn on the Pilot (docs/TURNIEJE.md, Uczestnicy i rozstawienie). `finalOptions` only for a Bracket whose final has its own First to. */
   | { type: 'createTournament'; name: string; format: Format; game: 'x01' | 'cricket'; options: unknown; finalOptions: unknown | null; entrants: RosterEntry[] }
   | { type: 'startTournamentMatch'; id: number; slot: string }
   | { type: 'withdrawEntrant'; id: number; seed: number }

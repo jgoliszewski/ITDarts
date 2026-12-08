@@ -1117,7 +1117,7 @@ describe('tournaments (docs/TURNIEJE.md, ADR 0007)', () => {
     expect(rec.tournament).toEqual({ id, slot: 'R1M2' });
   });
 
-  it('plays the final with its own Best of', async () => {
+  it('plays the final with its own First to', async () => {
     const pilot = client(true);
     const id = await create(pilot, 'cup', guests(3), { ...X01, matchMode: { kind: 'legs', firstTo: 2 } });
     await play(pilot, id, 'R1M2');
@@ -1194,6 +1194,17 @@ describe('tournaments (docs/TURNIEJE.md, ADR 0007)', () => {
     expect((await state()).tournamentHistory[0]).toMatchObject({ id, status: 'finished', winners: ['G1'] });
   });
 
+  it('does not withdraw a player already out of a Bracket', async () => {
+    const pilot = client(true);
+    const state = stateOf();
+    const id = await create(pilot, 'cup', guests(4));
+    await play(pilot, id, 'R1M1');
+    const m = (await state()).tournaments.find(x => x.id === id)!.view.matches.find(x => x.slot === 'R1M1')!;
+    const loser = m.winner === m.a ? m.b! : m.a!;
+    expect(await pilot({ type: 'withdrawEntrant', id, seed: loser })).toMatchObject({ ok: false });
+    expect(await pilot({ type: 'withdrawEntrant', id, seed: m.winner! })).toMatchObject({ ok: true });
+  });
+
   it('keeps a walkover once given when its winner withdraws later (the order comes from the database)', async () => {
     const pilot = client(true);
     const state = stateOf();
@@ -1223,8 +1234,10 @@ describe('tournaments (docs/TURNIEJE.md, ADR 0007)', () => {
     await play(pilot, id, '1-3', 1);
     expect((await state()).tournaments[0].view.tie).toEqual([1, 2, 3]);
     expect(await pilot({ type: 'pickTournamentWinner', id, seeds: [4] })).toMatchObject({ ok: false });
-    expect(await pilot({ type: 'pickTournamentWinner', id, seeds: [1, 2] })).toMatchObject({ ok: true });
-    expect((await state()).tournamentHistory[0]).toMatchObject({ status: 'finished', winners: ['Ann', 'Bob'] });
+    // One winner after a bull-off, or all of them (Shared): never a part of the tie.
+    expect(await pilot({ type: 'pickTournamentWinner', id, seeds: [1, 2] })).toMatchObject({ ok: false });
+    expect(await pilot({ type: 'pickTournamentWinner', id, seeds: [1, 2, 3] })).toMatchObject({ ok: true });
+    expect((await state()).tournamentHistory[0]).toMatchObject({ status: 'finished', winners: ['Ann', 'Bob', 'Cy'] });
     // Ex aequo counts for each; a guest has no profile.
     expect(new Stats(db).list().find(p => p.id === ann)!.tournamentsWon).toBe(1);
     expect(db.tournamentsWon(bob)).toBe(1);

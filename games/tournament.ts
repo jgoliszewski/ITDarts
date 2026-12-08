@@ -195,7 +195,8 @@ export function advanceNote(v: TournamentView, slot: string, names: string[]): s
   const m = v.matches.find((x) => x.slot === slot);
   if (!m || m.state !== 'played' || m.winner === null) return null;
   const name = names[m.winner - 1] ?? String(m.winner);
-  if (v.winners?.includes(m.winner)) return m.final || v.format === 'league' ? t('{name} wins the tournament', { name }) : null;
+  // Not only the final: a semi-final decides it too when the other finalist withdrew.
+  if (v.winners?.includes(m.winner)) return t('{name} wins the tournament', { name });
   if (v.format === 'cup') return m.final ? null : t('{name} → {round}', { name, round: roundName(m.round + 1, v.rounds) });
   const row = v.table.find((s) => s.seed === m.winner);
   return row ? t('{name} · place {n}', { name, n: row.place }) : null;
