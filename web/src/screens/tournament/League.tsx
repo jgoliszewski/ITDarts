@@ -88,9 +88,8 @@ export function TieCard({ info, faces, onPick }: { info: TournamentInfo; faces: 
     <section className="tr-tie">
       <span className="kicker">{t('Tie for first')}</span>
       <h3>{andNames(names)}</h3>
-      <p>{onPick
-        ? t('Level on wins, legs and the matches between them. Throw a bull-off on the board, then tap who won it. Or share the title.')
-        : t('Level on wins, legs and the matches between them. The Pilot picks the winner of a bull-off, or shares the title.')}</p>
+      <p>{info.game === 'x01' ? t('Level on wins, legs and the matches between them.') : t('Level on wins and the matches between them.')}{' '}
+        {onPick ? t('Throw a bull-off on the board, then tap who won it. Or share the title.') : t('The Pilot picks the winner of a bull-off, or shares the title.')}</p>
       {onPick && <div className="tr-tie-picks">
         {tie.map((s, i) => (
           <button key={s} className="tr-tie-pick" onClick={() => onPick([s])}>
