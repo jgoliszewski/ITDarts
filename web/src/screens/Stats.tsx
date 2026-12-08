@@ -544,6 +544,7 @@ function ProfileHero({ p, face, list }: { p: PlayerListItem; face: AvatarSpec; l
     tn(p.matches, '{n} match in 30 days', '{n} matches in 30 days'),
     p.lastPlayed && t('last played {date}', { date: shortDate(p.lastPlayed) }),
     p.fav && t('plays {game} most', { game: GAMES[p.fav].name }),
+    p.tournamentsWon > 0 && tn(p.tournamentsWon, '{n} tournament won', '{n} tournaments won'),
   ].filter(Boolean).join(' · ');
   return (
     <section className="pl-hero" style={{ '--c': tone(face) } as CSSProperties}>

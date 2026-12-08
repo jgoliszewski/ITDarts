@@ -118,7 +118,7 @@ export class Hub {
   /** What the Pilot put on every screen instead of the lobby, like the summary (docs/TURNIEJE.md, Ekrany). */
   private shownTournament: number | 'list' | null = null;
   /** The summary on screen is of a match of this tournament. */
-  private summaryTournament: number | null = null;
+  private summaryTournament: ClientState['summaryTournament'] = null;
   private urls: string[];
 
   constructor(
@@ -329,7 +329,7 @@ export class Hub {
     const results = this.db.tournamentResults(row.id, entrants);
     // A finished League keeps the Pilot's call on a tie in the entrants' `won`.
     const pick = row.status === 'finished' ? entrants.filter(e => e.won).map(e => e.seed) : null;
-    const view = tournamentView(row.format, entrants.map(e => ({ seed: e.seed, withdrawn: e.withdrawn })), extra ? [...results, extra] : results, pick);
+    const view = tournamentView(row.format, entrants.map(e => ({ seed: e.seed, withdrawn: e.withdrawn, withdrawnAt: e.withdrawnAt })), extra ? [...results, extra] : results, pick);
     return {
       id: row.id, name: row.name, format: row.format, game: row.game as 'x01' | 'cricket', options: row.options, finalOptions: row.finalOptions,
       description: GAMES[row.game].describe(row.options, 2), status: row.status, createdAt: row.createdAt, endedAt: row.endedAt,
@@ -599,7 +599,7 @@ export class Hub {
       });
       if (rec.tournament) {
         this.settleTournament(rec.tournament.id);
-        if (report) this.summaryTournament = rec.tournament.id;
+        if (report) this.summaryTournament = { id: rec.tournament.id, note: l.tournament?.note ?? null };
       }
       this.backup();
     } else {
@@ -684,12 +684,12 @@ export class Hub {
       guests.add(e.name.toLowerCase());
     }
     const game = GAMES[cmd.game];
-    return this.db.createTournament({
-      name, format: cmd.format, game: cmd.game, options: game.normalizeOptions(cmd.options),
-      // Only a Bracket in X01 has a final of its own Best of (docs/TURNIEJE.md); Cricket has no legs.
-      finalOptions: cmd.format === 'cup' && cmd.game === 'x01' && cmd.finalOptions ? game.normalizeOptions(cmd.finalOptions) : null,
-      createdAt: Date.now(),
-    }, entrants);
+    const options = game.normalizeOptions(cmd.options);
+    // Only a Bracket in X01 has a final of its own First to (docs/TURNIEJE.md); Cricket has no legs.
+    const finalOptions = cmd.format === 'cup' && cmd.game === 'x01' && cmd.finalOptions ? game.normalizeOptions(cmd.finalOptions) : null;
+    // Match mode Off never finishes a match by itself, and only a finished match gives a result (ADR 0007).
+    if ([options, finalOptions].some(o => (o as { matchMode?: { kind: string } } | null)?.matchMode?.kind === 'off')) throw new UserError(t('A tournament match needs a winner: pick Legs or Sets.'));
+    return this.db.createTournament({ name, format: cmd.format, game: cmd.game, options, finalOptions, createdAt: Date.now() }, entrants);
   }
 
   private startTournamentMatch(id: unknown, slot: unknown) {
@@ -861,7 +861,7 @@ export class Hub {
         this.checkNotPlaying(cmd.id);
         this.db.deleteTournament(cmd.id);
         if (this.shownTournament === cmd.id) this.shownTournament = 'list';
-        if (this.summaryTournament === cmd.id) this.summaryTournament = null;
+        if (this.summaryTournament?.id === cmd.id) this.summaryTournament = null;
         return {};
       }
       case 'showTournament':

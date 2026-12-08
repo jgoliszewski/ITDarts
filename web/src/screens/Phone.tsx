@@ -10,10 +10,10 @@ import { Pips, PlayerRow } from '../components/PlayerRow.tsx';
 import { Avatar, AvatarChip, useFaces } from '../components/Avatar.tsx';
 import { Button, Icon, act } from '../components/ui.tsx';
 import type { LobbyRecord } from '../../../server/protocol.ts';
-import { aimHint, controls, dartFace, dartTone, isX01, legTarget, playOrder, removedNote, shortDescription, turnHead, x01Dead } from '../match.ts';
+import { aimHint, controls, dartFace, dartTone, isX01, legTarget, playOrder, removedNote, shortDescription, turnHead, withTournament, x01Dead } from '../match.ts';
 import { fmtAvg } from '../util.ts';
 import { Records } from './Lobby.tsx';
-import { EffectsTile, LastMatchCard, NewMatchButton, PlayersTile, RematchButton } from '../components/Home.tsx';
+import { EffectsTile, LastMatchCard, NewMatchButton, PlayersTile, RematchButton, TournamentsCard } from '../components/Home.tsx';
 import { CricketGrid, miniEnd, recordIntro } from './MiniBoard.tsx';
 import { boardPill, legEnd, matchEnd } from './Scoreboard.tsx';
 import { GameActions } from '../components/GameActions.tsx';
@@ -168,7 +168,7 @@ export function PhonePilot({ s, onMenu, onBoard, onFix, onEnd, onPlayer }: {
   const inBull = v.phase === 'bulloff' || m.bullTakeout;
   return (
     <div className="phone">
-      <PhoneHeader s={s} title={shortDescription(m)} onMenu={onMenu} onBoard={onBoard} />
+      <PhoneHeader s={s} title={withTournament(m, shortDescription(m))} onMenu={onMenu} onBoard={onBoard} />
       {offline && <div className="banner">{t('Board offline · enter darts by hand')}</div>}
       <div className="phone-body">
         <Roster m={m} onPick={onPlayer} />
@@ -193,7 +193,7 @@ export function PhoneWatch({ s, onMenu }: { s: ClientState; onMenu: () => void }
   const m = s.match;
   return (
     <div className="phone">
-      <PhoneHeader s={s} title={m ? shortDescription(m) : 'ITDarts'} onMenu={onMenu} />
+      <PhoneHeader s={s} title={m ? withTournament(m, shortDescription(m)) : 'ITDarts'} onMenu={onMenu} />
       <div className="phone-body">
         {m ? (
           <>
@@ -217,8 +217,8 @@ export function PhoneWatch({ s, onMenu }: { s: ClientState; onMenu: () => void }
 }
 
 /** Pilot phone with no match running. */
-export function PhoneHome({ s, onMenu, onBoard, onNew, onRecord }: {
-  s: ClientState; onMenu: () => void; onBoard: () => void; onNew: () => void; onRecord: (r: LobbyRecord) => void;
+export function PhoneHome({ s, onMenu, onBoard, onNew, onNewTournament, onRecord }: {
+  s: ClientState; onMenu: () => void; onBoard: () => void; onNew: () => void; onNewTournament: () => void; onRecord: (r: LobbyRecord) => void;
 }) {
   const last = s.lastMatch;
   return (
@@ -226,6 +226,11 @@ export function PhoneHome({ s, onMenu, onBoard, onNew, onRecord }: {
       <PhoneHeader s={s} title="ITDarts" onMenu={onMenu} onBoard={onBoard} />
       <div className="phone-body">
         <nav className="home-tiles"><PlayersTile players={s.players} /><EffectsTile fx={s.effects} /></nav>
+        {s.tournaments.length > 0 && (
+          <TournamentsCard s={s} max={Infinity} onNew={onNewTournament}
+            onStart={r => act({ type: 'startTournamentMatch', id: r.tournament.id, slot: r.match.slot })}
+            onOpen={id => act({ type: 'showTournament', id })} />
+        )}
         <LastMatchCard last={last} players={s.players} />
         {/* The office records from the lobby: the phone does everything the kiosk does (docs/UI.md, Ekrany i tryby). */}
         <Records lastId={last?.id} onPick={onRecord} />

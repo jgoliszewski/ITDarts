@@ -56,6 +56,8 @@ export function TournamentSetup({ s, onClose }: { s: ClientState; onClose: () =>
   const last = at === steps.length - 1;
   const options = game === 'x01' ? x01 : cricket;
   const mm = x01.matchMode;
+  // Match mode Off never finishes a match by itself, so it would never give a result (ADR 0007).
+  const noWinner = game === 'x01' && mm.kind === 'off';
   // The final's First to follows the matches' until the Pilot sets its own.
   const fin = mm.kind === 'off' ? null : finalTo ?? mm.firstTo;
   const finalOptions = format === 'cup' && game === 'x01' && fin !== null ? finalOptionsOf(x01, fin) : null;
@@ -117,7 +119,7 @@ export function TournamentSetup({ s, onClose }: { s: ClientState; onClose: () =>
     </label>
   );
   const noName = !shownName.trim();
-  const startBtn = <button className="btn primary ns-next" disabled={busy || noName} onClick={() => void start()}>{Icon.play()}{t('Start tournament')}</button>;
+  const startBtn = <button className="btn primary ns-next" disabled={busy || noName || noWinner} onClick={() => void start()}>{Icon.play()}{t('Start tournament')}</button>;
   const nextBtn = (label: string, disabled = false) => <button className="btn primary ns-next" disabled={disabled} onClick={() => go(steps[at + 1])}>{label}</button>;
 
   let body;
@@ -189,11 +191,12 @@ export function TournamentSetup({ s, onClose }: { s: ClientState; onClose: () =>
               </StepperRow>
             </Opt>
           )}
+          {noWinner && <p className="opt-note full warn">{t('A tournament match needs a winner: pick Legs or Sets.')}</p>}
           <p className="opt-note full">{t('Every match starts with a bull-off: closest to the bull throws first. The same settings for every match.')}</p>
         </div>
       </div>
     );
-    side = <>{summary}{last ? <>{nameField}{startBtn}</> : nextBtn(t('Next · Draw'))}</>;
+    side = <>{summary}{last ? <>{nameField}{startBtn}</> : nextBtn(t('Next · Draw'), noWinner)}</>;
   } else {
     // Round 1 as the server will count it: seeds in the bracket's order, byes where nobody comes.
     const view = tournamentView('cup', order.map((_, i) => ({ seed: i + 1, withdrawn: false })), []);

@@ -28,7 +28,7 @@ Na później: grupy z fazą pucharową, double elimination, rewanże w lidze i r
 
 - Gra: X01 albo Cricket, wybrana raz na cały turniej.
 - Ustawienia meczu (np. 501, Double out, Best of 3 legs) są wspólne dla wszystkich meczów.
-- W pucharze finał może mieć osobny „Best of”.
+- W pucharze X01 finał może mieć osobne „First to” (więcej legów lub setów niż reszta meczów).
 - Każdy mecz turniejowy zaczyna się bull-offem (Closest). Turniej nie ma wyboru „Who throws first”.
 
 ## Uczestnicy i rozstawienie
@@ -45,16 +45,17 @@ Na później: grupy z fazą pucharową, double elimination, rewanże w lidze i r
 - **Wycofanie z turnieju** daje walkower:
   - w pucharze przeciwnik przechodzi dalej,
   - w lidze wszystkie nierozegrane mecze wycofanego gracza są przegrane walkowerem (w tabeli jako wygrana przeciwnika z legami 0:0), a rozegrane zostają.
+  - walkower raz dany zostaje: gdy wycofali się obaj gracze nierozegranego meczu, wygrywa go ten, kto wycofał się później, bo był jeszcze w turnieju, gdy odszedł rywal (kolejność z daty wycofania).
 - **Walkower** nie jest meczem i nie trafia do statystyk.
 - **Koniec turnieju:** puchar kończy wynik finału, ligę ostatni mecz. „End tournament” z potwierdzeniem zamyka turniej wcześniej: turniej zostaje w historii jako niedokończony, bez zwycięzcy, a rozegrane mecze zostają w statystykach. Turniej nie wygasa sam.
 - **Kto zarządza:** każdy Pilot, bez uprawnień (jak w całej aplikacji, [WIZJA.md](WIZJA.md)). Usunięcie turnieju wymaga potwierdzenia.
 
 ## Ekrany
 
-- **Kreator turnieju na Pilocie:** Format (Puchar / Liga) → Players → Game i Options (w pucharze także „Final: Best of”) → Draw → Start. Draw to podgląd drabinki albo listy meczów z zamianą dwóch uczestników i „Draw again”. Nazwa domyślna to gra i data, np. „501 · 8 Dec”, i można ją zmienić.
-- **Lobby:** sekcja „Tournaments” z gotowymi meczami (para, nazwa turnieju, runda) i wejściem na stronę turnieju.
-- **Strona turnieju** (Ekran wyników i telefon): drabinka albo tabela, mecze gotowe, rozegrane i czekające na rywala. Działa jak Podsumowanie meczu: Pilot ją otwiera i zamyka, a do tego czasu pokazują ją wszystkie ekrany, także podium po finale na dużym ekranie.
-- **Koniec meczu turniejowego:** karta wyniku z dopiskiem o awansie („Ania → Final”), przyciski „Back to tournament” i „Next match” (gdy jakiś mecz jest gotowy). Bez Rematch. „Next match” startuje pierwszy gotowy mecz tego samego turnieju; inny mecz Pilot wybiera ze strony turnieju.
+- **Kreator turnieju na Pilocie:** Format (Puchar / Liga) → Players → Game i Options (w pucharze X01 także „Final: First to”) → Draw → Start. Draw to podgląd drabinki z zamianą dwóch uczestników i „Draw again”. Liga nie ma kroku Draw, bo kolejność uczestników niczego w niej nie zmienia. Nazwa jest na ostatnim kroku: domyślnie gra i data, np. „501 · 8 Dec”, i można ją zmienić.
+- **Lobby:** karta „Tournaments” w kolumnie startu, w miejscu nagłówka „Game on?”. Pokazuje gotowe mecze (para, runda, nazwa turnieju) z przyciskiem startu i wejście na listę turniejów. Duży ekran pokazuje pierwszy gotowy mecz i „N ready”, telefon wszystkie. Bez gotowego meczu karta pokazuje turnieje, a remis o 1. miejsce w Lidze ma dopisek „Tie for first place”.
+- **Strona turnieju** (Ekran wyników i telefon): drabinka z liniami albo tabela, mecze gotowe, rozegrane i czekające na rywala. Na telefonie drabinka przewija się w bok. Działa jak Podsumowanie meczu: Pilot ją otwiera i zamyka, a do tego czasu pokazują ją wszystkie ekrany, także podium po finale na dużym ekranie.
+- **Koniec meczu turniejowego:** karta wyniku z dopiskiem o awansie („Ania → Final”), przyciski „Back to tournament” i „Next match” (gdy jakiś mecz jest gotowy). Po meczu rozstrzygającym najpierw jest Podsumowanie meczu, a „Back to tournament” pokazuje stronę turnieju z podium. Bez Rematch. „Next match” startuje pierwszy gotowy mecz tego samego turnieju; inny mecz Pilot wybiera ze strony turnieju.
 - **Zwycięstwo w turnieju:** Moment `tournamentWon` (efekty i LED) i ekran zwycięzcy z podium. Moment pada zwycięską lotką ostatniego meczu, przed „Match won”. Na start gra dźwięk i ledy Match won. Podium Pucharu ma dwóch graczy na 3. miejscu (przegrani półfinałów), bo nie ma meczu o 3. miejsce.
 - **Historia:** lista zakończonych turniejów ze zwycięzcą na stronie Tournaments.
 

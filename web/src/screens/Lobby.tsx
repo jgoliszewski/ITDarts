@@ -5,7 +5,7 @@ import { GameIcon } from '../components/GameIcon.tsx';
 import { HowToOverlay } from '../components/HowTo.tsx';
 import { Icon, Presence, act, useModal } from '../components/ui.tsx';
 import { Avatar } from '../components/Avatar.tsx';
-import { EffectsTile, LastMatchCard, NewMatchButton, PlayersTile, RematchButton } from '../components/Home.tsx';
+import { EffectsTile, LastMatchCard, NewMatchButton, PlayersTile, RematchButton, TournamentsCard } from '../components/Home.tsx';
 import { usePopupFit } from '../components/popupFit.ts';
 import { RecordPodium } from '../components/ResultCard.tsx';
 import { facesOf } from '../match.ts';
@@ -310,8 +310,8 @@ export function AttemptDialog({ record: r, players, onStart, onClose }: { record
   );
 }
 
-export function Lobby({ s, onMenu, onBoard, onNew, overlay }: {
-  s: ClientState; onMenu: () => void; onBoard?: () => void; onNew: () => void; overlay?: ReactNode }) {
+export function Lobby({ s, onMenu, onBoard, onNew, onNewTournament, overlay }: {
+  s: ClientState; onMenu: () => void; onBoard?: () => void; onNew: () => void; onNewTournament: () => void; overlay?: ReactNode }) {
   const last = s.lastMatch;
   const [attempt, setAttempt] = useState<LobbyRecord | null>(null);
   const takeThen = async (fn: () => void | Promise<unknown>) => {
@@ -336,12 +336,20 @@ export function Lobby({ s, onMenu, onBoard, onNew, overlay }: {
           <RecordGrid lastId={last?.id} paused={attempt !== null} onPick={r => takeThen(() => setAttempt(r))} />
         </div>
         <aside className="lobby-col">
-          <div className="lobby-text">
-            <div className="kicker">{last ? t('READY FOR THE NEXT ONE') : t('NO MATCH YET')}</div>
-            <h1>{t('Game on?')}</h1>
-          </div>
+          {/* With a tournament on, its card takes the heading's place: 1080 px has room for one ready match (docs/TURNIEJE.md, Ekrany). */}
+          {s.tournaments.length === 0 && (
+            <div className="lobby-text">
+              <div className="kicker">{last ? t('READY FOR THE NEXT ONE') : t('NO MATCH YET')}</div>
+              <h1>{t('Game on?')}</h1>
+            </div>
+          )}
           <NewMatchButton onClick={() => takeThen(onNew)} />
           {last && <RematchButton last={last} players={s.players} onClick={() => takeThen(() => act({ type: 'rematch' }))} />}
+          {s.tournaments.length > 0 && (
+            <TournamentsCard s={s} max={1} onNew={() => takeThen(onNewTournament)}
+              onStart={r => takeThen(() => act({ type: 'startTournamentMatch', id: r.tournament.id, slot: r.match.slot }))}
+              onOpen={id => takeThen(() => act({ type: 'showTournament', id }))} />
+          )}
           <LastMatchCard last={last} players={s.players} />
           <nav className="home-tiles"><PlayersTile players={s.players} /><EffectsTile fx={s.effects} /></nav>
         </aside>

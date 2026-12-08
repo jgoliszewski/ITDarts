@@ -314,6 +314,9 @@ button.player-row.active:focus-visible { outline-color: var(--on-accent); }
 .result-card .winner { max-width: 100%; overflow-wrap: anywhere; font-size: var(--fs-tv-xl); font-weight: 800; letter-spacing: -0.03em; line-height: 1; color: var(--accent-text); }
 /* A button at the bottom is a solid edge: a smaller gap under it looks as wide as the space over the kicker. */
 .result-card:has(> .actions) { padding-bottom: calc(40 * var(--u)); }
+.advance { align-self: center; padding: 0.3em 0.9em; border-radius: 999px; background: var(--accent-bg); color: var(--accent-text); font-size: var(--fs-ui-sm); font-weight: 700; }
+.result-card .advance { font-size: var(--fs-tv-name); }
+.summary-title .advance { display: inline-block; margin-top: 6px; }
 .result-card .kicker:has(svg) { display: flex; align-items: center; gap: calc(12 * var(--u)); }
 .result-card .kicker svg { width: calc(36 * var(--u)); height: calc(36 * var(--u)); flex: none; }
 /* A new record: an orange band across the top of the result card, on the scoreboard and on the pilot. */
@@ -547,6 +550,24 @@ button.player-row.active:focus-visible { outline-color: var(--on-accent); }
 .big .home-tile { --av: calc(52 * var(--u)); }
 .big .home-fx { gap: calc(12 * var(--u)); }
 .big .home-fx > span { width: calc(52 * var(--u)); height: calc(52 * var(--u)); }
+.home-tour-new { height: 32px; padding: 0 12px; gap: 6px; font-size: 14px; }
+.home-tour-new svg { width: 1em; height: 1em; }
+.home-tour-all { display: flex; align-items: center; gap: 4px; color: var(--accent-text); font-size: 14px; font-weight: 700; }
+.home-tour-all svg { width: 1em; height: 1em; }
+.home-tour-r { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 8px 0; color: var(--text); text-align: left; }
+.home-tour-r .home-t { flex: 1; }
+.home-tour-r b { font-size: 17px; }
+.home-tour-r small { font-size: 13px; }
+.home-tour-r > svg { flex: none; color: var(--muted); }
+.home-tour-r:active { transform: scale(0.98); }
+.home-tour-go { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: var(--on-accent); }
+.home-tour-go svg { width: 45%; height: 45%; margin-left: 8%; fill: currentColor; }
+.big .home-tour-new { height: calc(56 * var(--u)); padding: 0 calc(20 * var(--u)); gap: calc(10 * var(--u)); font-size: max(16px, calc(24 * var(--u))); }
+.big .home-tour-all { gap: calc(8 * var(--u)); font-size: max(16px, calc(24 * var(--u))); }
+.big .home-tour-r { gap: calc(24 * var(--u)); padding: calc(8 * var(--u)) 0; }
+.big .home-tour-r b { font-size: calc(36 * var(--u)); }
+.big .home-tour-r small { font-size: max(16px, calc(24 * var(--u))); }
+.big .home-tour-go { width: calc(80 * var(--u)); height: calc(80 * var(--u)); }
 /* Record attempt popup: sized in u like the rest of the kiosk, never narrower than a touch target. */
 /* Record attempt (docs/UI.md): the record on the orange panel with the podium and the team, the players as tiles beside it. */
 .dialog.attempt { width: min(calc(1500 * var(--u)), calc(100vw - 32px)); padding: 0; gap: 0; display: grid; grid-template-columns: calc(640 * var(--u)) minmax(0, 1fr); overflow: hidden; border-radius: calc(36 * var(--u)); }

@@ -368,6 +368,16 @@ Postanowienia z grillingu z 2026-10-28 (zgłoszenia: heatmapa, porównanie gracz
 - Na telefonie heatmapa jest pod porównaniem, a przyciski są przypięte na dole. Przy szerokości do 400 px „Rematch” zajmuje cały rząd, a dwa pozostałe przyciski stoją obok siebie.
 - **Kolory graczy** według miejsca w meczu albo w porównaniu: 1 różowy, 2 turkusowy, 3 żółty, 4 zielony, dalej od nowa (D2, od 2026-11-18; gracz 3 był pomarańczowy i zlewał się z akcentem, tekst na kolorach graczy jest czarny). Profil gracza ich nie zapisuje. Kolory są w CSS jako `--p1…--p4`, a Compare czyta je stamtąd. Ten sam kolor ma awatar gracza w meczu i po meczu ([Awatary graczy](#awatary-graczy)).
 
+## Turnieje
+
+Puchar i Liga ([TURNIEJE.md](TURNIEJE.md#ekrany), makieta 2026-12-08 w `.scratch/tournaments/mockup.html`).
+
+- **Wejście:** kafel „Tournaments” w Menu Pilota bez meczu i karta „Tournaments” w kolumnie startu lobby (`TournamentsCard` w `web/src/components/Home.tsx`). Karta stoi w miejscu „Game on?”, gdy trwa jakiś turniej: gotowe mecze z przyciskiem startu (para, runda, nazwa turnieju), „N ready” albo „All” prowadzi do listy turniejów, a na Pilocie „New” otwiera kreator. Duży ekran pokazuje pierwszy gotowy mecz, telefon wszystkie.
+- **Strona turnieju** (`web/src/screens/tournament/`) działa jak Podsumowanie meczu: Pilot ją otwiera (`showTournament`) i zamyka, a do tego czasu widać ją na wszystkich ekranach. Mecz jej nie przykrywa, bo start meczu ją zamyka.
+- **W meczu** nagłówek ma po opisie gry rundę i nazwę turnieju („501 · Semi-final · Office Cup”, `withTournament` w `web/src/match.ts`). Karta końca meczu i Podsumowanie mają pigułkę „G2 → Final” z tym, kto awansuje.
+- **Podsumowanie meczu turniejowego** ma „Back to lobby”, „Back to tournament” i „Next match · Ania vs Bartek” (pierwszy gotowy mecz tego turnieju), bez Rematch i New match.
+- **Profil gracza** ma w linii pod imieniem „N tournaments won”, gdy wygrał choć jeden turniej.
+
 ## Heatmapa
 
 - Tarcza jak wszystkie inne w aplikacji (ta z ATC i Full Board, od 2026-10-28). Plamki jak w Autodarts: pojedyncza lotka zielonożółta z niebieską poświatą, a nakładające się przechodzą w żółć i czerwień. Coords są przeliczane pierścień po pierścieniu na poszerzone pola tej tarczy.

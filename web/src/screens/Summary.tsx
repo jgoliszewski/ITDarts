@@ -7,6 +7,7 @@ import { useFaces } from '../components/Avatar.tsx';
 import { Button, act } from '../components/ui.tsx';
 import { t, tn, tr } from '../i18n.ts';
 import { summaryRows } from '../summary.ts';
+import { readyAll } from '../tournaments.ts';
 import { PhoneHeader } from './Phone.tsx';
 import { BigHeader } from './Scoreboard.tsx';
 
@@ -58,12 +59,16 @@ export function Summary({ s, wide, onNew, onMenu }: { s: ClientState; wide: bool
   const faces = useFaces(r.ids.map((playerId, i) => ({ playerId, name: r.names[i] })));
   // The kicker comes from the report in the server's language.
   const won = ['WINNER', 'SHARED WIN'].some(k => r.kicker === k || r.kicker === tr(k));
+  // A tournament match: no Rematch, the next match comes from the bracket or the table (docs/TURNIEJE.md, Ekrany).
+  const st = s.summaryTournament;
+  const up = st ? readyAll(s.tournaments.filter(x => x.id === st.id))[0] : undefined;
   const title = (
     <section className={`summary-title ${won ? 'won' : ''}`}>
       <div className="kicker">{tr(r.kicker)}</div>
       <h1>{r.title}</h1>
       {/* Solo X01: the line is the legs won, a bare “1” that says nothing on its own. */}
       {r.line && !(solo && r.x01) && <div className="line">{r.line}</div>}
+      {st?.note && <div className="advance">{st.note}</div>}
     </section>
   );
   const figures = <>
@@ -76,7 +81,12 @@ export function Summary({ s, wide, onNew, onMenu }: { s: ClientState; wide: bool
   const rematch = <Button onClick={() => act({ type: 'rematch' })}>{t('Rematch')}</Button>;
   const next = <Button onClick={onNew}>{t('New match')}</Button>;
   const lobby = <Button variant="primary" onClick={() => act({ type: 'closeSummary' })}>{t('Back to lobby')}</Button>;
-  const watcher = <div className="summary-note muted">{t('Rematch, new match or lobby: choose on the pilot.')}</div>;
+  const watcher = <div className="summary-note muted">{st ? t('Next match, tournament or lobby: choose on the pilot.') : t('Rematch, new match or lobby: choose on the pilot.')}</div>;
+  const toLobby = <Button onClick={() => act({ type: 'closeSummary' })}>{t('Back to lobby')}</Button>;
+  const toTournament = (primary: boolean) => st && <Button variant={primary ? 'primary' : undefined} onClick={() => act({ type: 'showTournament', id: st.id })}>{t('Back to tournament')}</Button>;
+  const nextUp = st && up && (
+    <Button variant="primary" onClick={() => act({ type: 'startTournamentMatch', id: st.id, slot: up.match.slot })}>{t('Next match · {a} vs {b}', { a: up.a.name, b: up.b.name })}</Button>
+  );
   const cls = `summary ${solo ? 'solo' : ''} ${r.names.length > 2 ? 'many' : ''}`;
 
   // The TV: the scoreboard's header and cards, the actions at the foot of the right column as in a match.
@@ -87,7 +97,9 @@ export function Summary({ s, wide, onNew, onMenu }: { s: ClientState; wide: bool
         <div className="card summary-card">{title}{figures}</div>
         <aside className="side">
           <div className="card heat-card">{heat}</div>
-          {pilot ? <div className="side-actions">{next}{rematch}<div className="third">{lobby}</div></div> : watcher}
+          {!pilot ? watcher : st
+            ? <div className="side-actions">{toLobby}{toTournament(!nextUp)}{nextUp && <div className="third">{nextUp}</div>}</div>
+            : <div className="side-actions">{next}{rematch}<div className="third">{lobby}</div></div>}
         </aside>
       </main>
     </div>
@@ -96,7 +108,9 @@ export function Summary({ s, wide, onNew, onMenu }: { s: ClientState; wide: bool
     <div className={`phone ${cls}`}>
       <PhoneHeader s={s} title={r.description} onMenu={onMenu} />
       <div className="phone-body">{title}{figures}{heat}</div>
-      {pilot ? <div className="p-actions summary-actions">{next}{rematch}{lobby}</div> : watcher}
+      {!pilot ? watcher : st
+        ? <div className="p-actions summary-actions">{toLobby}{toTournament(!nextUp)}{nextUp}</div>
+        : <div className="p-actions summary-actions">{next}{rematch}{lobby}</div>}
     </div>
   );
 }

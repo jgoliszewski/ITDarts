@@ -212,8 +212,8 @@ export interface ClientState {
   tournamentHistory: TournamentHistoryItem[];
   /** What the Pilot put on every screen, like the summary (docs/TURNIEJE.md, Ekrany): one tournament, the list, or nothing. */
   shownTournament: TournamentInfo | 'list' | null;
-  /** The summary on screen is of a tournament match: “Back to tournament” and “Next match” instead of Rematch. */
-  summaryTournament: number | null;
+  /** The summary on screen is of a tournament match: “Back to tournament” and “Next match” instead of Rematch; `note` says who advances (“G2 → Final”). */
+  summaryTournament: { id: number; note: string | null } | null;
 }
 
 export type { Lang };
@@ -298,8 +298,6 @@ export interface PlayerStatsResponse {
   results: { played: number; won: number; winrate: number | null };
   recent: RecentMatch[];
   opponents: { id: number; name: string; played: number; won: number }[];
-  /** All time, ex aequo wins too (docs/TURNIEJE.md, Statystyki i rekordy). */
-  tournamentsWon: number;
 }
 
 export interface H2HResponse {
@@ -399,6 +397,8 @@ export interface PlayerListItem {
   records: string[];
   /** The game played most, all time; null before the first match. */
   fav: GameId | null;
+  /** All time, ex aequo wins too (docs/TURNIEJE.md, Statystyki i rekordy). */
+  tournamentsWon: number;
 }
 
 /** “This month” on Players (docs/STATYSTYKI.md, Kafle „This month”), counted from the 1st of the month; null when nobody qualifies. */

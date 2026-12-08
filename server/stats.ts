@@ -219,7 +219,6 @@ export class Stats {
       results: { played: results.length, won, winrate: results.length ? Math.round((won / results.length) * 1000) / 10 : null },
       recent,
       opponents,
-      tournamentsWon: this.db.tournamentsWon(playerId),
     };
   }
 
@@ -512,6 +511,7 @@ export class Stats {
       spark: (spark.all(p.id, from) as { avg: number }[]).map(r => Math.round(r.avg * 100) / 100).reverse(),
       records: holders.filter(h => h.who.split(' & ').includes(p.name)).map(h => `${h.label} · ${h.value}`),
       fav: ((fav.get(p.id) as { game: GameId } | undefined)?.game) ?? null,
+      tournamentsWon: this.db.tournamentsWon(p.id),
     }));
   }
 }

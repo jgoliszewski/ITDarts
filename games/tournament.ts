@@ -3,7 +3,8 @@
 import { t } from './i18n.ts';
 
 export type Format = 'cup' | 'league';
-export interface Entrant { seed: number; withdrawn: boolean }
+/** `withdrawnAt`: when the entrant withdrew; decides a match of two withdrawn entrants. */
+export interface Entrant { seed: number; withdrawn: boolean; withdrawnAt?: number | null }
 /** The result of a match with status finished (matches ended early are left out by the hub). */
 export interface Result { slot: string; winner: number; loser: number; winnerLegs: number; loserLegs: number }
 export type MatchState = 'waiting' | 'ready' | 'played' | 'walkover' | 'bye';
@@ -55,7 +56,7 @@ type Side = number | typeof UNKNOWN;
 
 const resolved = (s: MatchState) => s === 'played' || s === 'walkover' || s === 'bye';
 
-function decide(slot: string, round: number, final: boolean, a: Side, b: Side, results: Result[], withdrawn: Set<number>): TMatch {
+function decide(slot: string, round: number, final: boolean, a: Side, b: Side, results: Result[], withdrawn: Map<number, number>): TMatch {
   const m: TMatch = { slot, round, a: a || null, b: b || null, state: 'waiting', winner: null, legs: null, final };
   if (a === UNKNOWN || b === UNKNOWN) return m;
   if (a === EMPTY || b === EMPTY) {
@@ -72,12 +73,14 @@ function decide(slot: string, round: number, final: boolean, a: Side, b: Side, r
     m.legs = r.winner === a ? [r.winnerLegs, r.loserLegs] : [r.loserLegs, r.winnerLegs];
   } else if (withdrawn.has(a) || withdrawn.has(b)) {
     m.state = 'walkover';
-    m.winner = withdrawn.has(a) ? (withdrawn.has(b) ? null : b) : a;
+    // Both withdrew: the one who left later was still in when the other left, so that walkover stays theirs.
+    const wa = withdrawn.get(a), wb = withdrawn.get(b);
+    m.winner = wa === undefined ? a : wb === undefined ? b : wa > wb ? a : wb > wa ? b : null;
   } else m.state = 'ready';
   return m;
 }
 
-function cup(entrants: Entrant[], results: Result[], withdrawn: Set<number>) {
+function cup(entrants: Entrant[], results: Result[], withdrawn: Map<number, number>) {
   const n = entrants.length;
   let size = 2;
   while (size < n) size *= 2;
@@ -117,7 +120,7 @@ function cup(entrants: Entrant[], results: Result[], withdrawn: Set<number>) {
   return { rounds, matches, winners, podium };
 }
 
-function league(entrants: Entrant[], results: Result[], withdrawn: Set<number>) {
+function league(entrants: Entrant[], results: Result[], withdrawn: Map<number, number>) {
   const n = entrants.length;
   const matches: TMatch[] = [];
   for (let a = 1; a <= n; a++) for (let b = a + 1; b <= n; b++) matches.push(decide(`${a}-${b}`, 1, false, a, b, results, withdrawn));
@@ -152,7 +155,7 @@ function league(entrants: Entrant[], results: Result[], withdrawn: Set<number>) 
 
 /** `pick`: the Pilot's call on a tie for 1st place in a League (one seed or all the tied = Shared); null/undefined = none. */
 export function tournamentView(format: Format, entrants: Entrant[], results: Result[], pick?: number[] | null): TournamentView {
-  const withdrawn = new Set(entrants.filter((e) => e.withdrawn).map((e) => e.seed));
+  const withdrawn = new Map(entrants.filter((e) => e.withdrawn).map((e) => [e.seed, e.withdrawnAt ?? 0]));
   if (format === 'cup') {
     const c = cup(entrants, results, withdrawn);
     return { format, rounds: c.rounds, matches: c.matches, table: [], done: c.winners !== null, winners: c.winners, tie: null, podium: c.podium };

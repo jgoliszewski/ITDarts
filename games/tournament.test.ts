@@ -141,6 +141,20 @@ describe('Cup walkovers', () => {
     expect(v.done).toBe(true);
   });
 
+  it('keeps a walkover once given: of two withdrawn players the one who left later takes their match', () => {
+    const at = (times: Record<number, number>): Entrant[] => [1, 2, 3, 4].map((seed) => ({ seed, withdrawn: seed in times, withdrawnAt: times[seed] ?? null }));
+    // 4 left first, so 1 had the walkover before leaving too: 1 goes on and 3 walks over 1, not over an empty place.
+    let v = tournamentView('cup', at({ 4: 10, 1: 20 }), [res('R1M2', 3, 2)]);
+    expect(slot(v, 'R1M1')).toMatchObject({ state: 'walkover', winner: 1 });
+    expect(slot(v, 'R2M1')).toMatchObject({ a: 1, b: 3, state: 'walkover', winner: 3 });
+    expect(v.podium).toEqual([[3], [1], [4, 2]]);
+    v = tournamentView('cup', at({ 1: 10, 4: 20 }), []);
+    expect(slot(v, 'R1M1')).toMatchObject({ state: 'walkover', winner: 4 });
+    // The same moment (or no time) decides nothing: an empty place, as before.
+    v = tournamentView('cup', at({ 1: 10, 4: 10 }), []);
+    expect(slot(v, 'R1M1')).toMatchObject({ state: 'walkover', winner: null });
+  });
+
   it('ends with no winner when everybody withdrew', () => {
     const v = cup(4, [], [1, 2, 3, 4]);
     expect(slot(v, 'R2M1')).toMatchObject({ state: 'walkover', winner: null });

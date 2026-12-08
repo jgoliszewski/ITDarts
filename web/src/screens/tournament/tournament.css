@@ -367,3 +367,4 @@ button.tr-mb:active { transform: scale(0.97); }
   .tr-dp .avatar { --sz: calc(52 * var(--u)); }
   .tr-dp.bye { box-shadow: inset 0 0 0 3px var(--line); }
 }
+.tr-game .opt-note.warn { color: var(--accent-text); font-weight: 700; }

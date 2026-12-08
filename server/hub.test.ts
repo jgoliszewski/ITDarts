@@ -1138,7 +1138,7 @@ describe('tournaments (docs/TURNIEJE.md, ADR 0007)', () => {
     expect(await pilot({ type: 'closeMatch', then: 'rematch' })).toMatchObject({ ok: false });
     await pilot({ type: 'closeMatch', then: 'summary' });
     const s = await state();
-    expect(s.summaryTournament).toBe(id);
+    expect(s.summaryTournament).toEqual({ id, note: 'G2 → Final' });
     expect(ready(s, id)).toEqual(['R2M1']);
     expect(s.lastMatch!.players.map(p => p.name)).toEqual(['G2', 'G3']);
     // Back to tournament closes the summary.
@@ -1194,6 +1194,24 @@ describe('tournaments (docs/TURNIEJE.md, ADR 0007)', () => {
     expect((await state()).tournamentHistory[0]).toMatchObject({ id, status: 'finished', winners: ['G1'] });
   });
 
+  it('keeps a walkover once given when its winner withdraws later (the order comes from the database)', async () => {
+    const pilot = client(true);
+    const state = stateOf();
+    const id = await create(pilot, 'cup', guests(4));
+    const now = vi.spyOn(Date, 'now');
+    try {
+      now.mockReturnValue(1000);
+      await pilot({ type: 'withdrawEntrant', id, seed: 4 });
+      now.mockReturnValue(2000);
+      await pilot({ type: 'withdrawEntrant', id, seed: 1 });
+    } finally {
+      now.mockRestore();
+    }
+    const view = (await state()).tournaments.find(x => x.id === id)!.view;
+    expect(view.matches.find(m => m.slot === 'R1M1')).toMatchObject({ state: 'walkover', winner: 1 });
+    expect(view.matches.find(m => m.slot === 'R2M1')).toMatchObject({ a: 1, b: null, state: 'waiting' });
+  });
+
   it('leaves a tie for first to the Pilot: one winner after a bull-off, or Shared', async () => {
     const pilot = client(true);
     const state = stateOf();
@@ -1208,7 +1226,7 @@ describe('tournaments (docs/TURNIEJE.md, ADR 0007)', () => {
     expect(await pilot({ type: 'pickTournamentWinner', id, seeds: [1, 2] })).toMatchObject({ ok: true });
     expect((await state()).tournamentHistory[0]).toMatchObject({ status: 'finished', winners: ['Ann', 'Bob'] });
     // Ex aequo counts for each; a guest has no profile.
-    expect(new Stats(db).player(ann, 'all')!.tournamentsWon).toBe(1);
+    expect(new Stats(db).list().find(p => p.id === ann)!.tournamentsWon).toBe(1);
     expect(db.tournamentsWon(bob)).toBe(1);
   });
 
@@ -1250,7 +1268,11 @@ describe('tournaments (docs/TURNIEJE.md, ADR 0007)', () => {
     expect(await make('cup', [...guests(2), { playerId: null, name: 'g1' }])).toMatchObject({ ok: false, error: 'g1 is in the match twice' });
     const ann = db.createPlayer('Ann');
     expect(await make('cup', [...guests(2), { playerId: ann, name: 'Ann' }, { playerId: ann, name: 'Ann' }])).toMatchObject({ ok: false, error: 'Ann is in the match twice' });
-    // Cricket has no legs: no Best of for the final.
+    // Match mode Off never finishes a match, so it can't decide one: not for the matches, not for the final.
+    const off = 'A tournament match needs a winner: pick Legs or Sets.';
+    expect(await make('cup', guests(3), { options: { ...X01, matchMode: { kind: 'off' } } })).toMatchObject({ ok: false, error: off });
+    expect(await make('cup', guests(3), { finalOptions: { ...X01, matchMode: { kind: 'off' } } })).toMatchObject({ ok: false, error: off });
+    // Cricket has no legs: no First to for the final.
     const r = await make('cup', guests(3), { game: 'cricket', options: { mode: 'standard' }, finalOptions: { mode: 'cutthroat' } });
     expect(db.tournament(r.tournamentId!)!.finalOptions).toBeNull();
   });

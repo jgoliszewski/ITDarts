@@ -220,6 +220,7 @@ export interface EntrantRow {
   playerId: number | null;
   name: string;
   withdrawn: boolean;
+  withdrawnAt: number | null;
   won: boolean;
 }
 
@@ -619,7 +620,7 @@ export class Db {
       SELECT tp.seed, tp.player_id AS playerId, COALESCE(p.name, tp.guest_name) AS name, tp.withdrawn_at, tp.won
       FROM tournament_players tp LEFT JOIN players p ON p.id = tp.player_id WHERE tp.tournament_id = ? ORDER BY tp.seed`).all(tournamentId) as
       { seed: number; playerId: number | null; name: string; withdrawn_at: number | null; won: number }[])
-      .map(r => ({ seed: r.seed, playerId: r.playerId, name: r.name, withdrawn: r.withdrawn_at !== null, won: !!r.won }));
+      .map(r => ({ seed: r.seed, playerId: r.playerId, name: r.name, withdrawn: r.withdrawn_at !== null, withdrawnAt: r.withdrawn_at, won: !!r.won }));
   }
 
   /**
