@@ -109,7 +109,7 @@ export function Summary({ s, wide, onNew, onMenu }: { s: ClientState; wide: bool
       <PhoneHeader s={s} title={r.description} onMenu={onMenu} />
       <div className="phone-body">{title}{figures}{heat}</div>
       {!pilot ? watcher : st
-        ? <div className="p-actions summary-actions">{toLobby}{toTournament(!nextUp)}{nextUp}</div>
+        ? <div className="p-actions summary-actions tour">{toLobby}{toTournament(!nextUp)}{nextUp}</div>
         : <div className="p-actions summary-actions">{next}{rematch}{lobby}</div>}
     </div>
   );

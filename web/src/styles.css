@@ -1202,12 +1202,15 @@ input[type='range'] { accent-color: var(--accent); width: 100%; }
 .summary.wide .summary-title .kicker { font-size: var(--fs-tv-meta); }
 .summary.wide .summary-title h1 { font-size: var(--fs-tv-title); line-height: 1.05; letter-spacing: -0.03em; }
 .summary.wide .summary-title .line { font-size: var(--fs-tv-lead); }
+.summary.wide .summary-title .advance { font-size: var(--fs-tv-meta); margin-top: calc(12 * var(--u)); }
 .heat-card { flex: 1; min-height: 0; justify-content: center; }
 .summary.wide .heatmap { width: 100%; max-width: none; margin: 0; }
 .summary-note { padding: 16px; text-align: center; font-size: var(--fs-ui-sm); }
 .summary.wide .summary-note { margin-top: auto; padding: 0; font-size: var(--fs-tv-meta); }
 /* A phone: Back to lobby takes the bottom row, the other two share the one above; no label wraps (AUDIT C#12). */
 .summary-actions .btn.primary { grid-column: 1 / -1; }
+/* "Back to tournament" outgrows half of a 360 px phone: it may take two lines. */
+.p-actions.tour .btn { white-space: normal; line-height: 1.15; }
 /* Solo: the figures as tiles, three across on the TV, the heatmap larger beside them (AUDIT C#6). */
 .solo-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .solo-tile { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: var(--r-key); background: var(--card); min-width: 0; }
