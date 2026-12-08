@@ -219,6 +219,7 @@ export class Stats {
       results: { played: results.length, won, winrate: results.length ? Math.round((won / results.length) * 1000) / 10 : null },
       recent,
       opponents,
+      tournamentsWon: this.db.tournamentsWon(playerId),
     };
   }
 

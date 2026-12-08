@@ -23,7 +23,7 @@ export interface Fx {
 }
 
 const ANIMS: { id: number; enabled: true; anim: Anim; triggers: Trigger[] }[] = [
-  { id: 1, enabled: true, anim: 'confetti', triggers: [{ kind: 'matchWon' }] },
+  { id: 1, enabled: true, anim: 'confetti', triggers: [{ kind: 'matchWon' }, { kind: 'tournamentWon' }] },
   { id: 2, enabled: true, anim: '180', triggers: [{ kind: 'total', total: 180, checkout: 'any' }] },
   { id: 3, enabled: true, anim: '140', triggers: [{ kind: 'range', min: 140, max: 179, checkout: 'any' }] },
   { id: 4, enabled: true, anim: 'bust', triggers: [{ kind: 'bust' }] },

@@ -1034,6 +1034,23 @@
         "among-us-role-reveal.mp3"
       ],
       "led": null
+    },
+    {
+      "id": "b-tournament-won",
+      "name": "Tournament won",
+      "enabled": true,
+      "triggers": [
+        {
+          "kind": "tournamentWon"
+        }
+      ],
+      "sounds": [
+        "builtin:match-won"
+      ],
+      "led": {
+        "preset": 119,
+        "seconds": 6
+      }
     }
   ]
 }

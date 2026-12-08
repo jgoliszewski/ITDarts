@@ -22,6 +22,7 @@ import type { QuickGames, QuickSet } from '../games/quick.ts';
 import type { GameId } from '../games/turns.ts';
 import type { X01Options, X01View } from '../games/x01/index.ts';
 import type { AvatarSpec } from './avatar.ts';
+import type { Format, TournamentView } from '../games/tournament.ts';
 
 /** A seat in a match: a registered player or a guest for this match only. */
 export interface RosterEntry {
@@ -124,6 +125,8 @@ interface LiveBase {
   bullTakeout: boolean;
   /** Counts visits handed to the next player since the server started; the kiosk plays the turn sound when it goes up. */
   turnPass: number;
+  /** A tournament match (docs/TURNIEJE.md): its round ("Final", or the league's name), and once the game is won the line about what it decides (“Ania → Final”). */
+  tournament: { id: number; name: string; slot: string; round: string; note: string | null } | null;
 }
 
 export type LiveMatch = { [G in GameId]: LiveBase & { game: G } & Games[G] }[GameId];
@@ -137,6 +140,46 @@ export interface MatchSummary {
   /** `value` is what the lobby shows big: legs or sets in X01, the result in minigames. `left`: removed from the match. */
   players: { playerId: number | null; name: string; value: string; avg: number | null; winner: boolean; left: boolean }[];
   checkout: string | null;
+}
+
+/** An entrant of a tournament by seed; `won` once the tournament is decided. */
+export interface TournamentEntrant {
+  seed: number;
+  playerId: number | null;
+  name: string;
+  withdrawn: boolean;
+  won: boolean;
+}
+
+/** A tournament with its bracket or table, counted from the results (ADR 0007). */
+export interface TournamentInfo {
+  id: number;
+  name: string;
+  format: Format;
+  game: 'x01' | 'cricket';
+  options: unknown;
+  finalOptions: unknown | null;
+  /** The game and its options as a line (“501 · Double out · First to 3”). */
+  description: string;
+  status: 'active' | 'finished' | 'ended';
+  createdAt: number;
+  endedAt: number | null;
+  /** `entrants[seed - 1]`. */
+  entrants: TournamentEntrant[];
+  view: TournamentView;
+  /** Matches played, walkovers and byes not counted. */
+  played: number;
+}
+
+/** A finished or ended tournament in the history; `winners` empty when ended early. */
+export interface TournamentHistoryItem {
+  id: number;
+  name: string;
+  format: Format;
+  game: 'x01' | 'cricket';
+  status: 'finished' | 'ended';
+  endedAt: number;
+  winners: string[];
 }
 
 export interface ClientState {
@@ -163,6 +206,14 @@ export interface ClientState {
   quickGames: QuickGames;
   /** The language of every screen (docs/UI.md, Język): the Pilot sets it; the games' texts in this state are already in it. */
   lang: Lang;
+  /** Active tournaments, oldest first; the lobby shows their ready matches. */
+  tournaments: TournamentInfo[];
+  /** Finished and ended tournaments, newest first. */
+  tournamentHistory: TournamentHistoryItem[];
+  /** What the Pilot put on every screen, like the summary (docs/TURNIEJE.md, Ekrany): one tournament, the list, or nothing. */
+  shownTournament: TournamentInfo | 'list' | null;
+  /** The summary on screen is of a tournament match: “Back to tournament” and “Next match” instead of Rematch. */
+  summaryTournament: number | null;
 }
 
 export type { Lang };
@@ -211,7 +262,16 @@ export type Command =
   | { type: 'effects'; sounds?: boolean; caller?: boolean; leds?: boolean; master?: number; muted?: boolean }
   | { type: 'ledsWhite' }
   | { type: 'closeApp' }
-  | { type: 'report'; text: string; where: string; userAgent: string };
+  | { type: 'report'; text: string; where: string; userAgent: string }
+  /** `entrants` in seed order, as drawn on the Pilot (docs/TURNIEJE.md, Uczestnicy i rozstawienie). `finalOptions` only for a Bracket whose final has its own Best of. */
+  | { type: 'createTournament'; name: string; format: Format; game: 'x01' | 'cricket'; options: unknown; finalOptions: unknown | null; entrants: RosterEntry[] }
+  | { type: 'startTournamentMatch'; id: number; slot: string }
+  | { type: 'withdrawEntrant'; id: number; seed: number }
+  /** League: the Pilot settles a tie for first after a bull-off, one seed, or all of the tied for Shared. */
+  | { type: 'pickTournamentWinner'; id: number; seeds: number[] }
+  | { type: 'endTournament'; id: number }
+  | { type: 'deleteTournament'; id: number }
+  | { type: 'showTournament'; id: number | 'list' | null };
 
 export type ClientMessage =
   | { type: 'hello'; clientId: string; deviceName: string }
@@ -221,7 +281,7 @@ export type ServerMessage =
   | { type: 'state'; state: ClientState }
   /** An effect to play now: the sound only on the kiosk, the animation on the scoreboard. */
   | { type: 'fx'; fx: Fx }
-  | { type: 'result'; id: number; ok: boolean; error?: string; playerId?: number };
+  | { type: 'result'; id: number; ok: boolean; error?: string; playerId?: number; tournamentId?: number };
 
 // ---------- stats API ----------
 
@@ -238,6 +298,8 @@ export interface PlayerStatsResponse {
   results: { played: number; won: number; winrate: number | null };
   recent: RecentMatch[];
   opponents: { id: number; name: string; played: number; won: number }[];
+  /** All time, ex aequo wins too (docs/TURNIEJE.md, Statystyki i rekordy). */
+  tournamentsWon: number;
 }
 
 export interface H2HResponse {

@@ -51,6 +51,7 @@ Otwiera `http://localhost:5173/led-sim.html` (strona działa też przy `npm run 
 | | Big Fish | checkout 170 | XL | dobry | bardzo rzadko | Big fish | Burst · tęcza na bieli |
 | | Set won | wygrany set | L | dobry | mecze na sety | Set won | Ripple · pomarańcz |
 | | Match won | wygrany mecz | XL | dobry | raz na mecz | Match won | Burst · tęcza na bieli |
+| | Tournament won | ostatni mecz turnieju (2026-12-08, [TURNIEJE.md](TURNIEJE.md)) | XL | dobry | raz na turniej | Match won | jak Match won |
 | Minigierki | Hit | lotka, która się liczy | S | dobry | co lotkę | kwinta w górę, na sztywno | brak |
 | | Miss | lotka, która się nie liczy | S | zły | co lotkę | kwinta w dół, na sztywno | brak |
 | | Sector closed | Cricket: zamknięty sektor | M | dobry | kilka na grę | brak | brak |
@@ -189,6 +190,7 @@ Tak poprawione ledy obejrzane w podglądzie z „Play on the ring”: działają
 | Big Fish | Big fish | zieleń | płynąca tęcza | 2 s |
 | Set won | **G → C → C wyżej, z dzwonkami** | zieleń | Run: zieleń na morskim | 2 s |
 | Match won | Match won | płynąca tęcza | białe iskry na pomarańczu | 6 s |
+| Tournament won | Match won | płynąca tęcza | białe iskry na pomarańczu | 6 s |
 | Hit | kwinta w górę | pomarańcz | pomarańcz, bez ruchu | 0,8 s |
 | Miss | kwinta w dół | czerwień | czerwień, bez ruchu | 0,8 s |
 | Sector closed | **Hit** | zieleń | zieleń, bez ruchu | 0,8 s |

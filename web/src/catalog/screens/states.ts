@@ -32,7 +32,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796649507164,
+    "endedAt": 1796737668658,
     "status": "finished",
     "players": [
      {
@@ -182,7 +182,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
-    "http://172.20.48.1:3000/"
+    "http://172.22.16.1:3000/"
    ],
    "showQr": false,
    "rotateBoardDue": false,
@@ -218,7 +218,8 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "checkOut": "double",
        "matchMode": {
         "kind": "off"
-       }
+       },
+       "maxRounds": 0
       }
      },
      null,
@@ -226,6 +227,10 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     ]
    },
    "lang": "en",
+   "tournaments": [],
+   "tournamentHistory": [],
+   "shownTournament": null,
+   "summaryTournament": null,
    "you": {
     "clientId": "kiosk",
     "isPilot": true,
@@ -259,7 +264,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "4eca5991-fe5c-4e79-a6c7-426c8709fcef",
+    "key": "fc0df677-0905-4ad1-87a7-85ef0631657d",
     "game": "x01",
     "options": {
      "startScore": 501,
@@ -283,7 +288,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Bartek"
      }
     ],
-    "startedAt": 1796649506917,
+    "startedAt": 1796737668464,
     "view": {
      "phase": "throwing",
      "current": 0,
@@ -317,7 +322,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.044105204060813946,
          "y": 0.6076641419087113
         },
-        "at": 1796649507032
+        "at": 1796737668615
        }
       ],
       "total": 60,
@@ -379,13 +384,14 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "intro": false,
     "newRecord": null,
     "bullTakeout": false,
-    "turnPass": 4
+    "turnPass": 4,
+    "tournament": null
    },
    "lastMatch": {
     "id": 99,
     "game": "atc",
     "description": "ATC · Any · 1–20 · Skips",
-    "endedAt": 1796649506903,
+    "endedAt": 1796737668454,
     "status": "finished",
     "players": [
      {
@@ -527,7 +533,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
-    "http://172.20.48.1:3000/"
+    "http://172.22.16.1:3000/"
    ],
    "showQr": false,
    "rotateBoardDue": false,
@@ -563,7 +569,8 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "checkOut": "double",
        "matchMode": {
         "kind": "off"
-       }
+       },
+       "maxRounds": 0
       }
      },
      null,
@@ -571,6 +578,10 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     ]
    },
    "lang": "en",
+   "tournaments": [],
+   "tournamentHistory": [],
+   "shownTournament": null,
+   "summaryTournament": null,
    "you": {
     "clientId": "kiosk",
     "isPilot": true,
@@ -604,7 +615,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "4eca5991-fe5c-4e79-a6c7-426c8709fcef",
+    "key": "fc0df677-0905-4ad1-87a7-85ef0631657d",
     "game": "x01",
     "options": {
      "startScore": 501,
@@ -628,7 +639,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Bartek"
      }
     ],
-    "startedAt": 1796649506917,
+    "startedAt": 1796737668464,
     "view": {
      "phase": "legWon",
      "current": 0,
@@ -662,7 +673,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.044105204060813946,
          "y": 0.6076641419087113
         },
-        "at": 1796649507032
+        "at": 1796737668615
        },
        {
         "dart": {
@@ -673,7 +684,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.15457654735760865,
          "y": -0.5714463080544473
         },
-        "at": 1796649507033
+        "at": 1796737668616
        },
        {
         "dart": {
@@ -684,7 +695,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.5669535645355025,
          "y": 0.8009429529421029
         },
-        "at": 1796649507034
+        "at": 1796737668617
        }
       ],
       "total": 141,
@@ -756,13 +767,14 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "intro": false,
     "newRecord": null,
     "bullTakeout": false,
-    "turnPass": 4
+    "turnPass": 4,
+    "tournament": null
    },
    "lastMatch": {
     "id": 99,
     "game": "atc",
     "description": "ATC · Any · 1–20 · Skips",
-    "endedAt": 1796649506903,
+    "endedAt": 1796737668454,
     "status": "finished",
     "players": [
      {
@@ -904,7 +916,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
-    "http://172.20.48.1:3000/"
+    "http://172.22.16.1:3000/"
    ],
    "showQr": false,
    "rotateBoardDue": false,
@@ -940,7 +952,8 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "checkOut": "double",
        "matchMode": {
         "kind": "off"
-       }
+       },
+       "maxRounds": 0
       }
      },
      null,
@@ -948,6 +961,10 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     ]
    },
    "lang": "en",
+   "tournaments": [],
+   "tournamentHistory": [],
+   "shownTournament": null,
+   "summaryTournament": null,
    "you": {
     "clientId": "kiosk",
     "isPilot": true,
@@ -981,7 +998,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "4eca5991-fe5c-4e79-a6c7-426c8709fcef",
+    "key": "fc0df677-0905-4ad1-87a7-85ef0631657d",
     "game": "x01",
     "options": {
      "startScore": 501,
@@ -1005,7 +1022,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Bartek"
      }
     ],
-    "startedAt": 1796649506917,
+    "startedAt": 1796737668464,
     "view": {
      "phase": "matchWon",
      "current": 0,
@@ -1039,7 +1056,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": 0.0647569993199308,
          "y": 0.6175577538303301
         },
-        "at": 1796649507159
+        "at": 1796737668650
        },
        {
         "dart": {
@@ -1050,7 +1067,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.13215138482790337,
          "y": -0.5864930446159884
         },
-        "at": 1796649507160
+        "at": 1796737668652
        },
        {
         "dart": {
@@ -1061,7 +1078,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.5028447423995325,
          "y": 0.8309955781077714
         },
-        "at": 1796649507162
+        "at": 1796737668654
        }
       ],
       "total": 141,
@@ -1140,13 +1157,14 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "intro": false,
     "newRecord": null,
     "bullTakeout": false,
-    "turnPass": 10
+    "turnPass": 10,
+    "tournament": null
    },
    "lastMatch": {
     "id": 99,
     "game": "atc",
     "description": "ATC · Any · 1–20 · Skips",
-    "endedAt": 1796649506903,
+    "endedAt": 1796737668454,
     "status": "finished",
     "players": [
      {
@@ -1288,7 +1306,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
-    "http://172.20.48.1:3000/"
+    "http://172.22.16.1:3000/"
    ],
    "showQr": false,
    "rotateBoardDue": false,
@@ -1324,7 +1342,8 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "checkOut": "double",
        "matchMode": {
         "kind": "off"
-       }
+       },
+       "maxRounds": 0
       }
      },
      null,
@@ -1332,6 +1351,10 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     ]
    },
    "lang": "en",
+   "tournaments": [],
+   "tournamentHistory": [],
+   "shownTournament": null,
+   "summaryTournament": null,
    "you": {
     "clientId": "kiosk",
     "isPilot": true,
@@ -1369,7 +1392,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796649507164,
+    "endedAt": 1796737668658,
     "status": "finished",
     "players": [
      {
@@ -1750,7 +1773,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
-    "http://172.20.48.1:3000/"
+    "http://172.22.16.1:3000/"
    ],
    "showQr": false,
    "rotateBoardDue": false,
@@ -1786,7 +1809,8 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "checkOut": "double",
        "matchMode": {
         "kind": "off"
-       }
+       },
+       "maxRounds": 0
       }
      },
      null,
@@ -1794,6 +1818,10 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     ]
    },
    "lang": "en",
+   "tournaments": [],
+   "tournamentHistory": [],
+   "shownTournament": null,
+   "summaryTournament": null,
    "you": {
     "clientId": "kiosk",
     "isPilot": true,
@@ -1827,7 +1855,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "9e947afa-3067-46ca-b267-c638c36ce187",
+    "key": "b9481c78-51b9-4e0b-b554-48b649db4189",
     "game": "x01",
     "options": {
      "startScore": 501,
@@ -1863,7 +1891,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Maksymilian Wierzbicki"
      }
     ],
-    "startedAt": 1796649507177,
+    "startedAt": 1796737668668,
     "view": {
      "phase": "throwing",
      "current": 1,
@@ -1909,7 +1937,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.19336566069926123,
          "y": -0.679984292458441
         },
-        "at": 1796649507202
+        "at": 1796737668697
        },
        {
         "dart": {
@@ -1920,7 +1948,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.2852653285780208,
          "y": -0.847511030235256
         },
-        "at": 1796649507203
+        "at": 1796737668700
        }
       ],
       "total": 38,
@@ -2028,13 +2056,14 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "intro": false,
     "newRecord": null,
     "bullTakeout": false,
-    "turnPass": 6
+    "turnPass": 6,
+    "tournament": null
    },
    "lastMatch": {
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796649507164,
+    "endedAt": 1796737668658,
     "status": "finished",
     "players": [
      {
@@ -2184,7 +2213,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
-    "http://172.20.48.1:3000/"
+    "http://172.22.16.1:3000/"
    ],
    "showQr": false,
    "rotateBoardDue": false,
@@ -2220,7 +2249,8 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "checkOut": "double",
        "matchMode": {
         "kind": "off"
-       }
+       },
+       "maxRounds": 0
       }
      },
      null,
@@ -2228,6 +2258,10 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     ]
    },
    "lang": "en",
+   "tournaments": [],
+   "tournamentHistory": [],
+   "shownTournament": null,
+   "summaryTournament": null,
    "you": {
     "clientId": "kiosk",
     "isPilot": true,
@@ -2261,7 +2295,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "c866c985-bf7c-446d-b4e1-f1a6d0c2f8d4",
+    "key": "8a3cd408-7138-41a8-9345-ec7a786b242b",
     "game": "x01",
     "options": {
      "startScore": 501,
@@ -2281,15 +2315,15 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Kuba"
      },
      {
-      "playerId": 2,
-      "name": "Bartek"
-     },
-     {
       "playerId": 1,
       "name": "Ania"
+     },
+     {
+      "playerId": 2,
+      "name": "Bartek"
      }
     ],
-    "startedAt": 1796649507205,
+    "startedAt": 1796737668702,
     "view": {
      "phase": "bulloff",
      "current": 0,
@@ -2371,7 +2405,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": 0.04537324303669689,
          "y": -0.05407372539663374
         },
-        "at": 1796649507206,
+        "at": 1796737668703,
         "player": 0,
         "round": 0,
         "mm": 12
@@ -2405,13 +2439,14 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "intro": false,
     "newRecord": null,
     "bullTakeout": true,
-    "turnPass": 0
+    "turnPass": 0,
+    "tournament": null
    },
    "lastMatch": {
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796649507164,
+    "endedAt": 1796737668658,
     "status": "finished",
     "players": [
      {
@@ -2561,7 +2596,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
-    "http://172.20.48.1:3000/"
+    "http://172.22.16.1:3000/"
    ],
    "showQr": false,
    "rotateBoardDue": false,
@@ -2597,7 +2632,8 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "checkOut": "double",
        "matchMode": {
         "kind": "off"
-       }
+       },
+       "maxRounds": 0
       }
      },
      null,
@@ -2605,6 +2641,10 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     ]
    },
    "lang": "en",
+   "tournaments": [],
+   "tournamentHistory": [],
+   "shownTournament": null,
+   "summaryTournament": null,
    "you": {
     "clientId": "kiosk",
     "isPilot": true,
@@ -2638,7 +2678,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "c866c985-bf7c-446d-b4e1-f1a6d0c2f8d4",
+    "key": "8a3cd408-7138-41a8-9345-ec7a786b242b",
     "game": "x01",
     "options": {
      "startScore": 501,
@@ -2658,15 +2698,15 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Kuba"
      },
      {
-      "playerId": 2,
-      "name": "Bartek"
-     },
-     {
       "playerId": 1,
       "name": "Ania"
+     },
+     {
+      "playerId": 2,
+      "name": "Bartek"
      }
     ],
-    "startedAt": 1796649507205,
+    "startedAt": 1796737668702,
     "view": {
      "phase": "bulloff",
      "current": 0,
@@ -2748,7 +2788,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": 0.04537324303669689,
          "y": -0.05407372539663374
         },
-        "at": 1796649507206,
+        "at": 1796737668703,
         "player": 0,
         "round": 0,
         "mm": 12
@@ -2762,7 +2802,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.062368379077033693,
          "y": 0.17135571320213625
         },
-        "at": 1796649507208,
+        "at": 1796737668709,
         "player": 1,
         "round": 0,
         "mm": 31
@@ -2796,13 +2836,14 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "intro": false,
     "newRecord": null,
     "bullTakeout": false,
-    "turnPass": 0
+    "turnPass": 0,
+    "tournament": null
    },
    "lastMatch": {
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796649507164,
+    "endedAt": 1796737668658,
     "status": "finished",
     "players": [
      {
@@ -2952,7 +2993,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
-    "http://172.20.48.1:3000/"
+    "http://172.22.16.1:3000/"
    ],
    "showQr": false,
    "rotateBoardDue": false,
@@ -2988,7 +3029,8 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "checkOut": "double",
        "matchMode": {
         "kind": "off"
-       }
+       },
+       "maxRounds": 0
       }
      },
      null,
@@ -2996,6 +3038,10 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     ]
    },
    "lang": "en",
+   "tournaments": [],
+   "tournamentHistory": [],
+   "shownTournament": null,
+   "summaryTournament": null,
    "you": {
     "clientId": "kiosk",
     "isPilot": true,
@@ -3029,7 +3075,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "c866c985-bf7c-446d-b4e1-f1a6d0c2f8d4",
+    "key": "8a3cd408-7138-41a8-9345-ec7a786b242b",
     "game": "x01",
     "options": {
      "startScore": 501,
@@ -3049,15 +3095,15 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Kuba"
      },
      {
-      "playerId": 2,
-      "name": "Bartek"
-     },
-     {
       "playerId": 1,
       "name": "Ania"
+     },
+     {
+      "playerId": 2,
+      "name": "Bartek"
      }
     ],
-    "startedAt": 1796649507205,
+    "startedAt": 1796737668702,
     "view": {
      "phase": "bulloff",
      "current": 0,
@@ -3139,7 +3185,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": 0.04537324303669689,
          "y": -0.05407372539663374
         },
-        "at": 1796649507206,
+        "at": 1796737668703,
         "player": 0,
         "round": 0,
         "mm": 12
@@ -3153,7 +3199,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.062368379077033693,
          "y": 0.17135571320213625
         },
-        "at": 1796649507208,
+        "at": 1796737668709,
         "player": 1,
         "round": 0,
         "mm": 31
@@ -3167,7 +3213,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.07131973913518906,
          "y": -0.0411764705882353
         },
-        "at": 1796649507212,
+        "at": 1796737668730,
         "player": 2,
         "round": 0,
         "mm": 14.000000000000002
@@ -3200,13 +3246,14 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "intro": false,
     "newRecord": null,
     "bullTakeout": true,
-    "turnPass": 0
+    "turnPass": 0,
+    "tournament": null
    },
    "lastMatch": {
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796649507164,
+    "endedAt": 1796737668658,
     "status": "finished",
     "players": [
      {
@@ -3356,7 +3403,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
-    "http://172.20.48.1:3000/"
+    "http://172.22.16.1:3000/"
    ],
    "showQr": false,
    "rotateBoardDue": false,
@@ -3392,7 +3439,8 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "checkOut": "double",
        "matchMode": {
         "kind": "off"
-       }
+       },
+       "maxRounds": 0
       }
      },
      null,
@@ -3400,6 +3448,10 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     ]
    },
    "lang": "en",
+   "tournaments": [],
+   "tournamentHistory": [],
+   "shownTournament": null,
+   "summaryTournament": null,
    "you": {
     "clientId": "kiosk",
     "isPilot": true,
@@ -3433,7 +3485,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "c866c985-bf7c-446d-b4e1-f1a6d0c2f8d4",
+    "key": "8a3cd408-7138-41a8-9345-ec7a786b242b",
     "game": "x01",
     "options": {
      "startScore": 501,
@@ -3453,15 +3505,15 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Kuba"
      },
      {
-      "playerId": 2,
-      "name": "Bartek"
-     },
-     {
       "playerId": 1,
       "name": "Ania"
+     },
+     {
+      "playerId": 2,
+      "name": "Bartek"
      }
     ],
-    "startedAt": 1796649507205,
+    "startedAt": 1796737668702,
     "view": {
      "phase": "bulloff",
      "current": 0,
@@ -3543,7 +3595,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": 0.04537324303669689,
          "y": -0.05407372539663374
         },
-        "at": 1796649507206,
+        "at": 1796737668703,
         "player": 0,
         "round": 0,
         "mm": 12
@@ -3557,7 +3609,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.062368379077033693,
          "y": 0.17135571320213625
         },
-        "at": 1796649507208,
+        "at": 1796737668709,
         "player": 1,
         "round": 0,
         "mm": 31
@@ -3571,7 +3623,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.07131973913518906,
          "y": -0.0411764705882353
         },
-        "at": 1796649507212,
+        "at": 1796737668730,
         "player": 2,
         "round": 0,
         "mm": 14.000000000000002
@@ -3604,13 +3656,14 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "intro": false,
     "newRecord": null,
     "bullTakeout": false,
-    "turnPass": 0
+    "turnPass": 0,
+    "tournament": null
    },
    "lastMatch": {
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796649507164,
+    "endedAt": 1796737668658,
     "status": "finished",
     "players": [
      {
@@ -3760,7 +3813,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
-    "http://172.20.48.1:3000/"
+    "http://172.22.16.1:3000/"
    ],
    "showQr": false,
    "rotateBoardDue": false,
@@ -3796,7 +3849,8 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "checkOut": "double",
        "matchMode": {
         "kind": "off"
-       }
+       },
+       "maxRounds": 0
       }
      },
      null,
@@ -3804,6 +3858,10 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     ]
    },
    "lang": "en",
+   "tournaments": [],
+   "tournamentHistory": [],
+   "shownTournament": null,
+   "summaryTournament": null,
    "you": {
     "clientId": "kiosk",
     "isPilot": true,
@@ -3837,7 +3895,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "c866c985-bf7c-446d-b4e1-f1a6d0c2f8d4",
+    "key": "8a3cd408-7138-41a8-9345-ec7a786b242b",
     "game": "x01",
     "options": {
      "startScore": 501,
@@ -3857,15 +3915,15 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Kuba"
      },
      {
-      "playerId": 2,
-      "name": "Bartek"
-     },
-     {
       "playerId": 1,
       "name": "Ania"
+     },
+     {
+      "playerId": 2,
+      "name": "Bartek"
      }
     ],
-    "startedAt": 1796649507205,
+    "startedAt": 1796737668702,
     "view": {
      "phase": "throwing",
      "current": 0,
@@ -3947,7 +4005,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": 0.04537324303669689,
          "y": -0.05407372539663374
         },
-        "at": 1796649507206,
+        "at": 1796737668703,
         "player": 0,
         "round": 0,
         "mm": 12
@@ -3961,7 +4019,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.062368379077033693,
          "y": 0.17135571320213625
         },
-        "at": 1796649507208,
+        "at": 1796737668709,
         "player": 1,
         "round": 0,
         "mm": 31
@@ -3975,7 +4033,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.07131973913518906,
          "y": -0.0411764705882353
         },
-        "at": 1796649507212,
+        "at": 1796737668730,
         "player": 2,
         "round": 0,
         "mm": 14.000000000000002
@@ -3989,7 +4047,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": 0.11207387578386854,
          "y": 0.06470588235294115
         },
-        "at": 1796649507261,
+        "at": 1796737668733,
         "player": 2,
         "round": 1,
         "mm": 22.000000000000004
@@ -4003,7 +4061,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": 0.02037706832433973,
          "y": -0.011764705882352944
         },
-        "at": 1796649507264,
+        "at": 1796737668742,
         "player": 0,
         "round": 1,
         "mm": 4
@@ -4044,13 +4102,14 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "intro": false,
     "newRecord": null,
     "bullTakeout": true,
-    "turnPass": 0
+    "turnPass": 0,
+    "tournament": null
    },
    "lastMatch": {
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796649507164,
+    "endedAt": 1796737668658,
     "status": "finished",
     "players": [
      {
@@ -4200,7 +4259,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
-    "http://172.20.48.1:3000/"
+    "http://172.22.16.1:3000/"
    ],
    "showQr": false,
    "rotateBoardDue": false,
@@ -4236,7 +4295,8 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "checkOut": "double",
        "matchMode": {
         "kind": "off"
-       }
+       },
+       "maxRounds": 0
       }
      },
      null,
@@ -4244,6 +4304,10 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     ]
    },
    "lang": "en",
+   "tournaments": [],
+   "tournamentHistory": [],
+   "shownTournament": null,
+   "summaryTournament": null,
    "you": {
     "clientId": "kiosk",
     "isPilot": true,
@@ -4277,7 +4341,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "3945462d-ae1c-4e4f-9fd9-8a4f479349ad",
+    "key": "751e897d-7c66-4688-9811-c7bd3fb5dcc4",
     "game": "atc",
     "options": {
      "order": "numeric",
@@ -4297,7 +4361,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Ola"
      }
     ],
-    "startedAt": 1796649507268,
+    "startedAt": 1796737668761,
     "view": {
      "removed": [
       null,
@@ -4388,7 +4452,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
      "value": "21 darts",
      "raw": 21,
      "by": "Ania",
-     "at": 1796649506756,
+     "at": 1796737668329,
      "better": "lower",
      "coop": false,
      "personal": [
@@ -4397,7 +4461,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "raw": 30,
        "value": "30 darts",
        "by": "Ola",
-       "at": 1796649506903,
+       "at": 1796737668454,
        "place": 5
       }
      ],
@@ -4407,35 +4471,35 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "raw": 21,
        "value": "21 darts",
        "by": "Ania",
-       "at": 1796649506756,
+       "at": 1796737668329,
        "place": 1
       },
       {
        "raw": 24,
        "value": "24 darts",
        "by": "Ewa",
-       "at": 1794165506703,
+       "at": 1794253668264,
        "place": 2
       },
       {
        "raw": 24,
        "value": "24 darts",
        "by": "Bartek",
-       "at": 1796649506841,
+       "at": 1796737668388,
        "place": 3
       },
       {
        "raw": 27,
        "value": "27 darts",
        "by": "Zosia",
-       "at": 1794187106704,
+       "at": 1794275268264,
        "place": 4
       },
       {
        "raw": 30,
        "value": "30 darts",
        "by": "Ola",
-       "at": 1796649506903,
+       "at": 1796737668454,
        "place": 5
       }
      ]
@@ -4443,13 +4507,14 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "intro": true,
     "newRecord": null,
     "bullTakeout": false,
-    "turnPass": 0
+    "turnPass": 0,
+    "tournament": null
    },
    "lastMatch": {
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796649507164,
+    "endedAt": 1796737668658,
     "status": "finished",
     "players": [
      {
@@ -4599,7 +4664,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
-    "http://172.20.48.1:3000/"
+    "http://172.22.16.1:3000/"
    ],
    "showQr": false,
    "rotateBoardDue": false,
@@ -4635,7 +4700,8 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "checkOut": "double",
        "matchMode": {
         "kind": "off"
-       }
+       },
+       "maxRounds": 0
       }
      },
      null,
@@ -4643,6 +4709,10 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     ]
    },
    "lang": "en",
+   "tournaments": [],
+   "tournamentHistory": [],
+   "shownTournament": null,
+   "summaryTournament": null,
    "you": {
     "clientId": "kiosk",
     "isPilot": true,
@@ -4676,7 +4746,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "3945462d-ae1c-4e4f-9fd9-8a4f479349ad",
+    "key": "751e897d-7c66-4688-9811-c7bd3fb5dcc4",
     "game": "atc",
     "options": {
      "order": "numeric",
@@ -4696,7 +4766,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Ola"
      }
     ],
-    "startedAt": 1796649507268,
+    "startedAt": 1796737668761,
     "view": {
      "removed": [
       null,
@@ -4721,7 +4791,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": 0.7201882823604409,
          "y": -0.03482415486772328
         },
-        "at": 1796649507287
+        "at": 1796737668834
        }
       ],
       "dartsLeft": 2,
@@ -4803,7 +4873,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
      "value": "21 darts",
      "raw": 21,
      "by": "Ania",
-     "at": 1796649506756,
+     "at": 1796737668329,
      "better": "lower",
      "coop": false,
      "personal": [
@@ -4812,7 +4882,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "raw": 30,
        "value": "30 darts",
        "by": "Ola",
-       "at": 1796649506903,
+       "at": 1796737668454,
        "place": 5
       }
      ],
@@ -4822,35 +4892,35 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "raw": 21,
        "value": "21 darts",
        "by": "Ania",
-       "at": 1796649506756,
+       "at": 1796737668329,
        "place": 1
       },
       {
        "raw": 24,
        "value": "24 darts",
        "by": "Ewa",
-       "at": 1794165506703,
+       "at": 1794253668264,
        "place": 2
       },
       {
        "raw": 24,
        "value": "24 darts",
        "by": "Bartek",
-       "at": 1796649506841,
+       "at": 1796737668388,
        "place": 3
       },
       {
        "raw": 27,
        "value": "27 darts",
        "by": "Zosia",
-       "at": 1794187106704,
+       "at": 1794275268264,
        "place": 4
       },
       {
        "raw": 30,
        "value": "30 darts",
        "by": "Ola",
-       "at": 1796649506903,
+       "at": 1796737668454,
        "place": 5
       }
      ]
@@ -4858,13 +4928,14 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "intro": false,
     "newRecord": null,
     "bullTakeout": false,
-    "turnPass": 4
+    "turnPass": 4,
+    "tournament": null
    },
    "lastMatch": {
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796649507164,
+    "endedAt": 1796737668658,
     "status": "finished",
     "players": [
      {
@@ -5014,7 +5085,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
-    "http://172.20.48.1:3000/"
+    "http://172.22.16.1:3000/"
    ],
    "showQr": false,
    "rotateBoardDue": false,
@@ -5050,7 +5121,8 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "checkOut": "double",
        "matchMode": {
         "kind": "off"
-       }
+       },
+       "maxRounds": 0
       }
      },
      null,
@@ -5058,6 +5130,10 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     ]
    },
    "lang": "en",
+   "tournaments": [],
+   "tournamentHistory": [],
+   "shownTournament": null,
+   "summaryTournament": null,
    "you": {
     "clientId": "kiosk",
     "isPilot": true,
@@ -5091,7 +5167,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "b0d0ccf2-bf97-4f6a-af29-ecaf9a9e6f6e",
+    "key": "6f9533fd-e643-4dcb-989c-ee596da89bd2",
     "game": "cricket",
     "options": {
      "mode": "standard",
@@ -5109,7 +5185,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Bartek"
      }
     ],
-    "startedAt": 1796649507289,
+    "startedAt": 1796737668836,
     "view": {
      "removed": [
       null,
@@ -5134,7 +5210,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.7369255997307396,
          "y": -0.42853111451942466
         },
-        "at": 1796649507307
+        "at": 1796737668876
        }
       ],
       "dartsLeft": 2,
@@ -5235,13 +5311,14 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "intro": false,
     "newRecord": null,
     "bullTakeout": false,
-    "turnPass": 4
+    "turnPass": 4,
+    "tournament": null
    },
    "lastMatch": {
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796649507164,
+    "endedAt": 1796737668658,
     "status": "finished",
     "players": [
      {
@@ -5391,7 +5468,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
-    "http://172.20.48.1:3000/"
+    "http://172.22.16.1:3000/"
    ],
    "showQr": false,
    "rotateBoardDue": false,
@@ -5427,7 +5504,8 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "checkOut": "double",
        "matchMode": {
         "kind": "off"
-       }
+       },
+       "maxRounds": 0
       }
      },
      null,
@@ -5435,6 +5513,10 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     ]
    },
    "lang": "en",
+   "tournaments": [],
+   "tournamentHistory": [],
+   "shownTournament": null,
+   "summaryTournament": null,
    "you": {
     "clientId": "kiosk",
     "isPilot": true,
@@ -5468,7 +5550,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "d69b749e-6ebd-4f23-b344-007eaa1ae66e",
+    "key": "43da551d-04a4-4264-a07b-5de7b545e3ee",
     "game": "121",
     "options": {
      "visits": 3,
@@ -5482,7 +5564,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Kuba"
      }
     ],
-    "startedAt": 1796649507311,
+    "startedAt": 1796737668879,
     "view": {
      "removed": [
       null
@@ -5505,7 +5587,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.00984033738886418,
          "y": 0.2878899344810661
         },
-        "at": 1796649507319
+        "at": 1796737668891
        },
        {
         "dart": {
@@ -5516,7 +5598,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.03174504320914805,
          "y": 0.384510098933441
         },
-        "at": 1796649507320
+        "at": 1796737668892
        }
       ],
       "dartsLeft": 1,
@@ -5572,7 +5654,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
      "value": "Target 139",
      "raw": 139,
      "by": "Ewa",
-     "at": 1795072706710,
+     "at": 1795160868272,
      "better": "higher",
      "coop": false,
      "personal": [
@@ -5584,21 +5666,21 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "raw": 139,
        "value": "Target 139",
        "by": "Ewa",
-       "at": 1795072706710,
+       "at": 1795160868272,
        "place": 1
       },
       {
        "raw": 136,
        "value": "Target 136",
        "by": "Zosia",
-       "at": 1795094306710,
+       "at": 1795182468272,
        "place": 2
       },
       {
        "raw": 132,
        "value": "Target 132",
        "by": "Ola",
-       "at": 1795115906710,
+       "at": 1795204068272,
        "place": 3
       }
      ]
@@ -5606,13 +5688,14 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "intro": false,
     "newRecord": null,
     "bullTakeout": false,
-    "turnPass": 3
+    "turnPass": 3,
+    "tournament": null
    },
    "lastMatch": {
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796649507164,
+    "endedAt": 1796737668658,
     "status": "finished",
     "players": [
      {
@@ -5762,7 +5845,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
-    "http://172.20.48.1:3000/"
+    "http://172.22.16.1:3000/"
    ],
    "showQr": false,
    "rotateBoardDue": false,
@@ -5798,7 +5881,8 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "checkOut": "double",
        "matchMode": {
         "kind": "off"
-       }
+       },
+       "maxRounds": 0
       }
      },
      null,
@@ -5806,6 +5890,10 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     ]
    },
    "lang": "en",
+   "tournaments": [],
+   "tournamentHistory": [],
+   "shownTournament": null,
+   "summaryTournament": null,
    "you": {
     "clientId": "kiosk",
     "isPilot": true,
@@ -5839,7 +5927,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "7d48dadd-8ccc-4d33-841d-1d237aa2f4c1",
+    "key": "5be3138f-21c3-4077-8e5b-bbfc087c6f03",
     "game": "catch40",
     "options": {
      "bullOff": "off",
@@ -5856,7 +5944,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Bartek"
      }
     ],
-    "startedAt": 1796649507322,
+    "startedAt": 1796737668894,
     "view": {
      "removed": [
       null,
@@ -5881,7 +5969,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": -0.03451144219175564,
          "y": 0.8614816239032386
         },
-        "at": 1796649507335
+        "at": 1796737668911
        }
       ],
       "dartsLeft": 2,
@@ -5959,7 +6047,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
      "value": "88 points",
      "raw": 88,
      "by": "Ewa",
-     "at": 1795785506714,
+     "at": 1795873668278,
      "better": "higher",
      "coop": false,
      "personal": [
@@ -5967,7 +6055,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "raw": 81,
        "value": "81 points",
        "by": "Ola",
-       "at": 1795828706714,
+       "at": 1795916868279,
        "place": 3
       },
       null
@@ -5978,21 +6066,21 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "raw": 88,
        "value": "88 points",
        "by": "Ewa",
-       "at": 1795785506714,
+       "at": 1795873668278,
        "place": 1
       },
       {
        "raw": 85,
        "value": "85 points",
        "by": "Zosia",
-       "at": 1795807106714,
+       "at": 1795895268279,
        "place": 2
       },
       {
        "raw": 81,
        "value": "81 points",
        "by": "Ola",
-       "at": 1795828706714,
+       "at": 1795916868279,
        "place": 3
       }
      ]
@@ -6000,13 +6088,14 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "intro": false,
     "newRecord": null,
     "bullTakeout": false,
-    "turnPass": 4
+    "turnPass": 4,
+    "tournament": null
    },
    "lastMatch": {
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796649507164,
+    "endedAt": 1796737668658,
     "status": "finished",
     "players": [
      {
@@ -6156,7 +6245,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
-    "http://172.20.48.1:3000/"
+    "http://172.22.16.1:3000/"
    ],
    "showQr": false,
    "rotateBoardDue": false,
@@ -6192,7 +6281,8 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "checkOut": "double",
        "matchMode": {
         "kind": "off"
-       }
+       },
+       "maxRounds": 0
       }
      },
      null,
@@ -6200,6 +6290,10 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     ]
    },
    "lang": "en",
+   "tournaments": [],
+   "tournamentHistory": [],
+   "shownTournament": null,
+   "summaryTournament": null,
    "you": {
     "clientId": "kiosk",
     "isPilot": true,
@@ -6233,7 +6327,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "busy": null
    },
    "match": {
-    "key": "cffd72a7-b43c-4cc2-aa00-908b84b4f3a6",
+    "key": "87ad2ed1-0515-41e7-a8ac-f5ce00370d11",
     "game": "shanghai",
     "options": {
      "rounds": 7,
@@ -6254,7 +6348,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
       "name": "Ola"
      }
     ],
-    "startedAt": 1796649507336,
+    "startedAt": 1796737668913,
     "view": {
      "removed": [
       null,
@@ -6281,7 +6375,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": 0.41846289532864905,
          "y": -0.6626133392977929
         },
-        "at": 1796649507350
+        "at": 1796737668933
        },
        {
         "dart": {
@@ -6292,7 +6386,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
          "x": 0.6576039744441178,
          "y": -0.736425900439092
         },
-        "at": 1796649507351
+        "at": 1796737668935
        }
       ],
       "dartsLeft": 1,
@@ -6373,13 +6467,14 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     "intro": false,
     "newRecord": null,
     "bullTakeout": false,
-    "turnPass": 3
+    "turnPass": 3,
+    "tournament": null
    },
    "lastMatch": {
     "id": 100,
     "game": "x01",
     "description": "X01 · 501 · Double out · First to 2 legs",
-    "endedAt": 1796649507164,
+    "endedAt": 1796737668658,
     "status": "finished",
     "players": [
      {
@@ -6529,7 +6624,7 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
    ],
    "urls": [
     "http://192.168.1.115:3000/",
-    "http://172.20.48.1:3000/"
+    "http://172.22.16.1:3000/"
    ],
    "showQr": false,
    "rotateBoardDue": false,
@@ -6565,7 +6660,8 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
        "checkOut": "double",
        "matchMode": {
         "kind": "off"
-       }
+       },
+       "maxRounds": 0
       }
      },
      null,
@@ -6573,6 +6669,10 @@ export const SCREENS: { id: string; label: string; state: ClientState }[] = [
     ]
    },
    "lang": "en",
+   "tournaments": [],
+   "tournamentHistory": [],
+   "shownTournament": null,
+   "summaryTournament": null,
    "you": {
     "clientId": "kiosk",
     "isPilot": true,
@@ -6593,7 +6693,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any · No skips · 1–20",
    "value": "34 darts",
    "who": "Ewa",
-   "at": 1794295106705,
+   "at": 1794383268265,
    "options": {
     "order": "numeric",
     "target": "any",
@@ -6623,7 +6723,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any · No skips · Co-op · 1–20",
    "value": "30 darts",
    "who": "Ewa & Tomek",
-   "at": 1794359906705,
+   "at": 1794448068266,
    "options": {
     "order": "numeric",
     "target": "any",
@@ -6653,7 +6753,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any · Skips · 1–20",
    "value": "21 darts",
    "who": "Ania",
-   "at": 1796649506756,
+   "at": 1796737668329,
    "options": {
     "order": "numeric",
     "target": "any",
@@ -6683,7 +6783,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any · Skips · Co-op · 1–20",
    "value": "20 darts",
    "who": "Ewa & Tomek",
-   "at": 1794230306704,
+   "at": 1794318468265,
    "options": {
     "order": "numeric",
     "target": "any",
@@ -6713,7 +6813,7 @@ export const API: Record<string, unknown> = {
    "sub": "Doubles · 1–20",
    "value": "58 darts",
    "who": "Ewa",
-   "at": 1794424706705,
+   "at": 1794512868266,
    "options": {
     "order": "numeric",
     "target": "doubles",
@@ -6743,7 +6843,7 @@ export const API: Record<string, unknown> = {
    "sub": "Doubles · Co-op · 1–20",
    "value": "54 darts",
    "who": "Ewa & Tomek",
-   "at": 1794489506706,
+   "at": 1794577668267,
    "options": {
     "order": "numeric",
     "target": "doubles",
@@ -6773,7 +6873,7 @@ export const API: Record<string, unknown> = {
    "sub": "Trebles · 1–20",
    "value": "66 darts",
    "who": "Ewa",
-   "at": 1794554306706,
+   "at": 1794642468267,
    "options": {
     "order": "numeric",
     "target": "trebles",
@@ -6803,7 +6903,7 @@ export const API: Record<string, unknown> = {
    "sub": "Trebles · Co-op · 1–20",
    "value": "62 darts",
    "who": "Ewa & Tomek",
-   "at": 1794619106707,
+   "at": 1794707268268,
    "options": {
     "order": "numeric",
     "target": "trebles",
@@ -6833,7 +6933,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any",
    "value": "48 darts",
    "who": "Ewa",
-   "at": 1794683906707,
+   "at": 1794772068268,
    "options": {
     "target": "any",
     "coop": false,
@@ -6861,7 +6961,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any · Co-op",
    "value": "42 darts",
    "who": "Ewa & Tomek",
-   "at": 1794748706708,
+   "at": 1794836868269,
    "options": {
     "target": "any",
     "coop": true,
@@ -6889,7 +6989,7 @@ export const API: Record<string, unknown> = {
    "sub": "Doubles",
    "value": "92 darts",
    "who": "Ewa",
-   "at": 1794813506708,
+   "at": 1794901668270,
    "options": {
     "target": "doubles",
     "coop": false,
@@ -6917,7 +7017,7 @@ export const API: Record<string, unknown> = {
    "sub": "Doubles · Co-op",
    "value": "86 darts",
    "who": "Ewa & Tomek",
-   "at": 1794878306708,
+   "at": 1794966468270,
    "options": {
     "target": "doubles",
     "coop": true,
@@ -6945,7 +7045,7 @@ export const API: Record<string, unknown> = {
    "sub": "Trebles",
    "value": "104 darts",
    "who": "Ewa",
-   "at": 1794943106709,
+   "at": 1795031268271,
    "options": {
     "target": "trebles",
     "coop": false,
@@ -6973,7 +7073,7 @@ export const API: Record<string, unknown> = {
    "sub": "Trebles · Co-op",
    "value": "98 darts",
    "who": "Ewa & Tomek",
-   "at": 1795007906709,
+   "at": 1795096068271,
    "options": {
     "target": "trebles",
     "coop": true,
@@ -7001,7 +7101,7 @@ export const API: Record<string, unknown> = {
    "sub": "3 visits · No refill",
    "value": "Target 132",
    "who": "Ewa",
-   "at": 1795202306711,
+   "at": 1795290468274,
    "options": {
     "visits": 3,
     "refill": false,
@@ -7029,7 +7129,7 @@ export const API: Record<string, unknown> = {
    "sub": "3 visits · No refill · Co-op",
    "value": "Target 137",
    "who": "Ewa & Tomek",
-   "at": 1795267106711,
+   "at": 1795355268274,
    "options": {
     "visits": 3,
     "refill": false,
@@ -7057,7 +7157,7 @@ export const API: Record<string, unknown> = {
    "sub": "3 visits · Refill lives",
    "value": "Target 139",
    "who": "Ewa",
-   "at": 1795072706710,
+   "at": 1795160868272,
    "options": {
     "visits": 3,
     "refill": true,
@@ -7085,7 +7185,7 @@ export const API: Record<string, unknown> = {
    "sub": "3 visits · Refill lives · Co-op",
    "value": "Target 144",
    "who": "Ewa & Tomek",
-   "at": 1795137506710,
+   "at": 1795225668272,
    "options": {
     "visits": 3,
     "refill": true,
@@ -7113,7 +7213,7 @@ export const API: Record<string, unknown> = {
    "sub": "4 visits · No refill",
    "value": "Target 139",
    "who": "Ewa",
-   "at": 1795461506712,
+   "at": 1795549668276,
    "options": {
     "visits": 4,
     "refill": false,
@@ -7141,7 +7241,7 @@ export const API: Record<string, unknown> = {
    "sub": "4 visits · No refill · Co-op",
    "value": "Target 144",
    "who": "Ewa & Tomek",
-   "at": 1795526306712,
+   "at": 1795614468276,
    "options": {
     "visits": 4,
     "refill": false,
@@ -7169,7 +7269,7 @@ export const API: Record<string, unknown> = {
    "sub": "4 visits · Refill lives",
    "value": "Target 146",
    "who": "Ewa",
-   "at": 1795331906711,
+   "at": 1795420068275,
    "options": {
     "visits": 4,
     "refill": true,
@@ -7197,7 +7297,7 @@ export const API: Record<string, unknown> = {
    "sub": "4 visits · Refill lives · Co-op",
    "value": "Target 151",
    "who": "Ewa & Tomek",
-   "at": 1795396706712,
+   "at": 1795484868275,
    "options": {
     "visits": 4,
     "refill": true,
@@ -7225,7 +7325,7 @@ export const API: Record<string, unknown> = {
    "sub": "5 targets",
    "value": "11 points",
    "who": "Ewa",
-   "at": 1795591106713,
+   "at": 1795679268277,
    "options": {
     "bullOff": "off",
     "targets": 5
@@ -7252,7 +7352,7 @@ export const API: Record<string, unknown> = {
    "sub": "10 targets",
    "value": "22 points",
    "who": "Ewa",
-   "at": 1795655906713,
+   "at": 1795744068277,
    "options": {
     "bullOff": "off",
     "targets": 10
@@ -7279,7 +7379,7 @@ export const API: Record<string, unknown> = {
    "sub": "20 targets",
    "value": "44 points",
    "who": "Ewa",
-   "at": 1795720706714,
+   "at": 1795808868278,
    "options": {
     "bullOff": "off",
     "targets": 20
@@ -7306,7 +7406,7 @@ export const API: Record<string, unknown> = {
    "sub": "40 targets",
    "value": "88 points",
    "who": "Ewa",
-   "at": 1795785506714,
+   "at": 1795873668278,
    "options": {
     "bullOff": "off",
     "targets": 40
@@ -7333,7 +7433,7 @@ export const API: Record<string, unknown> = {
    "sub": "",
    "value": "186 points",
    "who": "Ewa",
-   "at": 1795850306715,
+   "at": 1795938468279,
    "options": {
     "bullOff": "off",
     "target": "doubles"
@@ -7360,7 +7460,7 @@ export const API: Record<string, unknown> = {
    "sub": "Singles",
    "value": "412 points",
    "who": "Ewa",
-   "at": 1795915106715,
+   "at": 1796003268279,
    "options": {
     "bullOff": "off",
     "target": "singles"
@@ -7387,7 +7487,7 @@ export const API: Record<string, unknown> = {
    "sub": "Solo",
    "value": "38 darts",
    "who": "Ewa",
-   "at": 1795979906715,
+   "at": 1796068068280,
    "options": {
     "mode": "standard",
     "bullOff": "off",
@@ -7415,7 +7515,7 @@ export const API: Record<string, unknown> = {
    "sub": "Solo · Random",
    "value": "44 darts",
    "who": "Ewa",
-   "at": 1796044706716,
+   "at": 1796132868281,
    "options": {
     "mode": "standard",
     "bullOff": "off",
@@ -7443,7 +7543,7 @@ export const API: Record<string, unknown> = {
    "sub": "Solo · 7 rounds",
    "value": "112 points",
    "who": "Ewa",
-   "at": 1796109506716,
+   "at": 1796197668281,
    "options": {
     "rounds": 7,
     "bullOff": "off"
@@ -7470,7 +7570,7 @@ export const API: Record<string, unknown> = {
    "sub": "Solo · 20 rounds",
    "value": "418 points",
    "who": "Ewa",
-   "at": 1796174306716,
+   "at": 1796262468282,
    "options": {
     "rounds": 20,
     "bullOff": "off"
@@ -7499,7 +7599,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any · Skips · 1–20",
    "value": "21 darts",
    "who": "Ania",
-   "at": 1796649506756,
+   "at": 1796737668329,
    "options": {
     "order": "numeric",
     "target": "any",
@@ -7529,7 +7629,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any · No skips · 1–20",
    "value": "34 darts",
    "who": "Ewa",
-   "at": 1794295106705,
+   "at": 1794383268265,
    "options": {
     "order": "numeric",
     "target": "any",
@@ -7559,7 +7659,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any · No skips · Co-op · 1–20",
    "value": "30 darts",
    "who": "Ewa & Tomek",
-   "at": 1794359906705,
+   "at": 1794448068266,
    "options": {
     "order": "numeric",
     "target": "any",
@@ -7589,7 +7689,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any · Skips · Co-op · 1–20",
    "value": "20 darts",
    "who": "Ewa & Tomek",
-   "at": 1794230306704,
+   "at": 1794318468265,
    "options": {
     "order": "numeric",
     "target": "any",
@@ -7619,7 +7719,7 @@ export const API: Record<string, unknown> = {
    "sub": "Doubles · 1–20",
    "value": "58 darts",
    "who": "Ewa",
-   "at": 1794424706705,
+   "at": 1794512868266,
    "options": {
     "order": "numeric",
     "target": "doubles",
@@ -7649,7 +7749,7 @@ export const API: Record<string, unknown> = {
    "sub": "Doubles · Co-op · 1–20",
    "value": "54 darts",
    "who": "Ewa & Tomek",
-   "at": 1794489506706,
+   "at": 1794577668267,
    "options": {
     "order": "numeric",
     "target": "doubles",
@@ -7679,7 +7779,7 @@ export const API: Record<string, unknown> = {
    "sub": "Trebles · 1–20",
    "value": "66 darts",
    "who": "Ewa",
-   "at": 1794554306706,
+   "at": 1794642468267,
    "options": {
     "order": "numeric",
     "target": "trebles",
@@ -7709,7 +7809,7 @@ export const API: Record<string, unknown> = {
    "sub": "Trebles · Co-op · 1–20",
    "value": "62 darts",
    "who": "Ewa & Tomek",
-   "at": 1794619106707,
+   "at": 1794707268268,
    "options": {
     "order": "numeric",
     "target": "trebles",
@@ -7739,7 +7839,7 @@ export const API: Record<string, unknown> = {
    "sub": "3 visits · No refill",
    "value": "Target 132",
    "who": "Ewa",
-   "at": 1795202306711,
+   "at": 1795290468274,
    "options": {
     "visits": 3,
     "refill": false,
@@ -7767,7 +7867,7 @@ export const API: Record<string, unknown> = {
    "sub": "3 visits · No refill · Co-op",
    "value": "Target 137",
    "who": "Ewa & Tomek",
-   "at": 1795267106711,
+   "at": 1795355268274,
    "options": {
     "visits": 3,
     "refill": false,
@@ -7795,7 +7895,7 @@ export const API: Record<string, unknown> = {
    "sub": "3 visits · Refill lives",
    "value": "Target 139",
    "who": "Ewa",
-   "at": 1795072706710,
+   "at": 1795160868272,
    "options": {
     "visits": 3,
     "refill": true,
@@ -7823,7 +7923,7 @@ export const API: Record<string, unknown> = {
    "sub": "3 visits · Refill lives · Co-op",
    "value": "Target 144",
    "who": "Ewa & Tomek",
-   "at": 1795137506710,
+   "at": 1795225668272,
    "options": {
     "visits": 3,
     "refill": true,
@@ -7851,7 +7951,7 @@ export const API: Record<string, unknown> = {
    "sub": "4 visits · No refill",
    "value": "Target 139",
    "who": "Ewa",
-   "at": 1795461506712,
+   "at": 1795549668276,
    "options": {
     "visits": 4,
     "refill": false,
@@ -7879,7 +7979,7 @@ export const API: Record<string, unknown> = {
    "sub": "4 visits · No refill · Co-op",
    "value": "Target 144",
    "who": "Ewa & Tomek",
-   "at": 1795526306712,
+   "at": 1795614468276,
    "options": {
     "visits": 4,
     "refill": false,
@@ -7907,7 +8007,7 @@ export const API: Record<string, unknown> = {
    "sub": "4 visits · Refill lives",
    "value": "Target 146",
    "who": "Ewa",
-   "at": 1795331906711,
+   "at": 1795420068275,
    "options": {
     "visits": 4,
     "refill": true,
@@ -7935,7 +8035,7 @@ export const API: Record<string, unknown> = {
    "sub": "4 visits · Refill lives · Co-op",
    "value": "Target 151",
    "who": "Ewa & Tomek",
-   "at": 1795396706712,
+   "at": 1795484868275,
    "options": {
     "visits": 4,
     "refill": true,
@@ -7963,7 +8063,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any",
    "value": "48 darts",
    "who": "Ewa",
-   "at": 1794683906707,
+   "at": 1794772068268,
    "options": {
     "target": "any",
     "coop": false,
@@ -7991,7 +8091,7 @@ export const API: Record<string, unknown> = {
    "sub": "Any · Co-op",
    "value": "42 darts",
    "who": "Ewa & Tomek",
-   "at": 1794748706708,
+   "at": 1794836868269,
    "options": {
     "target": "any",
     "coop": true,
@@ -8019,7 +8119,7 @@ export const API: Record<string, unknown> = {
    "sub": "Doubles",
    "value": "92 darts",
    "who": "Ewa",
-   "at": 1794813506708,
+   "at": 1794901668270,
    "options": {
     "target": "doubles",
     "coop": false,
@@ -8047,7 +8147,7 @@ export const API: Record<string, unknown> = {
    "sub": "Doubles · Co-op",
    "value": "86 darts",
    "who": "Ewa & Tomek",
-   "at": 1794878306708,
+   "at": 1794966468270,
    "options": {
     "target": "doubles",
     "coop": true,
@@ -8075,7 +8175,7 @@ export const API: Record<string, unknown> = {
    "sub": "Trebles",
    "value": "104 darts",
    "who": "Ewa",
-   "at": 1794943106709,
+   "at": 1795031268271,
    "options": {
     "target": "trebles",
     "coop": false,
@@ -8103,7 +8203,7 @@ export const API: Record<string, unknown> = {
    "sub": "Trebles · Co-op",
    "value": "98 darts",
    "who": "Ewa & Tomek",
-   "at": 1795007906709,
+   "at": 1795096068271,
    "options": {
     "target": "trebles",
     "coop": true,
@@ -8131,7 +8231,7 @@ export const API: Record<string, unknown> = {
    "sub": "5 targets",
    "value": "11 points",
    "who": "Ewa",
-   "at": 1795591106713,
+   "at": 1795679268277,
    "options": {
     "bullOff": "off",
     "targets": 5
@@ -8158,7 +8258,7 @@ export const API: Record<string, unknown> = {
    "sub": "10 targets",
    "value": "22 points",
    "who": "Ewa",
-   "at": 1795655906713,
+   "at": 1795744068277,
    "options": {
     "bullOff": "off",
     "targets": 10
@@ -8185,7 +8285,7 @@ export const API: Record<string, unknown> = {
    "sub": "20 targets",
    "value": "44 points",
    "who": "Ewa",
-   "at": 1795720706714,
+   "at": 1795808868278,
    "options": {
     "bullOff": "off",
     "targets": 20
@@ -8212,7 +8312,7 @@ export const API: Record<string, unknown> = {
    "sub": "40 targets",
    "value": "88 points",
    "who": "Ewa",
-   "at": 1795785506714,
+   "at": 1795873668278,
    "options": {
     "bullOff": "off",
     "targets": 40
@@ -8239,7 +8339,7 @@ export const API: Record<string, unknown> = {
    "sub": "",
    "value": "186 points",
    "who": "Ewa",
-   "at": 1795850306715,
+   "at": 1795938468279,
    "options": {
     "bullOff": "off",
     "target": "doubles"
@@ -8266,7 +8366,7 @@ export const API: Record<string, unknown> = {
    "sub": "Singles",
    "value": "412 points",
    "who": "Ewa",
-   "at": 1795915106715,
+   "at": 1796003268279,
    "options": {
     "bullOff": "off",
     "target": "singles"
@@ -8293,7 +8393,7 @@ export const API: Record<string, unknown> = {
    "sub": "Solo",
    "value": "38 darts",
    "who": "Ewa",
-   "at": 1795979906715,
+   "at": 1796068068280,
    "options": {
     "mode": "standard",
     "bullOff": "off",
@@ -8321,7 +8421,7 @@ export const API: Record<string, unknown> = {
    "sub": "Solo · Random",
    "value": "44 darts",
    "who": "Ewa",
-   "at": 1796044706716,
+   "at": 1796132868281,
    "options": {
     "mode": "standard",
     "bullOff": "off",
@@ -8349,7 +8449,7 @@ export const API: Record<string, unknown> = {
    "sub": "Solo · 7 rounds",
    "value": "112 points",
    "who": "Ewa",
-   "at": 1796109506716,
+   "at": 1796197668281,
    "options": {
     "rounds": 7,
     "bullOff": "off"
@@ -8376,7 +8476,7 @@ export const API: Record<string, unknown> = {
    "sub": "Solo · 20 rounds",
    "value": "418 points",
    "who": "Ewa",
-   "at": 1796174306716,
+   "at": 1796262468282,
    "options": {
     "rounds": 20,
     "bullOff": "off"

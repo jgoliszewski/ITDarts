@@ -10,6 +10,7 @@ import { GAMES } from '../games/index.ts';
 import type { LegRecord } from '../games/x01/index.ts';
 import type { Removed } from '../games/turns.ts';
 import type { MatchSummary, PlayerInfo, RosterEntry } from './protocol.ts';
+import type { Format, Result } from '../games/tournament.ts';
 import { DEFAULT_AVATAR, cleanAvatar, cleanColor } from './avatar.ts';
 
 type PlayerRow = { id: number; name: string; archived: number; avatar: string | null };
@@ -135,6 +136,35 @@ const MIGRATIONS = [
   `
   ALTER TABLE players ADD COLUMN avatar TEXT;
   `,
+  // Tournaments (docs/TURNIEJE.md, ADR 0007): the tournament and its entrants; the bracket and the table are counted from the matches.
+  `
+  CREATE TABLE tournaments (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    format TEXT NOT NULL CHECK (format IN ('cup', 'league')),
+    game TEXT NOT NULL,
+    options TEXT NOT NULL,
+    final_options TEXT,
+    status TEXT NOT NULL CHECK (status IN ('active', 'finished', 'ended')),
+    created_at INTEGER NOT NULL,
+    ended_at INTEGER
+  );
+  CREATE TABLE tournament_players (
+    tournament_id INTEGER NOT NULL REFERENCES tournaments(id) ON DELETE CASCADE,
+    seed INTEGER NOT NULL,
+    player_id INTEGER REFERENCES players(id),
+    guest_name TEXT,
+    withdrawn_at INTEGER,
+    won INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (tournament_id, seed)
+  );
+  CREATE INDEX tournament_players_player ON tournament_players(player_id);
+  ALTER TABLE matches ADD COLUMN tournament_id INTEGER REFERENCES tournaments(id) ON DELETE SET NULL;
+  ALTER TABLE matches ADD COLUMN tournament_slot TEXT;
+  CREATE INDEX matches_tournament ON matches(tournament_id);
+  ALTER TABLE live_match ADD COLUMN tournament_id INTEGER;
+  ALTER TABLE live_match ADD COLUMN tournament_slot TEXT;
+  `,
 ];
 
 // Options and events are whatever the game module takes; the module checks them.
@@ -145,6 +175,8 @@ export interface LiveRecord {
   roster: RosterEntry[];
   startedAt: number;
   events: any[];
+  /** A tournament match: its tournament and slot (ADR 0007), so it still knows them after a restart. */
+  tournament?: { id: number; slot: string } | null;
 }
 
 export interface SaveMatch {
@@ -165,7 +197,33 @@ export interface SaveMatch {
   stats?: Record<string, number>[];
   /** Per player: removed from the match. */
   removed?: boolean[];
+  tournament?: { id: number; slot: string } | null;
 }
+
+/** A tournament as stored; its bracket or table comes from games/tournament.ts. */
+export interface TournamentRow {
+  id: number;
+  name: string;
+  format: Format;
+  game: GameId;
+  options: any;
+  /** The final's options in a Bracket with its own Best of; null when the final plays like the rest. */
+  finalOptions: any | null;
+  status: 'active' | 'finished' | 'ended';
+  createdAt: number;
+  endedAt: number | null;
+}
+
+/** An entrant by seed: a player (with the current name) or a guest. */
+export interface EntrantRow {
+  seed: number;
+  playerId: number | null;
+  name: string;
+  withdrawn: boolean;
+  won: boolean;
+}
+
+type TournamentSql = { id: number; name: string; format: Format; game: GameId; options: string; final_options: string | null; status: TournamentRow['status']; created_at: number; ended_at: number | null };
 
 export interface RecordRow {
   value: number;
@@ -347,6 +405,7 @@ export class Db {
     this.tx(() => {
       this.sql.prepare('UPDATE visits SET player_id = ? WHERE player_id = ?').run(into, from);
       this.sql.prepare('UPDATE match_players SET player_id = ? WHERE player_id = ?').run(into, from);
+      this.sql.prepare('UPDATE tournament_players SET player_id = ? WHERE player_id = ?').run(into, from);
       this.sql.prepare('DELETE FROM players WHERE id = ?').run(from);
     });
   }
@@ -364,8 +423,8 @@ export class Db {
   startLive(rec: Omit<LiveRecord, 'events'>) {
     this.tx(() => {
       this.sql.exec('DELETE FROM live_match; DELETE FROM live_events;');
-      this.sql.prepare('INSERT INTO live_match (id, match_key, game, options, roster, started_at) VALUES (1, ?, ?, ?, ?, ?)')
-        .run(rec.key, rec.game, JSON.stringify(rec.options), JSON.stringify(rec.roster), rec.startedAt);
+      this.sql.prepare('INSERT INTO live_match (id, match_key, game, options, roster, started_at, tournament_id, tournament_slot) VALUES (1, ?, ?, ?, ?, ?, ?, ?)')
+        .run(rec.key, rec.game, JSON.stringify(rec.options), JSON.stringify(rec.roster), rec.startedAt, rec.tournament?.id ?? null, rec.tournament?.slot ?? null);
     });
   }
 
@@ -379,11 +438,12 @@ export class Db {
 
   loadLive(): LiveRecord | null {
     const m = this.sql.prepare('SELECT * FROM live_match WHERE id = 1').get() as
-      { match_key: string; game: GameId; options: string; roster: string; started_at: number } | undefined;
+      { match_key: string; game: GameId; options: string; roster: string; started_at: number; tournament_id: number | null; tournament_slot: string | null } | undefined;
     if (!m || !(m.game in GAMES)) return null;
     const events = (this.sql.prepare('SELECT event FROM live_events ORDER BY seq').all() as { event: string }[]).map(r => JSON.parse(r.event));
     // Options saved before a game got a new option load with its default (e.g. Higher or Lower lives).
-    return { key: m.match_key, game: m.game, options: GAMES[m.game].normalizeOptions(JSON.parse(m.options)), roster: JSON.parse(m.roster), startedAt: m.started_at, events };
+    return { key: m.match_key, game: m.game, options: GAMES[m.game].normalizeOptions(JSON.parse(m.options)), roster: JSON.parse(m.roster), startedAt: m.started_at, events,
+      tournament: m.tournament_id !== null && m.tournament_slot !== null ? { id: m.tournament_id, slot: m.tournament_slot } : null };
   }
 
   // ---------- history ----------
@@ -395,8 +455,8 @@ export class Db {
     const legsWon = s.legsWon ?? s.roster.map((_, i) => s.legs.filter(l => l.winner === i).length);
     return this.tx(() => {
       const matchId = Number(this.sql.prepare(
-        'INSERT INTO matches (game, options, started_at, ended_at, status, winner_position, counts_results, variant) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-      ).run(s.game, JSON.stringify(s.options), s.startedAt, s.endedAt, s.status, winner, counts ? 1 : 0, s.variant ?? null).lastInsertRowid);
+        'INSERT INTO matches (game, options, started_at, ended_at, status, winner_position, counts_results, variant, tournament_id, tournament_slot) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      ).run(s.game, JSON.stringify(s.options), s.startedAt, s.endedAt, s.status, winner, counts ? 1 : 0, s.variant ?? null, s.tournament?.id ?? null, s.tournament?.slot ?? null).lastInsertRowid);
       const mp = this.sql.prepare(
         'INSERT INTO match_players (match_id, position, player_id, guest_name, legs_won, sets_won, score, stats, won, removed) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
       s.roster.forEach((r, i) => mp.run(matchId, i, r.playerId, r.playerId === null ? r.name : null, legsWon[i], s.sets[i] ?? 0,
@@ -520,6 +580,95 @@ export class Db {
       if (ranked.length === limit) break;
     }
     return ranked;
+  }
+
+  // ---------- tournaments ----------
+
+  /** `entrants` in seed order (seed 1 first). */
+  createTournament(t: Omit<TournamentRow, 'id' | 'status' | 'endedAt'>, entrants: RosterEntry[]): number {
+    return this.tx(() => {
+      const id = Number(this.sql.prepare('INSERT INTO tournaments (name, format, game, options, final_options, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+        .run(t.name, t.format, t.game, JSON.stringify(t.options), t.finalOptions === null ? null : JSON.stringify(t.finalOptions), 'active', t.createdAt).lastInsertRowid);
+      const ins = this.sql.prepare('INSERT INTO tournament_players (tournament_id, seed, player_id, guest_name) VALUES (?, ?, ?, ?)');
+      entrants.forEach((e, i) => ins.run(id, i + 1, e.playerId, e.playerId === null ? e.name : null));
+      return id;
+    });
+  }
+
+  private tournamentRow = (r: TournamentSql): TournamentRow => ({
+    id: r.id, name: r.name, format: r.format, game: r.game, options: GAMES[r.game].normalizeOptions(JSON.parse(r.options)),
+    finalOptions: r.final_options === null ? null : GAMES[r.game].normalizeOptions(JSON.parse(r.final_options)),
+    status: r.status, createdAt: r.created_at, endedAt: r.ended_at,
+  });
+
+  tournament(id: number): TournamentRow | null {
+    const r = this.sql.prepare('SELECT * FROM tournaments WHERE id = ?').get(id) as TournamentSql | undefined;
+    return r && r.game in GAMES ? this.tournamentRow(r) : null;
+  }
+
+  /** Active ones oldest first; finished and ended ones newest first, `limit` of them (negative: all). */
+  tournaments(which: 'active' | 'done', limit = -1): TournamentRow[] {
+    const rows = (which === 'active'
+      ? this.sql.prepare("SELECT * FROM tournaments WHERE status = 'active' ORDER BY created_at, id").all()
+      : this.sql.prepare("SELECT * FROM tournaments WHERE status != 'active' ORDER BY ended_at DESC, id DESC LIMIT ?").all(limit)) as TournamentSql[];
+    return rows.filter(r => r.game in GAMES).map(this.tournamentRow);
+  }
+
+  entrants(tournamentId: number): EntrantRow[] {
+    return (this.sql.prepare(`
+      SELECT tp.seed, tp.player_id AS playerId, COALESCE(p.name, tp.guest_name) AS name, tp.withdrawn_at, tp.won
+      FROM tournament_players tp LEFT JOIN players p ON p.id = tp.player_id WHERE tp.tournament_id = ? ORDER BY tp.seed`).all(tournamentId) as
+      { seed: number; playerId: number | null; name: string; withdrawn_at: number | null; won: number }[])
+      .map(r => ({ seed: r.seed, playerId: r.playerId, name: r.name, withdrawn: r.withdrawn_at !== null, won: !!r.won }));
+  }
+
+  /**
+   * Results of the tournament's matches with one winner and status finished (ADR 0007: a match ended early gives none),
+   * oldest first. Players are matched to seeds by player id, guests by name: the bull-off reorders the roster.
+   */
+  tournamentResults(tournamentId: number, entrants: EntrantRow[]): Result[] {
+    const rows = this.sql.prepare(`
+      SELECT m.id, m.tournament_slot AS slot, mp.player_id AS playerId, mp.guest_name AS guest, mp.won, mp.legs_won AS legs
+      FROM matches m JOIN match_players mp ON mp.match_id = m.id
+      WHERE m.tournament_id = ? AND m.status = 'finished' AND m.tournament_slot IS NOT NULL ORDER BY m.ended_at, m.id, mp.position`).all(tournamentId) as
+      { id: number; slot: string; playerId: number | null; guest: string | null; won: number; legs: number }[];
+    const seedOf = (r: (typeof rows)[number]) => entrants.find(e => (r.playerId !== null ? e.playerId === r.playerId : e.playerId === null && e.name === r.guest))?.seed;
+    const out: Result[] = [];
+    for (const id of new Set(rows.map(r => r.id))) {
+      const ps = rows.filter(r => r.id === id);
+      const w = ps.filter(p => p.won), l = ps.filter(p => !p.won);
+      if (ps.length !== 2 || w.length !== 1) continue;
+      const winner = seedOf(w[0]), loser = seedOf(l[0]);
+      if (winner === undefined || loser === undefined) continue;
+      out.push({ slot: ps[0].slot, winner, loser, winnerLegs: w[0].legs, loserLegs: l[0].legs });
+    }
+    return out;
+  }
+
+  withdrawEntrant(tournamentId: number, seed: number, at: number) {
+    this.sql.prepare('UPDATE tournament_players SET withdrawn_at = ? WHERE tournament_id = ? AND seed = ? AND withdrawn_at IS NULL').run(at, tournamentId, seed);
+  }
+
+  /** Closes an active tournament: finished with its winners, or ended early without any. */
+  closeTournament(id: number, status: 'finished' | 'ended', winners: number[], at: number) {
+    this.tx(() => {
+      if (!this.sql.prepare("UPDATE tournaments SET status = ?, ended_at = ? WHERE id = ? AND status = 'active'").run(status, at, id).changes) return;
+      const won = this.sql.prepare('UPDATE tournament_players SET won = 1 WHERE tournament_id = ? AND seed = ?');
+      for (const seed of winners) won.run(id, seed);
+    });
+  }
+
+  /** The tournament goes; its matches stay in the stats as ordinary ones (ADR 0007). */
+  deleteTournament(id: number) {
+    this.tx(() => {
+      this.sql.prepare('UPDATE matches SET tournament_id = NULL, tournament_slot = NULL WHERE tournament_id = ?').run(id);
+      this.sql.prepare('DELETE FROM tournaments WHERE id = ?').run(id);
+    });
+  }
+
+  /** Tournaments the player won, ex aequo ones too (docs/TURNIEJE.md). */
+  tournamentsWon(playerId: number): number {
+    return (this.sql.prepare("SELECT COUNT(*) AS n FROM tournament_players tp JOIN tournaments t ON t.id = tp.tournament_id WHERE tp.player_id = ? AND tp.won = 1 AND t.status = 'finished'").get(playerId) as { n: number }).n;
   }
 
   // ---------- backup ----------

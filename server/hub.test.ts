@@ -14,7 +14,8 @@ import { Db } from './db.ts';
 import type { Effects } from './effects/index.ts';
 import { EffectsStore } from './effects/store.ts';
 import { Hub } from './hub.ts';
-import type { Command, LiveMatch, RecordInfo, RosterEntry, ServerMessage } from './protocol.ts';
+import type { ClientState, Command, LiveMatch, RecordInfo, RosterEntry, ServerMessage } from './protocol.ts';
+import { Stats } from './stats.ts';
 
 let dir: string;
 let db: Db;
@@ -1057,5 +1058,210 @@ describe('the draw kept with a saved match', () => {
     await pilot({ type: 'rematch' });
     expect(rec().options).not.toHaveProperty('numbers');
     expect(rec().events.find(e => e.t === 'numbers')!.numbers).not.toEqual(old);
+  });
+});
+
+describe('tournaments (docs/TURNIEJE.md, ADR 0007)', () => {
+  const X01 = { startScore: 101, checkIn: 'straight', checkOut: 'double', matchMode: { kind: 'legs', firstTo: 1 }, bullOff: 'off', maxRounds: 0 };
+  const guests = (n: number): RosterEntry[] => Array.from({ length: n }, (_, i) => ({ playerId: null, name: `G${i + 1}` }));
+  type Pilot = ReturnType<typeof client>;
+
+  function stateOf() {
+    const ws = Object.assign(new EventEmitter(), { OPEN: 1, readyState: 1, send: (s: string) => ws.emit('out', JSON.parse(s)) });
+    let last: Extract<ServerMessage, { type: 'state' }>['state'] | undefined;
+    ws.on('out', (m: ServerMessage) => m.type === 'state' && (last = m.state));
+    hub.connect(ws as never, true);
+    ws.emit('message', JSON.stringify({ type: 'hello', clientId: 'laptop', deviceName: 'test' }));
+    return async () => {
+      await new Promise(r => setImmediate(r));
+      return last!;
+    };
+  }
+
+  async function create(pilot: Pilot, format: 'cup' | 'league', entrants: RosterEntry[], finalOptions: unknown = null) {
+    const r = await pilot({ type: 'createTournament', name: 'Friday', format, game: 'x01', options: X01, finalOptions, entrants });
+    expect(r).toMatchObject({ ok: true });
+    return r.tournamentId!;
+  }
+
+  /** Plays the live 101 out: `starter` (roster index) throws first and checks out in one visit. Returns the winner's name. */
+  async function win(pilot: Pilot, starter = 0) {
+    expect(await pilot({ type: 'bullOff', starter })).toMatchObject({ ok: true });
+    for (const s of ['T20', 'S9', 'D16']) expect(await pilot(dart(s))).toMatchObject({ ok: true });
+    return db.loadLive()!.roster[starter].name;
+  }
+
+  async function play(pilot: Pilot, id: number, slot: string, starter = 0) {
+    expect(await pilot({ type: 'startTournamentMatch', id, slot })).toMatchObject({ ok: true });
+    const name = await win(pilot, starter);
+    expect(await pilot({ type: 'closeMatch', then: 'summary' })).toMatchObject({ ok: true });
+    return name;
+  }
+
+  const ready = (s: ClientState, id: number) => s.tournaments.find(x => x.id === id)!.view.matches.filter(m => m.state === 'ready').map(m => m.slot);
+  const facts = () => fire.mock.calls.flatMap(c => c[0]).map((c: { fact: { kind: string } }) => c.fact.kind);
+
+  // The draw leaves the roster as it is: the first entrant of a pair is roster index 0.
+  beforeEach(() => vi.spyOn(Math, 'random').mockReturnValue(0.99));
+  afterEach(() => vi.restoreAllMocks());
+
+  it('starts a ready match with its two entrants, the tournament options and a Closest bull-off', async () => {
+    const pilot = client(true);
+    // 3 in a bracket of 4: seed 1 has a bye, 2 plays 3.
+    const id = await create(pilot, 'cup', guests(3));
+    expect(await pilot({ type: 'startTournamentMatch', id, slot: 'R2M1' })).toMatchObject({ ok: false, error: 'This match is not ready to play' });
+    expect(await pilot({ type: 'startTournamentMatch', id, slot: 'R1M2' })).toMatchObject({ ok: true });
+    const rec = db.loadLive()!;
+    expect(rec.roster.map(r => r.name)).toEqual(['G2', 'G3']);
+    expect(rec.options).toMatchObject({ startScore: 101, bullOff: 'closest' });
+    expect(rec.tournament).toEqual({ id, slot: 'R1M2' });
+  });
+
+  it('plays the final with its own Best of', async () => {
+    const pilot = client(true);
+    const id = await create(pilot, 'cup', guests(3), { ...X01, matchMode: { kind: 'legs', firstTo: 2 } });
+    await play(pilot, id, 'R1M2');
+    expect(await pilot({ type: 'startTournamentMatch', id, slot: 'R2M1' })).toMatchObject({ ok: true });
+    expect(db.loadLive()!.options).toMatchObject({ matchMode: { kind: 'legs', firstTo: 2 }, bullOff: 'closest' });
+  });
+
+  it('saves the match with its tournament: the winner moves on and the summary offers the tournament', async () => {
+    const pilot = client(true);
+    const state = stateOf();
+    const id = await create(pilot, 'cup', guests(3));
+    expect((await state()).shownTournament).toMatchObject({ id });
+    expect(await pilot({ type: 'startTournamentMatch', id, slot: 'R1M2' })).toMatchObject({ ok: true });
+    expect((await state()).shownTournament).toBeNull();
+    expect((await state()).match!.tournament).toMatchObject({ id, slot: 'R1M2', name: 'Friday', round: 'Semi-final', note: null });
+    await win(pilot);
+    expect((await state()).match!.tournament!.note).toBe('G2 → Final');
+    expect(await pilot({ type: 'closeMatch', then: 'rematch' })).toMatchObject({ ok: false });
+    await pilot({ type: 'closeMatch', then: 'summary' });
+    const s = await state();
+    expect(s.summaryTournament).toBe(id);
+    expect(ready(s, id)).toEqual(['R2M1']);
+    expect(s.lastMatch!.players.map(p => p.name)).toEqual(['G2', 'G3']);
+    // Back to tournament closes the summary.
+    await pilot({ type: 'showTournament', id });
+    expect(await state()).toMatchObject({ summary: null, summaryTournament: null, shownTournament: { id } });
+  });
+
+  it('closes the tournament with its last match; Tournament won fires on the winning dart, and an undo takes it back', async () => {
+    const pilot = client(true);
+    const state = stateOf();
+    const id = await create(pilot, 'cup', guests(3));
+    await play(pilot, id, 'R1M2');
+    expect(await pilot({ type: 'startTournamentMatch', id, slot: 'R2M1' })).toMatchObject({ ok: true });
+    fire.mockClear();
+    const winner = await win(pilot);
+    expect(facts().filter(k => k === 'tournamentWon')).toHaveLength(1);
+    expect((await state()).match!.tournament!.note).toBe(`${winner} wins the tournament`);
+    // Once per win: fixing a dart that keeps the win plays nothing new.
+    fire.mockClear();
+    expect(await pilot({ type: 'fix', index: 0, dart: parseDart('T20')! })).toMatchObject({ ok: true });
+    expect(facts()).not.toContain('tournamentWon');
+    await pilot({ type: 'undo' });
+    expect((await state()).match!.tournament!.note).toBeNull();
+    fire.mockClear();
+    await pilot(dart('D16'));
+    expect(facts()).toContain('tournamentWon');
+    await pilot({ type: 'closeMatch', then: 'summary' });
+    const s = await state();
+    expect(s.tournaments).toEqual([]);
+    expect(s.tournamentHistory[0]).toMatchObject({ id, status: 'finished', winners: [winner] });
+  });
+
+  it('gives no result for a match ended early: the pair is ready again', async () => {
+    const pilot = client(true);
+    const state = stateOf();
+    const id = await create(pilot, 'cup', guests(3));
+    await pilot({ type: 'startTournamentMatch', id, slot: 'R1M2' });
+    await pilot({ type: 'bullOff', starter: 0 });
+    await pilot(dart('T20'));
+    await pilot({ type: 'endMatch', save: true });
+    const s = await state();
+    expect(s.lastMatch!.status).toBe('ended');
+    expect(ready(s, id)).toEqual(['R1M2']);
+  });
+
+  it('withdraws an entrant: a walkover, which can decide the tournament', async () => {
+    const pilot = client(true);
+    const state = stateOf();
+    const id = await create(pilot, 'league', guests(3));
+    await play(pilot, id, '1-2');
+    expect(await pilot({ type: 'withdrawEntrant', id, seed: 3 })).toMatchObject({ ok: true });
+    expect(await pilot({ type: 'withdrawEntrant', id, seed: 3 })).toMatchObject({ ok: false });
+    expect((await state()).tournamentHistory[0]).toMatchObject({ id, status: 'finished', winners: ['G1'] });
+  });
+
+  it('leaves a tie for first to the Pilot: one winner after a bull-off, or Shared', async () => {
+    const pilot = client(true);
+    const state = stateOf();
+    const [ann, bob] = [db.createPlayer('Ann'), db.createPlayer('Bob')];
+    const id = await create(pilot, 'league', [{ playerId: ann, name: 'Ann' }, { playerId: bob, name: 'Bob' }, { playerId: null, name: 'Cy' }]);
+    // Everyone wins one: Ann beats Bob, Bob beats Cy, Cy beats Ann.
+    await play(pilot, id, '1-2', 0);
+    await play(pilot, id, '2-3', 0);
+    await play(pilot, id, '1-3', 1);
+    expect((await state()).tournaments[0].view.tie).toEqual([1, 2, 3]);
+    expect(await pilot({ type: 'pickTournamentWinner', id, seeds: [4] })).toMatchObject({ ok: false });
+    expect(await pilot({ type: 'pickTournamentWinner', id, seeds: [1, 2] })).toMatchObject({ ok: true });
+    expect((await state()).tournamentHistory[0]).toMatchObject({ status: 'finished', winners: ['Ann', 'Bob'] });
+    // Ex aequo counts for each; a guest has no profile.
+    expect(new Stats(db).player(ann, 'all')!.tournamentsWon).toBe(1);
+    expect(db.tournamentsWon(bob)).toBe(1);
+  });
+
+  it('ends a tournament without a winner, and deletes one keeping its matches as ordinary ones', async () => {
+    const pilot = client(true);
+    const state = stateOf();
+    const id = await create(pilot, 'cup', guests(3));
+    await play(pilot, id, 'R1M2');
+    expect(await pilot({ type: 'endTournament', id })).toMatchObject({ ok: true });
+    expect((await state()).tournamentHistory[0]).toMatchObject({ id, status: 'ended', winners: [] });
+    expect(await pilot({ type: 'startTournamentMatch', id, slot: 'R2M1' })).toMatchObject({ ok: false, error: 'This tournament is over' });
+    expect(await pilot({ type: 'deleteTournament', id })).toMatchObject({ ok: true });
+    const s = await state();
+    expect(s.tournamentHistory).toEqual([]);
+    expect(s.lastMatch!.players.map(p => p.name)).toEqual(['G2', 'G3']);
+  });
+
+  it('refuses what would break the live match of the tournament', async () => {
+    const pilot = client(true);
+    const id = await create(pilot, 'league', guests(4));
+    await pilot({ type: 'startTournamentMatch', id, slot: '1-2' });
+    expect(await pilot({ type: 'withdrawEntrant', id, seed: 2 })).toMatchObject({ ok: false, error: 'G2 is playing now: end the match first' });
+    expect(await pilot({ type: 'endTournament', id })).toMatchObject({ ok: false, error: 'A match of this tournament is in progress' });
+    expect(await pilot({ type: 'deleteTournament', id })).toMatchObject({ ok: false, error: 'A match of this tournament is in progress' });
+    expect(await pilot({ type: 'startTournamentMatch', id, slot: '3-4' })).toMatchObject({ ok: false, error: 'A match is already in progress' });
+    expect(await pilot({ type: 'withdrawEntrant', id, seed: 4 })).toMatchObject({ ok: true });
+  });
+
+  it('checks a new tournament: its size, game, name and duplicate entrants', async () => {
+    const pilot = client(true);
+    const make = (format: 'cup' | 'league', entrants: RosterEntry[], over: object = {}) =>
+      pilot({ type: 'createTournament', name: 'Friday', format, game: 'x01', options: X01, finalOptions: null, entrants, ...over });
+    expect(await make('league', guests(2))).toMatchObject({ ok: false, error: 'A League is for 3 to 8 players' });
+    expect(await make('league', guests(9))).toMatchObject({ ok: false, error: 'A League is for 3 to 8 players' });
+    expect(await make('cup', guests(33))).toMatchObject({ ok: false, error: 'A Bracket is for 3 to 32 players' });
+    expect(await make('cup', guests(32))).toMatchObject({ ok: true });
+    expect(await make('cup', guests(3), { game: 'atc' })).toMatchObject({ ok: false, error: 'Unknown game' });
+    expect(await make('cup', guests(3), { name: '  ' })).toMatchObject({ ok: false, error: 'Name the tournament' });
+    expect(await make('cup', [...guests(2), { playerId: null, name: 'g1' }])).toMatchObject({ ok: false, error: 'g1 is in the match twice' });
+    const ann = db.createPlayer('Ann');
+    expect(await make('cup', [...guests(2), { playerId: ann, name: 'Ann' }, { playerId: ann, name: 'Ann' }])).toMatchObject({ ok: false, error: 'Ann is in the match twice' });
+    // Cricket has no legs: no Best of for the final.
+    const r = await make('cup', guests(3), { game: 'cricket', options: { mode: 'standard' }, finalOptions: { mode: 'cutthroat' } });
+    expect(db.tournament(r.tournamentId!)!.finalOptions).toBeNull();
+  });
+
+  it('keeps the tournament of the live match over a restart', async () => {
+    const pilot = client(true);
+    const id = await create(pilot, 'cup', guests(4));
+    await pilot({ type: 'startTournamentMatch', id, slot: 'R1M1' });
+    hub.close();
+    const effects = { fire, setBase: () => undefined, applyBase: () => undefined, store: { settings: () => ({}), rev: 0 } };
+    hub = new Hub(db, board as unknown as Board, { dataDir: dir, extraBackupDir: null, ocheMeters: 2.37, port: 0 } as Config, effects as unknown as Effects, () => undefined, () => undefined);
+    expect((await stateOf()()).match!.tournament).toMatchObject({ id, slot: 'R1M1', round: 'Semi-final' });
   });
 });
