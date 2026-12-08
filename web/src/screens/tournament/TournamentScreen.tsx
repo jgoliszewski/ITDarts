@@ -201,7 +201,7 @@ function TournamentPage({ s, info, wide, onMenu }: { s: ClientState; info: Tourn
   const tie = v.tie && active && <TieCard info={info} faces={faces} onPick={pilot ? seeds => void act({ type: 'pickTournamentWinner', id: info.id, seeds }) : undefined} />;
   const board_ = info.format === 'cup'
     ? <section className="tr-box tr-bk-card">{ended}<Bracket info={info} faces={faces} wide={wide} onStart={onStart} /></section>
-    : <>{ended}{tie}<section className="tr-box tr-lt-card"><div className="tr-sec-h"><span className="caps">{t('Table')}</span><span className="muted">{t('Wins, then legs, then the match between them')}</span></div><LeagueTable info={info} faces={faces} /></section></>;
+    : <>{ended}{tie}<section className="tr-box tr-lt-card"><div className="tr-sec-h"><span className="caps">{t('Table')}</span><span className="muted">{info.game === 'x01' ? t('Wins, then legs, then the match between them') : t('Wins, then the match between them')}</span></div><LeagueTable info={info} faces={faces} /></section></>;
   const matches = info.format === 'league' && <section className="tr-box tr-ml-card"><LeagueMatches info={info} faces={faces} onStart={onStart} /></section>;
 
   const manage = pilot && (active

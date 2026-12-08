@@ -1328,6 +1328,7 @@ export const pl = {
   'Table': 'Tabela',
   'About': 'O turnieju',
   'Wins, then legs, then the match between them': 'Wygrane, potem legi, potem mecz między nimi',
+  'Wins, then the match between them': 'Wygrane, potem mecz między nimi',
   'Withdraw': 'Wycofaj',
   'Withdraw a player': 'Wycofaj gracza',
   'Withdraw {name}': 'Wycofaj: {name}',
