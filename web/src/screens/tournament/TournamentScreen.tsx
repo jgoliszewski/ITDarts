@@ -212,7 +212,7 @@ function TournamentPage({ s, info, wide, onMenu }: { s: ClientState; info: Tourn
     </>
     : <button className="btn danger" onClick={() => setAsk('delete')}>{TIcon.trash()}{t('Delete')}</button>);
   const back = pilot && <>
-    {info.status === 'finished' && <button className="btn" onClick={() => setBoard(false)}>{t('Podium')}</button>}
+    {info.status === 'finished' && v.winners?.length ? <button className="btn" onClick={() => setBoard(false)}>{t('Podium')}</button> : null}
     <button className="btn primary tr-lobby" onClick={() => show(null)}>{t('Back to lobby')}</button>
   </>;
 

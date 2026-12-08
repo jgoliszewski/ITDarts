@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Result } from '../../../../games/tournament.ts';
 import { tournamentView } from '../../../../games/tournament.ts';
 import { DEFAULT_OPTIONS } from '../../../../games/x01/rules.ts';
-import { bracketLayout, bracketSize, currentRound, defaultName, finalOptionsOf, firstTo, leagueMatches, progress, redraw, swap, withdrawInfo } from './logic.ts';
+import { bracketLayout, bracketSize, currentRound, defaultName, finalFirstTo, finalOptionsOf, firstTo, leagueMatches, progress, redraw, swap, withdrawInfo } from './logic.ts';
 
 const entrants = (n: number, withdrawn: number[] = []) => Array.from({ length: n }, (_, i) => ({ seed: i + 1, withdrawn: withdrawn.includes(i + 1) }));
 const res = (slot: string, winner: number, loser: number, wl = 2, ll = 1): Result => ({ slot, winner, loser, winnerLegs: wl, loserLegs: ll });
@@ -69,6 +69,14 @@ describe('First to', () => {
     expect(finalOptionsOf(DEFAULT_OPTIONS, 5)).toEqual({ ...DEFAULT_OPTIONS, matchMode: { kind: 'legs', firstTo: 5 } });
     expect(finalOptionsOf({ ...DEFAULT_OPTIONS, matchMode: { kind: 'sets', firstTo: 2, legsPerSet: 3 } }, 3)?.matchMode).toEqual({ kind: 'sets', firstTo: 3, legsPerSet: 3 });
     expect(finalOptionsOf({ ...DEFAULT_OPTIONS, matchMode: { kind: 'off' } }, 5)).toBeNull();
+  });
+  it('keeps the final at least as long as the other matches and drops a pick made for the other match mode', () => {
+    const legs = (firstTo: number) => ({ kind: 'legs' as const, firstTo });
+    expect(finalFirstTo(legs(3), null)).toBe(3);
+    expect(finalFirstTo(legs(3), { kind: 'legs', n: 5 })).toBe(5);
+    expect(finalFirstTo(legs(7), { kind: 'legs', n: 5 })).toBe(7);
+    expect(finalFirstTo({ kind: 'sets', firstTo: 2, legsPerSet: 3 }, { kind: 'legs', n: 15 })).toBe(2);
+    expect(finalFirstTo({ kind: 'off' }, { kind: 'legs', n: 5 })).toBeNull();
   });
 });
 

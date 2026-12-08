@@ -12,7 +12,7 @@ import { t, tn } from '../../i18n.ts';
 import { facesOf, tapPlayer } from '../../match.ts';
 import { MiniSection, Opt, X01Section } from '../Setup.tsx';
 import type { TGame } from './logic.ts';
-import { bracketSize, defaultName, finalOptionsOf, firstTo, formatName, leagueMatches, redraw, swap } from './logic.ts';
+import { bracketSize, defaultName, finalFirstTo, finalOptionsOf, firstTo, formatName, leagueMatches, redraw, swap } from './logic.ts';
 import { TIcon } from './parts.tsx';
 import './tournament.css';
 
@@ -41,7 +41,7 @@ export function TournamentSetup({ s, onClose }: { s: ClientState; onClose: () =>
   const [game, setGame] = useState<TGame>('x01');
   const [x01, setX01] = useState<X01Options>(GAMES.x01.defaults as X01Options);
   const [cricket, setCricket] = useState<Record<string, unknown>>({ ...GAMES.cricket.defaults });
-  const [finalTo, setFinalTo] = useState<number | null>(null);
+  const [finalPick, setFinalPick] = useState<{ kind: string; n: number } | null>(null);
   const [order, setOrder] = useState<RosterEntry[]>([]);
   const [picked, setPicked] = useState<number | null>(null);
   const [name, setName] = useState<string | null>(null);
@@ -58,8 +58,8 @@ export function TournamentSetup({ s, onClose }: { s: ClientState; onClose: () =>
   const mm = x01.matchMode;
   // Match mode Off never finishes a match by itself, so it would never give a result (ADR 0007).
   const noWinner = game === 'x01' && mm.kind === 'off';
-  // The final's First to follows the matches' until the Pilot sets its own.
-  const fin = mm.kind === 'off' ? null : finalTo ?? mm.firstTo;
+  // The final's First to follows the matches' until the Pilot sets its own for this match mode.
+  const fin = finalFirstTo(mm, finalPick);
   const finalOptions = format === 'cup' && game === 'x01' && fin !== null ? finalOptionsOf(x01, fin) : null;
   const shownName = name ?? defaultName(game, options, Date.now());
 
@@ -186,7 +186,7 @@ export function TournamentSetup({ s, onClose }: { s: ClientState; onClose: () =>
             : <MiniSection game="cricket" options={cricket} players={2} setOptions={setCricket} />}
           {format === 'cup' && game === 'x01' && fin !== null && mm.kind !== 'off' && (
             <Opt label={t('Final')} info={t('The final can be longer than the other matches.')}>
-              <StepperRow label={mm.kind === 'legs' ? t('legs') : t('sets')} value={fin} min={1} max={mm.kind === 'legs' ? 21 : 11} onChange={setFinalTo}>
+              <StepperRow label={mm.kind === 'legs' ? t('legs') : t('sets')} value={fin} min={mm.firstTo} max={mm.kind === 'legs' ? 21 : 11} onChange={n => setFinalPick({ kind: mm.kind, n })}>
                 {mm.kind === 'legs' ? t('Legs to win the final') : t('Sets to win the final')}
               </StepperRow>
             </Opt>

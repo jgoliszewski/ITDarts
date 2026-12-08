@@ -1278,9 +1278,9 @@ describe('tournaments (docs/TURNIEJE.md, ADR 0007)', () => {
     expect(await make('cup', guests(32))).toMatchObject({ ok: true });
     expect(await make('cup', guests(3), { game: 'atc' })).toMatchObject({ ok: false, error: 'Unknown game' });
     expect(await make('cup', guests(3), { name: '  ' })).toMatchObject({ ok: false, error: 'Name the tournament' });
-    expect(await make('cup', [...guests(2), { playerId: null, name: 'g1' }])).toMatchObject({ ok: false, error: 'g1 is in the match twice' });
+    expect(await make('cup', [...guests(2), { playerId: null, name: 'g1' }])).toMatchObject({ ok: false, error: 'g1 is in the tournament twice' });
     const ann = db.createPlayer('Ann');
-    expect(await make('cup', [...guests(2), { playerId: ann, name: 'Ann' }, { playerId: ann, name: 'Ann' }])).toMatchObject({ ok: false, error: 'Ann is in the match twice' });
+    expect(await make('cup', [...guests(2), { playerId: ann, name: 'Ann' }, { playerId: ann, name: 'Ann' }])).toMatchObject({ ok: false, error: 'Ann is in the tournament twice' });
     // Match mode Off never finishes a match, so it can't decide one: not for the matches, not for the final.
     const off = 'A tournament match needs a winner: pick Legs or Sets.';
     expect(await make('cup', guests(3), { options: { ...X01, matchMode: { kind: 'off' } } })).toMatchObject({ ok: false, error: off });

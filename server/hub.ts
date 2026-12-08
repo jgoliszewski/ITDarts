@@ -509,7 +509,7 @@ export class Hub {
     return isOffice || personal.length || team ? { office: isOffice, personal, team } : null;
   }
 
-  private checkRoster(input: unknown, max = MAX_PLAYERS): RosterEntry[] {
+  private checkRoster(input: unknown, max = MAX_PLAYERS, twice = (name: string) => t('{name} is in the match twice', { name })): RosterEntry[] {
     if (!Array.isArray(input) || input.length < 1) throw new UserError(t('Add at least one player'));
     if (input.length > max) throw new UserError(tn(max, 'At most {n} player', 'At most {n} players'));
     const seen = new Set<number>();
@@ -517,7 +517,7 @@ export class Hub {
       if (r.playerId === null) return { playerId: null, name: cleanName(r.name) };
       const p = this.db.player(Number(r.playerId));
       if (!p) throw new UserError(t('Unknown player'));
-      if (seen.has(p.id)) throw new UserError(t('{name} is in the match twice', { name: p.name }));
+      if (seen.has(p.id)) throw new UserError(twice(p.name));
       seen.add(p.id);
       return { playerId: p.id, name: p.name };
     });
@@ -675,12 +675,13 @@ export class Hub {
     const { min, max } = LIMITS[cmd.format];
     const n = Array.isArray(cmd.entrants) ? cmd.entrants.length : 0;
     if (n < min || n > max) throw new UserError(cmd.format === 'cup' ? t('A Bracket is for {min} to {max} players', { min, max }) : t('A League is for {min} to {max} players', { min, max }));
-    const entrants = this.checkRoster(cmd.entrants, max);
+    const twice = (name: string) => t('{name} is in the tournament twice', { name });
+    const entrants = this.checkRoster(cmd.entrants, max, twice);
     // Guests are told apart by name in the results (ADR 0007).
     const guests = new Set<string>();
     for (const e of entrants) {
       if (e.playerId !== null) continue;
-      if (guests.has(e.name.toLowerCase())) throw new UserError(t('{name} is in the match twice', { name: e.name }));
+      if (guests.has(e.name.toLowerCase())) throw new UserError(twice(e.name));
       guests.add(e.name.toLowerCase());
     }
     const game = GAMES[cmd.game];

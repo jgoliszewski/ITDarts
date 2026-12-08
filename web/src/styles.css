@@ -544,7 +544,8 @@ button.player-row.active:focus-visible { outline-color: var(--on-accent); }
 /* A short TV leaves out the rows that do not fit, whole: they wrap into a second column, which is clipped. */
 .big .home-last { flex-shrink: 1; min-height: 0; }
 .big .home-last { --av: calc(52 * var(--u)); }
-.big .home-last-rows { flex: 1 1 auto; min-height: 0; flex-wrap: wrap; align-content: flex-start; overflow: hidden; row-gap: calc(10 * var(--u)); column-gap: calc(40 * var(--u)); }
+/* At least the winner's row (name and average): on a short TV the card would cut it in half. */
+.big .home-last-rows { flex: 1 1 auto; min-height: calc(1.15 * (32 * var(--u) + max(16px, calc(24 * var(--u))))); flex-wrap: wrap; align-content: flex-start; overflow: hidden; row-gap: calc(10 * var(--u)); column-gap: calc(40 * var(--u)); }
 .big .home-last-rows > * { width: 100%; }
 .big .home-tiles { gap: calc(20 * var(--u)); margin-top: auto; }
 .big .home-tile { --av: calc(52 * var(--u)); }

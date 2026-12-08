@@ -1,7 +1,7 @@
 // Pure helpers of the tournament screens (docs/TURNIEJE.md, Ekrany): the default name, the draw, the bracket's
 // geometry, progress and what withdrawing a player does. The bracket and the table themselves come from the server.
 import type { Format, TMatch, TournamentView } from '../../../../games/tournament.ts';
-import type { X01Options } from '../../../../games/x01/rules.ts';
+import type { MatchMode, X01Options } from '../../../../games/x01/rules.ts';
 import { t, tn } from '../../i18n.ts';
 import { shuffled } from '../../match.ts';
 import { shortDate } from '../../util.ts';
@@ -42,6 +42,12 @@ export function firstTo(options: unknown): string | null {
   const mm = (options as Partial<X01Options> | null)?.matchMode;
   if (!mm || mm.kind === 'off') return null;
   return mm.kind === 'legs' ? tn(mm.firstTo, 'First to {n} leg', 'First to {n} legs') : tn(mm.firstTo, 'First to {n} set', 'First to {n} sets');
+}
+
+/** The final's First to: the Pilot's pick for this match mode, never below the other matches' (null without a match mode). */
+export function finalFirstTo(mm: MatchMode, pick: { kind: string; n: number } | null): number | null {
+  if (mm.kind === 'off') return null;
+  return pick?.kind === mm.kind ? Math.max(pick.n, mm.firstTo) : mm.firstTo;
 }
 
 /** The final's options when its First to differs from the other matches', else null (protocol: `finalOptions`). */

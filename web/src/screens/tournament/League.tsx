@@ -11,12 +11,14 @@ export const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0'
 /** “Ewa, Zosia and Marek”. */
 export const andNames = (l: string[]) => (l.length > 1 ? t('{a} and {b}', { a: l.slice(0, -1).join(', '), b: l[l.length - 1] }) : l[0] ?? '');
 
-/** The League's table: place, player, played, won, lost, legs and their difference (docs/TURNIEJE.md, Format). */
+/** The League's table: place, player, played, won, lost, legs and their difference (docs/TURNIEJE.md, Format).
+ *  Cricket plays one leg a match, so its legs only repeat the wins and stay out. */
 export function LeagueTable({ info, faces }: { info: TournamentInfo; faces: AvatarSpec[] }) {
   const tie = info.view.tie ?? [];
+  const legs = info.game === 'x01';
   return (
     <table className="tr-lt">
-      <thead><tr><th><span className="sr">{t('Place')}</span></th><th>{t('Player')}</th><th title={t('Played')}>{t('P|played')}</th><th title={t('Won')}>{t('W|won')}</th><th title={t('Lost')}>{t('L|lost')}</th><th>{t('Legs')}</th><th>+/−</th></tr></thead>
+      <thead><tr><th><span className="sr">{t('Place')}</span></th><th>{t('Player')}</th><th title={t('Played')}>{t('P|played')}</th><th title={t('Won')}>{t('W|won')}</th><th title={t('Lost')}>{t('L|lost')}</th>{legs && <><th>{t('Legs')}</th><th>+/−</th></>}</tr></thead>
       <tbody>
         {info.view.table.map(r => {
           const e = info.entrants[r.seed - 1];
@@ -27,7 +29,7 @@ export function LeagueTable({ info, faces }: { info: TournamentInfo; faces: Avat
                 <Avatar a={faces[r.seed - 1]} name={e.name} left={r.withdrawn} decorative />
                 <span className="t1"><b>{e.name}</b>{r.withdrawn ? <small>{t('Withdrew')}</small> : tie.includes(r.seed) ? <small>{t('Tied for first')}</small> : null}</span>
               </span></td>
-              <td>{r.played}</td><td>{r.won}</td><td>{r.lost}</td><td>{r.legsFor}–{r.legsAgainst}</td><td className="diff">{signed(r.legsFor - r.legsAgainst)}</td>
+              <td>{r.played}</td><td>{r.won}</td><td>{r.lost}</td>{legs && <><td>{r.legsFor}–{r.legsAgainst}</td><td className="diff">{signed(r.legsFor - r.legsAgainst)}</td></>}
             </tr>
           );
         })}

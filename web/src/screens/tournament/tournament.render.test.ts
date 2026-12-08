@@ -127,6 +127,14 @@ describe('the League table', () => {
     expect(out).toContain('−2');
   });
 
+  it('leaves out the legs in Cricket, where they only repeat the wins', () => {
+    const x01 = html(createElement(LeagueTable, { info: info('league', 3, playOut('league', 3)), faces }));
+    const cricket = html(createElement(LeagueTable, { info: { ...info('league', 3, playOut('league', 3)), game: 'cricket' }, faces }));
+    expect(x01).toContain('>Legs<');
+    expect(cricket).not.toContain('>Legs<');
+    expect(cricket).not.toContain('+2');
+  });
+
   it('marks a withdrawn player', () => {
     expect(html(createElement(LeagueTable, { info: info('league', 3, [], [2]), faces }))).toMatch(/<tr class="out">.*Bob.*Withdrew/);
   });

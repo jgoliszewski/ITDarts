@@ -18,7 +18,7 @@ Turniej ma jeden z dwóch formatów:
   2. różnica legów,
   3. mecz bezpośredni.
 
-  Jeśli to nie rozstrzyga (także przy remisie trzech graczy), organizator rozgrywa bull-off albo zostawia ex aequo. Remisów meczów nie ma, więc tabela nie ma punktów 3/1/0.
+  Jeśli to nie rozstrzyga (także przy remisie trzech graczy), organizator rozgrywa bull-off albo zostawia ex aequo. Remisów meczów nie ma, więc tabela nie ma punktów 3/1/0. Mecz Cricket to jeden leg, więc w lidze Cricket różnica legów powtarza bilans meczów i tabela nie ma kolumn legów.
 
   Remis na 1. miejscu po ostatnim meczu rozstrzyga Pilot na stronie turnieju: wskazuje zwycięzcę bull-offu, rzuconego na tarczy poza aplikacją, albo wybiera „Shared”. Przy ex aequo każdy remisujący wygrywa turniej i dostaje go do „Tournaments won” (2026-12-08, przy planie wdrożenia).
 
@@ -28,7 +28,7 @@ Na później: grupy z fazą pucharową, double elimination, rewanże w lidze i r
 
 - Gra: X01 albo Cricket, wybrana raz na cały turniej.
 - Ustawienia meczu (np. 501, Double out, First to 2 legs) są wspólne dla wszystkich meczów. X01 musi mieć Match mode Legs albo Sets: przy „Off” mecz nie kończy się sam, więc nie dałby wyniku (kreator nie przechodzi dalej, a serwer odrzuca taki turniej).
-- W pucharze X01 finał może mieć osobne „First to” (więcej legów lub setów niż reszta meczów).
+- W pucharze X01 finał może mieć osobne „First to” (więcej legów lub setów niż reszta meczów). Kreator nie pozwala ustawić finału krótszego niż reszta meczów, a zmiana Legs/Sets wraca do „First to” meczów.
 - Każdy mecz turniejowy zaczyna się bull-offem (Closest). Turniej nie ma wyboru „Who throws first”.
 
 ## Uczestnicy i rozstawienie
