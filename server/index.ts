@@ -7,7 +7,7 @@ import Fastify from 'fastify';
 import { t } from '../games/i18n.ts';
 import { isGameId } from '../games/index.ts';
 import { Board } from './board.ts';
-import { fakeBoardPort, loadConfig } from './config.ts';
+import { fakeBoardPort, loadConfig, localPortUse, pickFakeBoardPort } from './config.ts';
 import { Db } from './db.ts';
 import { CALLER_DIR, Effects } from './effects/index.ts';
 import { effectsRoutes } from './effects/routes.ts';
@@ -25,14 +25,20 @@ let fakeBoard: ChildProcess | null = null;
 const FAKE_BOARD_PORT = fakeBoardPort(cfg.board);
 
 /** The switch in Panel tarczy: runs the fake Board Manager next to the server and points the adapter at it. */
-function useFakeBoard(on: boolean) {
+let fakeSwitch = 0;
+async function useFakeBoard(on: boolean) {
   if (on === board.status.fake) return;
+  const mine = ++fakeSwitch;
   fakeBoard?.kill();
   fakeBoard = null;
-  // If the port is taken (e.g. by npm run dev:fake), that simulator serves instead and this child just exits.
-  if (on) fakeBoard = spawn(process.execPath, ['--import', 'tsx', 'server/fake-board.ts', FAKE_BOARD_PORT], { stdio: 'ignore' });
   board.status.fake = on;
-  board.setAddress(on ? `localhost:${FAKE_BOARD_PORT}` : cfg.board);
+  if (!on) return board.setAddress(cfg.board);
+  // A real Board Manager on this laptop keeps its port; the simulator takes the next free one.
+  const port = await pickFakeBoardPort(FAKE_BOARD_PORT, localPortUse);
+  if (mine !== fakeSwitch) return; // switched again while looking
+  // If the port is taken by a simulator (e.g. npm run dev:fake), that one serves instead and this child just exits.
+  fakeBoard = spawn(process.execPath, ['--import', 'tsx', 'server/fake-board.ts', port], { stdio: 'ignore' });
+  board.setAddress(`localhost:${port}`);
 }
 
 const app = Fastify({ logger: { level: 'warn' } });
@@ -50,7 +56,7 @@ async function shutdown() {
 
 const effectsStore = new EffectsStore(db, cfg.effectsDir, cfg.dataDir);
 const effects = new Effects(effectsStore, fx => hub.sendFx(fx));
-const hub = new Hub(db, board, cfg, effects, () => void shutdown(), useFakeBoard);
+const hub = new Hub(db, board, cfg, effects, () => void shutdown(), on => void useFakeBoard(on));
 // After git pull the file changes under a running server: take it, relight the base, refresh open pages.
 effectsStore.onChange = () => {
   if (effectsStore.error) console.warn(`Effects file not taken: ${effectsStore.error}`);

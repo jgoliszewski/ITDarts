@@ -132,10 +132,12 @@ export function BoardPanel({ s, wide, onClose, onShowQr }: { s: ClientState; wid
   );
 
   const port = b.address.split(':')[1] ?? '3180';
+  // A Board Manager on the server's own laptop (localhost) is reached from a phone by the server's address.
+  const boardUrl = `http://${/^(localhost|127\.0\.0\.1):/.test(b.address) ? `${location.hostname}:${port}` : b.address}/`;
   const note = (
     <p className="board-note">
       {t('Camera and detection settings stay in Board Manager (:{port}).', { port })}
-      {!b.fake && !s.you.isLocal && <> <a href={`http://${b.address}/`} target="_blank" rel="noreferrer">{t('Open Board Manager')} {Icon.link(14)}</a></>}
+      {!b.fake && !s.you.isLocal && <> <a href={boardUrl} target="_blank" rel="noreferrer">{t('Open Board Manager')} {Icon.link(14)}</a></>}
       {b.fake && !s.you.isLocal && <> <a href={`http://${location.hostname}:${port}/`} target="_blank" rel="noreferrer">{t('Open fake board')} {Icon.link(14)}</a></>}
     </p>
   );

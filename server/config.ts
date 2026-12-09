@@ -57,3 +57,28 @@ export function fakeBoardPort(board: string): string {
   const m = board.match(/^(?:localhost|127\.0\.0\.1):(\d+)$/);
   return m ? m[1] : '3180';
 }
+
+/** What answers on a local port: our simulator, nothing, or something else (a real Board Manager on this laptop). */
+export type PortUse = 'fake' | 'free' | 'other';
+
+/**
+ * The port the “fake board” switch uses: the preferred one (fakeBoardPort) when it is free or already our simulator,
+ * else the next one up. Since the board laptop runs Autodarts itself on localhost:3180, a local address no longer
+ * means a simulator, and joining it would leave the switch on the real board.
+ */
+export async function pickFakeBoardPort(preferred: string, use: (port: number) => Promise<PortUse>, tries = 10): Promise<string> {
+  for (let port = Number(preferred); port < Number(preferred) + tries; port++) {
+    if ((await use(port)) !== 'other') return String(port);
+  }
+  return preferred;
+}
+
+/** Asks localhost:port for the Board Manager version; the simulator answers with a -fake suffix. */
+export async function localPortUse(port: number): Promise<PortUse> {
+  try {
+    const r = await fetch(`http://127.0.0.1:${port}/api/version`, { signal: AbortSignal.timeout(1000) });
+    return (await r.text()).includes('-fake') ? 'fake' : 'other';
+  } catch (err) {
+    return (err as { cause?: { code?: string } }).cause?.code === 'ECONNREFUSED' ? 'free' : 'other';
+  }
+}
