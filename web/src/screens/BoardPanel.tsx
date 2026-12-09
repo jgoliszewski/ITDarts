@@ -46,6 +46,34 @@ export function boardDarts(log: BoardStatus['log'], testSince: number | null) {
   return out.reverse();
 }
 
+/**
+ * The address of Board Manager's own page (or the Fake board's). A board on the server's own laptop (localhost) is
+ * reached by the server's address, the host this page came from: on a phone `localhost` is the phone itself.
+ */
+export function boardPageUrl(address: string, hostname: string) {
+  const port = address.split(':')[1] ?? '3180';
+  return `http://${/^(localhost|127\.0\.0\.1):/.test(address) ? `${hostname}:${port}` : address}/`;
+}
+
+/**
+ * Board Manager inside the app on the kiosk (docs/UI.md, Board Manager na kiosku): the whole screen, a bar with Back
+ * and the page in a frame, so calibration and the cameras need no browser tab. The match goes on underneath.
+ */
+function BoardManagerView({ url, title, onClose }: { url: string; title: string; onClose: () => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  useModal(box, onClose);
+  return (
+    <div ref={box} tabIndex={-1} className="board-manager" role="dialog" aria-modal="true" aria-label={title}>
+      <header>
+        <button className="btn" autoFocus onClick={onClose}>{Icon.back(20)} {t('Back')}</button>
+        <h2>{title}</h2>
+        <small className="muted">{url.replace(/^http:\/\/|\/$/g, '')}</small>
+      </header>
+      <iframe src={url} title={title} />
+    </div>
+  );
+}
+
 type Tile = { key: string; title: string; sub: string; icon: ReactNode; run: () => void; off?: boolean; danger?: boolean; pressed?: boolean };
 
 /**
@@ -56,6 +84,7 @@ type Tile = { key: string; title: string; sub: string; icon: ReactNode; run: () 
 export function BoardPanel({ s, wide, onClose, onShowQr }: { s: ClientState; wide: boolean; onClose: () => void; onShowQr: () => void }) {
   const now = useNow(1000);
   const [confirm, setConfirm] = useState<BoardAction | null>(null);
+  const [manager, setManager] = useState(false);
   const b = s.board;
   const testing = s.boardTest !== null;
   const run = (a: BoardAction) => {
@@ -100,6 +129,8 @@ export function BoardPanel({ s, wide, onClose, onShowQr }: { s: ClientState; wid
     { key: 'leds', title: t('LEDs to white'), sub: t('Warm white on both rings'), icon: Icon.bulb(26), run: () => void act({ type: 'ledsWhite' }) },
     { key: 'restart', title: t('Restart…'), sub: t('Offline ~1 min · asks first'), icon: Icon.restart(26), run: () => setConfirm('restart'), off: disabled, danger: true },
     { key: 'fake', title: t('Fake board'), sub: b.fake ? t('On · darts from a browser') : t('Off'), icon: Icon.flask(26), run: () => void act({ type: 'fakeBoard', on: !b.fake }), pressed: b.fake },
+    // The kiosk has no tabs, so it shows the page in the app; a phone opens it from the note.
+    ...(s.you.isLocal ? [{ key: 'manager', title: 'Board Manager', sub: b.connected ? t('Cameras, calibration') : t('Offline'), icon: Icon.camera(26), run: () => setManager(true), off: !b.connected }] : []),
   ];
   const controls = (
     <div className="board-tiles">
@@ -132,13 +163,12 @@ export function BoardPanel({ s, wide, onClose, onShowQr }: { s: ClientState; wid
   );
 
   const port = b.address.split(':')[1] ?? '3180';
-  // A Board Manager on the server's own laptop (localhost) is reached from a phone by the server's address.
-  const boardUrl = `http://${/^(localhost|127\.0\.0\.1):/.test(b.address) ? `${location.hostname}:${port}` : b.address}/`;
+  const boardUrl = boardPageUrl(b.address, location.hostname);
   const note = (
     <p className="board-note">
       {t('Camera and detection settings stay in Board Manager (:{port}).', { port })}
       {!b.fake && !s.you.isLocal && <> <a href={boardUrl} target="_blank" rel="noreferrer">{t('Open Board Manager')} {Icon.link(14)}</a></>}
-      {b.fake && !s.you.isLocal && <> <a href={`http://${location.hostname}:${port}/`} target="_blank" rel="noreferrer">{t('Open fake board')} {Icon.link(14)}</a></>}
+      {b.fake && !s.you.isLocal && <> <a href={boardUrl} target="_blank" rel="noreferrer">{t('Open fake board')} {Icon.link(14)}</a></>}
     </p>
   );
   const events = (
@@ -187,6 +217,7 @@ export function BoardPanel({ s, wide, onClose, onShowQr }: { s: ClientState; wid
           </section>
         </div>
         {dialog && <div className="board-confirm">{dialog}</div>}
+        {manager && <BoardManagerView url={boardUrl} title={b.fake ? t('Fake board') : 'Board Manager'} onClose={() => setManager(false)} />}
       </>
     );
   }

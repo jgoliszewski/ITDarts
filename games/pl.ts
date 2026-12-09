@@ -689,6 +689,7 @@ export const pl = {
   'Clears darts on the board': 'Czyści lotki z tarczy',
   'Stop detection': 'Zatrzymaj detekcję',
   'Cameras pause': 'Kamery wstrzymane',
+  'Cameras, calibration': 'Kamery, kalibracja',
   'Start detection': 'Uruchom detekcję',
   'Cameras resume': 'Kamery wznawiają pracę',
   'Calibrate…': 'Kalibruj…',

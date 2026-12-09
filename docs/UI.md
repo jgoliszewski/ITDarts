@@ -544,11 +544,20 @@ Grilling z 2026-12-07 ([#16](https://github.com/jgoliszewski/ITDarts/issues/16))
   - Calibrate, z potwierdzeniem i informacją o około 60 s;
   - LEDs to white;
   - Restart Board Managera, z potwierdzeniem (czerwony);
-  - Fake board (włączony ma pomarańczowy obrys).
-  Offline i w trakcie kalibracji albo restartu wszystkie poza LEDs to white i Fake board są wyłączone.
+  - Fake board (włączony ma pomarańczowy obrys);
+  - Board Manager, tylko na kiosku ([niżej](#board-manager-na-kiosku)).
+  Offline i w trakcie kalibracji albo restartu wszystkie poza LEDs to white i Fake board są wyłączone. Board Manager jest wyłączony tylko offline.
 - „LEDs to white” ustawia oba ringi WLED na ciepłą biel (`WARM`) bez względu na przełącznik LEDs, gdy ledy utkną w innym kolorze. Bez adresu WLED serwer odpowiada „Set the WLED address first”. Kolejny stan bazowy albo Moment normalnie go nadpisze.
 - „Fake board”: serwer uruchamia symulator Board Managera na `:3180` i łączy się z nim zamiast z prawdziwą tarczą. Gdy na tym porcie odpowiada prawdziwy Board Manager na tym samym laptopie (Autodarts na Ubuntu, `localhost:3180`), symulator bierze następny wolny port, np. `:3181` (od 2026-12-09, `pickFakeBoardPort` w `server/config.ts`). Symulator rozpoznaje się po wersji z końcówką `-fake`, a link „Open fake board” w notce otwiera stronę do klikania lotek. Wyłączenie wraca do adresu z `config.json`. Wybór nie przetrwa restartu serwera.
-- Ustawienia kamer i detekcji zostają w Board Managerze (`:3180`). Link „Open Board Manager” w notce otwiera jego stronę (`http://<adres tarczy>/`, od wersji 2.1.0) w nowej karcie. Przy tarczy pod `localhost` link prowadzi pod adres serwera, z którego telefon otworzył stronę, bo `localhost` na telefonie to sam telefon. Przy Fake board go nie ma. Kiosk na laptopie nie pokazuje tego linku ani „Open fake board”, bo w trybie kiosku nie ma kart ani powrotu; otwiera się je z telefonu.
+- Ustawienia kamer i detekcji zostają w Board Managerze (`:3180`). Link „Open Board Manager” w notce otwiera jego stronę (`http://<adres tarczy>/`, od wersji 2.1.0) w nowej karcie. Przy tarczy pod `localhost` link prowadzi pod adres serwera, z którego telefon otworzył stronę, bo `localhost` na telefonie to sam telefon. Przy Fake board go nie ma. Kiosk na laptopie nie pokazuje tego linku ani „Open fake board”, bo w trybie kiosku nie ma kart ani powrotu. Ma za to kafelek Board Manager.
+- <a id="board-manager-na-kiosku"></a>**Board Manager na kiosku** (od 2026-12-09, grilling w rozmowie): kalibracja i podgląd kamer bez wychodzenia z aplikacji.
+  - Kafelek „Board Manager” z podpisem „Cameras, calibration” w siatce akcji, tylko na kiosku (`isLocal`). Telefon zostaje przy linku w notce, bo nowa karta działa tam dobrze, a ekran jest za mały na ramkę.
+  - Dotknięcie otwiera nakładkę na cały ekran: pasek z „Back” i nazwą, pod nim ramka (`iframe`) ze stroną Board Managera. Strona Autodarts (2.2.0) nie wysyła `X-Frame-Options` ani `frame-ancestors`, więc daje się osadzić. Aplikacja się nie przeładowuje, a „Back” (albo Esc) wraca do Panelu tarczy.
+  - Działa w lobby i w trakcie meczu, bo Panel tarczy otwiera się z menu Pilota. Menu meczu nie dostaje osobnego skrótu.
+  - W meczu nakładka zostaje, dopóki jej nie zamkniesz. Wykrywanie działa dalej i lotki liczą się w meczu, więc da się patrzeć na kamery w trakcie rzucania.
+  - Przy Fake board ta sama nakładka pokazuje stronę symulatora do klikania lotek („Fake board” w pasku).
+  - Offline kafelek jest wyłączony z podpisem „Offline”, bo ramka pokazałaby tylko błąd Chrome; obok zostaje Restart.
+  - Nazwa „Board Manager” jest taka sama po polsku, bo to nazwa programu Autodarts.
 - **Test board** (od 2026-10-28; od 2026-12-02 przełącznik nad tarczą w panelu, bez osobnego widoku na cały ekran): tarcza pokazuje lotki rzucone w teście, a reszta panelu zostaje, jak była. Offline przełącznika nie da się włączyć.
   - W trakcie testu lotki i takeouty nie trafiają do meczu. Koniec testu nie resetuje tarczy, a lotki wyciągnięte w teście się nie liczą.
   - Test kończy się wyłączeniem przełącznika, zamknięciem panelu albo sam po 10 minutach, żeby zapomniany test nie połykał lotek w meczu.

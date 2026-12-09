@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('../net.ts', () => ({ onFx: () => () => {}, send: async () => ({ ok: true }), useSnapshot: () => ({}) }));
 // The Effects page's modules watch the address when they load; the tests run without a browser.
 vi.mock('./effects/parts.tsx', () => ({ Switch: () => null }));
-import { boardDarts } from './BoardPanel.tsx';
+import { boardDarts, boardPageUrl } from './BoardPanel.tsx';
 import { attemptColumns, teamLine } from './Lobby.tsx';
 
 const dart = (at: number) => ({ text: 'Throw detected · S20', at, coords: { x: 0, y: 0.5 } });
@@ -33,6 +33,21 @@ describe('Board panel darts', () => {
   it('is empty with no darts', () => {
     expect(boardDarts([line('Takeout finished', 10)], null)).toEqual([]);
     expect(boardDarts([], 0)).toEqual([]);
+  });
+});
+
+describe('Board Manager page address', () => {
+  it("reaches a board on the server's own laptop by the host the page came from", () => {
+    expect(boardPageUrl('localhost:3180', '192.168.1.170')).toBe('http://192.168.1.170:3180/');
+    expect(boardPageUrl('127.0.0.1:3180', 'localhost')).toBe('http://localhost:3180/');
+  });
+
+  it('keeps the port of a Fake board that stepped aside', () => {
+    expect(boardPageUrl('localhost:3181', 'localhost')).toBe('http://localhost:3181/');
+  });
+
+  it('opens a board elsewhere at its own address', () => {
+    expect(boardPageUrl('192.168.1.50:3180', 'localhost')).toBe('http://192.168.1.50:3180/');
   });
 });
 
