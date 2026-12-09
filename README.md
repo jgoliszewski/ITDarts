@@ -14,6 +14,18 @@ Wymaga Node 24 LTS.
 
 Efekty wyklikane na stronie `/effects` (reguły, dźwięki, stany bazowe ledów) serwer zapisuje od razu w `effects/` w repo. Żeby przenieść je na inny komputer, commitujesz i pushujesz `effects/`, a tam robisz pull. Działający serwer sam wczyta zmieniony plik. Adres WLED, przełączniki Sounds i LEDs oraz głośność główna z Mute zostają lokalnie. Szczegóły są w [EFEKTY.md](docs/EFEKTY.md#konfiguracja-w-repo).
 
+### Laptop z Ubuntu (26.04 LTS)
+
+Odpowiednik `start.bat` to `start.sh`. Jednorazową konfigurację robi `linux/setup.sh`, uruchomiony jako użytkownik kiosku (nie przez `sudo`, o hasło zapyta sam):
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/jgoliszewski/ITDarts/main/linux/setup.sh)
+```
+
+Skrypt instaluje Node 24 i Google Chrome, klonuje repo do `~/itdarts` i pisze `config.json` z Board Managerem na `localhost:3180`. Dodaje ITDarts do autostartu po zalogowaniu (`~/.config/autostart/itdarts.desktop`), do siatki aplikacji i do docka. Wyłącza wygaszanie, blokadę i usypianie ekranu oraz instaluje Autodarts w wersji headless (`~/.local/bin/autodarts`). Można go uruchomić ponownie.
+
+Ręcznie zostaje: automatyczne logowanie (Settings → System → Users), a w Autodarts (`~/.local/bin/autodarts`) logowanie, wybór kamer, kalibracja i usługa z sekcji Service, która startuje tablicę przy włączeniu laptopa. Log ostatniego startu ITDarts jest w `data/start.log`. Przeglądarka kiosku na Linuksie dostaje `--password-store=basic`, bo przy automatycznym logowaniu pęk kluczy GNOME jest zamknięty i Chrome pytałby o hasło (`server/kiosk.ts`).
+
 ### Konfiguracja (`config.json`)
 
 | Pole | Znaczenie |
@@ -23,7 +35,7 @@ Efekty wyklikane na stronie `/effects` (reguły, dźwięki, stany bazowe ledów)
 | `dataDir` | Folder bazy i backupów. |
 | `effectsDir` | Folder efektów w repo (`effects.json` i `sounds/`), domyślnie `effects`. |
 | `extraBackupDir` | Drugi folder na backupy, np. zsynchronizowany OneDrive. `null` wyłącza. |
-| `browser` | Ścieżka do przeglądarki kiosku. Domyślnie Edge, potem Chrome. |
+| `browser` | Ścieżka do przeglądarki kiosku. Domyślnie Edge, potem Chrome (na Linuksie też Chromium). |
 | `ocheMeters` | Odległość od linii do tarczy w metrach do statystyki „Distance walked”. Domyślnie 2.37. |
 
 ## Development

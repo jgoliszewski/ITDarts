@@ -13,6 +13,7 @@ import { CALLER_DIR, Effects } from './effects/index.ts';
 import { effectsRoutes } from './effects/routes.ts';
 import { EffectsStore } from './effects/store.ts';
 import { Hub } from './hub.ts';
+import { kioskCommand } from './kiosk.ts';
 import { Stats, parseWindow } from './stats.ts';
 
 const cfg = loadConfig();
@@ -109,23 +110,12 @@ if (existsSync(join(webRoot, 'index.html'))) {
 }
 
 function openKiosk(url: string) {
-  const candidates = [
-    cfg.browser,
-    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
-    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-  ].filter((p): p is string => !!p && existsSync(p));
-  if (!candidates.length) {
+  const kiosk = kioskCommand(url, cfg.dataDir, cfg.browser, existsSync);
+  if (!kiosk) {
     console.warn('No browser found for kiosk mode; open', url, 'by hand.');
     return;
   }
-  // A separate profile keeps the kiosk window apart from the user's own browser, so closing it is safe.
-  browser = spawn(candidates[0], [
-    `--kiosk`, url, '--edge-kiosk-type=fullscreen', '--no-first-run', '--disable-pinch', '--overscroll-history-navigation=0',
-    // Sound plays without a click (docs/EFEKTY.md).
-    '--autoplay-policy=no-user-gesture-required',
-    `--user-data-dir=${join(cfg.dataDir, 'kiosk-profile')}`,
-  ], { stdio: 'ignore' });
+  browser = spawn(kiosk.path, kiosk.args, { stdio: 'ignore' });
   browser.on('exit', () => (browser = null));
 }
 

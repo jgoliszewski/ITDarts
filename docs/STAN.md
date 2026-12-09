@@ -1,6 +1,6 @@
 # ITDarts: stan prac
 
-Stan na 2026-12-08. Aktualizuj przy każdym większym kroku.
+Stan na 2026-12-09. Aktualizuj przy każdym większym kroku.
 
 ## Gałęzie
 
@@ -9,6 +9,10 @@ Stan na 2026-12-08. Aktualizuj przy każdym większym kroku.
 - **`jgoliszewskiitboom/game-screens`** (od 2026-12-04, z `jgoliszewskiitboom/bobs27-singles`): nowy Ekran wyników w trzech kolumnach, wmergowana do `main` 2026-12-04.
 
 ## Gotowe
+
+- **Laptop przy tarczy na Ubuntu 26.04** (2026-12-09, [README](../README.md#laptop-z-ubuntu-2604-lts)): `start.sh` (odpowiednik `start.bat`: czeka do 30 s na sieć, `git pull --ff-only`, `npm install` po zmianie locka, `npm run kiosk`), `linux/setup.sh` (Node 24, Chrome, klon w `~/itdarts`, `config.json` z `localhost:3180`, autostart, brak blokady ekranu, Autodarts headless z linger) i linuksowe ścieżki przeglądarki kiosku w `server/kiosk.ts`. Acer Aspire R5-571T (dysk HDD, ekran dotykowy) ma Ubuntu bez Secure Boot; instalator 26.04 wywracał się bez sieci, bo snapd nie zainicjował urządzenia.
+  - **Sprawdzone:** `npm test` i `npm run typecheck`, `server/kiosk.test.ts`, `bash -n` obu skryptów.
+  - **Niesprawdzone:** pełny `setup.sh` i start po restarcie na Acerze, dotyk i klawiatura ekranowa w Chrome na Waylandzie, kamery USB w Autodarts.
 
 - **Turnieje: Puchar i Liga** (2026-12-08, gałąź `jgoliszewskiitboom/tournaments`, [#15](https://github.com/jgoliszewski/ITDarts/issues/15), [TURNIEJE.md](TURNIEJE.md), [ADR 0007](adr/0007-turniej-liczony-z-wynikow-meczow.md), [UI.md](UI.md#turnieje)): drabinka i tabela liczone w `games/tournament.ts` z wyników meczów, tabele `tournaments` i `tournament_players`, komendy huba (tworzenie, start meczu, wycofanie, remis w Lidze, koniec, usunięcie), Moment „Tournament won”, kreator, strona turnieju z drabinką, tabelą i podium (`web/src/screens/tournament/`), karta „Tournaments” w lobby i na telefonie, runda w nagłówku meczu, „G2 → Final” na karcie wyniku, „Back to tournament” i „Next match” w Podsumowaniu, „N tournaments won” w profilu. Turniej nie przyjmuje X01 z Match mode Off, a walkower raz dany zostaje, gdy wycofają się obaj gracze meczu.
   - **Sprawdzone:** `npm test` i `npm run typecheck`; testy z mutacjami (`games/tournament.test.ts`, `server/hub.test.ts`, `web/src/screens/tournament/*.test.ts`); na `dev:shot` przy 1600×900: karta w lobby, start z karty, nagłówek z rundą, karta wyniku z awansem, Podsumowanie, drabinka, finał z „Tournament won” i podium, profil; telefon 375 i 360 px: karta, Podsumowanie, kreator Ligi, drabinka w bok, wycofanie, koniec i usunięcie turnieju.
