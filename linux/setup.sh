@@ -98,6 +98,17 @@ gs org.gnome.settings-daemon.plugins.power idle-dim false
 gs org.gnome.desktop.notifications show-banners false
 gs com.ubuntu.update-notifier no-show-notifications true
 
+step "Login keyring without a password (automatic login cannot unlock it, so GNOME would ask on every start)"
+keyrings="$HOME/.local/share/keyrings"
+mkdir -p "$keyrings"
+if [ ! -f "$keyrings/login.keyring" ] || [ "$(head -c 12 "$keyrings/login.keyring")" = "GnomeKeyring" ]; then
+  # The encrypted one is kept beside it; on a fresh install it holds nothing.
+  [ -f "$keyrings/login.keyring" ] && mv "$keyrings/login.keyring" "$keyrings/login.keyring.bak-$(date +%Y%m%d%H%M%S)"
+  printf '[keyring]\ndisplay-name=Login\nctime=0\nmtime=0\nlock-on-idle=false\nlock-after=false\n' > "$keyrings/login.keyring"
+  chmod 600 "$keyrings/login.keyring"
+  printf 'login' > "$keyrings/default"
+fi
+
 step "Autodarts headless board (port 3180)"
 if [ ! -x "$HOME/.local/bin/autodarts" ]; then
   curl -fsSL https://autodarts.sh/sh/install.sh | bash -s -- --headless

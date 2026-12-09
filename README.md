@@ -22,7 +22,7 @@ Odpowiednik `start.bat` to `start.sh`. Jednorazową konfigurację robi `linux/se
 bash <(curl -fsSL https://raw.githubusercontent.com/jgoliszewski/ITDarts/main/linux/setup.sh)
 ```
 
-Skrypt instaluje Node 24 i Google Chrome, klonuje repo do `~/itdarts` i pisze `config.json` z Board Managerem na `localhost:3180`. Dodaje ITDarts do autostartu po zalogowaniu (`~/.config/autostart/itdarts.desktop`), do siatki aplikacji i do docka. Wyłącza wygaszanie, blokadę i usypianie ekranu oraz instaluje Autodarts w wersji headless (`~/.local/bin/autodarts`). Można go uruchomić ponownie.
+Skrypt instaluje Node 24 i Google Chrome, klonuje repo do `~/itdarts` i pisze `config.json` z Board Managerem na `localhost:3180`. Dodaje ITDarts do autostartu po zalogowaniu (`~/.config/autostart/itdarts.desktop`), do siatki aplikacji i do docka. Wyłącza wygaszanie, blokadę i usypianie ekranu, zostawia pęk kluczy GNOME bez hasła (inaczej po automatycznym logowaniu system pyta o hasło do jego odblokowania; zaszyfrowany zostaje obok jako `login.keyring.bak-…`) oraz instaluje Autodarts w wersji headless (`~/.local/bin/autodarts`). Można go uruchomić ponownie.
 
 Ręcznie zostaje: automatyczne logowanie (Settings → System → Users), a w Autodarts (`~/.local/bin/autodarts`) logowanie, wybór kamer, kalibracja i usługa z sekcji Service, która startuje tablicę przy włączeniu laptopa. Log ostatniego startu ITDarts jest w `data/start.log`. Przeglądarka kiosku na Linuksie dostaje `--password-store=basic`, bo przy automatycznym logowaniu pęk kluczy GNOME jest zamknięty i Chrome pytałby o hasło (`server/kiosk.ts`).
 
