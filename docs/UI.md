@@ -465,9 +465,11 @@ Wdrożone 2026-12-03 z prototypu z 2026-12-02. Model w `server/avatar.ts` (`Avat
 - **Gość** dostaje losowy kolor, którego nie ma nikt w tym meczu (gdy takiego nie ma, szary). Zostaje przy inicjałach.
 - **Ikona:** 26 ikon rysowanych czarną kreską.
 - **Ludzik:** głowa bez twarzy unosi się nad ramionami, kolory płaskie, głowa pośrodku między wcześniejszymi wariantami Flat i Big head. Części:
-  - 15 fryzur, 14 kolorów włosów (zarost ma ten sam kolor) i 8 odcieni skóry;
-  - 6 rodzajów zarostu i 4 rodzaje okularów;
-  - 7 nakryć głowy (w tym chusta zakrywająca włosy), 5 krojów góry i 11 kolorów góry (domyślnie ciemny odcień koloru gracza).
+  - 30 fryzur (od łysiny i przerzedzonych po zaczesane na bok, warkocz na ramieniu, dwa koki i długie loki), 15 kolorów włosów i 10 odcieni skóry;
+  - 15 rodzajów zarostu z własnym kolorem (zarost w kolorze włosów zmienia się razem z nimi, osobno wybrany, np. siwa broda przy ciemnych włosach, zostaje), 9 rodzajów okularów (z opaską na oko) i 4 rodzaje kolczyków;
+  - 14 nakryć głowy (chusta i turban zakrywają wszystkie włosy; czapka, beanie, bucket, fedora i bandana tylko górę), 13 krojów góry (od tank topu po garnitur z krawatem) i 11 kolorów góry (domyślnie ciemny odcień koloru gracza).
+
+  Rozszerzone 2026-12-09, bo nie każdy znajdował w ludziku siebie. Postacie zapisane wcześniej dostają zarost w kolorze włosów i bez kolczyków (`cleanAvatar`).
 
   „Random” losuje postać.
 - **Edytor (wariant K2):** `/stats/:id/avatar`, otwiera się ołówkiem na awatarze w nagłówku profilu gracza ([Players](#players)). Zmienić awatar może ten, kto ma Pilota (najczęściej główny ekran, zanim ktoś przejmie kontrolę telefonem), jak resztę Manage. Po lewej duży podgląd i „Where it shows” (karta z `/stats` i wiersz). Litery równe domyślnym inicjałom nie są zapisywane, więc zostają unikalne w składzie; wpisane litery należą do gracza. Po prawej Character / Icon / Initials, przy ludziku grupy Hair / Face / Outfit, kolor tła oraz Cancel i Save. Przełączniki to `SegmentedControl` z przesuwanym wskaźnikiem.

@@ -852,6 +852,7 @@ export const pl = {
   'Skin': 'Skóra',
   'Beard': 'Broda',
   'Glasses': 'Okulary',
+  'Earrings': 'Kolczyki',
   'Beard colour': 'Kolor brody',
   'Hat': 'Czapka',
   'Top': 'Góra',

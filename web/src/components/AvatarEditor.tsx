@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import type { AvatarSpec, Fig, IconName } from '../../../server/avatar.ts';
-import { BEARDS, DEFAULT_FIG, GLASSES, HAIRS, HAIR_STYLES, HATS, ICON_NAMES, SKINS, SWATCHES, TOPS, TOP_COLORS } from '../../../server/avatar.ts';
+import { BEARDS, COVERS_HAIR, DEFAULT_FIG, EARRINGS, GLASSES, HAIRS, HAIR_STYLES, HATS, ICON_NAMES, SKINS, SWATCHES, TOPS, TOP_COLORS } from '../../../server/avatar.ts';
 import { initialsOf } from '../match.ts';
 import { t } from '../i18n.ts';
 import { Avatar, NO_COLOR } from './Avatar.tsx';
@@ -30,10 +30,14 @@ const fromSpec = (a: AvatarSpec, name: string): Draft => ({
 });
 const pick = <T,>(xs: readonly T[]) => xs[Math.floor(Math.random() * xs.length)];
 /** A random character; extras stay rare so most come out plain. */
-const randomFig = (): Fig => ({
-  skin: pick(SKINS), hair: pick(HAIR_STYLES), hairColor: pick(HAIRS.slice(0, 10)), top: pick(TOPS), topColor: Math.random() < 0.6 ? 'auto' : pick(TOP_COLORS),
-  beard: Math.random() < 0.3 ? pick(BEARDS) : 'none', glasses: Math.random() < 0.3 ? pick(GLASSES) : 'none', hat: Math.random() < 0.25 ? pick(HATS) : 'none',
-});
+const randomFig = (): Fig => {
+  const hairColor = pick(HAIRS.slice(0, 11));
+  return {
+    skin: pick(SKINS), hair: pick(HAIR_STYLES), hairColor, top: pick(TOPS), topColor: Math.random() < 0.6 ? 'auto' : pick(TOP_COLORS),
+    beard: Math.random() < 0.3 ? pick(BEARDS) : 'none', beardColor: hairColor, glasses: Math.random() < 0.3 ? pick(GLASSES) : 'none',
+    earrings: Math.random() < 0.2 ? pick(EARRINGS) : 'none', hat: Math.random() < 0.25 ? pick(HATS) : 'none',
+  };
+};
 
 /** A row of colours; `taken` ones are crossed out and can't be picked (a player colour belongs to one player). */
 export function Swatches({ value, onChange, colors = SWATCHES, label, taken = [], paint = c => c }: {
@@ -68,14 +72,16 @@ function FigureOptions({ d, set }: { d: Draft; set: (p: Partial<Draft>) => void 
         <button type="button" className="btn" onClick={() => f(randomFig())}>{dice} {t('Random')}</button>
       </div>
       {part === 'head' && <>
-        <Opt label={t('Hair')}><Choice items={HAIR_STYLES} value={d.fig.hair} onChange={hair => f({ hair, hat: d.fig.hat === 'headscarf' ? 'none' : d.fig.hat })} render={hair => mini({ hair, hat: 'none' })} /></Opt>
-        <Opt label={t('Hair colour')}><Swatches label={t('Hair colour')} colors={HAIRS} value={d.fig.hairColor} onChange={hairColor => f({ hairColor })} /></Opt>
+        <Opt label={t('Hair')}><Choice items={HAIR_STYLES} value={d.fig.hair} onChange={hair => f({ hair, hat: COVERS_HAIR.includes(d.fig.hat) ? 'none' : d.fig.hat })} render={hair => mini({ hair, hat: 'none' })} /></Opt>
+        {/* A beard in the hair's colour follows it; one picked apart (grey beard, dark hair) stays. */}
+        <Opt label={t('Hair colour')}><Swatches label={t('Hair colour')} colors={HAIRS} value={d.fig.hairColor} onChange={hairColor => f({ hairColor, beardColor: d.fig.beardColor === d.fig.hairColor ? hairColor : d.fig.beardColor })} /></Opt>
         <Opt label={t('Skin')}><Swatches label={t('Skin')} colors={SKINS} value={d.fig.skin} onChange={skin => f({ skin })} /></Opt>
       </>}
       {part === 'face' && <>
         <Opt label={t('Beard')}><Choice items={BEARDS} value={d.fig.beard} onChange={beard => f({ beard })} render={beard => mini({ beard })} /></Opt>
+        <Opt label={t('Beard colour')}><Swatches label={t('Beard colour')} colors={HAIRS} value={d.fig.beardColor} onChange={beardColor => f({ beardColor })} /></Opt>
         <Opt label={t('Glasses')}><Choice items={GLASSES} value={d.fig.glasses} onChange={glasses => f({ glasses })} render={glasses => mini({ glasses })} /></Opt>
-        <Opt label={t('Beard colour')}><Swatches label={t('Beard colour')} colors={HAIRS} value={d.fig.hairColor} onChange={hairColor => f({ hairColor })} /></Opt>
+        <Opt label={t('Earrings')}><Choice items={EARRINGS} value={d.fig.earrings} onChange={earrings => f({ earrings })} render={earrings => mini({ earrings, hat: 'none' })} /></Opt>
       </>}
       {part === 'outfit' && <>
         <Opt label={t('Hat')}><Choice items={HATS} value={d.fig.hat} onChange={hat => f({ hat })} render={hat => mini({ hat })} /></Opt>

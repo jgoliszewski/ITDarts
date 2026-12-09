@@ -68,6 +68,14 @@ describe('player avatars', () => {
     expect(db.player(a)!.avatar).toEqual({ kind: 'initials', color: null, text: 'ABC' });
   });
 
+  it('gives a character saved before beard colours and earrings a beard in its hair colour and no earrings', () => {
+    const a = db.createPlayer('Anna');
+    db.setAvatar(a, { kind: 'figure', color: null, fig: { ...DEFAULT_FIG, hairColor: '#9a9a9a', beard: 'full', beardColor: undefined, earrings: undefined } });
+    expect(db.player(a)!.avatar).toMatchObject({ fig: { beard: 'full', beardColor: '#9a9a9a', earrings: 'none' } });
+    db.setAvatar(a, { kind: 'figure', color: null, fig: { ...DEFAULT_FIG, hair: 'sidebraid', beard: 'handlebar', beardColor: '#f2f2f2', earrings: 'hoops', hat: 'turban', top: 'suit' } });
+    expect(db.player(a)!.avatar).toMatchObject({ fig: { hair: 'sidebraid', beard: 'handlebar', beardColor: '#f2f2f2', earrings: 'hoops', hat: 'turban', top: 'suit' } });
+  });
+
   it('frees the colour of a deleted player', () => {
     const a = db.createPlayer('Anna', '#E0325F');
     db.anonymizePlayer(a);

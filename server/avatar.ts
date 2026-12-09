@@ -6,15 +6,24 @@ export const SWATCHES = [
   '#E0325F', '#FB7185', '#F472B6', '#E879F9', '#A78BFA', '#818CF8', '#4F8CFF', '#38BDF8', '#16B2C9',
   '#2DD4BF', '#3CCB7F', '#B5E04B', '#F5D63D', '#D4A72C', '#FF7A59', '#E5C9A0', '#F2F2F2', '#8A8F98',
 ] as const;
-export const SKINS = ['#FBE6D6', '#F6DCC6', '#EBC2A4', '#D9A27E', '#C68863', '#A06A47', '#7B4D33', '#5A3725'] as const;
-export const HAIRS = ['#1b1b1f', '#3a2a22', '#6b4226', '#8a4b2a', '#c0622b', '#a8844a', '#e0c27a', '#efe6cf', '#9a9a9a', '#f2f2f2', '#F472B6', '#4F8CFF', '#3CCB7F', '#A78BFA'] as const;
+export const SKINS = ['#FBE6D6', '#F6DCC6', '#EBC2A4', '#D9A27E', '#C68863', '#A06A47', '#8D5A3B', '#7B4D33', '#5A3725', '#3F2619'] as const;
+/** The first 11 are natural colours, the rest dyed. */
+export const HAIRS = ['#1b1b1f', '#3a2a22', '#6b4226', '#8a4b2a', '#c0622b', '#a8844a', '#e0c27a', '#efe6cf', '#5f5f63', '#9a9a9a', '#f2f2f2', '#F472B6', '#4F8CFF', '#3CCB7F', '#A78BFA'] as const;
 /** `auto` is a dark shade of the avatar's colour. */
 export const TOP_COLORS = ['auto', '#2B2B33', '#F2F2F2', '#8A8F98', '#E0325F', '#4F8CFF', '#16B2C9', '#3CCB7F', '#F5D63D', '#A78BFA', '#FF7A59'] as const;
-export const HAIR_STYLES = ['bald', 'buzz', 'short', 'sidepart', 'quiff', 'spiky', 'curly', 'afro', 'mohawk', 'receding', 'bob', 'long', 'ponytail', 'bun', 'pigtails'] as const;
-export const BEARDS = ['none', 'stubble', 'moustache', 'goatee', 'short', 'full'] as const;
-export const GLASSES = ['none', 'round', 'square', 'sunglasses'] as const;
-export const HATS = ['none', 'cap', 'beanie', 'headband', 'headscarf', 'headphones', 'crown'] as const;
-export const TOPS = ['tee', 'vneck', 'hoodie', 'collar', 'jersey'] as const;
+export const HAIR_STYLES = [
+  'bald', 'thinning', 'receding', 'buzz', 'flattop', 'short', 'messy', 'slick', 'sidepart', 'quiff', 'spiky', 'curtains', 'curly', 'afro', 'mohawk',
+  'pixie', 'bob', 'bangs', 'wavy', 'long', 'sideswept', 'longwavy', 'longcurly', 'braids', 'sidebraid', 'ponytail', 'halfup', 'bun', 'spacebuns', 'pigtails',
+] as const;
+export const BEARDS = [
+  'none', 'stubble', 'pencil', 'moustache', 'handlebar', 'walrus', 'horseshoe', 'soulpatch', 'goatee', 'circle', 'chinstrap', 'mutton', 'short', 'full', 'long',
+] as const;
+export const GLASSES = ['none', 'round', 'thin', 'square', 'browline', 'cateye', 'aviator', 'sunglasses', 'eyepatch'] as const;
+export const EARRINGS = ['none', 'studs', 'hoops', 'drops'] as const;
+export const HATS = ['none', 'cap', 'beanie', 'bucket', 'beret', 'fedora', 'headband', 'bandana', 'headscarf', 'turban', 'kippah', 'headphones', 'crown', 'party'] as const;
+/** Headwear that covers all the hair, long hair at the back too. */
+export const COVERS_HAIR: readonly (typeof HATS)[number][] = ['headscarf', 'turban'];
+export const TOPS = ['tank', 'tee', 'vneck', 'stripes', 'collar', 'shirt', 'turtleneck', 'hoodie', 'zip', 'jersey', 'blazer', 'suit', 'scarf'] as const;
 export const ICON_NAMES = [
   'dart', 'target', 'trophy', 'crown', 'star', 'flame', 'bolt', 'rocket', 'diamond', 'heart', 'sun', 'moon', 'mountain',
   'leaf', 'anchor', 'coffee', 'pint', 'pizza', 'gamepad', 'music', 'paw', 'cat', 'ghost', 'skull', 'bomb', 'ufo',
@@ -22,10 +31,12 @@ export const ICON_NAMES = [
 
 export type IconName = (typeof ICON_NAMES)[number];
 export type Fig = {
-  skin: string; hair: (typeof HAIR_STYLES)[number]; hairColor: string; beard: (typeof BEARDS)[number];
-  glasses: (typeof GLASSES)[number]; hat: (typeof HATS)[number]; top: (typeof TOPS)[number]; topColor: string;
+  skin: string; hair: (typeof HAIR_STYLES)[number]; hairColor: string; beard: (typeof BEARDS)[number]; beardColor: string;
+  glasses: (typeof GLASSES)[number]; earrings: (typeof EARRINGS)[number]; hat: (typeof HATS)[number]; top: (typeof TOPS)[number]; topColor: string;
 };
-export const DEFAULT_FIG: Fig = { skin: SKINS[2], hair: 'short', hairColor: HAIRS[1], beard: 'none', glasses: 'none', hat: 'none', top: 'tee', topColor: 'auto' };
+export const DEFAULT_FIG: Fig = {
+  skin: '#EBC2A4', hair: 'short', hairColor: HAIRS[1], beard: 'none', beardColor: HAIRS[1], glasses: 'none', earrings: 'none', hat: 'none', top: 'tee', topColor: 'auto',
+};
 
 /** `color` null is grey: players from before avatars, and anyone after all 18 colours are taken. Grey can be shared. */
 export type AvatarSpec =
@@ -47,11 +58,12 @@ export function cleanAvatar(raw: unknown): AvatarSpec {
   if (a.kind === 'icon') return { kind: 'icon', color, icon: oneOf(ICON_NAMES, a.icon, 'dart') };
   if (a.kind === 'figure') {
     const f = (a.fig && typeof a.fig === 'object' ? a.fig : {}) as Record<string, unknown>;
+    const hairColor = oneOf(HAIRS, f.hairColor, DEFAULT_FIG.hairColor);
     return {
       kind: 'figure', color, fig: {
         skin: oneOf(SKINS, f.skin, DEFAULT_FIG.skin), hair: oneOf(HAIR_STYLES, f.hair, DEFAULT_FIG.hair),
-        hairColor: oneOf(HAIRS, f.hairColor, DEFAULT_FIG.hairColor), beard: oneOf(BEARDS, f.beard, 'none'),
-        glasses: oneOf(GLASSES, f.glasses, 'none'), hat: oneOf(HATS, f.hat, 'none'), top: oneOf(TOPS, f.top, 'tee'),
+        hairColor, beard: oneOf(BEARDS, f.beard, 'none'), beardColor: oneOf(HAIRS, f.beardColor, hairColor),
+        glasses: oneOf(GLASSES, f.glasses, 'none'), earrings: oneOf(EARRINGS, f.earrings, 'none'), hat: oneOf(HATS, f.hat, 'none'), top: oneOf(TOPS, f.top, 'tee'),
         topColor: oneOf(TOP_COLORS, f.topColor, 'auto'),
       },
     };
