@@ -14,6 +14,7 @@ import { onFx, useSnapshot } from './net.ts';
 import { playCaller, playSound, setMaster, stopLeftoverFile } from './sound.ts';
 import { BoardPanel } from './screens/BoardPanel.tsx';
 import { EffectsPage } from './screens/effects/index.tsx';
+import { useUiZoom } from './uiZoom.ts';
 import { Lobby } from './screens/Lobby.tsx';
 import { PhoneHome, PhonePilot, PhoneWatch } from './screens/Phone.tsx';
 import { QrOverlay, Scoreboard } from './screens/Scoreboard.tsx';
@@ -106,7 +107,7 @@ export function Menu({ s, wide, onClose, open }: { s: ClientState; wide: boolean
   const [look, setLook] = useState<Theme>(theme.get);
   const box = useRef<HTMLDivElement>(null);
   useModal(box, onClose);
-  usePopupFit(box);
+  usePopupFit(box, 'center', true, true);
   return (
     <>
       <div className="scrim" onClick={onClose} />
@@ -363,6 +364,7 @@ export function App() {
   // Every page of this browser plays through the master: the kiosk, and the previews on /effects.
   const master = state?.effects.master, muted = state?.effects.muted;
   useEffect(() => { if (master !== undefined) setMaster(master, !!muted); }, [master, muted]);
+  useUiZoom(path.startsWith('/stats') || path.startsWith('/effects'));
   if (path.startsWith('/stats')) return <><StatsPage path={path} /><Toasts /></>;
   if (path.startsWith('/effects')) return <><EffectsPage /><Toasts /></>;
   return (

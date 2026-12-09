@@ -1,17 +1,20 @@
 import { useLayoutEffect } from 'react';
 import type { RefObject } from 'react';
+import { pageZoom, uiZoom } from '../uiZoom.ts';
 
 type Placement = 'center' | 'bottom' | 'right' | 'parent';
 
+// In the page's own px: on a zoomed page (uiZoom.ts) the screen holds fewer of them.
 function viewport() {
   const { clientWidth, clientHeight } = document.documentElement;
   const view = window.visualViewport;
+  const z = pageZoom();
   return {
-    width: view?.width ?? clientWidth,
-    height: view?.height ?? clientHeight,
-    top: view?.offsetTop ?? 0,
-    left: view?.offsetLeft ?? 0,
-    layoutHeight: clientHeight,
+    width: (view?.width ?? clientWidth) / z,
+    height: (view?.height ?? clientHeight) / z,
+    top: (view?.offsetTop ?? 0) / z,
+    left: (view?.offsetLeft ?? 0) / z,
+    layoutHeight: clientHeight / z,
   };
 }
 
@@ -31,15 +34,18 @@ function watchSize(update: () => void, ...nodes: HTMLElement[]) {
   };
 }
 
-function fit(node: HTMLElement, width: number, height: number) {
+function fit(node: HTMLElement, width: number, height: number, most = 1) {
   const naturalWidth = node.offsetWidth;
   const naturalHeight = node.offsetHeight;
   if (!naturalWidth || !naturalHeight) return;
-  node.style.setProperty('--popup-fit', String(Math.max(0, Math.min(1, width / naturalWidth, height / naturalHeight))));
+  node.style.setProperty('--popup-fit', String(Math.max(0, Math.min(most, width / naturalWidth, height / naturalHeight))));
 }
 
-/** Leave layout at its natural size and fit the whole surface, including its interactive controls. */
-export function usePopupFit(ref: RefObject<HTMLElement | null>, placement: Placement = 'center', active = true) {
+/**
+ * Leave layout at its natural size and fit the whole surface, including its interactive controls.
+ * `grow`: on a big screen it may also grow, up to the zoom of Players and /effects (the menu on the kiosk).
+ */
+export function usePopupFit(ref: RefObject<HTMLElement | null>, placement: Placement = 'center', active = true, grow = false) {
   useLayoutEffect(() => {
     const node = ref.current;
     if (!active || !node) return;
@@ -56,7 +62,7 @@ export function usePopupFit(ref: RefObject<HTMLElement | null>, placement: Place
       if (placement === 'center') {
         node.style.setProperty('--popup-center-x', `${left + width / 2}px`);
         node.style.setProperty('--popup-center-y', `${top + height / 2}px`);
-        fit(node, width - 32, height - 32);
+        fit(node, width - 32, height - 32, grow ? uiZoom(innerWidth, innerHeight) / pageZoom() : 1);
       } else if (placement === 'bottom') {
         node.style.setProperty('--popup-bottom', `${Math.max(0, layoutHeight - top - height)}px`);
         fit(node, width, height - 12);
@@ -65,7 +71,7 @@ export function usePopupFit(ref: RefObject<HTMLElement | null>, placement: Place
       }
     };
     return watchSize(update, node, ...(parent ? [parent] : []));
-  }, [ref, placement, active]);
+  }, [ref, placement, active, grow]);
 }
 
 export function useDropdownFit(list: RefObject<HTMLElement | null>, button: RefObject<HTMLButtonElement | null>, open: boolean) {

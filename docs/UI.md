@@ -13,6 +13,7 @@ Wzorce podpatrzone w Scolii (wynik i poprawka lotki), HomeDarts (minimalizm), Au
 - **Laptop nie reklamuje telefonu** (od 2026-11-16): używamy tylko dotykowego laptopa, więc Ekran wyników nie ma QR, przycisku QR ani tekstów „on the pilot”. Telefon dalej może przejąć Pilota po wpisaniu adresu, a nakładkę QR może wywołać telefon-Pilot („Show QR”).
 - **Telefon obsługuje wszystko.** Główny ekran może nie być dotykowy, więc każda akcja jest dostępna z Pilota na telefonie.
 - **Jeden responsywny widok Pilota** dla laptopa i telefonu, projektowany najpierw pod telefon i dotyk.
+- **Duży ekran** (od 2026-12-09, decyzja użytkownika): Players (`/stats`), `/effects` i menu rosną razem z ekranem jak przy zoomie przeglądarki, do 125%. Przyciski, tekst, karty i odstępy rosną w tych samych proporcjach. Na laptopie przy tarczy obsługuje się je z bliska, dotykiem, więc wystarczy umiarkowane powiększenie. Lista Players zajmuje całą szerokość ekranu. Szczegóły są w [DESIGN.md](../DESIGN.md).
 - **Przejęcie Pilota** jest natychmiastowe, bez potwierdzenia. Poprzedni Pilot dostaje komunikat, kto przejął, i ten sam przycisk, żeby odebrać. Nazwę urządzenia (telefon, laptop) wyliczamy z przeglądarki.
 - **Komunikaty (toasty)** na Ekranie wyników stoją pod nagłówkiem przy lewej krawędzi, nad hero, i nie wchodzą na prawą kolumnę ani wiersz przycisków (od 2026-11-16). Na telefonie i pozostałych ekranach są na dole pośrodku.
 

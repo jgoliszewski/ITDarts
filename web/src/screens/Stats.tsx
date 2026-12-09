@@ -737,7 +737,7 @@ export function StatsPage({ path }: { path: string }) {
   const avatar = id !== null && sub === 'avatar';
   const back = avatar ? `/stats/${id}` : id || compare ? '/stats' : '/';
   return (
-    <div className="stats-page">
+    <div className={`stats-page ${!id && !compare ? 'wide' : ''}`}>
       <header className="stats-head">
         <button className="icon-btn" aria-label={t('Back')} onClick={() => go(back)}>{Icon.back(22)}</button>
         <h1>{compare ? t('Compare') : avatar ? t('Avatar') : id ? t('Player') : t('Players')}</h1>

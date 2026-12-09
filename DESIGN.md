@@ -299,7 +299,7 @@ components:
 
 > Ten plik opisuje system zaimplementowany w `web/src/styles.css`: tokeny z nagłówka są zmiennymi w `:root` (nazwy z myślnikiem przed cyfrą bez myślnika: `card-2` → `--card2`, `muted-2` → `--muted2`; `rounded.*` → `--r-*`, `spacing.sN` → `--sp-N`, `typography.*` → `--fs-*`). Decyzje produktowe: [docs/UI.md](docs/UI.md). Pojęcia: [GLOSSARY.md](GLOSSARY.md).
 
-**Jednostki.** Wartości w pikselach w tym pliku dla **Ekranu wyników** (kiosk: Ekran wyników, Lobby, Summary na TV, nakładki) to piksele makiety 1920×1080. W kodzie zawsze `calc(N * var(--u))`, gdzie `--u = min(100vw / 1920, 100vh / 1080)`. Wartości dla **Pilota** (telefon i laptop jako Pilot), `/stats` i `/effects` to zwykłe piksele CSS. Tokeny `tv-*` i `rounded.card/row/tile` są kioskowe, `ui-*` i `rounded.sheet/box/key/sm` są Pilota. Odstępy (`spacing`) są wspólne: te same liczby w px i w `u`.
+**Jednostki.** Wartości w pikselach w tym pliku dla **Ekranu wyników** (kiosk: Ekran wyników, Lobby, Summary na TV, nakładki) to piksele makiety 1920×1080. W kodzie zawsze `calc(N * var(--u))`, gdzie `--u = min(100vw / 1920, 100vh / 1080)`. Wartości dla **Pilota** (telefon i laptop jako Pilot), `/stats` i `/effects` to zwykłe piksele CSS. Na dużym ekranie `/stats`, `/effects` i menu rosną jak przy zoomie przeglądarki (od 2026-12-09, `web/src/uiZoom.ts`): skala to `min(szerokość / 1280, wysokość / 800)`, nie mniej niż 100% i nie więcej niż 125%. Telefon i laptop 1280×720 zostają przy 100%, ekran 1536×960 dostaje 120%, a 1920×1200 125%. Strony mają `zoom` na `<html>` (klasa `ui-zoom`), więc jednostki `vw`/`vh` dzieli się tam przez `--z`, a menu na kiosku powiększa `usePopupFit(..., grow)`. Tokeny `tv-*` i `rounded.card/row/tile` są kioskowe, `ui-*` i `rounded.sheet/box/key/sm` są Pilota. Odstępy (`spacing`) są wspólne: te same liczby w px i w `u`.
 
 ## Overview
 
@@ -406,7 +406,7 @@ Wybrana drabinka: 12 / 14 / 16 / 20 / 24 / 28 plus liczby 40 / 56 / 72. Powód: 
 
 **Pilot** (jedna kolumna, `max-width: 560px`, wyśrodkowana): nagłówek 64 px, treść z marginesem 16 px i odstępem 16 px, przypięty na dole wiersz akcji (`p-actions`) z gradientem krycia, który kończy się nad treścią. **Laptop jako Pilot** od 1100 px: Setup w trzech kolumnach (gry, opcje, gracze) bez przewijania, od 1280×720.
 
-**`/stats`, Players, Compare:** kolumna do 1100 px, marginesy 16 px.
+**`/stats`, Players, Compare:** profil i Compare w kolumnie do 1100 px z marginesami 16 px. Lista Players (`/stats`) zajmuje całą szerokość ekranu z marginesami 16–48 px (2,5 vw), a boczna kolumna (This month, rekordy) ma 340–440 px (24 vw), żeby na laptopie nie zostawały puste pasy po bokach.
 
 **Summary:** na TV (`wide`) dwie kolumny (porównanie i heatmapa) w `tv-*` i `u`, bez przewijania strony; na telefonie jedna kolumna z przypiętymi przyciskami.
 
