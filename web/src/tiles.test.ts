@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { oneTwentyOne } from '../../games/121.ts';
 import { catch40 } from '../../games/catch40.ts';
 import { football } from '../../games/football.ts';
+import { gotcha } from '../../games/gotcha.ts';
+import { hol } from '../../games/hol.ts';
 import { atc } from '../../games/race.ts';
 import type { LiveMatch } from '../../server/protocol.ts';
 import { playerPanel, recordNow, tileCells, tileKey, tileProgress, tileScore, turnValue } from './tiles.ts';
@@ -56,6 +58,15 @@ describe('player tile cells', () => {
 
   it('ATC: the targets done of all and the darts', () => {
     expect(show(tileCells(mini(atc, 'atc', [dart(1), dart(2)], 1), 0))).toEqual(['Done:2 / 21', 'Darts:2']);
+  });
+
+  it('Gotcha and Higher or Lower with First to over 1: games won as dots', () => {
+    // Ann checks out 101 in one visit: game 1 is hers.
+    const m = mini(gotcha, 'gotcha', [dart(20, 3), dart(13, 3), dart(1, 2)], 2, { target: 101, firstTo: 3 });
+    expect([0, 1].map(i => show(tileCells(m, i)))).toEqual([['Points:1/3', 'Left:0'], ['Points:0/3', 'Left:101']]);
+    expect(show(tileCells(mini(gotcha, 'gotcha', [], 2, { firstTo: 1 }), 0))).toEqual(['Left:201']);
+    expect(show(tileCells(mini(hol, 'hol', [], 2, { firstTo: 2 }), 0))).toEqual(['Points:0/2', 'Lives:♥3/3']);
+    expect(show(tileKey(mini(gotcha, 'gotcha', [], 5, { firstTo: 3 }), 0))).toEqual(['P:0/3']);
   });
 
   it('falls back to the row line in a game the mockup did not show', () => {

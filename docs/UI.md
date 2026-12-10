@@ -135,11 +135,13 @@ Od 2026-12-04 wszystkie gry mają jeden układ w trzech kolumnach ([ADR 0005](ad
   - 121: Target | Lives (serca) | Checkouts;
   - Catch 40: Target | Checkouts;
   - ATC: Done („6 / 21”) | Darts;
+  - Gotcha i Higher or Lower przy „First to” powyżej 1: najpierw Points (kropki wygranych gier, jak Legs w X01), potem Left albo Lives (serca); przy First to 1 samo Left albo Lives (od 2026-12-10);
   - Cricket zostaje przy siatce znaczników.
 - **Od 5 graczy** każdy gracz ma jeden wiersz: awatar, imię, kluczowa wartość gry i wynik, a na dole cienki pasek. Kluczowa wartość:
   - X01: „S” i kropki setów, „L” i kropki legów;
   - 121: serca;
   - Catch 40: „Target 66”;
+  - Gotcha i Higher or Lower przy „First to” powyżej 1: „P” i kropki wygranych gier (w Higher or Lower przed sercami);
   - ATC: bez wartości.
   - Te progi (do 4, od 5) obowiązują we wszystkich grach. Zastępują rozmiary 1–3, 4–5 i 6+.
 - **Pasek postępu:**

@@ -53,6 +53,10 @@ const catch40Target = (m: Extract<MiniMatch, { game: 'catch40' }>, i: number) =>
   return /\d+$/.exec(meta)?.[0] ?? t('Done|target');
 };
 
+/** Gotcha and Higher or Lower with First to over 1: games won as dots, first like Legs in X01 (docs/GRY.md, Opcja „First to”). */
+const pointsCell = (m: LiveMatch, i: number): Cell[] =>
+  (m.game === 'gotcha' || m.game === 'hol') && m.options.firstTo > 1 ? [dotsOrNumber(t('Points'), m.view.points[i], m.options.firstTo)] : [];
+
 const stat = (m: LiveMatch, i: number, key: string) => (m.view.stats[i] as Record<string, number> | undefined)?.[key] ?? 0;
 
 /** The cells under the name in the player tile A (up to 4 players). */
@@ -70,8 +74,9 @@ export function tileCells(m: LiveMatch, i: number): Cell[] {
     case 'fullboard': return [text(t('Done|cleared'), `${m.view.cleared[i].length} / 20`), text(t('Darts'), stat(m, i, 'darts'))];
     case 'shanghai': return [text(t('Hits'), stat(m, i, 'hits')), text(t('Shanghais'), stat(m, i, 'shanghais'))];
     case 'killer': return [text(m.view.killer[i] ? t('Killer') : t('Double'), `D${m.view.numbers[i]}`), ...hearts];
-    case 'knockout': case 'hol': return m.view.rows[i].out ? [text('', t('Out|tile'))] : hearts;
-    case 'gotcha': return [text(t('Left|score'), m.options.target - m.view.totals[i])];
+    case 'knockout': return m.view.rows[i].out ? [text('', t('Out|tile'))] : hearts;
+    case 'hol': return [...pointsCell(m, i), ...(m.view.rows[i].out ? [text('', t('Out|tile'))] : hearts)];
+    case 'gotcha': return [...pointsCell(m, i), text(t('Left|score'), m.options.target - m.view.totals[i])];
     case 'randomco': return [m.view.coop ? text(t('Number'), m.view.number) : text(t('Left|score'), m.view.left[i])];
     default: return m.view.rows[i].meta ? [text('', m.view.rows[i].meta)] : [];
   }
@@ -82,9 +87,10 @@ export function tileKey(m: LiveMatch, i: number): Cell[] {
   if (removedNote(m, i)) return [];
   if (isX01(m)) return x01Cells(m, i).filter(c => c.label !== t('Avg')).map(c => ({ ...c, label: c.label[0] }));
   const lives = livesOf(m, i);
-  if (lives) return m.view.rows[i].out ? [] : [{ label: '', hearts: lives }];
+  const points = pointsCell(m, i).map(c => ({ ...c, label: c.label[0] }));
+  if (lives) return [...points, ...(m.view.rows[i].out ? [] : [{ label: '', hearts: lives }])];
   if (m.game === 'catch40') return [text(t('Target'), catch40Target(m, i))];
-  return [];
+  return points;
 }
 
 const clamp = (x: number) => (Number.isFinite(x) ? Math.max(0, Math.min(1, x)) : 0);
