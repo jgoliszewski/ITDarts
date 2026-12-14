@@ -190,10 +190,10 @@ describe('minigame occurrences', () => {
   });
 
   it('fires Ladder and Snake, and they beat Match won on the winning dart', () => {
-    const seed = { t: 'seed', seed: 7 };
-    // Seed 7: a ladder from 9, a snake from 29.
+    const seed = { t: 'seed', seed: 26 };
+    // Seed 26: a ladder from 9, a snake from 14.
     expect(kinds(fired(snakes, [seed, d('S9')], snakes.defaults, 2))).toEqual(['dart', 'ladder']);
-    expect(kinds(fired(snakes, [seed, d('S8'), d('S8'), d('S9'), next, d('S4')], snakes.defaults, 1))).toEqual(['dart', 'snake']);
+    expect(kinds(fired(snakes, [seed, d('S8'), d('S6')], snakes.defaults, 1))).toEqual(['dart', 'snake']);
     expect(triggerLabel({ kind: 'game', event: 'ladder' })).toBe('Ladder');
     const won = [{ fact: { kind: 'game', event: 'ladder' } }, { fact: { kind: 'matchWon' } }] as Change[];
     expect(pickRule([rule(1, { kind: 'matchWon' }), rule(2, { kind: 'game', event: 'ladder' })], won)?.id).toBe(2);

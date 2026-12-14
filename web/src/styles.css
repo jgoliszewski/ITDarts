@@ -2258,17 +2258,20 @@ button.pcard:active { transform: scale(0.98); }
 /* Snakes and Ladders (docs/GRY.md#snakes-and-ladders): the board fills the scene, a square, the art in SVG over the cells. */
 .snl-wrap { min-height: 0; display: grid; place-items: center; }
 .snl { position: relative; height: 100%; max-width: 100%; aspect-ratio: 1; }
-.snl-grid { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(10, 1fr); grid-template-rows: repeat(10, 1fr); border-radius: var(--r-row); overflow: hidden; }
-.snl-grid .cell { position: relative; padding: calc(4 * var(--u)) calc(7 * var(--u)); background: var(--card2); font-family: var(--num); font-weight: 700; font-size: calc(26 * var(--u)); color: var(--muted); }
+.snl-grid { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); grid-template-rows: repeat(10, minmax(0, 1fr)); border-radius: var(--r-row); overflow: hidden; }
+.snl-grid .cell { position: relative; white-space: nowrap; padding: calc(4 * var(--u)) calc(7 * var(--u)); background: var(--card2); font-family: var(--num); font-weight: 700; font-size: calc(26 * var(--u)); color: var(--muted); }
 .snl-grid .cell.odd { background: var(--tile); }
 .snl-grid .cell.lad { background: color-mix(in srgb, #3CCB7F 18%, var(--card2)); }
 .snl-grid .cell.snk { background: color-mix(in srgb, #FF5A5F 18%, var(--card2)); }
 .snl-grid .cell.fin { background: var(--accent-bg); color: var(--accent-text); font-size: calc(24 * var(--u)); }
 .snl svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .snl .ladder { stroke: #3CCB7F; stroke-width: 0.55; stroke-linecap: round; opacity: 0.8; }
-.snl .snake path { fill: none; stroke: #FF5A5F; stroke-width: 1.1; stroke-linecap: round; opacity: 0.75; }
-.snl .snake circle { fill: #FF5A5F; }
-.snl .snake .tail { opacity: 0.75; }
+.snl .snake .body { fill: #FF5A5F; stroke: #9E2B33; stroke-width: 0.25; stroke-linejoin: round; opacity: 0.92; }
+.snl .snake .back { fill: none; stroke: #FFC2C4; stroke-width: 0.35; stroke-linecap: round; stroke-dasharray: 0.5 1.1; opacity: 0.8; }
+.snl .snake .head { fill: #FF5A5F; stroke: #9E2B33; stroke-width: 0.25; }
+.snl .snake .eye { fill: #fff; }
+.snl .snake .pupil { fill: #111; }
+.snl .snake .tongue { fill: none; stroke: #FFD166; stroke-width: 0.22; stroke-linecap: round; }
 .snl .moves { fill: none; stroke: var(--accent); stroke-width: 0.6; stroke-dasharray: 1.5 1.2; }
 .snl .pawn { position: absolute; z-index: 2; width: 6%; aspect-ratio: 1; transform: translate(-50%, -50%); transition: left 0.4s ease, top 0.4s ease; filter: drop-shadow(0 calc(3 * var(--u)) calc(6 * var(--u)) #0008); }
 .snl .pawn.on { z-index: 3; width: 7.5%; }

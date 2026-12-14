@@ -8,7 +8,7 @@ let clock = 0;
 const d = (s: string): TurnEvent => ({ t: 'dart', dart: parseDart(s)!, at: ++clock });
 const next: TurnEvent = { t: 'next', at: 0 };
 const visit = (...s: string[]): TurnEvent[] => [...s.map(d), next];
-const SEED = 7;
+const SEED = 26;
 const seed: TurnEvent = { t: 'seed', seed: SEED };
 const o = snakes.defaults;
 const board = drawBoard(seeded(SEED));
@@ -20,21 +20,30 @@ describe('snakes and ladders board', () => {
   it('follows the generator rules for any seed', () => {
     for (let s = 1; s <= 500; s++) {
       const b = drawBoard(seeded(s));
-      expect(b.ladders).toHaveLength(8);
-      expect(b.snakes).toHaveLength(8);
-      const cells = [...b.ladders, ...b.snakes].flat();
-      expect(new Set(cells).size, `seed ${s}: a cell starts or ends two things`).toBe(32);
+      expect(b.ladders).toHaveLength(7);
+      expect(b.snakes).toHaveLength(7);
+      const all = [...b.ladders, ...b.snakes];
+      expect(new Set(all.flat()).size, `seed ${s}: a cell starts or ends two things`).toBe(28);
+      for (const [a, z] of all) {
+        const [ca, ra] = colRow(a), [cz, rz] = colRow(z);
+        expect(Math.abs(ra - rz), `seed ${s}: ${a}-${z} rows`).toBeGreaterThanOrEqual(1);
+        expect(Math.abs(ra - rz), `seed ${s}: ${a}-${z} rows`).toBeLessThanOrEqual(4);
+        expect(Math.abs(ca - cz), `seed ${s}: ${a}-${z} columns`).toBeLessThanOrEqual(3);
+      }
+      const pairs = all.flatMap((x, i) => all.slice(i + 1).filter(y => crosses(x, y)).map(y => [x, y]));
+      expect(pairs.length, `seed ${s}: crossings`).toBeLessThanOrEqual(4);
+      expect(new Set(pairs.flat()).size, `seed ${s}: one thing crosses two`).toBe(pairs.length * 2);
       for (const [a, z] of b.ladders) {
-        expect(z - a).toBeGreaterThanOrEqual(10);
+        expect(z - a).toBeGreaterThanOrEqual(8);
         expect(a).toBeGreaterThanOrEqual(2);
         expect(z).toBeLessThan(100);
       }
       for (const [a, z] of b.snakes) {
-        expect(a - z).toBeGreaterThanOrEqual(10);
+        expect(a - z).toBeGreaterThanOrEqual(8);
         expect(a).toBeLessThan(100);
         expect(z).toBeGreaterThan(1);
       }
-      expect(b.snakes.filter(([a]) => a >= 91).length).toBeGreaterThanOrEqual(2);
+      expect(b.snakes.some(([a]) => a >= 91)).toBe(true);
     }
   });
 
@@ -61,7 +70,7 @@ describe('snakes and ladders moves', () => {
 
   it('climbs a ladder and slides down a snake, with a Happening for each', () => {
     const [foot, top] = board.ladders.find(([a]) => a <= 10)
-      ?? (() => { throw new Error('seed 7 needs a ladder within 10'); })();
+      ?? (() => { throw new Error('seed 26 needs a ladder within 10'); })();
     const v = play(d(`S${foot}`));
     expect(v.pos[0]).toBe(top);
     expect(v.moves[0]).toMatchObject({ from: 0, to: top, via: 'ladder', at: foot });
@@ -144,9 +153,9 @@ describe('snakes and ladders moves', () => {
 
   it('ends a saved match with the furthest player winning, ties sharing', () => {
     const end: TurnEvent = { t: 'end' };
-    const v = play(...visit('S5', 'S1'), ...visit('S2'), end);
+    const v = play(...visit('S5', 'S1'), ...visit('S3'), end);
     expect(v.phase).toBe('matchWon');
-    expect(v.pos).toEqual([6, 2]);
+    expect(v.pos).toEqual([6, 3]);
     expect(v.winners).toEqual([0]);
     const tie = play(...visit('S3'), ...visit('S3'), end);
     expect(tie.pos).toEqual([3, 3]);
@@ -159,8 +168,8 @@ describe('snakes and ladders moves', () => {
     expect(v.current).toBe(0);
     expect(v.removed).toEqual([null, 'match']);
     // Removed while furthest: Save gives the win to the furthest player still in.
-    const saved = snakes.view([seed, ...visit('S2'), ...visit('S8'), ...visit('S1'), { t: 'remove', player: 1, scope: 'match' }, { t: 'end' }], 3, o);
-    expect(saved.pos).toEqual([2, 8, 1]);
+    const saved = snakes.view([seed, ...visit('S3'), ...visit('S8'), ...visit('S1'), { t: 'remove', player: 1, scope: 'match' }, { t: 'end' }], 3, o);
+    expect(saved.pos).toEqual([3, 8, 1]);
     expect(saved.winners).toEqual([0]);
     expect(saved.stats[1].place).toBeUndefined();
   });
@@ -179,6 +188,19 @@ describe('snakes and ladders moves', () => {
     expect(v.rows[1].value).toBe('0');
   });
 });
+
+/** Column and row of a cell, as drawn: rows snake left and right. */
+function colRow(n: number): [number, number] {
+  const i = n - 1, row = Math.floor(i / 10);
+  return [row % 2 ? 9 - (i % 10) : i % 10, row];
+}
+
+/** Do two ladders or snakes, drawn as straight lines, cross? */
+function crosses([a1, z1]: [number, number], [a2, z2]: [number, number]): boolean {
+  const [p, q, r, s] = [colRow(a1), colRow(z1), colRow(a2), colRow(z2)];
+  const side = (a: number[], b: number[], c: number[]) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
+  return side(p, q, r) * side(p, q, s) < 0 && side(r, s, p) * side(r, s, q) < 0;
+}
 
 /** The nearest cell from `x` going by `dir` that starts no ladder or snake. */
 function freeFrom(x: number, dir: 1 | -1): number {

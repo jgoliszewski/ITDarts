@@ -17,40 +17,83 @@ export interface Board {
 }
 
 export const FINISH = 100;
-const COUNT = 8;
-const MIN_LEN = 10;
-const MAX_LEN = 45;
+const COUNT = 7;
+const MIN_LEN = 8;
+/** Rows a ladder or snake spans at most, and columns it leans by: short and upright reads from the oche. */
+const MAX_ROWS = 4;
+const MAX_COLS = 3;
+/** A ladder or snake may cross one other, and a board has this many crossings at most. */
+const MAX_CROSSINGS = 4;
 
 const int = (rnd: () => number, lo: number, hi: number) => lo + Math.floor(rnd() * (hi - lo + 1));
 
+/** Column and row of a cell, 0-based from the bottom left, the rows snaking as on the screen. */
+const colRow = (n: number): [number, number] => {
+  const i = n - 1, row = Math.floor(i / 10);
+  return [row % 2 ? 9 - (i % 10) : i % 10, row];
+};
+
+type P = [number, number];
+const side = (a: P, b: P, c: P) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
+/** Distance from point `c` to segment `ab`, in cells. */
+function dist(a: P, b: P, c: P): number {
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  const k = Math.max(0, Math.min(1, ((c[0] - a[0]) * dx + (c[1] - a[1]) * dy) / (dx * dx + dy * dy)));
+  return Math.hypot(a[0] + k * dx - c[0], a[1] + k * dy - c[1]);
+}
+const crosses = ([a1, z1]: [number, number], [a2, z2]: [number, number]) => {
+  const [p, q, r, s] = [colRow(a1), colRow(z1), colRow(a2), colRow(z2)];
+  return side(p, q, r) * side(p, q, s) < 0 && side(r, s, p) * side(r, s, q) < 0;
+};
+/** Does one ladder or snake run over the other's end (so the end looks like part of it)? */
+function overEnd([a1, z1]: [number, number], [a2, z2]: [number, number]): boolean {
+  const [p, q, r, s] = [colRow(a1), colRow(z1), colRow(a2), colRow(z2)];
+  return dist(p, q, r) < 0.6 || dist(p, q, s) < 0.6 || dist(r, s, p) < 0.6 || dist(r, s, q) < 0.6;
+}
+
 /**
- * A board for one match (docs/GRY.md#snakes-and-ladders): 8 ladders and 8 snakes, each 10+ cells long, every end on its own
- * cell (so no chains), no ladder to 100, no snake to 1, two snake heads or more in 91–99.
+ * A board for one match (docs/GRY.md#snakes-and-ladders): 7 ladders and 7 snakes, each 8+ cells long, spanning 1–4 rows
+ * and leaning 3 columns at most, each crossing one other at most (4 crossings a board), none running over another's end,
+ * every end on its own cell (so no chains), nothing on 1 or 100, one snake head or more in 91–99.
  */
 export function drawBoard(rnd: () => number): Board {
-  const used = new Set<number>();
-  const take = (pick: () => [number, number]): [number, number] => {
-    for (;;) {
-      const [a, z] = pick();
-      if (!used.has(a) && !used.has(z)) {
-        used.add(a);
-        used.add(z);
-        return [a, z];
+  for (;;) {
+    const all: [number, number][] = [];
+    const crossed = new Set<number>();
+    const fits = (a: number, z: number) => {
+      const [ca, ra] = colRow(a), [cz, rz] = colRow(z), rows = Math.abs(ra - rz);
+      if (Math.abs(a - z) < MIN_LEN || rows > MAX_ROWS || Math.abs(ca - cz) > MAX_COLS) return false;
+      if (!all.every(([x, y]) => x !== a && x !== z && y !== a && y !== z && !overEnd([x, y], [a, z]))) return false;
+      const hit = all.flatMap((o, k) => (crosses(o, [a, z]) ? [k] : []));
+      return hit.length <= 1 && hit.every(k => !crossed.has(k)) && crossed.size / 2 + hit.length <= MAX_CROSSINGS;
+    };
+    // ponytail: rejection sampling; 400 misses restart the board, which a seed needs about once in 300.
+    const add = (pick: () => [number, number]) => {
+      for (let miss = 0; miss < 400; miss++) {
+        const [a, z] = pick();
+        if (fits(a, z)) {
+          all.forEach((o, k) => crosses(o, [a, z]) && crossed.add(k).add(all.length));
+          return all.push([a, z]);
+        }
       }
-    }
-  };
-  const ladder = (): [number, number] => {
-    const a = int(rnd, 2, FINISH - 1 - MIN_LEN);
-    return [a, a + int(rnd, MIN_LEN, Math.min(MAX_LEN, FINISH - 1 - a))];
-  };
-  const snake = (lo: number) => (): [number, number] => {
-    const a = int(rnd, lo, FINISH - 1);
-    return [a, a - int(rnd, MIN_LEN, Math.min(MAX_LEN, a - 2))];
-  };
-  const snakes = [take(snake(91)), take(snake(91))];
-  while (snakes.length < COUNT) snakes.push(take(snake(2 + MIN_LEN)));
-  const ladders = Array.from({ length: COUNT }, () => take(ladder));
-  return { ladders: ladders.sort((x, y) => x[0] - y[0]), snakes: snakes.sort((x, y) => x[0] - y[0]) };
+      return 0;
+    };
+    const ladder = (): [number, number] => {
+      const a = int(rnd, 2, 89);
+      return [a, a + int(rnd, MIN_LEN, Math.min(49, 99 - a))];
+    };
+    const snake = (lo: number) => (): [number, number] => {
+      const a = int(rnd, lo, 99);
+      return [a, a - int(rnd, MIN_LEN, Math.min(49, a - 2))];
+    };
+    if (!add(snake(91))) continue;
+    let ok = true;
+    for (let i = 1; i < COUNT && ok; i++) ok = !!add(snake(2 + MIN_LEN));
+    for (let i = 0; i < COUNT && ok; i++) ok = !!add(ladder);
+    if (!ok) continue;
+    const sort = (xs: [number, number][]) => xs.sort((x, y) => x[0] - y[0]);
+    return { snakes: sort(all.slice(0, COUNT)), ladders: sort(all.slice(COUNT)) };
+  }
 }
 
 /** One dart's move. `luck`: the 1–6 a miss drew; `bull`: a bull's jump; `via` and `at`: the ladder or snake taken and its start. */
