@@ -18,8 +18,10 @@ export interface X01Options {
   checkOut: CheckOut;
   matchMode: MatchMode;
   bullOff: BullOff;
-  /** Limit Tur: visits each player gets in a leg, 0 for no limit (docs/UI.md#limit-tur). */
+  /** Limit Tur: visits each player (in a team match: each team) gets in a leg, 0 for no limit (docs/UI.md#limit-tur). */
   maxRounds: number;
+  /** Drużyny: the team of each roster index; missing without teams (docs/DRUZYNY.md, games/teams.ts). */
+  teams?: number[];
 }
 
 export const DEFAULT_OPTIONS: X01Options = {

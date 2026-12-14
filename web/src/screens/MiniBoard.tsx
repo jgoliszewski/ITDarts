@@ -1,4 +1,5 @@
 // Scoreboard parts for the minigames: game widgets (Higher or Lower scale, Knockout's score to beat, the board), Cricket's grid, record screen and end screen.
+import type { CSSProperties } from 'react';
 import { useLayoutEffect, useRef } from 'react';
 import { GAMES } from '../../../games/index.ts';
 import { roundEndText } from '../../../games/knockout.ts';
@@ -12,7 +13,7 @@ import { PbRows, RecordBanner, RecordPodium, ResultCard } from '../components/Re
 import { HeroBoard } from '../components/HeroBoard.tsx';
 import { t, tr } from '../i18n.ts';
 import type { MiniMatch } from '../match.ts';
-import { cricketHeaders, pickProps, playOrder, winnersOf } from '../match.ts';
+import { cricketHeaders, pickProps, playOrder, sideName, sideRemovedNote, teamsOf, throwing, winnersOf } from '../match.ts';
 import { recordPodium, modalRows, ownRecord } from '../records.ts';
 import { shortDate } from '../util.ts';
 
@@ -116,7 +117,10 @@ const mark = (n: number) => n > 0 && (
 export function CricketGrid({ m, onPick, overflow = false, onOverflow }: { m: Extract<MiniMatch, { game: 'cricket' }>; onPick?: (i: number) => void; overflow?: boolean; onOverflow?: (on: boolean) => void }) {
   const v = m.view;
   const grid = useRef<HTMLDivElement>(null);
-  const headers = cricketHeaders(m.roster.length, overflow);
+  // A team match: a column per team, its players' avatars over the team's name (docs/DRUZYNY.md#cricket).
+  const teams = teamsOf(m);
+  const cols = playOrder(m).length;
+  const headers = teams ? 'names' : cricketHeaders(cols, overflow);
   const faces = useFaces(m.roster);
   const names = m.roster.map(r => r.name).join('\n');
   // Measure the names before paint and again when the grid resizes. The names stay in the DOM (hidden once avatars show),
@@ -133,9 +137,23 @@ export function CricketGrid({ m, onPick, overflow = false, onOverflow }: { m: Ex
     return () => { alive = false; ro.disconnect(); };
   }, [names, onOverflow]);
   return (
-    <div ref={grid} className={`cricket h-${headers} n${m.roster.length}`} style={{ gridTemplateColumns: `var(--cr-label, calc(72 * var(--u))) repeat(${m.roster.length}, minmax(0, 1fr))` }}>
+    <div ref={grid} className={`cricket h-${headers} n${cols}`} style={{ gridTemplateColumns: `var(--cr-label, calc(72 * var(--u))) repeat(${cols}, minmax(0, 1fr))` }}>
       <span />
-      {playOrder(m).map((i, k) => (
+      {teams && playOrder(m).map(s => {
+        const note = sideRemovedNote(m, s);
+        return (
+          <div key={s} className={`ch team ${s === v.current ? 'active' : ''} ${note ? 'out' : ''}`} style={{ '--c': `var(--p${s + 1})` } as CSSProperties}
+            {...pickProps(onPick, teams[s].find(p => !v.removed[p]) ?? teams[s][0], sideName(m, s))}>
+            <span className="tavs">
+              {teams[s].map(p => <Avatar key={p} a={faces[p]} name={m.roster[p].name} left={!!v.removed[p]} ring={s === v.current && p === throwing(m) ? 'var(--c)' : undefined} size="var(--cr-av-sm, min(calc(44 * var(--u)), 80cqi))" decorative />)}
+            </span>
+            <span className="n">{sideName(m, s)}</span>
+            <span className="num">{v.points[s]}</span>
+            {note && <span className="left">{note}</span>}
+          </div>
+        );
+      })}
+      {!teams && playOrder(m).map((i, k) => (
         <div key={i} className={`ch ${i === v.current ? 'active' : ''} ${v.removed[i] ? 'out' : ''}`} {...pickProps(onPick, i, m.roster[i].name)}>
           {headers === 'numbers' && <span className="no num">{k + 1}</span>}
           <Avatar a={faces[i]} name={m.roster[i].name} left={!!v.removed[i]} size={headers === 'avatars' ? 'var(--cr-av, min(calc(64 * var(--u)), 80cqi))' : 'var(--cr-av-sm, min(calc(44 * var(--u)), 80cqi))'} decorative={headers === 'names'} />
@@ -147,7 +165,7 @@ export function CricketGrid({ m, onPick, overflow = false, onOverflow }: { m: Ex
       {v.sectors.map((s, k) => (
         <div key={s} className={`crow ${v.dead[k] ? 'dead' : ''}`} style={{ display: 'contents' }}>
           <span className="sector num">{s === 25 ? 'Bull' : s}</span>
-          {playOrder(m).map(i => <span key={i} className={`mk num ${i === v.current ? 'active' : ''} ${v.removed[i] ? 'out' : ''}`}>{mark(v.marks[i][k])}</span>)}
+          {playOrder(m).map(i => <span key={i} className={`mk num ${i === v.current ? 'active' : ''} ${(teams ? sideRemovedNote(m, i) : v.removed[i]) ? 'out' : ''}`}>{mark(v.marks[i][k])}</span>)}
         </div>
       ))}
     </div>
@@ -207,11 +225,13 @@ export function RecordModal({ m, onClose }: { m: MiniMatch; onClose: () => void 
 export function miniEnd(m: MiniMatch) {
   const v = m.view;
   // Free throw has no winner, but its one player's numbers are the result.
-  const who = v.winners.length === 1 ? v.winners[0] : m.game === 'freethrow' ? 0 : null;
+  // A team's win: the team's name and players; its numbers are in the note and the summary (docs/DRUZYNY.md).
+  const teams = teamsOf(m);
+  const who = teams ? null : v.winners.length === 1 ? v.winners[0] : m.game === 'freethrow' ? 0 : null;
   return {
     kicker: v.winners.length > 1 ? t('Shared win') : v.winners.length === 1 ? t('Winner') : t('Game over'),
     title: winnersOf(m),
-    who: { roster: m.roster, winners: v.winners },
+    who: teams && v.winners.length ? { roster: m.roster, winners: teams[v.winners[0]], ring: `var(--p${v.winners[0] + 1})` } : { roster: m.roster, winners: v.winners },
     note: v.result,
     advance: m.tournament?.note,
     tiles: who === null ? [] : gameStats(m.game, v.stats[who] ?? {}).map(([label, value]) => ({ label: tr(label), value })),

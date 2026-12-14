@@ -364,6 +364,8 @@ button.player-row.active:focus-visible { outline-color: var(--on-accent); }
 .result-grid > div { border-radius: var(--r-tile); background: var(--raised); padding: calc(28 * var(--u)) calc(20 * var(--u)); display: flex; flex-direction: column; justify-content: space-between; gap: calc(12 * var(--u)); }
 .result-grid .l { font-size: var(--fs-tv-name); color: var(--soft); font-weight: 600; }
 .result-grid .num { font-size: var(--fs-tv-l); line-height: 1; white-space: nowrap; }
+/* A team's checkout with who threw it (docs/DRUZYNY.md). */
+.result-grid .num .by, .p-result-grid .num .by { display: block; margin-top: 0.2em; font-size: 0.4em; font-weight: 700; color: var(--muted); }
 .result-card .so-far { font-size: var(--fs-tv-lead); color: var(--soft); }
 .result-card .note { font-size: max(16px, calc(22 * var(--u))); color: var(--muted); }
 .result-card .actions { display: flex; gap: calc(16 * var(--u)); }
@@ -943,6 +945,9 @@ html.ui-zoom { --z: var(--ui-zoom, 1); zoom: var(--z); }
 .cricket.h-avatars .ch .n { position: absolute; left: calc(4 * var(--u)); right: calc(4 * var(--u)); visibility: hidden; max-width: none; }
 .cricket .ch .num { font-size: min(calc(96 * var(--u)), 40cqi); line-height: 1; }
 .cricket .ch.active { background: var(--accent); color: var(--on-accent); }
+/* A team's column (docs/DRUZYNY.md#cricket): its colour as a stripe on top, its players' avatars overlapping (.tavs). */
+.cricket .ch.team { box-shadow: inset 0 calc(6 * var(--u)) 0 var(--c); }
+.cricket .ch.active .tavs .avatar:not(.ring) { box-shadow: 0 0 0 max(2px, calc(var(--sz) * 0.05)) var(--accent); }
 .cricket .sector { display: flex; align-items: center; justify-content: center; font-size: calc(56 * var(--u)); color: var(--soft); }
 .cricket .mk { display: flex; align-items: center; justify-content: center; min-height: 0; border-radius: var(--r-tile); background: var(--card2); font-size: calc(68 * var(--u)); }
 .cricket .mk.active { box-shadow: inset 0 0 0 calc(3 * var(--u)) var(--accent); }
@@ -1550,6 +1555,23 @@ button.ns-slot:active { transform: scale(0.94); }
 .ns-th { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .ns-th-note { color: var(--accent-text); font-size: 13px; font-weight: 700; opacity: 0; transition: opacity var(--dur-base) var(--ease-out); }
 .ns-th-note.shown { opacity: 1; }
+/* Drużyny in the lineup card (docs/DRUZYNY.md#tworzenie-drużyn-krok-players): Teams switch and a pill per team in its colour. */
+.ns-teams { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.ns-teams-c { flex: 1; min-width: 0; transition: opacity var(--dur-base) var(--ease-out); }
+.ns-teams.off .ns-teams-c { opacity: 0.4; }
+.ns-teams .ns-th-note { flex-basis: 100%; }
+.ns-team { --t: 40px; display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 6px; border-radius: 999px;
+  background: color-mix(in srgb, var(--c) 18%, var(--card)); box-shadow: inset 0 0 0 2px var(--c); }
+.ns-team.empty { background: transparent; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c) 50%, transparent); }
+.ns-team-no { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--c); color: var(--ink); font-weight: 800; }
+.ns-team-nm { flex: 1; min-width: 0; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ns-team.empty .ns-team-nm { color: var(--muted); }
+.ns-team-avs { display: flex; flex: none; }
+.ns-team-avs button { border-radius: 50%; transition: transform var(--dur-press) var(--ease-out); }
+.ns-team-avs button:active { transform: scale(0.92); }
+.ns-team-avs button + button { margin-left: calc(var(--t) * -0.28); }
+.ns-team-avs .avatar { --sz: var(--t); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 18%, var(--card)); animation: ns-pop 220ms var(--ease-out); }
+.ns-shuffle { align-self: flex-start; }
 /* Who throws first: the light card slides to the picked one. */
 .ns-slide { --g: 8px; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; gap: var(--g); transition: opacity var(--dur-base) var(--ease-out); }
 .ns-slide > * { grid-column: 1; }
@@ -1660,6 +1682,10 @@ button.ns-slot:active { transform: scale(0.94); }
   .ns-slot-n { display: block; }
   .ns-throw { gap: calc(14 * var(--u)); }
   .ns-th-note { font-size: calc(24 * var(--u)); }
+  .ns-teams { gap: calc(8 * var(--u)) calc(20 * var(--u)); }
+  .ns-team { --t: calc(72 * var(--u)); gap: calc(16 * var(--u)); padding: calc(12 * var(--u)) calc(16 * var(--u)) calc(12 * var(--u)) calc(12 * var(--u)); box-shadow: inset 0 0 0 3px var(--c); font-size: calc(28 * var(--u)); }
+  .ns-team.empty { box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--c) 50%, transparent); }
+  .ns-team-no { width: calc(72 * var(--u)); height: calc(72 * var(--u)); font-size: calc(34 * var(--u)); }
   .ns-slide { --g: calc(14 * var(--u)); height: calc(352 * var(--u)); }
   .ns-slide-bg, .ns-slide-ind { border-radius: calc(28 * var(--u)); }
   .ns-slide button { gap: calc(24 * var(--u)); padding: calc(16 * var(--u)) calc(28 * var(--u)); }
@@ -2176,6 +2202,14 @@ button.pcard:active { transform: scale(0.98); }
 .pt.on { background: var(--accent); box-shadow: none; color: var(--on-accent); }
 .pt.out:not(.on) { color: var(--muted2); }
 .pt .avatar { --sz: min(26cqh, calc(64 * var(--u))); }
+/* A team's tile (docs/DRUZYNY.md#ekran-wyników): a stripe in its colour, its players' avatars overlapping, the thrower ringed. */
+.pt.team { box-shadow: inset calc(10 * var(--u)) 0 0 var(--c), inset 0 0 0 1px var(--line); }
+.pt.team.on { box-shadow: inset calc(10 * var(--u)) 0 0 var(--c); }
+.tavs { display: flex; }
+.tavs .avatar + .avatar { margin-left: calc(var(--sz) * -0.3); }
+.tavs .avatar:not(.ring) { box-shadow: 0 0 0 max(2px, calc(var(--sz) * 0.05)) var(--card); }
+.pt.on .tavs .avatar:not(.ring) { box-shadow: 0 0 0 max(2px, calc(var(--sz) * 0.05)) var(--accent); }
+.pteam { margin-top: calc(-8 * var(--u)); padding-left: calc(28 * var(--u)); font-size: calc(30 * var(--u)); font-weight: 800; color: var(--c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pt .nm { min-width: 0; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.1; }
 .pt .sc { line-height: 0.85; white-space: nowrap; }
 .pt .sc .of { font-size: 0.4em; color: var(--muted); }

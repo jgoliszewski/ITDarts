@@ -150,7 +150,11 @@ _Avoid_: bust (bust to X01, 121 i Catch 40)
 
 **Gra wspólna**:
 Kilku graczy rzuca na zmianę na jeden wspólny wynik, bez rywalizacji. W UI: Co-op.
-_Avoid_: team, drużyna (zostaje na przyszły tryb drużynowy)
+_Avoid_: team, drużyna (to [Drużyna](#drużyna) z meczu drużynowego)
+
+**Drużyna**:
+Gracze, którzy w meczu X01 albo Cricketa mają jeden wspólny wynik i rywalizują z innymi drużynami. Każdy rzuca własne Tury, a drużyny przeplatają się w kolejce. W meczu są 2–4 drużyny, razem najwyżej 8 graczy, drużyny mogą mieć różną liczbę graczy (w 2v1 solista rzuca każdą Turę swojej drużyny). Zasady: [DRUZYNY.md](docs/DRUZYNY.md). W UI „Team”. Nie mylić z Rekordem składu z Gry wspólnej, który w UI też mówi „Team best”.
+_Avoid_: para, side, skład (w tym znaczeniu)
 
 **Rekord biura**:
 Najlepszy wynik wariantu minigierki w biurze. Pokazuje go Ekran rekordu przed grą, kafelki rekordów w lobby (na kiosku stuknięcie otwiera „Record attempt”, na telefonie „New match” z tym wariantem) i tabele na `/stats`.

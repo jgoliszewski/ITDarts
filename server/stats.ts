@@ -9,6 +9,7 @@ import type { Db } from './db.ts';
 import { walked } from '../games/report.ts';
 import type { GameStatsResponse, GameTotals, GameWindow, H2HResponse, HeatResponse, LobbyRecord, MonthHighlights, PlayerListItem, PlayerStatsResponse, RecentMatch, RecordTable, StatsWindow } from './protocol.ts';
 import { resultValue } from './db.ts';
+import { sidesOf, teamName } from '../games/teams.ts';
 
 export const WINDOWS: StatsWindow[] = ['7d', '30d', '90d', '365d', 'all', 'l10', 'l100'];
 
@@ -139,6 +140,7 @@ export class Stats {
         dartsCount: r.darts_count,
         darts: darts.get(r.id) ?? [],
         checkOut: opts.get(r.options)!.checkOut,
+        team: Array.isArray(opts.get(r.options)!.teams),
       };
     });
   }
@@ -232,26 +234,43 @@ export class Stats {
     const args: (number | string)[] = [playerId, game];
     this.inWindow(w, game === 'x01' ? x01MatchIds : null, where, args);
     const rows = this.db.sql.prepare(`
-      SELECT m.id, m.ended_at, m.options, m.status, m.winner_position, mp.won, mp.removed, mp.score, mp.legs_won, mp.stats,
+      SELECT m.id, m.ended_at, m.options, m.status, m.winner_position, mp.position, mp.won, mp.removed, mp.score, mp.legs_won, mp.stats,
         (SELECT COUNT(*) FROM match_players c WHERE c.match_id = m.id) AS players,
         (SELECT GROUP_CONCAT(COALESCE(p2.name, o.guest_name), ', ' ORDER BY o.position) FROM match_players o LEFT JOIN players p2 ON p2.id = o.player_id
           WHERE o.match_id = m.id AND o.position != mp.position) AS opponents,
         (SELECT GROUP_CONCAT(o.legs_won, '–' ORDER BY o.position != mp.position, o.position) FROM match_players o WHERE o.match_id = m.id) AS legs
       FROM matches m JOIN match_players mp ON mp.match_id = m.id
       WHERE ${where.join(' AND ')} ORDER BY m.ended_at DESC LIMIT 10`).all(...args) as
-      { id: number; ended_at: number; options: string; status: string; winner_position: number | null; won: number | null; removed: number; score: number | null; legs_won: number; stats: string | null; players: number; opponents: string | null; legs: string }[];
+      { id: number; ended_at: number; options: string; status: string; winner_position: number | null; position: number; won: number | null; removed: number; score: number | null; legs_won: number; stats: string | null; players: number; opponents: string | null; legs: string }[];
     const g = GAMES[game];
     return rows.map(r => {
       const options = g.normalizeOptions(JSON.parse(r.options));
+      const teams = this.teamLine(r.id, (options as { teams?: number[] }).teams, r.players, r.position);
       return {
         id: r.id,
         endedAt: r.ended_at,
         description: g.describe(options, r.players),
-        opponents: r.opponents,
-        result: r.removed ? 'left' : r.status === 'ended' ? 'saved' : r.won ? 'won' : r.winner_position === null ? 'played' : 'lost',
-        score: game === 'x01' ? r.legs : resultValue(game, options, r),
+        opponents: teams?.opponents ?? r.opponents,
+        result: r.removed ? 'left' : r.status === 'ended' ? 'saved' : r.won ? 'won' : r.winner_position === null && !teams?.decided ? 'played' : 'lost',
+        score: game === 'x01' ? teams?.legs ?? r.legs : resultValue(game, options, r),
       };
     });
+  }
+
+  /** A team match from one player's side (docs/DRUZYNY.md#historia-i-lobby): the other teams by name, the legs of his team first. */
+  private teamLine(matchId: number, teams: number[] | undefined, players: number, position: number) {
+    const S = sidesOf(teams, players);
+    if (!S.teams) return null;
+    const rows = this.db.sql.prepare(`
+      SELECT COALESCE(p.name, mp.guest_name) AS name, mp.legs_won, mp.won FROM match_players mp LEFT JOIN players p ON p.id = mp.player_id
+      WHERE mp.match_id = ? ORDER BY mp.position`).all(matchId) as { name: string; legs_won: number; won: number }[];
+    const mine = S.sideOf[position];
+    const others = S.members.map((_, s) => s).filter(s => s !== mine);
+    return {
+      opponents: others.map(s => teamName(S.members[s].map(p => rows[p].name))).join(' · '),
+      legs: [mine, ...others].map(s => rows[S.members[s][0]].legs_won).join('–'),
+      decided: rows.some(r => r.won),
+    };
   }
 
   h2h(a: number, b: number, w: StatsWindow): H2HResponse | null {
@@ -424,7 +443,7 @@ export class Stats {
       SELECT MIN(t.darts) AS value, m.ended_at AS at, p.name AS who, json_extract(m.options, '$.startScore') AS start
       FROM (SELECT v.leg_id, v.player_id, SUM(v.darts_count) AS darts FROM visits v GROUP BY v.leg_id, v.player_id HAVING MAX(v.checkout) = 1) t
       JOIN legs l ON l.id = t.leg_id AND l.winner_position IS NOT NULL JOIN matches m ON m.id = l.match_id JOIN players p ON p.id = t.player_id
-      WHERE m.game = 'x01' GROUP BY m.id, t.player_id`).all() as unknown as Row[];
+      WHERE m.game = 'x01' AND json_extract(m.options, '$.teams') IS NULL GROUP BY m.id, t.player_id`).all() as unknown as Row[];
     const starts = [...new Set(legs.map(r => r.start))].sort((a, b) => a - b);
     return [
       { key: 'visit', label: t('Highest visit'), rows: top(visits('MAX(v.scored)', ''), -1) },

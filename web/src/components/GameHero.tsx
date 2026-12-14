@@ -95,13 +95,15 @@ interface PlayerTileProps {
   active: boolean;
   out: boolean;
   onRemove?: () => void;
+  /** A team's colour (docs/DRUZYNY.md#ekran-wyników): a stripe along the tile. */
+  color?: string;
 }
 
 /**
  * The player tile (docs/UI.md, Kafelek gracza): avatar, name and score, the game's cells under them and a progress bar at the
  * bottom; from 5 players one line with the key value and a thin bar. Sizes follow the tile's height (container queries).
  */
-export function PlayerTile({ name, avatar, score, cells, keys, progress, line, active, out, onRemove }: PlayerTileProps) {
+export function PlayerTile({ name, avatar, score, cells, keys, progress, line, active, out, onRemove, color }: PlayerTileProps) {
   const sc = <b className="sc num">{score.value}{score.of && <span className="of"> / {score.of}</span>}</b>;
   const bar = <span className="bar" role="presentation"><i style={{ width: `${(progress * 100).toFixed(1)}%` }} /></span>;
   const content = line
@@ -109,10 +111,11 @@ export function PlayerTile({ name, avatar, score, cells, keys, progress, line, a
     : <span className="ta">{avatar}<span className="nm">{name}</span>{sc}
         {cells.length > 0 && <span className="cells">{cells.map((c, i) => <span key={i}>{c.label && <span className="cl">{c.label}</span>}<b className="num"><CellValue cell={c} /></b></span>)}</span>}
         {bar}</span>;
-  const cls = `pt ${active ? 'on' : ''} ${out ? 'out' : ''} ${line ? 'line' : ''}`;
+  const cls = `pt ${active ? 'on' : ''} ${out ? 'out' : ''} ${line ? 'line' : ''} ${color ? 'team' : ''}`;
+  const style = color ? ({ '--c': color } as CSSProperties) : undefined;
   return onRemove
-    ? <button type="button" className={cls} aria-current={active || undefined} aria-label={t('{name}: remove', { name })} onClick={onRemove}>{content}</button>
-    : <div className={cls} aria-current={active || undefined}>{content}</div>;
+    ? <button type="button" className={cls} style={style} aria-current={active || undefined} aria-label={t('{name}: remove', { name })} onClick={onRemove}>{content}</button>
+    : <div className={cls} style={style} aria-current={active || undefined}>{content}</div>;
 }
 
 const IC = {

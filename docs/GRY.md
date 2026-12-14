@@ -12,8 +12,8 @@ Backlogu nie ma. Halve-It, Count Up i Bermuda Triangle odrzuciliśmy 2026-10-30 
 
 - **Jedna gra, bez legów i setów.** Po końcu gry jest ekran wygranej z „Rematch”, „New match” i „Back to lobby”, jak w X01. Wyjątkiem są Higher or Lower i Gotcha z opcją „First to”.
 - **Bez limitu rund** w żadnej grze poza Shanghai, który ma 7 albo 20 rund, Free throw z opcją „Visits” (10, 20 albo 30 Tur, domyślnie bez limitu), Catch 40, który kończy się po wybranej liczbie celów (5, 10, 20 albo 40), i Bob's 27, który ma 21 rund. Grę, która się zawiesi, kończy „End match” z Pilota. Random Checkouts i Free throw bez limitu nie mają końca wcale i zawsze kończy je „End match”.
-- **Gracze:** 1–8, bez drużyn. Killer i Higher or Lower wymagają co najmniej 2 graczy, Hare and Hounds dokładnie 2, a Free throw dokładnie 1 (pole `maxPlayers` modułu gry: hub odrzuca start z większym składem).
-- **Gry imprezowe** (grupa Party, od 2026-12-14, [#21](https://github.com/jgoliszewski/ITDarts/issues/21)): Gotcha, Snakes and Ladders i Tic-Tac-Toe, dla osób, które nie grają w darta. Tic-Tac-Toe gra zawsze w dwóch drużynach (wyjątek od „bez drużyn”).
+- **Gracze:** 1–8, bez drużyn (poza Cricketem, [DRUZYNY.md](DRUZYNY.md)). Killer i Higher or Lower wymagają co najmniej 2 graczy, Hare and Hounds dokładnie 2, a Free throw dokładnie 1 (pole `maxPlayers` modułu gry: hub odrzuca start z większym składem).
+- **Gry imprezowe** (grupa Party, od 2026-12-14, [#21](https://github.com/jgoliszewski/ITDarts/issues/21)): Gotcha, Snakes and Ladders i Tic-Tac-Toe, dla osób, które nie grają w darta. Tic-Tac-Toe gra zawsze w dwóch stałych drużynach X i O, dzielonych przez samą grę (bez przełącznika „Teams”, [DRUZYNY.md](DRUZYNY.md)).
 - <a id="pudło--los"></a>**Pudło = los** (gry imprezowe poza Gotcha): pudło nie jest karą, tylko losem, np. 1–6 pól w Snakes and Ladders albo losowe wolne pole w Tic-Tac-Toe. Los idzie z ziarna w logu, po kolei z jednego generatora, więc Undo i Poprawka dają to samo. Kafelek lotki pokazuje ikonę kostki z wynikiem losu zamiast „Miss”.
 - **Wycofanie gracza** w trakcie gry jest w każdej grze, zasady w [UI.md](UI.md#wycofanie-gracza).
 - **Silnik:** każda gra liczy stan wyłącznie z Logu zdarzeń. Poprawka i Undo działają więc w każdej grze bez osobnej logiki, np. poprawka cofa zaliczony sektor przez przeliczenie stanu.
@@ -50,7 +50,7 @@ Backlogu nie ma. Halve-It, Count Up i Bermuda Triangle odrzuciliśmy 2026-10-30 
 - Nie ma zwycięzcy. Wynikiem jest np. „Completed in 74 darts” albo najwyższy cel w 121.
 - **Ekran wyników:** hero pokazuje wspólny postęp i imię osoby, która rzuca. Lista graczy pokazuje skład w kolejności i ile celów zaliczył każdy.
 - **Statystyki:** hit rate każdego Gracza liczy się z jego własnych lotek. Rekordy co-op są osobne od solo i przypisane do składu. Nie psują rekordów indywidualnych.
-- Drużyna na drużynę to osobny temat na później.
+- Drużyna na drużynę to osobny tryb, opisany w [DRUZYNY.md](DRUZYNY.md) (X01 i Cricket).
 
 ### Rekordy i Ekran rekordu
 
@@ -141,7 +141,7 @@ Postanowienia z grillingu z 2026-11-23 (plan i makieta w `.scratch/records-live/
   - „Cut-throat”: punkty dopisują się rywalom, którzy mają sektor otwarty. Wygrywa ten, kto zamknął wszystko i ma najmniej punktów.
 - **Opcja „Sectors”** (od 2026-11-19, widoczna zawsze, także solo): „15–20” (domyślnie) albo „Random”. Random losuje przy starcie 6 różnych numerów z 1–20 (mogą wypaść też 15–20), bull zostaje. Numery z ziarna zalogowanego na start (jak ATC Order: Random), więc Undo i Poprawka odtwarzają te same, a Rematch losuje nowe. Siatka: malejąco, bull na końcu. Stare mecze bez opcji grają jak klasyczny.
 - **Solo:** trening, czyli zamknąć wszystko w jak najmniejszej liczbie lotek, bez punktów.
-- **Bez Co-op**, bez „No score” i bez Tactics.
+- **Bez Co-op**, bez „No score” i bez Tactics. Drużyny tak: [DRUZYNY.md](DRUZYNY.md).
 - **Ekran wyników:** siatka z wierszami 20 … 15 (w Random wylosowane numery malejąco) i Bull oraz kolumną na gracza ze znacznikami /, X, Ⓧ. Punkty są nad kolumną, aktywny gracz ma pomarańczową kolumnę. Sektor zamknięty u wszystkich jest wyszarzony. Siatka jest szersza niż lista w innych grach i wypełnia całą wysokość, a punkty nad kolumnami są duże i zwężają się przy wielu graczach (od 2026-10-28, ze zgłoszenia o za małych wynikach). Hero (lewa kolumna) pokazuje imię, duże punkty (bez kickera „Points”; solo kicker „Darts” i lotki jako duża liczba), MPR i statystyki Marks i Darts (solo tylko Marks). Kafelki lotek ze znacznikami stoją pod tarczą. **Tarcza** (od 2026-11-26 w obu wariantach, wcześniej od 2026-11-20 tylko w Random, [UI.md](UI.md#tarcza-w-hero)) pokazuje sektory w grze i bull w rzucającym graczu: pomarańczowy segment z 0–2 kreskami to otwarty sektor (kreski to jego znaczniki, jeden znacznik to jedna kreska), zielony z trzema kreskami to zamknięty przez niego (klin dalej świeci, bo sektor punktuje), szary z zakreskowanym klinem to zamknięty u wszystkich, a pozostałe numery są szare. Kropki lotek Tury jak w innych grach z tarczą. Od 5 graczy legenda „numer → imię” stoi w lewej kolumnie pod wynikiem.
 - **Wyzwalacze:** „Marks in visit” 5–9 (9 przy trzech różnych trebles to White Horse), „Sector closed”, „Game won”.
 - **Statystyki:** MPR (znaczniki na rundę). Rekordem jest solo: najmniej lotek; Random ma własny rekord (`cricket:solo:random`, „Cricket · Solo · Random”), klasyczny zostaje `cricket:solo`.

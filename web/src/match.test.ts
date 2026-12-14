@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseDart } from '../../games/darts.ts';
 import type { MiniMatch, X01Match } from './match.ts';
-import { lineupBlock, lineupHint, tapPlayer, shuffled, throwOrder, aimHint, controls, dartTone, heroCorner, initialsOf, facesOf, cricketHeaders, presetFor, rematchLine, removeIntro, turnHead, startLabel, visitScored, x01Dead } from './match.ts';
+import { lineupBlock, lineupHint, tapPlayer, shuffled, throwOrder, teamSplit, shuffleTeams, teamOrder, aimHint, controls, dartTone, heroCorner, initialsOf, facesOf, cricketHeaders, presetFor, rematchLine, removeIntro, turnHead, startLabel, visitScored, x01Dead } from './match.ts';
 import type { ClientState, LiveMatch } from '../../server/protocol.ts';
 import { SWATCHES } from '../../server/avatar.ts';
 
@@ -325,5 +325,31 @@ describe('New match: lineup and Random order', () => {
     expect([...r].sort()).toEqual(a);
     expect(r).not.toEqual(a);
     expect(shuffled([], () => 0)).toEqual([]);
+  });
+});
+
+describe('teams on the Players step (docs/DRUZYNY.md#tworzenie-drużyn-krok-players)', () => {
+  const keys = ['ann', 'bob', 'cy', 'dee', 'eve'];
+  it('splits in pick order, one by one', () => {
+    expect(teamSplit(keys, 2, {})).toEqual([0, 1, 0, 1, 0]);
+    expect(teamSplit(keys, 3, {})).toEqual([0, 1, 2, 0, 1]);
+  });
+  it('keeps a moved player in his team while it exists', () => {
+    expect(teamSplit(keys, 2, { ann: 1 })).toEqual([1, 1, 0, 1, 0]);
+    expect(teamSplit(keys, 2, { ann: 2 })).toEqual([0, 1, 0, 1, 0]);
+  });
+  it('shuffles teams keeping their sizes', () => {
+    const split = [0, 0, 0, 1, 1];
+    const moved = shuffleTeams(keys, split, () => 0);
+    const next = teamSplit(keys, 2, moved);
+    expect([...next].sort()).toEqual(split);
+    expect(next).not.toEqual(split);
+  });
+  it('draws the starting team for Random by turning the numbers; a bull-off keeps them', () => {
+    expect(teamOrder([0, 1, 0, 1, 1], 'off', () => 0.6)).toEqual([1, 0, 1, 0, 0]);
+    expect(teamOrder([0, 1, 2], 'off', () => 0)).toEqual([0, 1, 2]);
+    const s = [0, 1, 0];
+    expect(teamOrder(s, 'closest', () => 0.9)).toBe(s);
+    expect(teamOrder(s, 'pdc', () => 0.9)).toBe(s);
   });
 });

@@ -1,6 +1,6 @@
 # ITDarts: stan prac
 
-Stan na 2026-12-09. Aktualizuj przy każdym większym kroku.
+Stan na 2026-12-14. Aktualizuj przy każdym większym kroku.
 
 ## Gałęzie
 
@@ -9,6 +9,10 @@ Stan na 2026-12-09. Aktualizuj przy każdym większym kroku.
 - **`jgoliszewskiitboom/game-screens`** (od 2026-12-04, z `jgoliszewskiitboom/bobs27-singles`): nowy Ekran wyników w trzech kolumnach, wmergowana do `main` 2026-12-04.
 
 ## Gotowe
+
+- **Mecze drużynowe w X01 i Cricket** (2026-12-14, [DRUZYNY.md](DRUZYNY.md)): przełącznik „Teams” i pigułki drużyn w kroku Players, wspólny wynik drużyny, kolejka drużyn z rotacją graczy (`games/teams.ts`, `nextUp` w `games/turns.ts`, silnik X01), bull-off i Random na drużynach, wycofanie gracza z wyborem kogo, Ekran wyników i pilot z kafelkami drużyn, Cricket z kolumną na drużynę, karta „WINNER” z drużyną, Podsumowanie z porównaniem drużyn nad tabelą graczy, Rematch, lobby i lista meczów. Mecz drużynowy zapisuje się z `counts_results = 0`, bez First 9 i Best leg graczy.
+  - **Sprawdzone:** `npm test` i `npm run typecheck`, testy `games/x01/teams.test.ts`, `games/cricket.teams.test.ts`, hub, statystyki i raport; ekrany z prawdziwego huba w katalogu (`x01-teams`, `x01-teams-won`, `summary-teams`, `cricket-teams`); na `dev:shot` krok Players, start 1v3, wycofanie gracza i pominięcie go w kolejce.
+  - **Niesprawdzone:** mecz drużynowy na prawdziwej tarczy, efekty i caller w meczu drużynowym, bull-off drużyn z tarczy, Limit Tur z remisem drużyn na żywo.
 
 - **Laptop przy tarczy na Ubuntu 26.04** (2026-12-09, [README](../README.md#laptop-z-ubuntu-2604-lts)): `start.sh` (odpowiednik `start.bat`: czeka do 30 s na sieć, `git pull --ff-only`, `npm install` po zmianie locka, `npm run kiosk`), `linux/setup.sh` (Node 24, Chrome, klon w `~/itdarts`, `config.json` z `localhost:3180`, autostart, brak blokady ekranu, Autodarts headless z linger) i linuksowe ścieżki przeglądarki kiosku w `server/kiosk.ts`. Acer Aspire R5-571T (dysk HDD, ekran dotykowy) ma Ubuntu bez Secure Boot; instalator 26.04 wywracał się bez sieci, bo snapd nie zainicjował urządzenia.
   - **Sprawdzone:** `npm test` i `npm run typecheck`, `server/kiosk.test.ts`, `bash -n` obu skryptów; na Acerze pełny `setup.sh` (Node 24.24 z NodeSource, Chrome 159, autologowanie, linger) i restart: `git pull`, build, serwer na `:3000` i Chrome w kiosku na Waylandzie same po włączeniu, około 3 minut. Autodarts 2.2.0 startuje i ma stronę na `:3180`.
@@ -326,7 +330,8 @@ Brak otwartych. Ostatnie cztery poprawione 2026-10-30 (wyżej, w „Gotowe”).
    - [#6](https://github.com/jgoliszewski/ITDarts/issues/6): ranking.
    - [#15](https://github.com/jgoliszewski/ITDarts/issues/15): tryb turniejowy. Grilling zamknięty 2026-12-08: decyzje w [TURNIEJE.md](TURNIEJE.md) i [ADR 0007](adr/0007-turniej-liczony-z-wynikow-meczow.md). Wdrożenie w gałęzi `jgoliszewskiitboom/tournaments`.
    - [#17](https://github.com/jgoliszewski/ITDarts/issues/17): polska wersja językowa. Grilling zamknięty 2026-12-07: decyzje w [UI.md](UI.md#język) i [ADR 0006](adr/0006-angielski-tekst-kluczem-slownika.md). Wdrożona: przełącznik „Language” w menu Pilota, słownik w `games/pl.ts`.
-5. Hosting w internecie, gdy się zdecydujemy: plan i kolejność prac w [HOSTING.md](HOSTING.md), zaczynając od prototypu kiosku jako przekaźnika.
+5. Mecze drużynowe w X01 i Cricket: wdrożone 2026-12-14 (wpis w „Gotowe”). Na później: drużyny w pozostałych minigierkach, turnieje drużynowe, statystyki drużyn i „Balance”.
+6. Hosting w internecie, gdy się zdecydujemy: plan i kolejność prac w [HOSTING.md](HOSTING.md), zaczynając od prototypu kiosku jako przekaźnika.
 
 ## Materiały poza repo
 

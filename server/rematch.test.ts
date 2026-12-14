@@ -26,3 +26,23 @@ describe('rematch', () => {
     expect(names(rematchSetup({ bullOff: 'closest' }, roster, [null, 'match', 'leg'])[1])).toBe('AC');
   });
 });
+
+describe('rematch of a team match', () => {
+  const four: RosterEntry[] = ['A', 'B', 'C', 'D'].map(name => ({ playerId: null, name }));
+
+  it('keeps the teams and lets the next team start', () => {
+    const [o, r] = rematchSetup({ bullOff: 'off', teams: [0, 1, 0, 1] }, four);
+    expect(o).toMatchObject({ teams: [1, 0, 1, 0] });
+    expect(names(r)).toBe('ABCD');
+    expect(rematchSetup({ bullOff: 'closest', teams: [0, 1, 0, 1] }, four)[0]).toMatchObject({ teams: [0, 1, 0, 1] });
+  });
+
+  it('drops removed players from their teams, and the teams once fewer than two are left', () => {
+    const [o, r] = rematchSetup({ bullOff: 'closest', teams: [0, 1, 2, 1] }, four, [null, null, 'match', null]);
+    expect(o).toMatchObject({ teams: [0, 1, 1] });
+    expect(names(r)).toBe('ABD');
+    const [o2, r2] = rematchSetup({ bullOff: 'off', teams: [0, 1, 0, 1] }, four, [null, 'match', null, 'match']);
+    expect(o2).not.toHaveProperty('teams');
+    expect(names(r2)).toBe('CA');
+  });
+});

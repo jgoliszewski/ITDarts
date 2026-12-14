@@ -10,9 +10,10 @@ import { X01_OPTIONS } from '../../../games/x01/index.ts';
 import type { BullOff, X01Options } from '../../../games/x01/rules.ts';
 import type { ClientState, RosterEntry } from '../../../server/protocol.ts';
 import { GameIcon } from '../components/GameIcon.tsx';
-import { GamePill, LineupHead, LineupSlots, PlayerCard, StepperRow, Steps, THROW_FIRST, ThrowFirst, ThrowFirstHead } from '../components/SetupParts.tsx';
+import { GamePill, LineupHead, LineupSlots, PlayerCard, StepperRow, Steps, THROW_FIRST, THROW_FIRST_TEAMS, TeamPills, TeamsSwitch, ThrowFirst, ThrowFirstHead } from '../components/SetupParts.tsx';
+import { MIN_TEAM_PLAYERS, TEAM_GAMES, sidesOf } from '../../../games/teams.ts';
 import { HowToButton, HowToCard, HowToScreen } from '../components/HowTo.tsx';
-import { facesOf, fits, lineupBlock, lineupHint, maxOf, startLabel, tapPlayer, throwOrder } from '../match.ts';
+import { facesOf, fits, lineupBlock, lineupHint, maxOf, shuffleTeams, startLabel, tapPlayer, teamOrder, teamSplit, throwOrder } from '../match.ts';
 import { Icon, Presence, SegmentedControl, act, toast } from '../components/ui.tsx';
 import { store, useWide } from '../util.ts';
 import { t, tn, tr } from '../i18n.ts';
@@ -20,6 +21,9 @@ import { t, tn, tr } from '../i18n.ts';
 const LAST_GAME_KEY = 'itdarts.lastGame';
 // One bull-off for every game, picked on the Players step (docs/UI.md, Start i koniec meczu).
 const BULL_OFF_KEY = 'itdarts.bullOff';
+// The number of teams last picked, not the split (docs/DRUZYNY.md#rematch-i-pamięć-ustawień).
+const TEAMS_KEY = 'itdarts.teams';
+const loadTeams = () => [2, 3, 4].find(k => String(k) === store.get(TEAMS_KEY)) ?? 0;
 // X01 keeps its original key so saved options survive.
 const optionsKey = (g: GameId) => (g === 'x01' ? 'itdarts.x01Options' : `itdarts.options.${g}`);
 
@@ -165,6 +169,9 @@ export function Setup({ s, preset, start, onClose }: {
     () => (preset ? { [preset.game]: GAMES[preset.game].normalizeOptions(preset.options) as Record<string, unknown> } : {}));
   const [roster, setRoster] = useState<RosterEntry[]>(start?.roster ?? []);
   const [bullOff, setBullOffState] = useState<BullOff>(loadBullOff);
+  const [teamCount, setTeamCountState] = useState(loadTeams);
+  // Players moved by a tap or Shuffle teams, by key; the others split in pick order.
+  const [moved, setMoved] = useState<Record<string, number>>({});
   const [step, setStep] = useState<Step>(start?.step ?? (preset ? 'players' : 'game'));
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState('');
@@ -179,6 +186,10 @@ export function Setup({ s, preset, start, onClose }: {
   const g = GAMES[game];
   const max = maxOf(g);
   const options = allOptions[game] ?? loadOptions(game);
+  // Drużyny (docs/DRUZYNY.md): X01 and Cricket, from 3 players, the team of each picked player.
+  const teamsHere = TEAM_GAMES.includes(game);
+  const split = teamsHere && teamCount && n >= MIN_TEAM_PLAYERS ? teamSplit(roster.map(r => `${r.playerId ?? 'g'}-${r.name}`), teamCount, moved) : null;
+  const teamsBlock = split && !sidesOf(split, n).teams ? t('Every team needs a player') : null;
   // A wide screen gets the big card over the step; a phone gets HowToScreen in its place (below).
   const howToCard = <Presence>{howTo && wide && <HowToCard game={game} options={options} local onClose={() => setHowTo(false)} />}</Presence>;
   const setOptions = (o: Record<string, unknown>) => {
@@ -188,6 +199,11 @@ export function Setup({ s, preset, start, onClose }: {
   const setBullOff = (b: BullOff) => {
     setBullOffState(b);
     store.set(BULL_OFF_KEY, b);
+  };
+  const setTeamCount = (k: number) => {
+    setTeamCountState(k);
+    setMoved({});
+    store.set(TEAMS_KEY, String(k));
   };
 
   // A registered player is told apart by id (a rename elsewhere keeps the tile), a guest by name.
@@ -212,7 +228,10 @@ export function Setup({ s, preset, start, onClose }: {
   /** Starts the match with the lineup and the bull-off from the Players step; Random shuffles the throwing order here. */
   const startMatch = async () => {
     setBusy(true);
-    const r = await act({ type: 'startMatch', game, options: withBullOff(game, options, bullOff), roster: throwOrder(roster, bullOff) });
+    const o = withBullOff(game, options, bullOff);
+    const r = await act(split
+      ? { type: 'startMatch', game, options: { ...o, teams: teamOrder(split, bullOff) }, roster }
+      : { type: 'startMatch', game, options: o, roster: throwOrder(roster, bullOff) });
     setBusy(false);
     if (r.ok) {
       store.set(LAST_GAME_KEY, game);
@@ -249,11 +268,16 @@ export function Setup({ s, preset, start, onClose }: {
   const all = [...tiles, ...roster.filter(r => !tiles.some(t => same(t, r)))];
   const faces = facesOf(all, s.players);
   const key = (r: RosterEntry) => `${r.playerId ?? 'g'}-${r.name}`;
+  const picked = roster.map(r => ({ key: key(r), name: r.name, face: faces[all.findIndex(t => same(t, r))] }));
   const lineup = (
     <div className="ns-lineup">
-      <LineupHead n={n} max={max} hint={lineupHint(g, n)} need={n < g.minPlayers} />
-      <LineupSlots max={max} min={g.minPlayers} onTake={i => toggle(roster[i])}
-        players={roster.map(r => ({ key: key(r), name: r.name, face: faces[all.findIndex(t => same(t, r))] }))} />
+      <LineupHead n={n} max={max} hint={split ? t('Tap a player to move them') : lineupHint(g, n)} need={!split && n < g.minPlayers} />
+      {teamsHere && <TeamsSwitch value={teamCount} off={n < MIN_TEAM_PLAYERS} onChange={setTeamCount} />}
+      {split
+        ? <TeamPills teams={Array.from({ length: teamCount }, (_, s) => picked.filter((_, i) => split[i] === s))}
+            onMove={k => setMoved({ ...moved, [k]: (split[picked.findIndex(p => p.key === k)] + 1) % teamCount })}
+            onShuffle={() => setMoved(shuffleTeams(picked.map(p => p.key), split))} />
+        : <LineupSlots max={max} min={g.minPlayers} onTake={i => toggle(roster[i])} players={picked} />}
     </div>
   );
 
@@ -291,7 +315,7 @@ export function Setup({ s, preset, start, onClose }: {
 
   // ---------- Players ----------
   if (step === 'players') {
-    const block = lineupBlock(g, n);
+    const block = lineupBlock(g, n) ?? teamsBlock;
     const full = max > 1 && n >= max;
     return (
       <div className="phone ns s-players">
@@ -316,7 +340,7 @@ export function Setup({ s, preset, start, onClose }: {
           </div>
           <aside className="ns-side">
             {lineup}
-            {hasBullOff(game) && <div className="ns-throw"><ThrowFirstHead off={n < 2} /><ThrowFirst value={bullOff} options={THROW_FIRST} disabled={n < 2} onChange={setBullOff} /></div>}
+            {hasBullOff(game) && <div className="ns-throw"><ThrowFirstHead off={n < 2} teams={!!split} /><ThrowFirst value={bullOff} options={split ? THROW_FIRST_TEAMS : THROW_FIRST} disabled={n < 2} onChange={setBullOff} /></div>}
             <button className="btn primary ns-next" disabled={!!block} onClick={() => setStep('options')}>{block ?? t('Next · Options')}</button>
           </aside>
         </div>
@@ -325,7 +349,7 @@ export function Setup({ s, preset, start, onClose }: {
   }
 
   // ---------- Options ----------
-  const blocked = s.match ? t('A match is in progress') : !fits(g, n) ? blockText(g) : null;
+  const blocked = s.match ? t('A match is in progress') : !fits(g, n) ? blockText(g) : teamsBlock;
   return (
     <div className="phone ns s-options">
       {header}

@@ -178,6 +178,21 @@ await play('T20 S20 S20 | S19 S7 T19 | S20 S20 S5 | T20 T20 S1 | S20 S1 S20 | T2
 keep('x01-5', 'X01 · 5 players');
 await discard();
 
+// X01 in teams (docs/DRUZYNY.md): three against two, the shared score, then the team's win and its summary.
+await start('x01', { ...x01(1), teams: [0, 1, 0, 1, 0] }, [Ania, Bartek, Kuba, Ola, Maks]); await skip();
+await play('T20 T20 T20 | S20 S20 S20 | T20 T20 T20 | S20 S20 S20 | T20');
+keep('x01-teams', 'X01 · Teams');
+await play('T19 D12');
+keep('x01-teams-won', 'X01 · Team won');
+await cmd({ type: 'closeMatch', then: 'summary' });
+keep('summary-teams', 'Match summary · Teams');
+await cmd({ type: 'closeSummary' });
+// Cricket in teams: two against two, shared marks.
+await start('cricket', { mode: 'standard', bullOff: 'off', sectors: 'classic', teams: [0, 1, 0, 1] }, [Ania, Bartek, Kuba, Ola]); await skip();
+await play('T20 S20 S19 | S18 S18 M | S20 S20 T19 | T17 S15 M | S16');
+keep('cricket-teams', 'Cricket · Teams');
+await discard();
+
 /** A bull-off dart from the board, `mm` from the centre and `deg` round from the 20; Next stands in for the takeout. */
 async function bull(mm: number, deg: number) {
   const [x, y] = pt(mm / BOARD_RADIUS_MM, deg);

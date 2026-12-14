@@ -8,6 +8,8 @@ import type { GameEvent, Happening } from './effects.ts';
 import { m, t, tn, tr } from './i18n.ts';
 import type { DartRec, LegRecord } from './x01/engine.ts';
 import type { BullOff } from './x01/rules.ts';
+import type { Sides } from './teams.ts';
+import { sidesOf } from './teams.ts';
 
 export type TurnEvent =
   | { t: 'start'; starter: number }
@@ -58,8 +60,10 @@ export interface Visit {
 }
 
 export interface Turns {
-  /** Playing order from the bull-off or the pilot's pick; null until it is known. */
+  /** Playing order of the sides (players, or Drużyny in a team match) from the bull-off or the pilot's pick; null until it is known. */
   order: number[] | null;
+  /** Who plays for which side (docs/DRUZYNY.md); a visit is still one player's. */
+  sides: Sides;
   visits: Visit[];
   numbers: number[];
   seed: number;
@@ -92,7 +96,11 @@ export interface Verdict {
 
 export interface MiniView {
   phase: 'bulloff' | 'throwing' | 'matchWon';
+  /** The side to throw: the player, or his team in a team match (docs/DRUZYNY.md). */
   current: number;
+  /** Team match: the player throwing for `current`, and each team's players; null without teams. */
+  thrower?: number;
+  teams?: number[][] | null;
   /** Per player: removed from the match (docs/UI.md#wycofanie-gracza). */
   removed: Removed[];
   bullOff: BullOffView | null;
@@ -168,17 +176,32 @@ export const cutShort = (t: Turns, vi: number) => t.removed.some(r => r.cut && r
 /** Players whose removal comes right before visit `vi`, for games that keep rounds. */
 export const goneAt = (t: Turns, vi: number) => t.removed.filter(r => r.at === vi).map(r => r.player);
 
-/** Who throws when no visit is open: next in the playing order after the last visit, skipping `out` and removed players. */
+/**
+ * Who throws when no visit is open: next in the playing order after the last visit, skipping `out` and removed players.
+ * In a team match the next team throws, and in it the player after the one who threw for it last (docs/DRUZYNY.md#kolejka).
+ */
 export function nextUp(t: Turns, out: (q: number) => boolean = () => false): number {
   const order = t.order ?? [0];
   const skip = (q: number) => out(q) || isGone(t, q);
+  const S = t.sides;
+  const sideOut = (s: number) => S.members[s].every(skip);
   const last = t.visits.at(-1);
-  if (last) return nextIn(last.player, order, skip);
-  return skip(order[0]) ? nextIn(order[0], order, skip) : order[0];
+  const side = last ? nextIn(S.sideOf[last.player], order, sideOut) : sideOut(order[0]) ? nextIn(order[0], order, sideOut) : order[0];
+  const team = S.members[side];
+  const before = t.visits.findLast(v => S.sideOf[v.player] === side);
+  const from = before ? team.indexOf(before.player) : -1;
+  for (let k = 1; k <= team.length; k++) {
+    const q = team[(from + k) % team.length];
+    if (!skip(q)) return q;
+  }
+  return team[0];
 }
 
-export function replayTurns(events: TurnEvent[], players: number, bullOff: BullOff, play: (t: Turns) => Turn): Turns {
-  const t: Turns = { order: bullOff === 'off' ? fromStarter(0, players) : null, visits: [], numbers: [], seed: 0, ended: false, bull: [], bullOff: null, players, removed: [] };
+export function replayTurns(events: TurnEvent[], players: number, bullOff: BullOff, play: (t: Turns) => Turn, teams?: number[]): Turns {
+  const sides = sidesOf(teams, players);
+  // The bull-off and the playing order are between sides; a team's first player throws its bull-off dart.
+  const n = sides.count;
+  const t: Turns = { order: bullOff === 'off' ? fromStarter(0, n) : null, sides, visits: [], numbers: [], seed: 0, ended: false, bull: [], bullOff: null, players, removed: [] };
   for (const e of events) {
     if (e.t === 'numbers') {
       if (t.visits.length === 0) t.numbers = e.numbers;
@@ -197,7 +220,7 @@ export function replayTurns(events: TurnEvent[], players: number, bullOff: BullO
       continue;
     }
     if (t.order === null) {
-      t.order = beforeStart(t.bull, e, players, bullOff);
+      t.order = beforeStart(t.bull, e, n, bullOff);
       continue;
     }
     const last = t.visits.at(-1);
@@ -235,7 +258,7 @@ export function replayTurns(events: TurnEvent[], players: number, bullOff: BullO
           if (open.darts.length === 0) t.visits.pop();
         } else if (last) reopenLast(t);
         else if (bullOff !== 'off') {
-          undoStart(t.bull, players, bullOff);
+          undoStart(t.bull, n, bullOff);
           t.order = null;
         }
         break;
@@ -249,7 +272,7 @@ export function replayTurns(events: TurnEvent[], players: number, bullOff: BullO
       }
     }
   }
-  t.bullOff = bullView(t.bull, players, bullOff);
+  t.bullOff = bullView(t.bull, n, bullOff);
   return t;
 }
 
@@ -298,19 +321,22 @@ export function verdictOf(fx: Happening[], vi: number): Verdict | null {
 }
 
 /** Builds the common part of a view: phase and the visit on screen. */
-export function frame(t: Turns, s: Turn): Pick<MiniView, 'phase' | 'current' | 'visit' | 'bullOff' | 'order' | 'removed'> {
+export function frame(t: Turns, s: Turn): Pick<MiniView, 'phase' | 'current' | 'thrower' | 'teams' | 'visit' | 'bullOff' | 'order' | 'removed'> {
   const removed = Array.from({ length: t.players }, (_, p): Removed => (isGone(t, p) ? 'match' : null));
-  if (t.order === null) return { phase: 'bulloff', current: 0, visit: { player: 0, darts: [], dartsLeft: 3, good: [], verdict: null, bust: false, checkout: false }, bullOff: t.bullOff, order: null, removed };
+  const S = t.sides;
+  const team = S.teams ? { teams: S.members, thrower: t.order === null ? S.members[0][0] : s.current } : {};
+  if (t.order === null) return { ...team, phase: 'bulloff', current: 0, visit: { player: 0, darts: [], dartsLeft: 3, good: [], verdict: null, bust: false, checkout: false }, bullOff: t.bullOff, order: null, removed };
   const last = t.visits.at(-1);
   const shown = last && (!last.closed || s.over) ? last : null;
   const verdict = shown && s.dartsLeft === 0 ? verdictOf(s.fx, t.visits.length - 1) : null;
   const mine = shown ? s.fx.filter(h => h.slot.startsWith(`V${t.visits.length}:`)).map(h => h.fact.kind) : [];
   return {
+    ...team,
     removed,
     bullOff: t.bullOff,
     order: t.order,
     phase: s.over ? 'matchWon' : 'throwing',
-    current: s.current,
+    current: S.sideOf[s.current],
     visit: { player: s.current, darts: shown?.darts ?? [], dartsLeft: s.over ? 0 : s.dartsLeft, good: shown ? s.goods.at(-1) ?? [] : [], verdict, bust: mine.includes('bust'), checkout: mine.includes('checkout') },
   };
 }
@@ -343,7 +369,7 @@ export function compactTurns(t: Turns, s: Turn, players: number, winner: number 
       dartsCount: v.darts.length,
       darts: v.darts,
     }));
-  return visits.length ? [{ set: 1, legNo: 1, starter: t.order[0], winner, visits }] : [];
+  return visits.length ? [{ set: 1, legNo: 1, starter: t.sides.members[t.order[0]][0], winner, visits }] : [];
 }
 
 /** Next player in the playing order after `p`, skipping those for whom `out` is true. */
@@ -481,7 +507,7 @@ export function dartCue(game: GameId, view: { phase: string; visit?: MiniView['v
  */
 export function removeBlock(
   game: GameId,
-  v: { phase: string; removed: Removed[]; rows?: { out: boolean }[] },
+  v: { phase: string; removed: Removed[]; rows?: { out: boolean }[]; teams?: number[][] | null },
   p: number,
   scope: 'match' | 'leg',
 ): string | null {
@@ -492,7 +518,10 @@ export function removeBlock(
   if (v.removed[p] === 'match' || (v.removed[p] === 'leg' && scope === 'leg')) return t('This player is already out');
   const after = v.removed.map((r, i) => (i === p ? scope : r));
   const lost = (i: number) => (game === 'killer' || game === 'knockout' || game === 'bobs27') && !!v.rows?.[i].out;
-  const inMatch = after.filter((r, i) => r !== 'match' && !lost(i)).length;
-  const inLeg = after.filter((r, i) => r === null && !lost(i)).length;
-  return Math.min(inMatch, inLeg) < 2 ? t('Fewer than two players would be left: use End match') : null;
+  // In a team match a team stays in while one of its players does (docs/DRUZYNY.md#wycofanie-gracza).
+  const sides = v.teams ?? after.map((_, i) => [i]);
+  const inMatch = sides.filter(m => m.some(i => after[i] !== 'match' && !lost(i))).length;
+  const inLeg = sides.filter(m => m.some(i => after[i] === null && !lost(i))).length;
+  if (Math.min(inMatch, inLeg) >= 2) return null;
+  return v.teams ? t('Fewer than two teams would be left: use End match') : t('Fewer than two players would be left: use End match');
 }

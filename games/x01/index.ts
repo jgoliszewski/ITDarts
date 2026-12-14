@@ -1,4 +1,5 @@
 import { isValidDart } from '../darts.ts';
+import { withTeams } from '../teams.ts';
 import { m } from '../i18n.ts';
 import type { GameModule, OptionDef } from '../turns.ts';
 import { BULL_OFF } from '../turns.ts';
@@ -31,6 +32,7 @@ export function normalizeOptions(input: unknown): X01Options {
       : { kind: 'legs', firstTo: int(mm?.firstTo, 1, 21, 3) },
     bullOff: o.bullOff === 'closest' || o.bullOff === 'pdc' ? o.bullOff : 'off',
     maxRounds: MAX_ROUNDS.includes(o.maxRounds as number) ? o.maxRounds! : 0,
+    ...withTeams(o.teams),
   };
 }
 

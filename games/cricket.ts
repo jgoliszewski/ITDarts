@@ -4,12 +4,15 @@ import type { BullOff } from './x01/rules.ts';
 import type { GameModule, MiniView, OptionDef, Turn, TurnEvent, Turns } from './turns.ts';
 import { m, t as tl, tn, tr } from './i18n.ts';
 import { drawNumbers } from './killer.ts';
+import { withTeams } from './teams.ts';
 import { BULL_OFF, choiceLabel, compactTurns, dartSlot, frame, isGone, isValidTurnEvent, nextUp, normalizeByDefs, replayTurns, seeded, turnHappenings, walk } from './turns.ts';
 
 export interface CricketOptions {
   mode: 'standard' | 'cutthroat';
   bullOff: BullOff;
   sectors: 'classic' | 'random';
+  /** Drużyny: the team of each roster index (docs/DRUZYNY.md); none without teams. */
+  teams?: number[];
 }
 
 export const CRICKET_SECTORS = [20, 19, 18, 17, 16, 15, 25];
@@ -18,6 +21,7 @@ export const CRICKET_SECTORS = [20, 19, 18, 17, 16, 15, 25];
 export const cricketSectors = (o: CricketOptions, seed = 0) =>
   o.sectors === 'random' ? [...drawNumbers(6, seeded(seed)).sort((a, b) => b - a), 25] : CRICKET_SECTORS;
 
+/** Marks and points per side (a team shares them, docs/DRUZYNY.md#cricket), the rest per player. */
 interface State extends Turn {
   marks: number[][];
   points: number[];
@@ -28,19 +32,22 @@ interface State extends Turn {
   visitMarks: number[];
   /** Most marks that counted in one visit per player, undefined before they threw. */
   bestVisit: (number | undefined)[];
+  /** Winning sides. */
   winners: number[];
 }
 
 function play(t: Turns, players: number, o: CricketOptions): State {
   const sectors = cricketSectors(o, t.seed);
-  const marks = Array.from({ length: players }, () => sectors.map(() => 0));
-  const points = Array(players).fill(0), darts = Array(players).fill(0), scoredMarks = Array(players).fill(0);
+  const S = t.sides, sides = S.count;
+  const marks = Array.from({ length: sides }, () => sectors.map(() => 0));
+  const points = Array(sides).fill(0), darts = Array(players).fill(0), scoredMarks = Array(players).fill(0);
   const bestVisit: (number | undefined)[] = Array(players).fill(undefined);
   const goods: boolean[][] = [], visitMarksAll: number[] = [];
   const closedAll = (p: number) => marks[p].every(m => m >= 3);
   // A removed player's marks and points stay as they were and no longer count against anyone (docs/UI.md#wycofanie-gracza).
   let vi = 0;
-  const inPlay = (p: number) => !isGone(t, p, vi);
+  // A side plays while one of its players does.
+  const inPlay = (s: number) => S.members[s].some(p => !isGone(t, p, vi));
   const others = (p: number) => points.filter((_, i) => i !== p && inPlay(i));
   const wins = (p: number) => inPlay(p) && closedAll(p) && (players === 1
     || (o.mode === 'standard' ? points[p] >= Math.max(...others(p)) : points[p] <= Math.min(...others(p))));
@@ -48,7 +55,7 @@ function play(t: Turns, players: number, o: CricketOptions): State {
   let winner: number | null = null, left = 3;
 
   for (const v of t.visits) {
-    const p = v.player;
+    const p = S.sideOf[v.player], thrower = v.player;
     let visitMarks = 0;
     const freshTrebles = new Set<number>();
     const w = walk(v, (d, di) => {
@@ -58,24 +65,24 @@ function play(t: Turns, players: number, o: CricketOptions): State {
       const add = Math.min(3 - marks[p][k], d.m);
       marks[p][k] += add;
       const extra = d.m - add;
-      const open = [...Array(players).keys()].filter(r => r !== p && inPlay(r) && marks[r][k] < 3);
+      const open = [...Array(sides).keys()].filter(r => r !== p && inPlay(r) && marks[r][k] < 3);
       const scores = extra > 0 && open.length > 0;
       if (scores) {
         if (o.mode === 'standard') points[p] += extra * d.n;
         else for (const r of open) points[r] += extra * d.n;
       }
-      scoredMarks[p] += add + (scores ? extra : 0);
+      scoredMarks[thrower] += add + (scores ? extra : 0);
       visitMarks += add + (scores ? extra : 0);
       if (add === 3) freshTrebles.add(d.n);
       if (add > 0 && marks[p][k] === 3) fx.push({ slot: dartSlot(vi, di, 'closed'), fact: { kind: 'game', event: 'sectorClosed' } });
       // Cut-throat points land on rivals, so anyone may be the one who now wins.
-      winner = wins(p) ? p : [...Array(players).keys()].find(wins) ?? null;
+      winner = wins(p) ? p : [...Array(sides).keys()].find(wins) ?? null;
       return { good: add > 0 || scores, end: winner !== null };
     });
     goods.push(w.good);
     visitMarksAll.push(visitMarks);
-    bestVisit[p] = Math.max(bestVisit[p] ?? visitMarks, visitMarks);
-    darts[p] += w.used;
+    bestVisit[thrower] = Math.max(bestVisit[thrower] ?? visitMarks, visitMarks);
+    darts[thrower] += w.used;
     left = w.dartsLeft;
     // White Horse: three trebles on three different numbers, each one fresh.
     if (w.complete && visitMarks >= 5) {
@@ -93,9 +100,10 @@ function play(t: Turns, players: number, o: CricketOptions): State {
 export interface CricketView extends MiniView {
   /** The sectors in grid order, bull last. */
   sectors: number[];
+  /** Per side, as `current`: the player, or the team in a team match. */
   marks: number[][];
   points: number[];
-  /** Per sector: closed by every player. */
+  /** Per sector: closed by every side still in. */
   dead: boolean[];
   solo: boolean;
   /** Marks of the visit on screen, the headline of the turn card. */
@@ -104,30 +112,37 @@ export interface CricketView extends MiniView {
 
 const mpr = (marks: number, darts: number) => (darts ? (marks / darts) * 3 : 0);
 
+const replay = (events: TurnEvent[], players: number, o: CricketOptions) =>
+  replayTurns(events, players, o.bullOff, x => play(x, players, o), o.teams);
+
 function view(events: TurnEvent[], players: number, o: CricketOptions): CricketView {
-  const t = replayTurns(events, players, o.bullOff, x => play(x, players, o));
+  const t = replay(events, players, o);
   const s = play(t, players, o);
   const f = frame(t, s);
+  const S = t.sides;
   const solo = players === 1;
-  const p = f.current;
+  const p = f.current, thrower = f.thrower ?? p;
   const w = s.winners[0];
+  // MPR of a side: its players' marks and darts together; the hero's is the thrower's own (docs/DRUZYNY.md#statystyki).
+  const sum = (xs: number[], side: number) => S.members[side].reduce((a, q) => a + xs[q], 0);
+  const sideMpr = (side: number) => mpr(sum(s.scoredMarks, side), sum(s.darts, side)).toFixed(2);
   return {
     ...f,
     winners: s.winners,
     hero: solo
       ? { big: String(s.darts[p]), caption: tl('Darts'), note: `MPR ${mpr(s.scoredMarks[p], s.darts[p]).toFixed(2)}` }
-      : { big: String(s.points[p]), caption: tl('Points'), note: `MPR ${mpr(s.scoredMarks[p], s.darts[p]).toFixed(2)}` },
-    rows: s.points.map((pts, i) => ({ value: solo ? String(s.darts[i]) : String(pts), meta: `MPR ${mpr(s.scoredMarks[i], s.darts[i]).toFixed(2)}`, out: false })),
-    result: w === undefined ? '' : solo ? tn(s.darts[w], 'Closed in {n} dart', 'Closed in {n} darts') : `${tn(s.points[w], '{n} point', '{n} points')} · MPR ${mpr(s.scoredMarks[w], s.darts[w]).toFixed(2)}`,
+      : { big: String(s.points[p]), caption: tl('Points'), note: `MPR ${mpr(s.scoredMarks[thrower], s.darts[thrower]).toFixed(2)}` },
+    rows: s.points.map((pts, i) => ({ value: solo ? String(s.darts[i]) : String(pts), meta: `MPR ${sideMpr(i)}`, out: false })),
+    result: w === undefined ? '' : solo ? tn(s.darts[w], 'Closed in {n} dart', 'Closed in {n} darts') : `${tn(s.points[w], '{n} point', '{n} points')} · MPR ${sideMpr(w)}`,
     scores: s.darts.map(d => (solo && s.winners.length ? d : null)),
     stats: s.darts.map((d, i) => ({
-      darts: d, marks: s.scoredMarks[i], points: s.points[i], closed: s.marks[i].filter(m => m >= 3).length,
+      darts: d, marks: s.scoredMarks[i], points: s.points[S.sideOf[i]], closed: s.marks[S.sideOf[i]].filter(m => m >= 3).length,
       ...(s.bestVisit[i] === undefined ? {} : { bestVisit: s.bestVisit[i] }),
     })),
     sectors: cricketSectors(o, t.seed),
     marks: s.marks,
     points: s.points,
-    dead: s.marks[0].map((_, k) => s.marks.every((m, i) => m[k] >= 3 || f.removed[i])),
+    dead: s.marks[0].map((_, k) => s.marks.every((m, i) => m[k] >= 3 || S.members[i].every(q => f.removed[q]))),
     solo,
     visitMarks: f.visit.darts.length ? s.visitMarks.at(-1) ?? 0 : 0,
   };
@@ -173,16 +188,17 @@ export const cricket: GameModule<CricketOptions, CricketView> = {
     // A treble closes a number in one dart, the bull takes at most 2 marks a dart.
     bound: (v, p) => v.stats[p].darts + v.marks[p].reduce((a, m, k) => a + Math.ceil((3 - m) / (v.sectors[k] === 25 ? 2 : 3)), 0),
   },
-  normalizeOptions: input => normalizeByDefs(OPTIONS, DEFAULTS, input),
+  normalizeOptions: input => ({ ...normalizeByDefs(OPTIONS, DEFAULTS, input), ...withTeams((input as { teams?: unknown } | null)?.teams) }),
   describe: (o, players) => `Cricket · ${players === 1 ? 'Solo' : tr(choiceLabel(OPTIONS, o, 'mode'))}${o.sectors === 'random' ? ` · ${tl('Random|sectors')}` : ''}`,
   view,
   compact: (events, players, o) => {
-    const t = replayTurns(events, players, o.bullOff, x => play(x, players, o));
+    const t = replay(events, players, o);
     const s = play(t, players, o);
-    return compactTurns(t, s, players, s.winners[0] ?? null);
+    // The leg is the winning side's; its first player stands for it.
+    return compactTurns(t, s, players, s.winners.length ? t.sides.members[s.winners[0]][0] : null);
   },
   happenings: (events, players, o) => {
-    const t = replayTurns(events, players, o.bullOff, x => play(x, players, o));
+    const t = replay(events, players, o);
     return turnHappenings(t, play(t, players, o));
   },
   isValidEvent: isValidTurnEvent,

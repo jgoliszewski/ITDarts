@@ -4,6 +4,7 @@ import { standings } from '../../../games/bulloff.ts';
 import { BOARD_ORDER, label } from '../../../games/darts.ts';
 import type { LiveMatch } from '../../../server/protocol.ts';
 import { t } from '../i18n.ts';
+import { sideName, teamsOf } from '../match.ts';
 import { act } from './ui.tsx';
 import { BOARD_RING as RING, BOARD_SINGLE as SINGLE, arc } from './Dartboard.tsx';
 
@@ -15,7 +16,7 @@ const LEAD = '#F58224', TIE = '#F5B83D', OTHER = '#F5F5F5';
 const mmText = (mm: number | null) => (mm === null ? '–' : `${mm.toFixed(1)} mm`);
 const byMm = (a: BullThrow, z: BullThrow) => (a.mm ?? Infinity) - (z.mm ?? Infinity);
 const names = (m: LiveMatch, ps: number[]) => {
-  const n = ps.map(p => m.roster[p].name);
+  const n = ps.map(p => sideName(m, p));
   return n.length > 1 ? t('{list} and {last}', { list: n.slice(0, -1).join(', '), last: n.at(-1)! }) : n[0];
 };
 
@@ -43,7 +44,7 @@ function tieText(b: BullOffView, round: number, ties: number[]) {
 
 /** Headline and the line under it. */
 export function bullStatus(m: LiveMatch, b: BullOffView): { tone: '' | 'tie' | 'done'; main: string; sub: string } {
-  const name = (p: number) => m.roster[p].name;
+  const name = (p: number) => sideName(m, p);
   const s = scene(m, b);
   if (b.winner !== null) return { tone: 'done', main: b.leg ? t('{name} wins the leg', { name: name(b.winner) }) : t('{name} starts', { name: name(b.winner) }), sub: m.bullTakeout ? t('Take out the dart') : '' };
   if (s.tie) {
@@ -57,7 +58,9 @@ export function bullStatus(m: LiveMatch, b: BullOffView): { tone: '' | 'tie' | '
     const vs = b.contenders.map(name).join(' vs ');
     sub = bed ? t('Rethrow: {vs} were both in the {bed}', { vs, bed }) : gap !== null ? t('Rethrow: {vs} were {gap} mm apart', { vs, gap: gap.toFixed(1) }) : t('Rethrow: {vs}', { vs });
   }
-  return { tone: '', main: t('{name}, throw at the bull', { name: name(b.next!) }), sub };
+  // A team's first player throws its dart (docs/DRUZYNY.md#kto-zaczyna).
+  const thrower = teamsOf(m)?.[b.next!][0];
+  return { tone: '', main: t('{name}, throw at the bull', { name: thrower === undefined ? name(b.next!) : m.roster[thrower].name }), sub };
 }
 
 interface Box { x0: number; y0: number; x1: number; y1: number }
@@ -96,7 +99,7 @@ export function BullZoom({ m, b }: { m: LiveMatch; b: BullOffView }) {
   const color = (p: number) => (tied.includes(p) ? TIE : p === lead ? LEAD : OTHER);
   const strong = (p: number) => tied.includes(p) || p === lead;
   const fs = R * 0.09, dot = R * 0.03;
-  const darts = shown.filter(t => t.coords).map(t => ({ t, x: t.coords!.x * 170, y: -t.coords!.y * 170, name: m.roster[t.player].name }));
+  const darts = shown.filter(t => t.coords).map(t => ({ t, x: t.coords!.x * 170, y: -t.coords!.y * 170, name: sideName(m, t.player) }));
   const labels = placeLabels(darts, R, fs, dot);
   return (
     <svg className="bull-zoom" viewBox={`${-R} ${-R} ${2 * R} ${2 * R}`} role="img" aria-label={t('Bull-off darts around the bull')}>
@@ -128,7 +131,7 @@ export function BullZoom({ m, b }: { m: LiveMatch; b: BullOffView }) {
 
 /** This round by distance, then who has yet to throw, then those out from earlier rounds; once decided, the playing order. */
 function BullRows({ m, b }: { m: LiveMatch; b: BullOffView }) {
-  const name = (p: number) => m.roster[p].name;
+  const name = (p: number) => sideName(m, p);
   if (b.order) {
     return (
       <div className="bull-rows">
@@ -186,7 +189,7 @@ export function BullOffPanel({ m, b, picks }: { m: LiveMatch; b: BullOffView; pi
         <div className="bo-picks">
           <span className="hint">{b.leg ? t('Detection wrong? Pick who wins the leg:') : t('Detection wrong? Pick who starts:')}</span>
           {b.field.map(i => (
-            <button key={i} className="btn" onClick={() => act({ type: 'bullOff', starter: i })}>{m.roster[i].name}<span className="starts"> {b.leg ? t('wins') : t('starts')}</span></button>
+            <button key={i} className="btn" onClick={() => act({ type: 'bullOff', starter: i })}>{sideName(m, i)}<span className="starts"> {b.leg ? t('wins') : t('starts')}</span></button>
           ))}
         </div>
       )}
