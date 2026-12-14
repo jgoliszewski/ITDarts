@@ -132,6 +132,16 @@ describe('snakes and ladders moves', () => {
     expect(two.stats.map(s => s.place)).toEqual([1, 2]);
   });
 
+  it('does not win on 99', () => {
+    // Seed 2 leaves 99 free of ladders and snakes.
+    const s2: TurnEvent = { t: 'seed', seed: 2 };
+    const b2 = drawBoard(seeded(2));
+    const log = walkTo(99, s2, new Set([...b2.ladders, ...b2.snakes].map(([a]) => a)));
+    const v = snakes.view([s2, ...log], 1, o);
+    expect(v.pos[0]).toBe(99);
+    expect(v.phase).not.toBe('matchWon');
+  });
+
   it('ends a saved match with the furthest player winning, ties sharing', () => {
     const end: TurnEvent = { t: 'end' };
     const v = play(...visit('S5', 'S1'), ...visit('S2'), end);
@@ -173,15 +183,15 @@ function posAfter(ns: number[]): number {
 }
 
 /** Solo darts that land on `cell`, stepping over starts of ladders and snakes on the way; the next dart can follow at once. */
-function walkTo(cell: number): TurnEvent[] {
+function walkTo(cell: number, sd = seed, st = starts): TurnEvent[] {
   const log: TurnEvent[] = [];
   let pos = 0, inVisit = 0, landed = 0;
   // Ends once a dart lands on `cell`, also when a snake or ladder then takes the pawn on.
   while (landed !== cell) {
     if (log.length > 60) throw new Error(`walk to ${cell}: too long, at ${pos}`);
     let k = Math.min(9, cell - pos);
-    while (k > 1 && starts.has(pos + k) && pos + k !== cell) k--;
-    if (starts.has(pos + k) && pos + k !== cell) throw new Error(`cannot step over ${pos + k}`);
+    while (k > 1 && st.has(pos + k) && pos + k !== cell) k--;
+    if (st.has(pos + k) && pos + k !== cell) throw new Error(`cannot step over ${pos + k}`);
     // A visit takes three darts, then the takeout; the last visit stays open.
     if (inVisit === 3) {
       log.push(next);
@@ -189,7 +199,7 @@ function walkTo(cell: number): TurnEvent[] {
     }
     log.push(d(`S${k}`));
     inVisit++;
-    const move = snakes.view([seed, ...log], 1, o).moves.at(-1)!;
+    const move = snakes.view([sd, ...log], 1, o).moves.at(-1)!;
     landed = move.at ?? move.to;
     if (landed === pos || landed > cell) throw new Error(`walk to ${cell} stuck or overshot at ${landed}`);
     pos = move.to;
