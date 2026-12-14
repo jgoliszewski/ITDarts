@@ -218,7 +218,7 @@ export const snakes: GameModule<SnakesOptions, SnakesView> = {
   howTo: {
     goal: m('Be the first to reach cell 100 on a board with ladders and snakes, drawn anew every match.'),
     turn: m('Three darts each, in turn. Every dart moves your pawn at once.'),
-    counts: m('A dart moves you by the last digit of its number: 7 and 17 move 7, 10 and 20 move 10. Doubles and trebles do not multiply. A miss rolls the dice: 1 to 6 cells. A bull takes you to the nearest ladder ahead and up it (10 cells when no ladder is ahead). Land on the foot of a ladder and you climb it; land on a snake\'s head and you slide down.'),
+    counts: m('A dart moves you by the last digit of its number: 7 and 17 move 7, 10 and 20 move 10. Doubles and trebles do not multiply. A miss draws 1 to 6 cells at random. A bull takes you to the nearest ladder ahead and up it (10 cells when no ladder is ahead). Land on the foot of a ladder and you climb it; land on a snake\'s head and you slide down.'),
     win: m('Reach 100 exactly and you win at once, even mid-visit. Going past 100 bounces you back by the extra cells.'),
   },
   normalizeOptions: input => normalizeByDefs(OPTIONS, DEFAULTS, input),
