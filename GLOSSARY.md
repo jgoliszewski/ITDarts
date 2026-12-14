@@ -110,7 +110,7 @@ _Avoid_: party games, gry towarzyskie
 
 **Pudło = los**:
 Zasada gier imprezowych: pudło daje wynik losowany z ziarna w logu (1–6 pól, losowe wolne pole), więc Undo i Poprawka odtwarzają to samo. Kafelek lotki pokazuje kostkę z wynikiem.
-_Avoid_: luck, rzut kostką
+_Avoid_: rzut kostką (w UI). W kodzie wynik pudła to `luck`.
 
 **Przejęcie pola**:
 W Tic-Tac-Toe double albo treble w pole rywala zamienia jego znak na znak rzucającej drużyny. W angielskim UI „Stolen”, Moment „Square stolen”.

@@ -9,7 +9,7 @@ import type { Db } from './db.ts';
 import { walked } from '../games/report.ts';
 import type { GameStatsResponse, GameTotals, GameWindow, H2HResponse, HeatResponse, LobbyRecord, MonthHighlights, PlayerListItem, PlayerStatsResponse, RecentMatch, RecordTable, StatsWindow } from './protocol.ts';
 import { resultValue } from './db.ts';
-import { sidesOf, teamName } from '../games/teams.ts';
+import { matchTeams, sidesOf, teamName } from '../games/teams.ts';
 
 export const WINDOWS: StatsWindow[] = ['7d', '30d', '90d', '365d', 'all', 'l10', 'l100'];
 
@@ -245,7 +245,7 @@ export class Stats {
     const g = GAMES[game];
     return rows.map(r => {
       const options = g.normalizeOptions(JSON.parse(r.options));
-      const teams = this.teamLine(r.id, (options as { teams?: number[] }).teams, r.players, r.position);
+      const teams = this.teamLine(r.id, matchTeams(game, options, r.players), r.players, r.position);
       return {
         id: r.id,
         endedAt: r.ended_at,

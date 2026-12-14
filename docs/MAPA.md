@@ -59,6 +59,9 @@ Otwiera `http://localhost:5173/led-sim.html` (strona działa też przy `npm run 
 | | Shanghai | Shanghai: S, D i T sektora rundy w jednej Turze | XL | dobry | rzadko | White Horse | jak White Horse |
 | | Gotcha | Gotcha: rywal wraca do zera | L | zabawny | kilka na grę | Bed and breakfast | jak Bed and breakfast |
 | | Goal | Football: double z piłką | M | dobry | kilka na grę | Ton | jak Ton |
+| | Ladder | Snakes and Ladders: wejście po drabinie | M | dobry | kilka na grę | Ton | jak Ton |
+| | Snake | Snakes and Ladders: zjazd po wężu | M | zły | kilka na grę | No score | jak Life lost |
+| | Square stolen | Tic-Tac-Toe: przejęcie pola rywala | M | zabawny | kilka na grę | Bed and breakfast | jak Bed and breakfast |
 | | Life lost | Killer, 121, Knockout: utrata życia | M | zły | kilka na grę | brak | brak |
 | | Lowest visit | Knockout: najniższa Tura rundy do tej pory | M | zły | kilka na grę | No score | jak Life lost |
 | | Became killer | Killer: gracz zostaje killerem | M | dobry | raz na gracza | brak | brak |

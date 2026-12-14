@@ -97,7 +97,7 @@ export const BASE_RULES: BaseRule[] = [
   { id: 'b-shanghai', name: m('Shanghai'), triggers: [{ kind: 'game', event: 'shanghai' }], sound: builtinId('white-horse'), led: 'white-horse' },
   { id: 'b-gotcha', name: m('Gotcha'), triggers: [{ kind: 'game', event: 'gotcha' }], sound: builtinId('bed-and-breakfast'), led: 'bnb' },
   { id: 'b-goal', name: m('Goal'), triggers: [{ kind: 'game', event: 'goal' }], sound: builtinId('ton'), led: 'ton' },
-  // Added 2026-12-14 (docs/EFEKTY.md): Snakes and Ladders, borrowing Ton and Life lost until they get their own.
+  // Added 2026-12-14 (docs/EFEKTY.md): Snakes and Ladders and Tic-Tac-Toe, borrowing Ton, Life lost and Gotcha until they get their own.
   { id: 'b-ladder', name: m('Ladder'), triggers: [{ kind: 'game', event: 'ladder' }], sound: builtinId('ton'), led: 'ton' },
   { id: 'b-stolen', name: m('Square stolen'), triggers: [{ kind: 'game', event: 'stolen' }], sound: builtinId('bed-and-breakfast'), led: 'bnb' },
   { id: 'b-snake', name: m('Snake'), triggers: [{ kind: 'game', event: 'snake' }], sound: builtinId('no-score'), led: 'life-lost' },

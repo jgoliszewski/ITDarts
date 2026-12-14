@@ -146,7 +146,11 @@ describe('snakes and ladders moves', () => {
     const end: TurnEvent = { t: 'end' };
     const v = play(...visit('S5', 'S1'), ...visit('S2'), end);
     expect(v.phase).toBe('matchWon');
-    expect(v.winners).toEqual(v.pos[0] > v.pos[1] ? [0] : v.pos[0] < v.pos[1] ? [1] : [0, 1]);
+    expect(v.pos).toEqual([6, 2]);
+    expect(v.winners).toEqual([0]);
+    const tie = play(...visit('S3'), ...visit('S3'), end);
+    expect(tie.pos).toEqual([3, 3]);
+    expect(tie.winners).toEqual([0, 1]);
     expect(play(end).winners).toEqual([]);
   });
 
@@ -154,12 +158,17 @@ describe('snakes and ladders moves', () => {
     const v = play(...visit('S1'), { t: 'remove', player: 1, scope: 'match' }, ...visit('S1'));
     expect(v.current).toBe(0);
     expect(v.removed).toEqual([null, 'match']);
+    // Removed while furthest: Save gives the win to the furthest player still in.
+    const saved = snakes.view([seed, ...visit('S2'), ...visit('S8'), ...visit('S1'), { t: 'remove', player: 1, scope: 'match' }, { t: 'end' }], 3, o);
+    expect(saved.pos).toEqual([2, 8, 1]);
+    expect(saved.winners).toEqual([0]);
+    expect(saved.stats[1].place).toBeUndefined();
   });
 
   it('counts ladders, snakes and darts per player', () => {
     const [foot] = board.ladders.find(([a]) => a <= 10)!;
     const v = play(d(`S${foot}`), d('MISS'));
-    expect(v.stats[0]).toMatchObject({ ladders: 1, snakes: expect.any(Number), darts: 2 });
+    expect(v.stats[0]).toMatchObject({ ladders: 1, snakes: 0, darts: 2 });
   });
 
   it('describes itself and shows the cells to go on the tiles', () => {

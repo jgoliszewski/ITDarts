@@ -94,6 +94,13 @@ describe('tic-tac-toe games', () => {
     expect(after.current).toBe(1);
   });
 
+  it('wins a game with a line completed by a steal', () => {
+    const v = play(2, cell(v0, 0), cell(v0, 1), offGrid(v0), next, cell(v0, 2), offGrid(v0), offGrid(v0), next, cell(v0, 2, 'T'));
+    expect(v.points).toEqual([1, 0]);
+    expect(v.marks[0]).toMatchObject({ kind: 'steal', cell: 2 });
+    expect(v.visit.verdict?.text).toBe('Game won');
+  });
+
   it('lets the team that did not start the last game start the next one, whoever won it', () => {
     // O wins game 1 (X started); game 2 is started by O.
     const log = [offGrid(v0), offGrid(v0), offGrid(v0), next, cell(v0, 3), cell(v0, 4), cell(v0, 5), next];
@@ -117,10 +124,31 @@ describe('tic-tac-toe games', () => {
     expect(tictactoe.happenings([seed, cell(v0, 0), cell(v0, 1), cell(v0, 2)], 4, { ...o, firstTo: 1 }).at(-1)).toEqual({ slot: 'match:won', fact: { kind: 'matchWon' } });
   });
 
+  it('shows the grid and number of the game that won the match, also after several games', () => {
+    const g2 = play(2, cell(v0, 0), cell(v0, 1), cell(v0, 2), next).grid;
+    const two = { ...o, firstTo: 2 };
+    const won = (g: number[]) => [d(`S${g[0]}`), d(`S${g[1]}`), d(`S${g[2]}`)];
+    // X wins game 1; in game 2 (started by O) O misses the grid, X takes a line.
+    const offs = [...Array(20).keys()].map(n => n + 1).filter(n => !g2.includes(n)).slice(0, 3).map(n => d(`S${n}`));
+    const v = at(2, two, ...won(v0.grid), next, ...offs, next, ...won(g2));
+    expect(v.phase).toBe('matchWon');
+    expect(v.points).toEqual([2, 0]);
+    expect(v.game).toBe(2);
+    expect(v.grid).toEqual(g2);
+    expect(v.owner.slice(0, 3)).toEqual([0, 0, 0]);
+    expect(at(2, two, ...won(v0.grid), next, ...offs, next, ...won(g2), next).grid).toEqual(g2);
+  });
+
   it('ends a saved match with the team with more points winning, a tie with nobody', () => {
     const one = [cell(v0, 0), cell(v0, 1), cell(v0, 2), next];
-    expect(play(2, ...one, { t: 'end' }).winners).toEqual([0]);
-    expect(play(2, { t: 'end' }).winners).toEqual([]);
+    const saved = play(2, ...one, { t: 'end' });
+    expect(saved.winners).toEqual([0]);
+    // The grid on screen is the game in progress, not the one won before.
+    expect(saved.game).toBe(2);
+    expect(saved.owner.every(x => x === null)).toBe(true);
+    const tie = play(2, { t: 'end' });
+    expect(tie.winners).toEqual([]);
+    expect(tie.stats.map(s => s.place)).toEqual([1, 1]);
   });
 });
 
@@ -130,8 +158,17 @@ describe('tic-tac-toe teams', () => {
     expect(v0.teams).toEqual([[0, 2], [1, 3]]);
     const throwers = [0, 1, 2, 3, 4].map(k => play(4, ...Array.from({ length: k }, () => [d('S1'), next]).flat()).thrower);
     expect(throwers).toEqual([0, 1, 2, 3, 0]);
+    // 2 v 1: the single O player throws every O turn.
+    expect([0, 1, 2, 3, 4].map(k => play(3, ...Array.from({ length: k }, () => [d('S1'), next]).flat()).thrower)).toEqual([0, 1, 2, 1, 0]);
     expect(play(3).teams).toEqual([[0, 2], [1]]);
     expect(play(2).teams ?? null).toBeNull();
+  });
+
+  it('carries the rotation inside a team over to the next game', () => {
+    const v0 = play(3);
+    // X1 wins game 1 at once; game 2 is started by O, then X2, then O again.
+    const g1 = [cell(v0, 0), cell(v0, 1), cell(v0, 2), next];
+    expect([0, 1, 2].map(k => play(3, ...g1, ...Array.from({ length: k }, () => [d('MISS'), next]).flat()).thrower)).toEqual([1, 2, 1]);
   });
 
   it('counts squares and steals for the player who threw them', () => {

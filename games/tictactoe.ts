@@ -3,6 +3,7 @@ import type { Happening } from './effects.ts';
 import type { BullOff } from './x01/rules.ts';
 import type { GameModule, MiniView, OptionDef, Turn, TurnEvent, Turns, Verdict } from './turns.ts';
 import { m, t as tl, tn } from './i18n.ts';
+import { matchTeams } from './teams.ts';
 import { BULL_OFF, compactTurns, dartSlot, frame, isGone, isValidTurnEvent, nextUp, normalizeByDefs, replayTurns, seeded, turnHappenings, walk } from './turns.ts';
 
 export interface TicTacToeOptions {
@@ -21,7 +22,7 @@ export function drawGrid(rnd: () => number): number[] {
 }
 
 /** X and O by throwing order (1st, 3rd, 5th player are X); two players are their own sides. */
-export const tttTeams = (players: number) => (players >= 3 ? Array.from({ length: players }, (_, i) => i % 2) : undefined);
+const tttTeams = (players: number) => matchTeams('tictactoe', null, players);
 
 /** What a dart did: took a free square, stole a rival's, nothing (`none`), or hit a number off the grid. */
 export interface Mark {
@@ -122,11 +123,12 @@ function play(t: Turns, players: number, o: TicTacToeOptions): State {
   // Game k is started by the team that did not start game k − 1, whoever won it.
   const starter = t.order ? t.order[game % 2] : 0;
   const current = open ? open.player : over && last ? last.player : justEnded ? nextUp(t, q => S.sideOf[q] !== starter) : nextUp(t);
-  const shown = !!last && (justEnded || over) && (!last.closed || over);
+  // A game won or drawn keeps its grid on screen until the takeout; a match over shows the grid it ended on.
+  const shown = !over && justEnded && !!open && !!held;
   return {
     over, current, dartsLeft: over ? 0 : open ? left : 3, goods, fx,
-    grid: shown && held ? held.grid : grid, owner: shown && held ? held.owner : owner,
-    points, game: shown && held ? game : game + 1, winners: winner === null ? [] : [winner], marks,
+    grid: shown ? held!.grid : grid, owner: shown ? held!.owner : owner,
+    points, game: shown ? game : game + 1, winners: winner === null ? [] : [winner], marks,
     gameEnd: justEnded && !!open ? end : null, squares, steals, darts,
   };
 }
@@ -163,7 +165,8 @@ function view(events: TurnEvent[], players: number, o: TicTacToeOptions): TicTac
   const owned = (side: number) => s.owner.filter(x => x === side).length;
   const sq = (side: number) => tn(owned(side), '{n} square', '{n} squares');
   const inGame = (side: number) => S.members[side].some(q => !isGone(t, q));
-  const places = s.points.map((x, side) => (s.over && s.winners.length === 0 && t.ended ? null : 1 + s.points.filter((y, r) => r !== side && inGame(r) && y > x).length));
+  // A tie shares the place (docs/STATYSTYKI.md).
+  const places = s.points.map((x, side) => 1 + s.points.filter((y, r) => r !== side && inGame(r) && y > x).length);
   const p = f.current;
   return {
     ...f,
@@ -173,7 +176,7 @@ function view(events: TurnEvent[], players: number, o: TicTacToeOptions): TicTac
     rows: s.points.map((x, side) => ({ value: String(x), meta: `${SIDE_MARK[side]} · ${sq(side)}`, out: false })),
     result: s.over && s.winners.length ? tl('Points {scores}', { scores: [...s.points].sort((a, b) => b - a).join('–') }) : '',
     scores: s.points.map(() => null),
-    stats: s.darts.map((dd, i) => ({ squares: s.squares[i], steals: s.steals[i], darts: dd, ...(!isGone(t, i) && places[S.sideOf[i]] !== null && { place: places[S.sideOf[i]]! }) })),
+    stats: s.darts.map((dd, i) => ({ squares: s.squares[i], steals: s.steals[i], darts: dd, ...(!isGone(t, i) && { place: places[S.sideOf[i]] }) })),
     grid: s.grid,
     owner: s.owner,
     points: s.points,

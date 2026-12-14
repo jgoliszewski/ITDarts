@@ -1359,3 +1359,49 @@ describe('team matches (docs/DRUZYNY.md)', () => {
     expect((await pilot(remove(2))).ok).toBe(false);
   });
 });
+
+describe('party games (docs/GRY.md#gry-imprezowe)', () => {
+  const view = () => (hub as unknown as { live: { view: { phase: string; grid?: number[]; board?: unknown } } | null }).live!.view;
+  const rows = () => db.sql.prepare('SELECT legs_won, won FROM match_players ORDER BY position').all() as { legs_won: number; won: number }[];
+  const counts = () => (db.sql.prepare('SELECT counts_results AS c FROM matches').get() as { c: number }).c;
+  const players = (n: number) => ['Ann', 'Bob', 'Cy'].slice(0, n).map(name => ({ playerId: db.createPlayer(name), name }));
+  const off = (grid: number[]) => [...Array(20).keys()].map(n => `S${n + 1}`).filter(s => !grid.includes(Number(s.slice(1))));
+
+  it('saves Tic-Tac-Toe 2 v 1 as a team match: the single O player wins alone, with points, and no winrate', async () => {
+    const pilot = client(true);
+    await pilot({ type: 'startMatch', game: 'tictactoe', options: { firstTo: 1 }, roster: players(3) });
+    const grid = view().grid!;
+    for (const s of off(grid).slice(0, 3)) await pilot(dart(s));
+    await pilot({ type: 'next' });
+    for (const n of grid.slice(0, 3)) await pilot(dart(`S${n}`));
+    expect(view().phase).toBe('matchWon');
+    await pilot({ type: 'endMatch', save: true });
+    expect(rows().map(r => [r.legs_won, r.won])).toEqual([[0, 0], [1, 1], [0, 0]]);
+    expect(counts()).toBe(0);
+    expect(db.lastMatch()!.teams).toEqual([[0, 2], [1]]);
+  });
+
+  it('counts Tic-Tac-Toe 1 on 1 for winrate, as any game of two players', async () => {
+    const pilot = client(true);
+    await pilot({ type: 'startMatch', game: 'tictactoe', options: { firstTo: 1 }, roster: players(2) });
+    for (const n of view().grid!.slice(0, 3)) await pilot(dart(`S${n}`));
+    await pilot({ type: 'endMatch', save: true });
+    expect(rows().map(r => [r.legs_won, r.won])).toEqual([[1, 1], [0, 0]]);
+    expect(counts()).toBe(1);
+    expect(db.lastMatch()!.teams).toBeNull();
+  });
+
+  it('starts Snakes and Ladders with a seed, and Save ends it won by the furthest player', async () => {
+    const pilot = client(true);
+    await pilot({ type: 'startMatch', game: 'snakes', options: {}, roster: players(2) });
+    expect(db.loadLive()!.events.filter(e => e.t === 'seed')).toHaveLength(1);
+    expect(view().board).toBeTruthy();
+    // Ann moves 5 or up a ladder (no snake fits below 11), Bob stays on 0.
+    await pilot(dart('S5'));
+    await pilot({ type: 'next' });
+    await pilot({ type: 'endMatch', save: true });
+    expect(view().phase).toBe('matchWon');
+    await pilot({ type: 'closeMatch', then: 'lobby' });
+    expect(rows().map(r => r.won)).toEqual([1, 0]);
+  });
+});

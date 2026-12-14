@@ -390,7 +390,7 @@ Postanowienia z grillingu z 2026-12-14 ([#21](https://github.com/jgoliszewski/IT
 
 Postanowienia z grillingu z 2026-12-14 ([#21](https://github.com/jgoliszewski/ITDarts/issues/21)). Wcześniej odrzucone w #7 (2026-10-30); wraca jako gra imprezowa.
 
-- **Drużyny:** gra zawsze ma dwie drużyny, X i O. Skład dzieli się sam przy starcie, na zmianę według kolejności rzucania (1., 3., 5. gracz to X). Kolejka drużyn naprzemiennie (X1, O1, X2, O2…), a w drużynie gracze rzucają po kolei; przy 2v1 solista rzuca każdą Turę swojej drużyny. Rotacja graczy w drużynie ciągnie się przez kolejne gry. Nazwa drużyny z imion graczy („Kuba & Bartek”), przy jednym graczu jego imię. Kolory: X turkus `--p2`, O róż `--p1`. Gdy wejdą drużyny w X01 i Cricket, krok Players może tu dostać stały przełącznik „Teams = 2” z przenoszeniem graczy.
+- **Drużyny:** gra zawsze ma dwie drużyny, X i O. Skład dzieli się sam przy starcie, na zmianę według kolejności rzucania (1., 3., 5. gracz to X). Kolejka drużyn naprzemiennie (X1, O1, X2, O2…), a w drużynie gracze rzucają po kolei; przy 2v1 solista rzuca każdą Turę swojej drużyny. Rotacja graczy w drużynie ciągnie się przez kolejne gry. Nazwa drużyny z imion graczy („Kuba & Bartek”), przy jednym graczu jego imię. Kolory jak w meczach drużynowych ([DRUZYNY.md](DRUZYNY.md)): X ma kolor pierwszej drużyny (`--p1`), O drugiej (`--p2`). Gdy wejdą drużyny w X01 i Cricket, krok Players może tu dostać stały przełącznik „Teams = 2” z przenoszeniem graczy.
 - **Siatka:** 3×3 z 9 różnych numerów 1–20, losowana co grę z ziarna w logu. Środek to zwykły numer.
 - **Lotka:**
   - trafienie wolnego pola (dowolny pierścień) zajmuje je;
@@ -401,7 +401,7 @@ Postanowienia z grillingu z 2026-12-14 ([#21](https://github.com/jgoliszewski/IT
 - **Gra:** linia trzech pól (także z przejęcia) wygrywa grę od razu, w środku Tury. Pełna siatka bez linii to remis: bez punktu, nowa gra. Kolejną grę zaczyna druga drużyna, z nową siatką.
 - **Opcja „First to”** 1–5, domyślnie 3: mecz wygrywa drużyna, która pierwsza wygra N gier; wygrana należy do każdego gracza drużyny. „End match” z „Save”: wygrywa drużyna z większą liczbą punktów, przy równej nikt. Bull-off („Who throws first”) wybiera drużynę, która zaczyna pierwszą grę.
 - **Gracze:** 2–8. Rematch losuje nowe ziarno.
-- **Ekran wyników** (makieta D7 A): siatka w scenie, pola z numerem albo dużym X/O w kolorze drużyny, przejęte pole z plakietką „Stolen” do końca Tury. Z prawej kafelki obu drużyn: znak, nazwa, gracze (rzucający podświetlony) i punkty. W lewej kolumnie imię, drużyna i numer gry oraz liczba zajętych pól. Kafelek lotki: „D14 · Steal”, „S2 · not on grid”, po pudle kostka i zajęte pole. Nagłówek np. „Tic-Tac-Toe · First to 3”.
+- **Ekran wyników** (makieta D7 A): siatka w scenie, pola z numerem albo dużym X/O w kolorze drużyny, przejęte pole z plakietką „Stolen” do końca Tury. Z prawej kafelki obu drużyn: znak, nazwa, gracze (rzucający podświetlony) i punkty. W lewej kolumnie imię, drużyna i numer gry oraz liczba zajętych pól. Kafelek lotki: „D14 · Stolen”, „S7 · Taken”, „S2 · not on grid”, po pudle kostka i zajęte pole. Nagłówek np. „Tic-Tac-Toe · First to 3”.
 - **Caller** milczy, jak w Football.
 - **Wyzwalacze:** nowy „Square stolen” (M, na start dźwięk i ledy z Gotcha), „Game won” (po każdej grze poza ostatnią) i „Match won”. „Square stolen” w `ORDER` przed „Match won”.
 - **Statystyki:** wygrane (każdy gracz zwycięskiej drużyny), zajęte pola i przejęcia z własnych lotek gracza. Punkty (wygrane gry) zapisują się jako `legs_won`, jak w Gotcha. Bez rekordu.

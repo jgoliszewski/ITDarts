@@ -1392,6 +1392,7 @@ export const pl = {
   'Cell': 'Pole',
   // Tic-Tac-Toe (docs/GRY.md#tic-tac-toe)
   'Square stolen': 'Przejęte pole',
+  "Save ends the game: the team with more games won wins, a tie wins nobody, and the darts go into everyone's stats. Discard removes the match completely.": 'Zapis kończy grę: wygrywa drużyna z większą liczbą wygranych gier, przy remisie nikt, a lotki trafiają do statystyk wszystkich. Odrzucenie usuwa mecz całkowicie.',
   'Tic-Tac-Toe: a double or treble takes a rival square': 'Kółko i krzyżyk: double albo treble przejmuje pole rywala',
   'Squares': 'Pola',
   'Squares taken': 'Zajęte pola',
@@ -1409,6 +1410,7 @@ export const pl = {
   "Teams take turns, three darts each, the team's players one after another.": 'Drużyny rzucają na zmianę po trzy lotki, a w drużynie gracze po kolei.',
   "Each square shows a board number. Hit a free square's number in any ring to take it. A double or treble on a rival square steals it. A miss takes a random free square; a bull steals a random rival square (or takes a free one). Numbers off the grid do nothing.": 'Każde pole ma numer z tarczy. Trafienie numeru wolnego pola w dowolny pierścień zajmuje je. Double albo treble w pole rywala przejmuje je. Pudło zajmuje losowe wolne pole, a bull przejmuje losowe pole rywala (albo zajmuje wolne). Numery spoza siatki nic nie robią.',
   'A line of three wins the game at once. A full grid without a line is a draw and a new game. The first team to the set number of games wins the match.': 'Linia trzech pól od razu wygrywa grę. Pełna siatka bez linii to remis i nowa gra. Mecz wygrywa drużyna, która pierwsza wygra ustaloną liczbę gier.',
+  "Save ends the game: the player furthest along wins, and the darts go into everyone's stats. Discard removes the match completely.": 'Zapis kończy grę: wygrywa gracz, który jest najdalej, a lotki trafiają do statystyk wszystkich. Odrzucenie usuwa mecz całkowicie.',
   'Snakes and Ladders: up a ladder': 'Węże i drabiny: wejście po drabinie',
   'Snakes and Ladders: down a snake': 'Węże i drabiny: zjazd po wężu',
   'Reached 100': 'Meta na 100',
