@@ -104,6 +104,18 @@ _Avoid_: ustawka, leave
 Gracze wybrani w Nowym meczu, w kolejności wybierania. W UI „Lineup”: tyle miejsc, ilu graczy bierze gra, z licznikiem „2 / 8” ([UI.md](docs/UI.md#start-i-koniec-meczu)). Kolejność rzutów ustala dopiero „Who throws first”.
 _Avoid_: roster (w UI), drużyna
 
+**Gry imprezowe**:
+Grupa „Party” w wyborze gry: Gotcha, Snakes and Ladders, Tic-Tac-Toe. Gry dla osób, które nie grają w darta: celność pomaga mało, a pudło jest losem, nie karą ([GRY.md](docs/GRY.md#wspólne-zasady)). W polskim UI „Imprezowe”.
+_Avoid_: party games, gry towarzyskie
+
+**Pudło = los**:
+Zasada gier imprezowych: pudło daje wynik losowany z ziarna w logu (1–6 pól, losowe wolne pole), więc Undo i Poprawka odtwarzają to samo. Kafelek lotki pokazuje kostkę z wynikiem.
+_Avoid_: luck, rzut kostką
+
+**Przejęcie pola**:
+W Tic-Tac-Toe double albo treble w pole rywala zamienia jego znak na znak rzucającej drużyny. W angielskim UI „Stolen”, Moment „Square stolen”.
+_Avoid_: kradzież, steal (w polskim tekście)
+
 **Match mode**:
 Ustawienie X01: mecz do N wygranych legów albo setów. Wyłączony oznacza, że po każdym legu gracze decydują, czy grać dalej.
 _Avoid_: tryb meczu (w UI)

@@ -4,7 +4,7 @@ Postanowienia z grillingu z 2026-10-26 ([#3](https://github.com/jgoliszewski/ITD
 
 ## Zakres
 
-Gramy w X01 oraz 16 minigierek: Around the Clock, Full Board, 121, Cricket, Killer, Higher or Lower, Random Checkouts, Shanghai, Gotcha (dwie od 2026-10-29), Knockout, Football (od 2026-10-30), Bullseye (od 2026-11-09), Free throw (od 2026-11-13), Hare and Hounds, Catch 40 (dwie od 2026-11-27) i Bob's 27 (od 2026-11-27).
+Gramy w X01 oraz 18 minigierek: Around the Clock, Full Board, 121, Cricket, Killer, Higher or Lower, Random Checkouts, Shanghai, Gotcha (dwie od 2026-10-29), Knockout, Football (od 2026-10-30), Bullseye (od 2026-11-09), Free throw (od 2026-11-13), Hare and Hounds, Catch 40 (dwie od 2026-11-27), Bob's 27 (od 2026-11-27), Snakes and Ladders i Tic-Tac-Toe (dwie od 2026-12-14, [#21](https://github.com/jgoliszewski/ITDarts/issues/21)).
 
 Backlogu nie ma. Halve-It, Count Up i Bermuda Triangle odrzuciliśmy 2026-10-30 (Count Up dalej odrzucony jako gra z wynikiem do pobicia: rzuty treningowe bez celu i bez zwycięzcy to osobny [Free throw](#free-throw), decyzja z 2026-11-13), razem z innymi propozycjami z tamtej rozmowy (m.in. Tic-Tac-Toe, Follow the Leader, Baseball, Golf) ([#7](https://github.com/jgoliszewski/ITDarts/issues/7)). Bob's 27 był na tej liście, ale 2026-11-27 odwróciliśmy tę decyzję: gra weszła jako trening double'ów z własnym rekordem ([Bob's 27](#bobs-27)).
 
@@ -13,6 +13,8 @@ Backlogu nie ma. Halve-It, Count Up i Bermuda Triangle odrzuciliśmy 2026-10-30 
 - **Jedna gra, bez legów i setów.** Po końcu gry jest ekran wygranej z „Rematch”, „New match” i „Back to lobby”, jak w X01. Wyjątkiem są Higher or Lower i Gotcha z opcją „First to”.
 - **Bez limitu rund** w żadnej grze poza Shanghai, który ma 7 albo 20 rund, Free throw z opcją „Visits” (10, 20 albo 30 Tur, domyślnie bez limitu), Catch 40, który kończy się po wybranej liczbie celów (5, 10, 20 albo 40), i Bob's 27, który ma 21 rund. Grę, która się zawiesi, kończy „End match” z Pilota. Random Checkouts i Free throw bez limitu nie mają końca wcale i zawsze kończy je „End match”.
 - **Gracze:** 1–8, bez drużyn. Killer i Higher or Lower wymagają co najmniej 2 graczy, Hare and Hounds dokładnie 2, a Free throw dokładnie 1 (pole `maxPlayers` modułu gry: hub odrzuca start z większym składem).
+- **Gry imprezowe** (grupa Party, od 2026-12-14, [#21](https://github.com/jgoliszewski/ITDarts/issues/21)): Gotcha, Snakes and Ladders i Tic-Tac-Toe, dla osób, które nie grają w darta. Tic-Tac-Toe gra zawsze w dwóch drużynach (wyjątek od „bez drużyn”).
+- <a id="pudło--los"></a>**Pudło = los** (gry imprezowe poza Gotcha): pudło nie jest karą, tylko losem, np. 1–6 pól w Snakes and Ladders albo losowe wolne pole w Tic-Tac-Toe. Los idzie z ziarna w logu, po kolei z jednego generatora, więc Undo i Poprawka dają to samo. Kafelek lotki pokazuje ikonę kostki z wynikiem losu zamiast „Miss”.
 - **Wycofanie gracza** w trakcie gry jest w każdej grze, zasady w [UI.md](UI.md#wycofanie-gracza).
 - **Silnik:** każda gra liczy stan wyłącznie z Logu zdarzeń. Poprawka i Undo działają więc w każdej grze bez osobnej logiki, np. poprawka cofa zaliczony sektor przez przeliczenie stanu.
 - **Tura** jak w X01: 3 lotki i Takeout. Po trafieniu celu następna lotka w tej samej Turze idzie już w kolejny cel.
@@ -21,10 +23,11 @@ Backlogu nie ma. Halve-It, Count Up i Bermuda Triangle odrzuciliśmy 2026-10-30 
 ### Setup na Pilocie
 
 - Kroki: **Game → Players → Options** ([UI.md](UI.md#start-i-koniec-meczu), od 2026-11-27; krótko przed tym Players → Game → Options, a wcześniej jeden ekran: gra, opcje, gracze).
-- **Kafelki gier** są w trzech grupach z nagłówkami, w stałej kolejności (od 2026-10-29, wcześniej ostatnio grana gra była pierwsza):
+- **Kafelki gier** są w czterech grupach z nagłówkami, w stałej kolejności (od 2026-10-29, wcześniej ostatnio grana gra była pierwsza; Party od 2026-12-14):
   - **Classic:** X01;
   - **Practice:** ATC, Full Board, 121, Random Checkouts, Free throw, Catch 40, Bob's 27;
-  - **Versus:** Cricket, Killer, Higher or Lower, Shanghai, Gotcha, Knockout, Football, Bullseye, Hare and Hounds.
+  - **Versus:** Cricket, Killer, Higher or Lower, Shanghai, Knockout, Football, Bullseye, Hare and Hounds;
+  - **Party** (pl „Imprezowe”, nagłówek z dopiskiem „no darts skill needed”): Gotcha, Snakes and Ladders, Tic-Tac-Toe.
 
   Kafelek ma nazwę i opis (najwyżej 2 linie). Kafle nie są wygaszane, bo gra jest wybierana przed składem; gdy skład nie pasuje, przycisk Next na kroku Players jest zablokowany z powodem („2+ players”, „2 players” przy Hare and Hounds albo „Solo only”). Te same grupy są w wyborze gry na `/stats`.
 - **Gracze, kolejność rzucania (Random, Closest, PDC) i goście** działają tak samo jak w X01. Kolejność wybiera się w kroku Players, jedna dla wszystkich gier; Nowy mecz wkłada bull-off do opcji każdej gry, która go ma (wszystkie poza Free throw).
@@ -367,10 +370,46 @@ Postanowienia z grillingu z 2026-11-27 (odwracają odrzucenie z 2026-10-30, [#7]
 - **Wynik w lobby i w Recent matches** (jak w Catch 40, `resultValue` w `server/db.ts`): gracz, który odpadł, ma „Out at D5” (w rundzie bull „Out at Bull”), pozostali swój wynik końcowy ze statystyk, także po „End match”. Zwycięzca bez rekordowego wyniku ma więc punkty, a nie samo „Won”. Wspólna wygrana na ekranie końca to „Shared win · 497 points”.
 - **Opis „How to play”:** Goal, Your turn, What counts, How to win; opcji nie ma poza bull-offem.
 
+## Snakes and Ladders
+
+Postanowienia z grillingu z 2026-12-14 ([#21](https://github.com/jgoliszewski/ITDarts/issues/21)). Gra imprezowa: celność pomaga mało, liczy się szczęście.
+
+- **Ruch:** każda lotka przesuwa pionek o cyfrę jedności trafionego numeru: 1–9 o tyle pól, 10 i 20 o 10. Double i treble nie mnożą. Ruch liczy się po każdej lotce, a kolejna lotka tej samej Tury rusza z nowego pola.
+- **Pudło** daje los 1–6 ([pudło = los](#pudło--los)).
+- **Bull** (25 i 50) przenosi pionek na najbliższą drabinę przed nim i od razu po niej wspina. Gdy przed pionkiem nie ma już drabiny, bull daje +10.
+- **Plansza** 1–100 w wężyku, losowana co mecz z ziarna w logu (`{ t: 'seed' }`, jak Football), więc Undo i Poprawka odtwarzają tę samą, a Rematch losuje nową. Generator: 8 węży i 8 drabin, każde co najmniej 10 pól długości; żadne pole nie jest początkiem ani końcem dwóch rzeczy; bez łańcuchów (koniec drabiny ani ogon węża nie stoi na początku czegoś innego); bez węża na 1 i 100 i bez drabiny na 100; co najmniej 2 głowy węży w rzędzie 91–99.
+- **Meta:** dokładnie 100. Nadwyżka odbija od 100 do tyłu, a pole po odbiciu działa normalnie (wąż albo drabina). Bez zbijania pionków.
+- **Wygrana** od razu po dojściu do 100, także w środku Tury. Pozostali dostają miejsca według pola. „End match” z „Save”: wygrywa najdalszy, remis to wspólna wygrana.
+- **Opcje:** tylko Bull-off. **Gracze:** 2–8.
+- **Ekran wyników** (makieta D6 A2): plansza w scenie, kafelki graczy z prawej („33 to go”, ostatni ruch, np. „Snake! 54 → 34”), w lewej kolumnie imię, duże pole, notka z ruchem („Ladder! 21 → 42”) i liczby drabin i węży w meczu. Plansza: cienkie czerwone węże z głową, zielone drabiny z dwóch szyn, pola startu podbarwione (zielone u stóp drabiny, czerwone pod głową węża), meta „100 ⚑”. Pionek to awatar gracza, rzucający ma pomarańczowy obrys, kilka pionków na jednym polu się rozsuwa. Ruch pionka po drabinie albo wężu jest animowany. Kafelek lotki pokazuje ruch („+7”, „S7”; po pudle kostka i wylosowana liczba). Nagłówek „Snakes and Ladders”.
+- **Caller** milczy, jak w Football.
+- **Wyzwalacze:** nowy „Ladder” (M, dobry, na start dźwięk i ledy z Ton), nowy „Snake” (M, zły i zabawny, na start dźwięk i ledy z Life lost) i „Match won”. Oba w `ORDER` przed „Match won”. Bez Momentu za odbicie od 100.
+- **Statystyki:** wygrane, wejścia po drabinach i zjazdy po wężach. Bez rekordu.
+
+## Tic-Tac-Toe
+
+Postanowienia z grillingu z 2026-12-14 ([#21](https://github.com/jgoliszewski/ITDarts/issues/21)). Wcześniej odrzucone w #7 (2026-10-30); wraca jako gra imprezowa.
+
+- **Drużyny:** gra zawsze ma dwie drużyny, X i O. Skład dzieli się sam przy starcie, na zmianę według kolejności rzucania (1., 3., 5. gracz to X). Kolejka drużyn naprzemiennie (X1, O1, X2, O2…), a w drużynie gracze rzucają po kolei; przy 2v1 solista rzuca każdą Turę swojej drużyny. Rotacja graczy w drużynie ciągnie się przez kolejne gry. Nazwa drużyny z imion graczy („Kuba & Bartek”), przy jednym graczu jego imię. Kolory: X turkus `--p2`, O róż `--p1`. Gdy wejdą drużyny w X01 i Cricket, krok Players może tu dostać stały przełącznik „Teams = 2” z przenoszeniem graczy.
+- **Siatka:** 3×3 z 9 różnych numerów 1–20, losowana co grę z ziarna w logu. Środek to zwykły numer.
+- **Lotka:**
+  - trafienie wolnego pola (dowolny pierścień) zajmuje je;
+  - double albo treble w pole rywala przejmuje je („Stolen”), single w pole rywala i trafienie własnego pola nic nie robią;
+  - numer spoza siatki nic nie robi („not on grid”);
+  - pudło zajmuje losowe wolne pole ([pudło = los](#pudło--los));
+  - bull (25 i 50) przejmuje losowe pole rywala, a gdy rywal nie ma pól, zajmuje losowe wolne.
+- **Gra:** linia trzech pól (także z przejęcia) wygrywa grę od razu, w środku Tury. Pełna siatka bez linii to remis: bez punktu, nowa gra. Kolejną grę zaczyna druga drużyna, z nową siatką.
+- **Opcja „First to”** 1–5, domyślnie 3: mecz wygrywa drużyna, która pierwsza wygra N gier; wygrana należy do każdego gracza drużyny. „End match” z „Save”: wygrywa drużyna z większą liczbą punktów, przy równej nikt. Bull-off („Who throws first”) wybiera drużynę, która zaczyna pierwszą grę.
+- **Gracze:** 2–8. Rematch losuje nowe ziarno.
+- **Ekran wyników** (makieta D7 A): siatka w scenie, pola z numerem albo dużym X/O w kolorze drużyny, przejęte pole z plakietką „Stolen” do końca Tury. Z prawej kafelki obu drużyn: znak, nazwa, gracze (rzucający podświetlony) i punkty. W lewej kolumnie imię, drużyna i numer gry oraz liczba zajętych pól. Kafelek lotki: „D14 · Steal”, „S2 · not on grid”, po pudle kostka i zajęte pole. Nagłówek np. „Tic-Tac-Toe · First to 3”.
+- **Caller** milczy, jak w Football.
+- **Wyzwalacze:** nowy „Square stolen” (M, na start dźwięk i ledy z Gotcha), „Game won” (po każdej grze poza ostatnią) i „Match won”. „Square stolen” w `ORDER` przed „Match won”.
+- **Statystyki:** wygrane (każdy gracz zwycięskiej drużyny), zajęte pola i przejęcia z własnych lotek gracza. Punkty (wygrane gry) zapisują się jako `legs_won`, jak w Gotcha. Bez rekordu.
+
 ## Statystyki na `/stats`
 
 - Wybór gry.
 - Dla gier z rekordem: tabela top 10 osobno dla każdego wariantu, z wynikiem, Graczem albo składem co-op i datą. X01 ma takie tabele bez Ekranu rekordu: Highest visit, Highest checkout i Best leg osobno na wynik startowy.
-- Pod tabelą statystyki per gracz tej gry; pełna lista wierszy po stats v3 jest w [STATYSTYKI.md](STATYSTYKI.md#profil-i-compare). Wśród nich: hit rate, MPR, skuteczność podejść w 121, wygrane, checkouty i lotki na checkout w Random Checkouts, liczba Shanghai, liczba Gotcha, średnia Tura w Knockout, gole w Football, „Visits survived” w Higher or Lower, średnia z 3 lotek, najwyższa Tura i liczniki 60+/80+/100+ w Free throw, wygrane jako zając i ogar w Hare and Hounds, „Points per target”, skuteczność checkoutów i lotki na checkout w Catch 40, średni wynik (odpadnięty to 0), hit rate double'ów i liczba gier dogranych do końca w Bob's 27.
+- Pod tabelą statystyki per gracz tej gry; pełna lista wierszy po stats v3 jest w [STATYSTYKI.md](STATYSTYKI.md#profil-i-compare). Wśród nich: hit rate, MPR, skuteczność podejść w 121, wygrane, checkouty i lotki na checkout w Random Checkouts, liczba Shanghai, liczba Gotcha, średnia Tura w Knockout, gole w Football, „Visits survived” w Higher or Lower, średnia z 3 lotek, najwyższa Tura i liczniki 60+/80+/100+ w Free throw, wygrane jako zając i ogar w Hare and Hounds, drabiny i węże w Snakes and Ladders, zajęte i przejęte pola w Tic-Tac-Toe, „Points per target”, skuteczność checkoutów i lotki na checkout w Catch 40, średni wynik (odpadnięty to 0), hit rate double'ów i liczba gier dogranych do końca w Bob's 27.
 - **Liczniki minigierek jako średnia na mecz** (suma małym drukiem), a główna statystyka gry ze strzałką zmiany względem poprzedniego Okna. Winrate liczy się jak w X01, tylko z meczów versus; w grach solo (Free throw) jest samo „Played” ([STATYSTYKI.md](STATYSTYKI.md#progres)).
 - Zasady zapisu i okna są w [STATYSTYKI.md](STATYSTYKI.md).

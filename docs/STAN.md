@@ -322,6 +322,7 @@ Brak otwartych. Ostatnie cztery poprawione 2026-10-30 (wyżej, w „Gotowe”).
 3. Z [MAPA.md](MAPA.md#do-zrobienia) zostaje podgląd ringu z symulatora.
 4. Otwarte issues (backlog minigierek z #7 zamknięty 2026-10-30):
    - [#18](https://github.com/jgoliszewski/ITDarts/issues/18): statystyki do przerobienia. Oba kroki gotowe (wpisy w „Gotowe”); issue do zamknięcia z podsumowaniem.
+   - [#21](https://github.com/jgoliszewski/ITDarts/issues/21): gry imprezowe. Grilling zamknięty 2026-12-14: grupa Party, [Snakes and Ladders](GRY.md#snakes-and-ladders) i [Tic-Tac-Toe](GRY.md#tic-tac-toe); Darts Poker odrzucony. Wdrożenie w gałęzi `jgoliszewskiitboom/party-games`.
    - [#6](https://github.com/jgoliszewski/ITDarts/issues/6): ranking.
    - [#15](https://github.com/jgoliszewski/ITDarts/issues/15): tryb turniejowy. Grilling zamknięty 2026-12-08: decyzje w [TURNIEJE.md](TURNIEJE.md) i [ADR 0007](adr/0007-turniej-liczony-z-wynikow-meczow.md). Wdrożenie w gałęzi `jgoliszewskiitboom/tournaments`.
    - [#17](https://github.com/jgoliszewski/ITDarts/issues/17): polska wersja językowa. Grilling zamknięty 2026-12-07: decyzje w [UI.md](UI.md#język) i [ADR 0006](adr/0006-angielski-tekst-kluczem-slownika.md). Wdrożona: przełącznik „Language” w menu Pilota, słownik w `games/pl.ts`.
