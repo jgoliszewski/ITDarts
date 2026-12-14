@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseDart } from './darts.ts';
 import type { TurnEvent } from './turns.ts';
-import { seeded } from './turns.ts';
+import { removeBlock, seeded } from './turns.ts';
 import { LINES, drawGrid, tictactoe } from './tictactoe.ts';
 
 let clock = 0;
@@ -138,6 +138,16 @@ describe('tic-tac-toe teams', () => {
     const v0 = play(4);
     const v = play(4, cell(v0, 0), next, cell(v0, 0, 'D'), cell(v0, 1), next);
     expect(v.stats.map(s => [s.squares, s.steals])).toEqual([[1, 0], [1, 1], [0, 0], [0, 0]]);
+  });
+
+  it('plays on without a removed player, and keeps the last player of a team in', () => {
+    const rm: TurnEvent = { t: 'remove', player: 1, scope: 'match' };
+    const v = play(4, d('S1'), next, rm, d('S1'), next);
+    expect(v.thrower).toBe(2);
+    expect(play(4, d('S1'), next, rm).thrower).toBe(3);
+    expect(removeBlock('tictactoe', play(4), 1, 'match')).toBeNull();
+    expect(removeBlock('tictactoe', play(3), 1, 'match')).toBe('Fewer than two teams would be left: use End match');
+    expect(removeBlock('tictactoe', play(2), 1, 'match')).toBe('Fewer than two players would be left: use End match');
   });
 
   it('describes itself', () => {
