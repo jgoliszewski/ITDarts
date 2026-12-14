@@ -1,0 +1,212 @@
+import { describe, expect, it } from 'vitest';
+import { parseDart } from './darts.ts';
+import { drawBoard, snakes } from './snakes.ts';
+import type { TurnEvent } from './turns.ts';
+import { seeded } from './turns.ts';
+
+let clock = 0;
+const d = (s: string): TurnEvent => ({ t: 'dart', dart: parseDart(s)!, at: ++clock });
+const next: TurnEvent = { t: 'next', at: 0 };
+const visit = (...s: string[]): TurnEvent[] => [...s.map(d), next];
+const SEED = 7;
+const seed: TurnEvent = { t: 'seed', seed: SEED };
+const o = snakes.defaults;
+const board = drawBoard(seeded(SEED));
+const play = (...log: TurnEvent[]) => snakes.view([seed, ...log], 2, o);
+/** Cells a pawn can stand on after a move: not the start of a ladder or snake. */
+const starts = new Set([...board.ladders, ...board.snakes].map(([a]) => a));
+
+describe('snakes and ladders board', () => {
+  it('follows the generator rules for any seed', () => {
+    for (let s = 1; s <= 500; s++) {
+      const b = drawBoard(seeded(s));
+      expect(b.ladders).toHaveLength(8);
+      expect(b.snakes).toHaveLength(8);
+      const cells = [...b.ladders, ...b.snakes].flat();
+      expect(new Set(cells).size, `seed ${s}: a cell starts or ends two things`).toBe(32);
+      for (const [a, z] of b.ladders) {
+        expect(z - a).toBeGreaterThanOrEqual(10);
+        expect(a).toBeGreaterThanOrEqual(2);
+        expect(z).toBeLessThan(100);
+      }
+      for (const [a, z] of b.snakes) {
+        expect(a - z).toBeGreaterThanOrEqual(10);
+        expect(a).toBeLessThan(100);
+        expect(z).toBeGreaterThan(1);
+      }
+      expect(b.snakes.filter(([a]) => a >= 91).length).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('draws the same board from the same seed and another from another', () => {
+    expect(drawBoard(seeded(3))).toEqual(drawBoard(seeded(3)));
+    expect(drawBoard(seeded(3))).not.toEqual(drawBoard(seeded(4)));
+  });
+});
+
+describe('snakes and ladders moves', () => {
+  it('moves by the last digit of the number, 10 for 10 and 20, without multipliers', () => {
+    const m = (s: string) => snakes.view([seed, d(s)], 2, o).moves[0];
+    expect(m('S7').steps).toBe(7);
+    expect(m('T7').steps).toBe(7);
+    expect(m('D17').steps).toBe(7);
+    expect(m('S10').steps).toBe(10);
+    expect(m('T20').steps).toBe(10);
+  });
+
+  it('moves after every dart, the next dart starting from the new cell', () => {
+    const v = play(d('S1'), d('S1'));
+    expect(v.moves.map(x => [x.from, x.steps])).toEqual([[0, 1], [v.moves[0].to, 1]]);
+  });
+
+  it('climbs a ladder and slides down a snake, with a Happening for each', () => {
+    const [foot, top] = board.ladders.find(([a]) => a <= 10)
+      ?? (() => { throw new Error('seed 7 needs a ladder within 10'); })();
+    const v = play(d(`S${foot}`));
+    expect(v.pos[0]).toBe(top);
+    expect(v.moves[0]).toMatchObject({ from: 0, to: top, via: 'ladder', at: foot });
+    const fx = snakes.happenings([seed, d(`S${foot}`)], 2, o);
+    expect(fx).toContainEqual({ slot: 'V1D1:ladder', fact: { kind: 'game', event: 'ladder' } });
+
+    // Walk to a cell just before a snake's head, then land on it.
+    const [head, tail] = board.snakes[0];
+    const log = walkTo(head);
+    const w = snakes.view([seed, ...log], 1, o);
+    expect(w.pos[0]).toBe(tail);
+    expect(w.moves.at(-1)).toMatchObject({ to: tail, via: 'snake', at: head });
+    expect(snakes.happenings([seed, ...log], 1, o).some(h => h.fact.kind === 'game' && h.fact.event === 'snake')).toBe(true);
+  });
+
+  it('gives a miss 1–6 from the seed, the same on every replay', () => {
+    const v = play(d('MISS'));
+    expect(v.moves[0].luck).toBeGreaterThanOrEqual(1);
+    expect(v.moves[0].luck).toBeLessThanOrEqual(6);
+    expect(v.moves[0].steps).toBe(v.moves[0].luck);
+    expect(play(d('MISS'), d('S1'), { t: 'undo' }).moves[0]).toEqual(v.moves[0]);
+    expect(play(d('S5'), { t: 'fix', index: 0, dart: parseDart('MISS')! }).moves[0]).toEqual(v.moves[0]);
+  });
+
+  it('gives nothing for the misses filled in when a visit is closed early', () => {
+    const v = play(...visit('S1'), d('S2'));
+    expect(v.pos[0]).toBe(posAfter([1]));
+    expect(v.stats[0].darts).toBe(1);
+  });
+
+  it('takes a bull to the nearest ladder ahead and up it, or 10 cells with no ladder ahead', () => {
+    const first = [...board.ladders].sort((a, b) => a[0] - b[0])[0];
+    for (const bull of ['25', 'Bull']) {
+      const v = play(d(bull));
+      expect(v.moves[0]).toMatchObject({ from: 0, to: first[1], via: 'ladder', at: first[0], bull: true });
+    }
+    const lastFoot = Math.max(...board.ladders.map(([a]) => a));
+    const log = walkTo(freeFrom(lastFoot + 1, 1));
+    const v = snakes.view([seed, ...log, d('25')], 1, o);
+    const m = v.moves.at(-1)!;
+    expect(m.steps).toBe(10);
+    expect(m.bull).toBe(true);
+  });
+
+  it('bounces back from 100, and the cell after the bounce works', () => {
+    const c = freeFrom(96, -1);
+    const v = snakes.view([seed, ...walkTo(c), d('S9')], 1, o);
+    const m = v.moves.at(-1)!;
+    expect(m.from).toBe(c);
+    expect(m.bounce).toBe(true);
+    const back = 200 - c - 9;
+    const snake = board.snakes.find(([a]) => a === back);
+    const ladder = board.ladders.find(([a]) => a === back);
+    expect(m.to).toBe(snake?.[1] ?? ladder?.[1] ?? back);
+  });
+
+  it('wins at once on exactly 100, mid-visit, and places the rest by cell', () => {
+    const c = freeFrom(96, -1);
+    const log = walkTo(c);
+    const v = snakes.view([seed, ...log, d(`S${100 - c}`), d('S1')], 1, o);
+    expect(v.phase).toBe('matchWon');
+    expect(v.winners).toEqual([0]);
+    expect(v.visit.dartsLeft).toBe(0);
+    expect(v.moves.at(-1)!.to).toBe(100);
+
+    const two = snakes.view([seed, ...interleave(log), d(`S${100 - c}`)], 2, o);
+    expect(two.winners).toEqual([0]);
+    expect(two.stats.map(s => s.place)).toEqual([1, 2]);
+  });
+
+  it('ends a saved match with the furthest player winning, ties sharing', () => {
+    const end: TurnEvent = { t: 'end' };
+    const v = play(...visit('S5', 'S1'), ...visit('S2'), end);
+    expect(v.phase).toBe('matchWon');
+    expect(v.winners).toEqual(v.pos[0] > v.pos[1] ? [0] : v.pos[0] < v.pos[1] ? [1] : [0, 1]);
+    expect(play(end).winners).toEqual([]);
+  });
+
+  it('skips a removed player, who never wins', () => {
+    const v = play(...visit('S1'), { t: 'remove', player: 1, scope: 'match' }, ...visit('S1'));
+    expect(v.current).toBe(0);
+    expect(v.removed).toEqual([null, 'match']);
+  });
+
+  it('counts ladders, snakes and darts per player', () => {
+    const [foot] = board.ladders.find(([a]) => a <= 10)!;
+    const v = play(d(`S${foot}`), d('MISS'));
+    expect(v.stats[0]).toMatchObject({ ladders: 1, snakes: expect.any(Number), darts: 2 });
+  });
+
+  it('describes itself and shows the cells to go on the tiles', () => {
+    expect(snakes.describe(o, 2)).toBe('Snakes and Ladders');
+    expect(snakes.group).toBe('party');
+    expect(snakes.minPlayers).toBe(2);
+    const v = play(d('S2'));
+    expect(v.rows[1].value).toBe('0');
+  });
+});
+
+/** The nearest cell from `x` going by `dir` that starts no ladder or snake. */
+function freeFrom(x: number, dir: 1 | -1): number {
+  while (starts.has(x)) x += dir;
+  return x;
+}
+
+/** The cell after single darts of these numbers from 0, following ladders and snakes. */
+function posAfter(ns: number[]): number {
+  return snakes.view([seed, ...ns.map(n => d(`S${n}`))], 1, o).pos[0];
+}
+
+/** Solo darts that land on `cell`, stepping over starts of ladders and snakes on the way; the next dart can follow at once. */
+function walkTo(cell: number): TurnEvent[] {
+  const log: TurnEvent[] = [];
+  let pos = 0, inVisit = 0, landed = 0;
+  // Ends once a dart lands on `cell`, also when a snake or ladder then takes the pawn on.
+  while (landed !== cell) {
+    if (log.length > 60) throw new Error(`walk to ${cell}: too long, at ${pos}`);
+    let k = Math.min(9, cell - pos);
+    while (k > 1 && starts.has(pos + k) && pos + k !== cell) k--;
+    if (starts.has(pos + k) && pos + k !== cell) throw new Error(`cannot step over ${pos + k}`);
+    // A visit takes three darts, then the takeout; the last visit stays open.
+    if (inVisit === 3) {
+      log.push(next);
+      inVisit = 0;
+    }
+    log.push(d(`S${k}`));
+    inVisit++;
+    const move = snakes.view([seed, ...log], 1, o).moves.at(-1)!;
+    landed = move.at ?? move.to;
+    if (landed === pos || landed > cell) throw new Error(`walk to ${cell} stuck or overshot at ${landed}`);
+    pos = move.to;
+  }
+  if (inVisit === 3) log.push(next);
+  return log;
+}
+
+/** A solo walk turned into a 2-player log: player 1 throws S1 S1 S1 between player 0's visits. */
+function interleave(solo: TurnEvent[]): TurnEvent[] {
+  const out: TurnEvent[] = [];
+  let open: TurnEvent[] = [];
+  for (const e of solo) {
+    if (e.t === 'next') {
+      out.push(...open, next, d('S1'), d('S1'), d('S1'), next);
+      open = [];
+    } else open.push(e);
+  }
+  return [...out, ...open];
+}

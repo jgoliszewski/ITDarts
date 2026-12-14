@@ -39,6 +39,8 @@ const PATHS: Record<GameId, ReactNode> = {
   catch40: <><circle cx="12" cy="13.5" r="8" /><path d="M12 9v4.5l3 2M9.5 2.5h5" /></>,
   // Points won and lost on a double.
   bobs27: <><circle cx="12" cy="12" r="9" /><path d="M12 6.5v5M9.5 9h5M9.5 15.5h5" /></>,
+  // A ladder and a snake beside it.
+  snakes: <><path d="M4 21V3M9 21V3M4 7h5M4 12h5M4 17h5" /><path d="M19 4c-3 0-4 2-2.5 4s1.5 4-1 5.5S13 17 15 19.5" />{dot(19, 4)}</>,
 };
 
 /** One game's icon in the text colour; `stroke` is thinner when drawn big as a tile's background. */

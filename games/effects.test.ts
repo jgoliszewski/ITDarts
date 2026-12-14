@@ -8,6 +8,7 @@ import type { GameModule } from './index.ts';
 import { killer } from './killer.ts';
 import { atc } from './race.ts';
 import { shanghai } from './shanghai.ts';
+import { snakes } from './snakes.ts';
 import type { X01Options } from './x01/index.ts';
 import { x01 } from './x01/index.ts';
 
@@ -185,6 +186,17 @@ describe('minigame occurrences', () => {
     expect(triggerLabel({ kind: 'game', event: 'goal' })).toBe('Goal');
     const rules = [rule(1, { kind: 'matchWon' }), rule(2, { kind: 'game', event: 'goal' })];
     expect(pickRule(rules, cs)?.id).toBe(2);
+  });
+
+  it('fires Ladder and Snake, and they beat Match won on the winning dart', () => {
+    const seed = { t: 'seed', seed: 7 };
+    // Seed 7: a ladder from 9, a snake from 29.
+    expect(kinds(fired(snakes, [seed, d('S9')], snakes.defaults, 2))).toEqual(['dart', 'ladder']);
+    expect(kinds(fired(snakes, [seed, d('S8'), d('S8'), d('S9'), next, d('S4')], snakes.defaults, 1))).toEqual(['dart', 'snake']);
+    expect(triggerLabel({ kind: 'game', event: 'ladder' })).toBe('Ladder');
+    const won = [{ fact: { kind: 'game', event: 'ladder' } }, { fact: { kind: 'matchWon' } }] as Change[];
+    expect(pickRule([rule(1, { kind: 'matchWon' }), rule(2, { kind: 'game', event: 'ladder' })], won)?.id).toBe(2);
+    expect(pickRule([rule(1, { kind: 'matchWon' }), rule(2, { kind: 'game', event: 'snake' })], [{ fact: { kind: 'game', event: 'snake' } }, { fact: { kind: 'matchWon' } }] as Change[])?.id).toBe(2);
   });
 });
 

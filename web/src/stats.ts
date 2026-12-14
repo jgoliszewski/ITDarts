@@ -239,6 +239,7 @@ export const METRICS: Partial<Record<GameId, Metric[]>> = {
     best(m('Fastest goal (darts)'), 'minGoalDarts', 'lower'),
   ],
   gotcha: [counter('Gotchas', 'gotchas', true), place(), averageVisit(), best(m('Highest visit'))],
+  snakes: [counter('Ladders', 'ladders', true), place(), { ...counter('Snakes', 'snakes'), better: 'lower' }],
   bullseye: [
     counter('Points', 'points', true),
     { label: m('Bull hit rate'), better: 'higher', since: 'bulls', fmt: fmtPct, value: v => percent(v.bulls, v.darts), sub: v => dartsOf({ hits: v.bulls, darts: v.darts }) },

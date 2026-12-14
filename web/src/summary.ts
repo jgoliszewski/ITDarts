@@ -84,6 +84,7 @@ const DEFS: Partial<Record<GameId, Def[]>> = {
   knockout: [PLACE, AVG_VISIT, HIGH_VISIT, ['Visits', num('visits')]],
   hol: [PLACE, ['Visits survived', t => rate(t.survived, t.visits), 'higher'], HIGH_VISIT, ['Visits', num('visits')]],
   gotcha: [PLACE, AVG_VISIT, ['Gotchas', num('gotchas'), 'higher'], HIGH_VISIT, DARTS],
+  snakes: [PLACE, ['Ladders', num('ladders'), 'higher'], ['Snakes', num('snakes'), 'lower'], DARTS],
   football: [
     ['Goals', num('goals'), 'higher'],
     ['Darts per goal', t => ratio(t.darts, t.goals, 1), 'lower'],

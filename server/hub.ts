@@ -554,7 +554,7 @@ export class Hub {
       this.db.appendLive(e);
     }
     // Random draws come from a logged seed, so undo and fixes replay the same numbers; a rematch draws a new one.
-    if (gameId === 'randomco' || (gameId === 'atc' && opts.order === 'random') || (gameId === 'cricket' && opts.sectors === 'random') || (gameId === 'football' && opts.goalsOn === 'singles')) {
+    if (gameId === 'randomco' || (gameId === 'atc' && opts.order === 'random') || (gameId === 'cricket' && opts.sectors === 'random') || (gameId === 'football' && opts.goalsOn === 'singles') || gameId === 'snakes') {
       const e = { t: 'seed', seed: newSeed() };
       rec.events.push(e);
       this.db.appendLive(e);
@@ -1014,7 +1014,7 @@ export function savedOptions(rec: LiveRecord): LiveRecord['options'] {
 }
 
 /** Games where End match with Save ends the game itself, with the end screen first (docs/GRY.md). */
-const SAVE_ENDS: GameId[] = ['randomco', 'football', 'bullseye', 'freethrow', 'catch40', 'hare', 'bobs27'];
+const SAVE_ENDS: GameId[] = ['randomco', 'football', 'bullseye', 'freethrow', 'catch40', 'hare', 'bobs27', 'snakes'];
 
 /**
  * Rematch of Hare and Hounds (docs/GRY.md#hare-and-hounds): the roles swap, so last match's hound throws first as the hare.

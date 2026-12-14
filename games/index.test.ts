@@ -7,7 +7,7 @@ describe('game groups', () => {
       ['Classic', ['x01']],
       ['Practice', ['atc', 'fullboard', '121', 'randomco', 'freethrow', 'catch40', 'bobs27']],
       ['Versus', ['cricket', 'killer', 'hol', 'shanghai', 'knockout', 'football', 'bullseye', 'hare']],
-      ['Party', ['gotcha']],
+      ['Party', ['gotcha', 'snakes']],
     ]);
     expect(GAME_GROUPS.flatMap(g => g.ids).sort()).toEqual(Object.keys(GAMES).sort());
   });
