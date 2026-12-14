@@ -56,6 +56,7 @@ export const MOMENTS: Moment[] = [
   { id: 'goal', led: 'ton', name: 'Goal', group: 'Minigames', when: 'Football: a double with the ball', strength: 'M', mood: 'good', often: 'a few a game', sound: 'ton', note: 'Sound and LEDs of Ton' },
   { id: 'ladder', led: 'ton', name: 'Ladder', group: 'Minigames', when: 'Snakes and Ladders: up a ladder', strength: 'M', mood: 'good', often: 'a few a game', sound: 'ton', note: 'Sound and LEDs of Ton' },
   { id: 'snake', led: 'life-lost', name: 'Snake', group: 'Minigames', when: 'Snakes and Ladders: down a snake', strength: 'M', mood: 'bad', often: 'a few a game', sound: 'no-score', note: 'Sound and LEDs of Life lost' },
+  { id: 'stolen', led: 'bnb', name: 'Square stolen', group: 'Minigames', when: 'Tic-Tac-Toe: a double or treble takes a rival square', strength: 'M', mood: 'fun', often: 'a few a game', sound: 'bed-and-breakfast', note: 'Sound and LEDs of Bed and breakfast' },
   { id: 'life-lost', name: 'Life lost', group: 'Minigames', when: 'Killer, 121, Knockout: a life goes', strength: 'M', mood: 'bad', often: 'a few a game', sound: 'no-score' },
   { id: 'lowest', led: 'life-lost', name: 'Lowest visit', group: 'Minigames', when: 'Knockout: your visit is the lowest of the round so far', strength: 'M', mood: 'bad', often: 'a few a game', sound: 'no-score', note: 'Sound and LEDs of Life lost' },
   { id: 'killer', name: 'Became killer', group: 'Minigames', when: 'Killer: player becomes a killer', strength: 'M', mood: 'good', often: 'once per player', sound: null },

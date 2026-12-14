@@ -22,9 +22,9 @@ describe('LEDs of the Momenty', () => {
       const g = groupOfTrigger(b.triggers[0]);
       const sound = BUILTIN_SOUNDS.find(s => b.sound === builtinId(s.key));
       // Gotcha, Goal, Shanghai, Ladder and Snake borrow another Moment's sound; the rest match their own.
-      if (['b-shanghai', 'b-gotcha', 'b-goal', 'b-ladder', 'b-snake', 'b-life-lost', 'b-lowest', 'b-attempt-failed', 'b-sector-closed'].includes(b.id)) continue;
+      if (['b-shanghai', 'b-gotcha', 'b-goal', 'b-ladder', 'b-snake', 'b-stolen', 'b-life-lost', 'b-lowest', 'b-attempt-failed', 'b-sector-closed'].includes(b.id)) continue;
       if (sound) expect(sound.group, b.id).toBe(g);
-      if (b.led && !['b-shanghai', 'b-gotcha', 'b-goal', 'b-ladder', 'b-snake', 'b-lowest'].includes(b.id)) expect(LEDS[b.led].group, b.id).toBe(g);
+      if (b.led && !['b-shanghai', 'b-gotcha', 'b-goal', 'b-ladder', 'b-snake', 'b-stolen', 'b-lowest'].includes(b.id)) expect(LEDS[b.led].group, b.id).toBe(g);
     }
   });
 

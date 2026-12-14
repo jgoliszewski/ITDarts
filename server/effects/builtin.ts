@@ -99,6 +99,7 @@ export const BASE_RULES: BaseRule[] = [
   { id: 'b-goal', name: m('Goal'), triggers: [{ kind: 'game', event: 'goal' }], sound: builtinId('ton'), led: 'ton' },
   // Added 2026-12-14 (docs/EFEKTY.md): Snakes and Ladders, borrowing Ton and Life lost until they get their own.
   { id: 'b-ladder', name: m('Ladder'), triggers: [{ kind: 'game', event: 'ladder' }], sound: builtinId('ton'), led: 'ton' },
+  { id: 'b-stolen', name: m('Square stolen'), triggers: [{ kind: 'game', event: 'stolen' }], sound: builtinId('bed-and-breakfast'), led: 'bnb' },
   { id: 'b-snake', name: m('Snake'), triggers: [{ kind: 'game', event: 'snake' }], sound: builtinId('no-score'), led: 'life-lost' },
   { id: 'b-player-out', name: m('Player out'), triggers: [{ kind: 'game', event: 'eliminated' }], sound: builtinId('player-out'), led: 'player-out' },
   // Added 2026-10-28 (docs/MAPA.md): the minigame events, Leg start, and the sounds that were hard-coded before.

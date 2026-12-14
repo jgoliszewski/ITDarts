@@ -110,6 +110,7 @@ const PICKER: [KindChoice, string, string][] = [
   ['game:goal', m('Goal|football'), m('Football: a double with the ball')],
   ['game:ladder', m('Ladder'), m('Snakes and Ladders: up a ladder')],
   ['game:snake', m('Snake'), m('Snakes and Ladders: down a snake')],
+  ['game:stolen', m('Square stolen'), m('Tic-Tac-Toe: a double or treble takes a rival square')],
   ['game:sectorClosed', m('Sector closed'), m('Cricket')],
   ['game:becameKiller', m('Became killer'), m('Killer')],
   ['game:lifeLost', m('Life lost'), m('Killer, Knockout, Higher or Lower')],

@@ -7,7 +7,7 @@ import { m, t, tn, tr } from './i18n.ts';
 
 export type GameEvent =
   | 'newRecord' | 'eliminated' | 'lifeLost' | 'lowest' | 'becameKiller' | 'attemptFailed'
-  | 'whiteHorse' | 'shanghai' | 'gotcha' | 'goal' | 'marks' | 'sectorClosed' | 'sectorCleared' | 'targetHit' | 'ladder' | 'snake';
+  | 'whiteHorse' | 'shanghai' | 'gotcha' | 'goal' | 'marks' | 'sectorClosed' | 'sectorCleared' | 'targetHit' | 'ladder' | 'snake' | 'stolen';
 
 export type Fact =
   | { kind: 'dart'; dart: Dart }
@@ -45,7 +45,7 @@ export interface Happening {
 }
 
 /** Game events tied to a single dart: like the dart itself, a fix does not fire them. */
-const DART_LEVEL = new Set<GameEvent>(['targetHit', 'sectorCleared', 'sectorClosed', 'becameKiller', 'lifeLost', 'gotcha', 'ladder', 'snake']);
+const DART_LEVEL = new Set<GameEvent>(['targetHit', 'sectorCleared', 'sectorClosed', 'becameKiller', 'lifeLost', 'gotcha', 'ladder', 'snake', 'stolen']);
 
 export interface Change {
   fact: Fact;
@@ -116,7 +116,7 @@ export function matches(t: Trigger, f: Fact): boolean {
 
 /** Most important first. Game events and the hub's own triggers are not in the list from the grilling, so they sit around it. */
 const ORDER = [
-  'tournamentWon', 'newRecord', 'shanghai', 'goal', 'ladder', 'snake', 'matchWon', 'setWon', 'onlyCheckout', 'checkout', 'bust',
+  'tournamentWon', 'newRecord', 'shanghai', 'goal', 'ladder', 'snake', 'stolen', 'matchWon', 'setWon', 'onlyCheckout', 'checkout', 'bust',
   'eliminated', 'lifeLost', 'lowest', 'becameKiller', 'attemptFailed', 'whiteHorse', 'gotcha', 'marks', 'sectorClosed', 'sectorCleared', 'targetHit',
   'combo', 'total', 'range', 'left', 'dart', 'hit', 'miss', 'matchStart', 'legStart', 'nextPlayer', 'takeoutStart', 'takeoutEnd', 'boardOffline', 'boardOnline',
 ] as const;
@@ -169,7 +169,7 @@ export function pickRule<R extends RuleLike>(rules: R[], cs: Change[]): R | null
 
 // ---------- validation and wording ----------
 
-const GAME_EVENTS: GameEvent[] = ['newRecord', 'eliminated', 'lifeLost', 'lowest', 'becameKiller', 'attemptFailed', 'whiteHorse', 'shanghai', 'gotcha', 'goal', 'ladder', 'snake', 'marks', 'sectorClosed', 'sectorCleared', 'targetHit'];
+const GAME_EVENTS: GameEvent[] = ['newRecord', 'eliminated', 'lifeLost', 'lowest', 'becameKiller', 'attemptFailed', 'whiteHorse', 'shanghai', 'gotcha', 'goal', 'ladder', 'snake', 'stolen', 'marks', 'sectorClosed', 'sectorCleared', 'targetHit'];
 
 const isPattern = (p: unknown): p is DartPattern => {
   if (!p || typeof p !== 'object') return false;
@@ -233,6 +233,7 @@ export const GAME_EVENT_LABELS: Record<GameEvent, string> = {
   goal: m('Goal|football'),
   ladder: m('Ladder'),
   snake: m('Snake'),
+  stolen: m('Square stolen'),
   marks: m('Marks in visit'),
   sectorClosed: m('Sector closed'),
   sectorCleared: m('Sector cleared'),
