@@ -6,8 +6,13 @@ describe('game groups', () => {
     expect(GAME_GROUPS.map(g => [g.title, g.ids])).toEqual([
       ['Classic', ['x01']],
       ['Practice', ['atc', 'fullboard', '121', 'randomco', 'freethrow', 'catch40', 'bobs27']],
-      ['Versus', ['cricket', 'killer', 'hol', 'shanghai', 'gotcha', 'knockout', 'football', 'bullseye', 'hare']],
+      ['Versus', ['cricket', 'killer', 'hol', 'shanghai', 'knockout', 'football', 'bullseye', 'hare']],
+      ['Party', ['gotcha']],
     ]);
     expect(GAME_GROUPS.flatMap(g => g.ids).sort()).toEqual(Object.keys(GAMES).sort());
+  });
+
+  it('note under the Party header only', () => {
+    expect(GAME_GROUPS.map(g => g.note ?? null)).toEqual([null, null, null, 'No darts skill needed']);
   });
 });

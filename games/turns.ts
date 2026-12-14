@@ -390,7 +390,7 @@ export const rotate = (order: number[], k: number) => order.map((_, i) => order[
 export type GameId = 'x01' | 'atc' | 'fullboard' | '121' | 'cricket' | 'killer' | 'hol' | 'randomco' | 'shanghai' | 'gotcha' | 'knockout' | 'football' | 'bullseye' | 'freethrow' | 'hare' | 'catch40' | 'bobs27';
 
 /** The setup and /stats tiles come in these groups, in this order (docs/GRY.md, Setup na Pilocie). */
-export type GameGroup = 'classic' | 'practice' | 'versus';
+export type GameGroup = 'classic' | 'practice' | 'versus' | 'party';
 
 /** One setup option. The same text feeds the “i” hint and the Options part of “How to play”. */
 export interface OptionDef<O> {

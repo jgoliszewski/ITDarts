@@ -187,6 +187,8 @@ export const pl = {
   'Every dart counts at face value, as in X01. The screen shows the total of the visit, your average of 3 darts and your best visit.': 'Każda lotka liczy się wg wartości, jak w X01. Ekran pokazuje sumę tury, twoją średnią z 3 lotek i najlepszą turę.',
   'The game has no winner. With a limit it ends when the darts of the last visit are pulled; Finish ends it at any time, so Unlimited plays until you tap Finish.': 'Gra nie ma zwycięzcy. Z limitem kończy się, gdy wyjmiesz lotki z ostatniej tury; Zakończ kończy ją w każdej chwili, więc Bez limitu trwa, aż stukniesz Zakończ.',
   'Classic': 'Klasyczne',
+  'Party': 'Imprezowe',
+  'No darts skill needed': 'Bez umiejętności darta',
   'Practice': 'Trening',
   'Match mode off': 'Tryb meczu wył.',
   'No match mode': 'Bez trybu meczu',

@@ -185,7 +185,7 @@ export const gotcha: GameModule<GotchaOptions, GotchaView> = {
   id: 'gotcha',
   name: 'Gotcha',
   blurb: m('Race to an exact score. Match a rival to send them back to zero.'),
-  group: 'versus',
+  group: 'party',
   minPlayers: 2,
   defaults: DEFAULTS,
   options: OPTIONS,

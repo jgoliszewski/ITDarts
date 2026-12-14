@@ -24,10 +24,10 @@ describe('gotcha scoring', () => {
     expect(v.visitScore).toBe(85);
   });
 
-  it('defaults to 201, plays from 2 players, and sits in the Versus group', () => {
+  it('defaults to 201, plays from 2 players, and sits in the Party group', () => {
     expect(gotcha.defaults.target).toBe(201);
     expect(gotcha.minPlayers).toBe(2);
-    expect(gotcha.group).toBe('versus');
+    expect(gotcha.group).toBe('party');
     expect(gotcha.describe(o101, 2)).toBe('Gotcha · 101');
     expect(gotcha.normalizeOptions({ target: 301 }).target).toBe(301);
     expect(gotcha.normalizeOptions({ target: 500 }).target).toBe(201);
