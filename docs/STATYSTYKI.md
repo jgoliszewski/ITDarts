@@ -25,7 +25,7 @@ Postanowienia z grillingu z 2026-10-25 ([#4](https://github.com/jgoliszewski/ITD
 ## Co wchodzi do statystyk
 
 - **Statystyki rzutowe** (średnie, liczniki, checkouty) zarejestrowanych graczy liczą się zawsze, także w meczach z gośćmi i w grze solo.
-- **Winrate i head-to-head:** tylko zakończone mecze, w których grało co najmniej dwóch graczy i wszyscy są zarejestrowani, a gracz nie został wycofany z meczu. Ta sama definicja (`matches.counts_results`) dotyczy minigierek, patrz „Winrate w minigierkach”.
+- **Winrate i head-to-head:** tylko zakończone mecze, w których grało co najmniej dwóch graczy i wszyscy są zarejestrowani, a gracz nie został wycofany z meczu. Mecz drużynowy się nie liczy ([DRUZYNY.md](DRUZYNY.md#statystyki)). Ta sama definicja (`matches.counts_results`) dotyczy minigierek, patrz „Winrate w minigierkach”.
 - **„End match” w trakcie meczu** pyta, czy zapisać mecz do statystyk:
   - „Discard” usuwa mecz całkowicie, także z historii;
   - „Save” dodaje wszystkie tury do statystyk rzutowych. Checkout %, najkrótszy leg i rekordy liczą tylko dokończone legi. Mecz nie wchodzi do winrate.

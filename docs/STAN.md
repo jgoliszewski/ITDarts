@@ -1,6 +1,6 @@
 # ITDarts: stan prac
 
-Stan na 2026-12-09. Aktualizuj przy każdym większym kroku.
+Stan na 2026-12-14. Aktualizuj przy każdym większym kroku.
 
 ## Gałęzie
 
@@ -325,7 +325,8 @@ Brak otwartych. Ostatnie cztery poprawione 2026-10-30 (wyżej, w „Gotowe”).
    - [#6](https://github.com/jgoliszewski/ITDarts/issues/6): ranking.
    - [#15](https://github.com/jgoliszewski/ITDarts/issues/15): tryb turniejowy. Grilling zamknięty 2026-12-08: decyzje w [TURNIEJE.md](TURNIEJE.md) i [ADR 0007](adr/0007-turniej-liczony-z-wynikow-meczow.md). Wdrożenie w gałęzi `jgoliszewskiitboom/tournaments`.
    - [#17](https://github.com/jgoliszewski/ITDarts/issues/17): polska wersja językowa. Grilling zamknięty 2026-12-07: decyzje w [UI.md](UI.md#język) i [ADR 0006](adr/0006-angielski-tekst-kluczem-slownika.md). Wdrożona: przełącznik „Language” w menu Pilota, słownik w `games/pl.ts`.
-5. Hosting w internecie, gdy się zdecydujemy: plan i kolejność prac w [HOSTING.md](HOSTING.md), zaczynając od prototypu kiosku jako przekaźnika.
+5. Mecze drużynowe w X01 i Cricket: grilling zamknięty 2026-12-14, decyzje w [DRUZYNY.md](DRUZYNY.md), makieta kroku Players w `.scratch/teams/`. Do wdrożenia.
+6. Hosting w internecie, gdy się zdecydujemy: plan i kolejność prac w [HOSTING.md](HOSTING.md), zaczynając od prototypu kiosku jako przekaźnika.
 
 ## Materiały poza repo
 
