@@ -20,6 +20,7 @@ import { attemptBar, axis121, axisCatch40, ladderMarks, recordPanel } from '../r
 import { livesOf, playerPanel, recordNow, tileCells, tileKey, tileProgress, tileScore, turnValue } from '../tiles.ts';
 import { boardNote } from './boardHero.ts';
 import { CricketGrid, HolScale, RaceBoard, ToBeat, attemptEnd, hasBoard, heroNote, recordBound, roleOf } from './MiniBoard.tsx';
+import { SnakesBoard } from './SnakesBoard.tsx';
 
 interface GameMainProps {
   m: LiveMatch;
@@ -66,8 +67,8 @@ function StripDarts({ m, flash, onDart, canEdit }: { m: LiveMatch; flash: number
         const addable = canEdit && i === visit.darts.length && visit.dartsLeft > 0 && v.phase === 'throwing' && !bust;
         return <DartTile key={i} onClick={addable ? () => onDart(i) : undefined} />;
       }
-      const face = dartFace(m, d);
-      const tone = isX01(m) ? (dead![i] ? 'dead' : '') : dartTone(m, m.view.visit.good[i], d);
+      const face = dartFace(m, d, i);
+      const tone = isX01(m) ? (dead![i] ? 'dead' : '') : dartTone(m, m.view.visit.good[i], d, i);
       return <DartTile key={`${i}-${flash}`} face={face} tone={tone} corrected={flash === i}
         onClick={canEdit ? () => onDart(i) : undefined} actionLabel={t('Fix dart {n}: {field}', { n: i + 1, field: face.field })} />;
     })}
@@ -161,6 +162,7 @@ const thrownOf = (visit: { darts: { dart: Dart }[] }) => visit.darts.map(d => la
 export function Scene({ m, onRecords }: { m: LiveMatch; onRecords: () => void }) {
   if (!isX01(m) && hasBoard(m)) return <section className="card bcard"><RaceBoard m={m} /></section>;
   if (isX01(m)) return <section className="card scene"><X01Scene m={m} /></section>;
+  if (m.game === 'snakes') return <section className="card bcard"><SnakesBoard m={m} /></section>;
   if (m.game === '121' || m.game === 'catch40') return <section className="card scene"><AttemptScene m={m} onRecords={onRecords} /></section>;
   return <section className="card scene"><NumberScene m={m} /></section>;
 }

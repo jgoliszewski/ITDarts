@@ -139,6 +139,7 @@ export function turnValue(m: LiveMatch): { text: string; tone: '' | 'zero' | 'bu
   if (m.game === 'cricket') return n(m.view.visitMarks);
   if (m.game === 'bullseye') return n(m.view.visitPoints, signed(m.view.visitPoints, true));
   if (m.game === 'bobs27') return n(m.view.delta, signed(m.view.delta, true));
+  if (m.game === 'snakes') { const x = visitScored(m) ?? 0; return n(x, signed(x, true)); }
   const scored = visitScored(m);
   return n(scored ?? m.view.visit.good.filter(Boolean).length);
 }
