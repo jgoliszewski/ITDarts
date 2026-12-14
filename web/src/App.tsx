@@ -9,7 +9,7 @@ import { HowToCard, HowToScreen } from './components/HowTo.tsx';
 import { Dialog, Icon, Logo, Presence, Toasts, act, toast, useModal } from './components/ui.tsx';
 import { usePopupFit } from './components/popupFit.ts';
 import type { LobbyRecord } from '../../server/protocol.ts';
-import { endsNormally, isX01, presetFor } from './match.ts';
+import { endsNormally, isX01, presetFor, throwing } from './match.ts';
 import { onFx, useSnapshot } from './net.ts';
 import { playCaller, playSound, setMaster, stopLeftoverFile } from './sound.ts';
 import { BoardPanel } from './screens/BoardPanel.tsx';
@@ -296,7 +296,7 @@ function Main({ s }: { s: ClientState }) {
   useEffect(() => setPreset(p => presetFor(p, pilotOnly)), [pilotOnly]);
   const sheet = fix && m && (
     // Keyed by width: turning to the wide layout swaps the sheet's box, and the new box needs its own focus trap.
-    <FixSheet key={wide ? 'wide' : 'sheet'} target={fix} visit={m.view.visit.darts} wide={wide} who={m.roster[m.view.current].name} onPick={pickFix} onClose={() => setFix(null)} />
+    <FixSheet key={wide ? 'wide' : 'sheet'} target={fix} visit={m.view.visit.darts} wide={wide} who={m.roster[throwing(m)].name} onPick={pickFix} onClose={() => setFix(null)} />
   );
   const dialogs = (
     <>

@@ -21,6 +21,8 @@ export interface StatVisit {
   dartsCount: number;
   darts: Dart[];
   checkOut: CheckOut;
+  /** From a team match: no First 9 and no best leg, the leg was the team's (docs/DRUZYNY.md#statystyki). */
+  team?: boolean;
 }
 
 /** One start score a player has played: legs played and the fewest darts of a won leg. */
@@ -87,7 +89,7 @@ export function x01Stats(visits: StatVisit[]): X01Stats {
   for (const v of visits) {
     points += v.scored;
     darts += v.dartsCount;
-    if (v.visitNo <= 3) {
+    if (v.visitNo <= 3 && !v.team) {
       p9 += v.scored;
       d9 += v.dartsCount;
     }
@@ -96,8 +98,10 @@ export function x01Stats(visits: StatVisit[]): X01Stats {
     if (v.scored >= 100) c100++;
     else if (v.scored >= 80) c80++;
     else if (v.scored >= 60) c60++;
-    legDarts.set(v.legId, (legDarts.get(v.legId) ?? 0) + v.dartsCount);
-    legStart.set(v.legId, v.startScore);
+    if (!v.team) {
+      legDarts.set(v.legId, (legDarts.get(v.legId) ?? 0) + v.dartsCount);
+      legStart.set(v.legId, v.startScore);
+    }
     if (v.legWon) legsWon.add(v.legId);
 
     if (!v.legFinished) continue;

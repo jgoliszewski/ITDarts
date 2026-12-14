@@ -6,6 +6,8 @@ import type { BullOff } from '../../../games/x01/rules.ts';
 import type { AvatarSpec } from '../../../server/avatar.ts';
 import { m, t, tr } from '../i18n.ts';
 import { Avatar } from './Avatar.tsx';
+import { SegmentedControl } from './controls.tsx';
+import { teamName } from '../../../games/teams.ts';
 import { GameIcon } from './GameIcon.tsx';
 import { Icon } from './primitives.tsx';
 
@@ -99,8 +101,8 @@ export const THROW_FIRST: ThrowFirstOption<BullOff>[] = [
 ];
 
 /** The caption over who-throws-first, with “With 2 or more players” always in place so nothing moves. */
-export function ThrowFirstHead({ off }: { off: boolean }) {
-  return <div className="ns-th"><span className="caps" id="tf-label">{t('Who throws first')}</span><span className={`ns-th-note ${off ? 'shown' : ''}`}>{t('With 2 or more players')}</span></div>;
+export function ThrowFirstHead({ off, teams = false }: { off: boolean; teams?: boolean }) {
+  return <div className="ns-th"><span className="caps" id="tf-label">{t('Who throws first')}</span><span className={`ns-th-note ${off || teams ? 'shown' : ''}`}>{teams && !off ? t('One dart per team') : t('With 2 or more players')}</span></div>;
 }
 
 /**
@@ -128,5 +130,49 @@ export function ThrowFirst<T extends string>({ value, options, disabled, onChang
         </button>
       ))}
     </div>
+  );
+}
+
+/** Who throws first in a team match: the same choices, told of teams (docs/DRUZYNY.md#kto-zaczyna). */
+export const THROW_FIRST_TEAMS: ThrowFirstOption<BullOff>[] = THROW_FIRST.map(o => ({
+  ...o,
+  text: o.value === 'off' ? m('Starting team drawn at the start.') : o.value === 'closest' ? m('Bull-off: first player of each team.') : m('Bull-off by PDC rules, first player of each team.'),
+}));
+
+/** Teams Off / 2 / 3 / 4 in the lineup card; below 3 players it only dims, with its note in place. */
+export function TeamsSwitch({ value, off, onChange }: { value: number; off: boolean; onChange: (k: number) => void }) {
+  return (
+    <div className={`ns-teams ${off ? 'off' : ''}`}>
+      <span className="caps">{t('Teams')}</span>
+      <div className="ns-teams-c" inert={off}>
+        <SegmentedControl label={t('Teams')} value={off ? 0 : value} options={[{ value: 0, label: t('Off') }, { value: 2, label: '2' }, { value: 3, label: '3' }, { value: 4, label: '4' }]} onChange={onChange} />
+      </div>
+      {off && <span className="ns-th-note shown">{t('With 3 or more players')}</span>}
+    </div>
+  );
+}
+
+/**
+ * A pill per team in its colour: number, name from the names, overlapping avatars. A tap on a player moves him to the
+ * next team; an empty team says so.
+ */
+export function TeamPills({ teams, onMove, onShuffle }: { teams: { key: string; name: string; face: AvatarSpec }[][]; onMove: (key: string) => void; onShuffle: () => void }) {
+  return (
+    <>
+      {teams.map((ps, s) => (
+        <div key={s} className={`ns-team ${ps.length ? '' : 'empty'}`} style={{ '--c': `var(--p${s + 1})` } as CSSProperties}>
+          <span className="ns-team-no num">{s + 1}</span>
+          <span className="ns-team-nm">{ps.length ? teamName(ps.map(p => p.name)) : t('Empty')}</span>
+          <span className="ns-team-avs">
+            {ps.map(p => (
+              <button key={p.key} aria-label={t('Move {name} to team {n}', { name: p.name, n: ((s + 1) % teams.length) + 1 })} onClick={() => onMove(p.key)}>
+                <Avatar a={p.face} name={p.name} decorative />
+              </button>
+            ))}
+          </span>
+        </div>
+      ))}
+      <button className="btn ghost ns-shuffle" onClick={onShuffle}>{t('Shuffle teams')}</button>
+    </>
   );
 }

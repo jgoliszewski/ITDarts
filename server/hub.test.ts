@@ -1303,3 +1303,59 @@ describe('tournaments (docs/TURNIEJE.md, ADR 0007)', () => {
     expect((await stateOf()()).match!.tournament).toMatchObject({ id, slot: 'R1M1', round: 'Semi-final' });
   });
 });
+
+describe('team matches (docs/DRUZYNY.md)', () => {
+  const rows = () => db.sql.prepare('SELECT position, legs_won, won FROM match_players ORDER BY position').all() as { position: number; legs_won: number; won: number }[];
+  const players = () => ['Ann', 'Bob', 'Cy', 'Dee'].map(name => ({ playerId: db.createPlayer(name), name }));
+
+  it('saves a won team match for every player of the team, with no winrate', async () => {
+    const pilot = client(true);
+    await pilot({ type: 'startMatch', game: 'x01', options: { bullOff: 'off', startScore: 101, matchMode: { kind: 'legs', firstTo: 1 }, teams: [0, 1, 0, 1] }, roster: players() });
+    // Ann scores 1, Bob 1, Cy finishes the 100 left for Ann's team.
+    for (const s of ['S1', 'S1']) {
+      await pilot(dart(s));
+      await pilot({ type: 'next' });
+    }
+    for (const s of ['T20', 'D20']) await pilot(dart(s));
+    await pilot({ type: 'endMatch', save: true });
+    expect(rows().map(r => [r.legs_won, r.won])).toEqual([[1, 1], [0, 0], [1, 1], [0, 0]]);
+    expect(db.sql.prepare('SELECT counts_results AS c, json_extract(options, \'$.teams\') AS t FROM matches').get()).toEqual({ c: 0, t: '[0,1,0,1]' });
+    expect(db.lastMatch()!.teams).toEqual([[0, 2], [1, 3]]);
+  });
+
+  it('saves a cricket team win for every player of the team (docs/DRUZYNY.md#cricket)', async () => {
+    const pilot = client(true);
+    await pilot({ type: 'startMatch', game: 'cricket', options: { bullOff: 'off', teams: [0, 1, 0, 1] }, roster: players() });
+    // Ann's team closes everything, Bob's team misses.
+    for (const v of [['T20', 'T19'], [], ['T18', 'T17'], [], ['T16', 'T15'], [], ['Bull', '25']]) {
+      for (const s of v) await pilot(dart(s));
+      await pilot({ type: 'next' });
+    }
+    await pilot({ type: 'closeMatch', then: 'summary' });
+    expect(rows().map(r => [r.legs_won, r.won])).toEqual([[1, 1], [0, 0], [1, 1], [0, 0]]);
+  });
+
+  it('plays without teams in a game that has none, or with fewer than three players', async () => {
+    const pilot = client(true);
+    await pilot({ type: 'startMatch', game: 'atc', options: { bullOff: 'off', teams: [0, 1, 0] }, roster: roster(3) });
+    expect(db.loadLive()!.options).not.toHaveProperty('teams');
+    await pilot({ type: 'endMatch', save: false });
+    await pilot({ type: 'startMatch', game: 'x01', options: { bullOff: 'off', teams: [0, 1] }, roster: roster(2) });
+    expect(db.loadLive()!.options).not.toHaveProperty('teams');
+  });
+
+  it('draws the order of the teams for a bull-off and keeps the players in their teams', async () => {
+    const pilot = client(true);
+    await pilot({ type: 'startMatch', game: 'x01', options: { bullOff: 'closest', teams: [0, 1, 0, 1] }, roster: roster(4) });
+    const live = db.loadLive()!;
+    expect(live.roster.map(r => r.name)).toEqual(['Ann', 'Bob', 'Cy', 'Dee']);
+    expect([[0, 1, 0, 1], [1, 0, 1, 0]]).toContainEqual((live.options as { teams: number[] }).teams);
+  });
+
+  it('refuses to remove the last player of the second-to-last team', async () => {
+    const pilot = client(true);
+    await pilot({ type: 'startMatch', game: 'x01', options: { bullOff: 'off', teams: [0, 1, 0] }, roster: roster(3) });
+    expect((await pilot(remove(0))).ok).toBe(true);
+    expect((await pilot(remove(2))).ok).toBe(false);
+  });
+});

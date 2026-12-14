@@ -5,6 +5,7 @@ import { MAX_PLAYERS } from '../../games/index.ts';
 import type { GameModule } from '../../games/index.ts';
 import { signed } from '../../games/turns.ts';
 import { holValue } from '../../games/hol.ts';
+import { rotateTeams, teamName } from '../../games/teams.ts';
 import type { DartRec } from '../../games/x01/engine.ts';
 import type { ClientState, Command, LiveMatch } from '../../server/protocol.ts';
 import { t, tn } from './i18n.ts';
@@ -19,6 +20,26 @@ export const isX01 = (m: LiveMatch): m is X01Match => m.game === 'x01';
 /** Note on a removed player's row (docs/UI.md#wycofanie-gracza), or null. */
 export const removedNote = (m: LiveMatch, i: number): string | null =>
   m.view.removed[i] === 'match' ? t('Left') : m.view.removed[i] === 'leg' ? t('Back next leg') : null;
+
+/** Drużyny of the match (docs/DRUZYNY.md): the players of each team in throwing order, or null without teams. */
+export const teamsOf = (m: LiveMatch): number[][] | null => (m.view as { teams?: number[][] | null }).teams ?? null;
+
+/** Who throws now (roster index): in a team match one player of the team on turn (`view.current`). */
+export const throwing = (m: LiveMatch): number => (m.view as { thrower?: number }).thrower ?? m.view.current;
+
+/** Side `s` (a team in a team match, otherwise a player) by name: “Ania, Ola & Ewa”. */
+export const sideName = (m: LiveMatch, s: number): string => {
+  const teams = teamsOf(m);
+  return teams ? teamName(teams[s].map(p => m.roster[p].name)) : m.roster[s].name;
+};
+
+/** The removal note of side `s`: a team is out only when all its players are. */
+export const sideRemovedNote = (m: LiveMatch, s: number): string | null => {
+  const teams = teamsOf(m);
+  if (!teams) return removedNote(m, s);
+  const r = teams[s].map(p => m.view.removed[p]);
+  return r.every(x => x === 'match') ? t('Left') : r.every(Boolean) ? t('Back next leg') : null;
+};
 
 /** Props that make a player row open the removal dialog; only the pilot gets them. */
 export const pickProps = (onPick: ((i: number) => void) | undefined, i: number, name: string) =>
@@ -114,7 +135,7 @@ export const withTournament = (m: LiveMatch, line: string) => (m.tournament ? `$
 
 /** Names of the winners, for end screens. */
 export function winnersOf(m: MiniMatch): string {
-  const names = m.view.winners.map(i => m.roster[i].name);
+  const names = m.view.winners.map(i => sideName(m, i));
   return names.length ? names.join(' & ') : m.roster.length > 1 ? t('Team') : m.roster[0].name;
 }
 
@@ -226,7 +247,8 @@ export const cricketHeaders = (players: number, overflow: boolean): 'names' | 'a
 export function x01Dead(m: X01Match): boolean[] {
   const v = m.view;
   const darts = v.visit.darts;
-  const p = v.visit.player;
+  // Check-in and the score are the team's in a team match (docs/DRUZYNY.md#wynik).
+  const p = v.teams ? v.teams.findIndex(ps => ps.includes(v.visit.player)) : v.visit.player;
   if (m.options.checkIn === 'straight') return darts.map(() => false);
   let inn = v.checkedIn[p] && v.scores[p] + (v.visit.bust ? 0 : v.visit.total) !== m.options.startScore;
   return darts.map(d => {
@@ -292,6 +314,23 @@ export function lineupHint(g: Pick<GameModule, 'minPlayers' | 'maxPlayers'>, n: 
 /** The roster as sent to startMatch: Random (bull-off 'off') with 2+ players draws the throwing order here; Closest and PDC keep it, the server draws the bull-off order. */
 export const throwOrder = <T,>(roster: T[], bullOff: 'off' | 'closest' | 'pdc', rnd: () => number = Math.random): T[] =>
   bullOff === 'off' && roster.length >= 2 ? shuffled(roster, rnd) : roster;
+
+/**
+ * The team of each picked player (docs/DRUZYNY.md#tworzenie-drużyn-krok-players): in pick order 1, 2, … k, 1, 2, …,
+ * unless moved (by a tap or Shuffle teams) to another team that still exists.
+ */
+export const teamSplit = (keys: string[], k: number, moved: Record<string, number>): number[] =>
+  keys.map((key, i) => (moved[key] !== undefined && moved[key] < k ? moved[key] : i % k));
+
+/** Shuffle teams: a new draw that keeps the size of every team. */
+export const shuffleTeams = (keys: string[], split: number[], rnd: () => number = Math.random): Record<string, number> => {
+  const drawn = shuffled(split, rnd);
+  return Object.fromEntries(keys.map((key, i) => [key, drawn[i]]));
+};
+
+/** The split as sent to startMatch: Random draws the starting team by turning the team numbers; a bull-off keeps them. */
+export const teamOrder = (split: number[], bullOff: 'off' | 'closest' | 'pdc', rnd: () => number = Math.random): number[] =>
+  bullOff === 'off' ? rotateTeams(split, Math.floor(rnd() * (Math.max(...split) + 1))) : split;
 
 /** Fisher–Yates copy. */
 export function shuffled<T>(a: T[], rnd: () => number = Math.random): T[] {

@@ -15,7 +15,7 @@ import { RoleToken } from '../components/HeroBoard.tsx';
 import { Pips } from '../components/PlayerRow.tsx';
 import { t } from '../i18n.ts';
 import type { MiniMatch, X01Match } from '../match.ts';
-import { cricketHeaders, dartFace, dartTone, heroCorner, isX01, legTarget, playOrder, removedNote, x01Dead } from '../match.ts';
+import { cricketHeaders, dartFace, dartTone, heroCorner, isX01, legTarget, playOrder, removedNote, sideName, sideRemovedNote, teamsOf, throwing, x01Dead } from '../match.ts';
 import { attemptBar, axis121, axisCatch40, ladderMarks, recordPanel } from '../records.ts';
 import { livesOf, playerPanel, recordNow, tileCells, tileKey, tileProgress, tileScore, turnValue } from '../tiles.ts';
 import { boardNote } from './boardHero.ts';
@@ -119,11 +119,14 @@ export function PlayerColumn({ m, board, overflow, onRecords }: { m: LiveMatch; 
   const rec = !isX01(m) && m.record ? recordPanel(m.record, m.roster, p, recordBound(m), recordNow(m)) : null;
   // Cricket columns that show avatars (or numbers from 5 players) leave the names to this legend (docs/UI.md, Awatary graczy).
   const headers = cricketHeaders(m.roster.length, overflow);
-  const legend = m.game === 'cricket' && headers !== 'names';
+  const legend = m.game === 'cricket' && !teamsOf(m) && headers !== 'names';
   const faces = useFaces(m.roster);
+  const teams = teamsOf(m);
+  const who = m.roster[throwing(m)].name;
   return (
     <section className="card pcol">
-      <div className="pname"><span>{m.roster[p].name}</span></div>
+      <div className="pname"><span>{who}</span></div>
+      {teams && <div className="pteam" style={{ '--c': `var(--p${p + 1})` } as CSSProperties}>{sideName(m, p)}</div>}
       <Extras m={m} />
       <div className="pbig">
         {panel.label && <span className={`caps ${panel.aim ? 'o' : ''} ${m.game === 'killer' && m.view.killer[p] ? 'killer' : ''}`}>{panel.label}</span>}
@@ -143,7 +146,7 @@ export function PlayerColumn({ m, board, overflow, onRecords }: { m: LiveMatch; 
       )}
       {rec && <RecordPanel cells={rec} onOpen={onRecords} />}
       {panel.stats.length > 0 && (
-        <div className={`slist ${rec ? 'after' : ''}`} aria-label={`${m.roster[p].name} · ${t('This match')}`}>
+        <div className={`slist ${rec ? 'after' : ''}`} aria-label={`${who} · ${t('This match')}`}>
           {panel.stats.map(([l, val]) => <div key={l}><span>{l}</span><b className="num">{val}</b></div>)}
         </div>
       )}
@@ -164,7 +167,7 @@ export function Scene({ m, onRecords }: { m: LiveMatch; onRecords: () => void })
 
 /** X01: the checkout and the second route, or Setup darts from 220 down; under it the visits of this leg. */
 function X01Scene({ m }: { m: X01Match }) {
-  const v = m.view, p = v.current, score = v.scores[p];
+  const v = m.view, p = v.thrower, score = v.scores[v.current];
   const alt = v.checkout ? altRoute(score, v.visit.dartsLeft, m.options.checkOut === 'double') : null;
   const open = v.visit.player === p && v.visit.darts.length > 0;
   return <>
@@ -204,8 +207,31 @@ function NumberScene({ m }: { m: MiniMatch }) {
 /** The player tiles: tile A up to 4 players, one line each from 5 (docs/UI.md, Kafelek gracza). */
 function Tiles({ m, onPick }: { m: LiveMatch; onPick?: (i: number) => void }) {
   const faces = useFaces(m.roster);
-  const line = m.roster.length > 4;
+  const teams = teamsOf(m);
+  const line = (teams ?? m.roster).length > 4;
   const v = m.view;
+  // A team's tile (docs/DRUZYNY.md#ekran-wyników): its colour, its players' avatars with the thrower ringed, the team's score.
+  if (teams) return (
+    <div className="tiles teams">
+      {playOrder(m).map(s => {
+        const name = sideName(m, s);
+        const note = sideRemovedNote(m, s);
+        const active = s === v.current && v.phase !== 'bulloff';
+        const avatar = (
+          <span className="av tavs">
+            {teams[s].map(p => <Avatar key={p} a={faces[p]} name={m.roster[p].name} left={!!removedNote(m, p)} ring={active && p === throwing(m) ? 'var(--c)' : undefined} decorative />)}
+          </span>
+        );
+        // The pilot picks the player to remove in the dialog.
+        const pick = teams[s].find(p => !v.removed[p]) ?? teams[s][0];
+        return (
+          <PlayerTile key={s} name={name} line={false} active={active} out={!!note} avatar={avatar} color={`var(--p${s + 1})`}
+            score={tileScore(m, s)} cells={tileCells(m, s)} keys={tileKey(m, s)} progress={tileProgress(m, s)}
+            onRemove={onPick ? () => onPick(pick) : undefined} />
+        );
+      })}
+    </div>
+  );
   return (
     <div className={`tiles ${line ? 'lines' : ''}`}>
       {playOrder(m).map(i => {

@@ -21,6 +21,7 @@ import type { MiniView } from '../games/turns.ts';
 import type { Removed } from '../games/turns.ts';
 import { setLang, t, tn } from '../games/i18n.ts';
 import { dartCue, newSeed, removeBlock } from '../games/turns.ts';
+import { MIN_TEAM_PLAYERS, TEAM_GAMES, perPlayer, relabelTeams, rotateTeams, sidesOf, teamsWithout } from '../games/teams.ts';
 import type { X01View } from '../games/x01/index.ts';
 import { callerLines } from '../games/x01/index.ts';
 import type { Change, Fact, Happening } from '../games/effects.ts';
@@ -534,8 +535,17 @@ export class Hub {
     this.shownTournament = this.summaryTournament = null;
     // Alone there is nobody to bull off against, whatever the setup says.
     const opts = { ...game.normalizeOptions(options), ...(roster.length === 1 && { bullOff: 'off' }) };
+    // Drużyny only in their games and with a split that fits the roster (docs/DRUZYNY.md).
+    if ('teams' in opts && (!TEAM_GAMES.includes(gameId) || roster.length < MIN_TEAM_PLAYERS || !sidesOf(opts.teams as number[], roster.length).teams)) delete opts.teams;
     // With a bull-off the throwing order of the bull-off itself is drawn (docs/UI.md#bull-off-z-tarczy); the saved roster is already shuffled, so replay stays deterministic.
-    if (opts.bullOff === 'closest' || opts.bullOff === 'pdc') shuffle(roster);
+    // Teams draw the order of the teams and keep their players' order.
+    if (opts.bullOff === 'closest' || opts.bullOff === 'pdc') {
+      if ('teams' in opts && opts.teams) {
+        const perm = Array.from({ length: Math.max(...(opts.teams as number[])) + 1 }, (_, i) => i);
+        shuffle(perm);
+        opts.teams = relabelTeams(opts.teams as number[], perm);
+      } else shuffle(roster);
+    }
     const rec: LiveRecord = { key: randomUUID(), game: gameId, options: opts, roster, startedAt: Date.now(), events: [], tournament };
     this.db.startLive(rec);
     if (gameId === 'killer') {
@@ -589,8 +599,8 @@ export class Hub {
       }
       this.db.saveMatch({
         game: rec.game, options: savedOptions(rec), roster: rec.roster, startedAt: rec.startedAt, endedAt: Date.now(),
-        status, winners, sets: 'sets' in view ? view.sets : [], legs,
-        legsWon: game.points?.of(view),
+        status, winners, sets: 'sets' in view ? perPlayer(view.sets, sides(rec)) : [], legs,
+        legsWon: legsWon(rec, view),
         variant: scores ? this.variant(rec)!.key : null,
         scores: scores ?? undefined,
         stats: mini?.stats,
@@ -955,26 +965,35 @@ export class Hub {
 const HISTORY = 20;
 
 /** Status and winners (roster indexes) the match is saved with when it ends now. */
+/** The sides of the match: its Drużyny, or every player on his own (games/teams.ts). */
+const sides = (rec: LiveRecord) => sidesOf((rec.options as { teams?: number[] }).teams, rec.roster.length);
+
+/** Status and winners (roster indexes) the match is saved with when it ends now. A team wins for all its players. */
 function outcome(rec: LiveRecord, view: X01View | MiniView): { status: 'finished' | 'ended'; winners: number[] } {
+  const S = sides(rec);
+  const players = (won: number[]) => won.flatMap(s => S.members[s]);
   if (view.phase === 'matchWon') {
-    return { status: 'finished', winners: 'winners' in view ? view.winners : view.matchWinner === null ? [] : [view.matchWinner] };
+    return { status: 'finished', winners: players('winners' in view ? view.winners : view.matchWinner === null ? [] : [view.matchWinner]) };
   }
   if (view.phase === 'legWon' && rec.game === 'x01' && rec.options.matchMode.kind === 'off') {
-    // Without match mode, ending after a leg is the normal end; most legs wins. A player removed from the match has no place in it.
-    const legs = (view as X01View).legs.map((x, i) => (view.removed[i] === 'match' ? -1 : x));
+    // Without match mode, ending after a leg is the normal end; most legs wins. A side removed from the match has no place in it.
+    const legs = (view as X01View).legs.map((x, s) => (S.members[s].every(p => view.removed[p] === 'match') ? -1 : x));
     const best = Math.max(...legs);
-    return { status: 'finished', winners: legs.filter(x => x === best).length === 1 ? [legs.indexOf(best)] : [] };
+    return { status: 'finished', winners: legs.filter(x => x === best).length === 1 ? players([legs.indexOf(best)]) : [] };
   }
   return { status: 'ended', winners: [] };
 }
 
-/** Legs won by each player, as saved with the match (Db.saveMatch). */
+/** Legs won by each player, as saved with the match (Db.saveMatch); in a team match, the team's. */
 function legsWon(rec: LiveRecord, view: X01View | MiniView): number[] {
   const game = GAMES[rec.game];
   const pts = game.points?.of(view as never);
   if (pts) return pts;
+  if ('legs' in view && view.teams) return perPlayer(view.legs, sides(rec));
   const legs = game.compact(rec.events, rec.roster.length, rec.options);
-  return rec.roster.map((_, i) => legs.filter(l => l.winner === i).length);
+  // A leg won by a team counts for each of its players.
+  const S = sides(rec);
+  return rec.roster.map((_, i) => legs.filter(l => l.winner !== null && S.sideOf[l.winner] === S.sideOf[i]).length);
 }
 
 /** Fisher–Yates, in place. */
@@ -1014,6 +1033,17 @@ export function rematchSetup(options: LiveRecord['options'], roster: RosterEntry
   // Players removed from the match stay out of the rematch (docs/UI.md#wycofanie-gracza).
   const stays = (_: RosterEntry, i: number) => removed[i] !== 'match';
   const bullOff = (options as { bullOff?: string } | null)?.bullOff;
+  // Teams stay as they were, without those removed; with Random the next team starts (docs/DRUZYNY.md#rematch-i-pamięć-ustawień).
+  const was = (options as { teams?: number[] } | null)?.teams;
+  if (was) {
+    const { teams: _, ...rest } = options as { teams?: number[] };
+    const teams = teamsWithout(was, i => removed[i] === 'match');
+    if (teams) {
+      const next = bullOff === 'closest' || bullOff === 'pdc' ? teams : rotateTeams(teams, 1);
+      return [{ ...rest, teams: next } as LiveRecord['options'], roster.filter(stays)];
+    }
+    options = rest as LiveRecord['options'];
+  }
   if (bullOff === 'closest' || bullOff === 'pdc') return [options, roster.filter(stays)];
   const kept = roster.map((r, i) => (stays(r, i) ? r : null));
   return [options, [...kept.slice(1), kept[0]].filter(r => r !== null)];

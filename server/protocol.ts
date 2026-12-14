@@ -142,6 +142,8 @@ export interface MatchSummary {
   checkout: string | null;
   /** A tournament match has no Rematch in the lobby: the next one comes from the bracket or the table (docs/TURNIEJE.md). */
   tournament?: boolean;
+  /** Positions of each team in a team match, null without teams (docs/DRUZYNY.md#historia-i-lobby). */
+  teams?: number[][] | null;
 }
 
 /** An entrant of a tournament by seed; `won` once the tournament is decided. */

@@ -10,6 +10,7 @@ import { t, tn } from '../i18n.ts';
 import { Avatar } from './Avatar.tsx';
 import { GameIcon } from './GameIcon.tsx';
 import { Icon } from './primitives.tsx';
+import { teamName } from '../../../games/teams.ts';
 
 /** Avatars in a row, overlapping; past `max` a “+N”. */
 function Stack({ people, players, max = 5 }: { people: { playerId: number | null; name: string }[]; players: ClientState['players']; max?: number }) {
@@ -27,7 +28,7 @@ export function RematchButton({ last, players, onClick }: { last: MatchSummary; 
   return (
     <button className="home-rematch" onClick={onClick}>
       <Stack people={staying} players={players} max={4} />
-      <span className="home-t"><b>{t('Rematch')}</b><small>{rematchLine(last.description, staying.map(p => p.name))}</small></span>
+      <span className="home-t"><b>{t('Rematch')}</b><small>{rematchLine(last.description, last.teams ? last.teams.map(ps => teamName(ps.filter(p => !last.players[p].left).map(p => last.players[p].name))) : staying.map(p => p.name))}</small></span>
       {Icon.restart()}
     </button>
   );
@@ -44,6 +45,7 @@ export function NewMatchButton({ onClick }: { onClick: () => void }) {
  */
 export function LastMatchCard({ last, players }: { last: MatchSummary | null; players: ClientState['players'] }) {
   if (!last) return <section className="home-card home-last empty"><span className="caps">{t('Last match')}</span><p>{t('The first match shows up here, with its winner and averages.')}</p></section>;
+  if (last.teams) return <LastTeamMatch last={last} teams={last.teams} players={players} />;
   const faces = facesOf(last.players, players);
   const solo = last.players.length === 1;
   const order = last.players.map((_, i) => i).sort((a, b) => Number(last.players[b].winner) - Number(last.players[a].winner) || Number(last.players[a].left) - Number(last.players[b].left));
@@ -60,6 +62,31 @@ export function LastMatchCard({ last, players }: { last: MatchSummary | null; pl
             <div key={i} className={`home-last-r ${p.winner || solo ? 'win' : ''} ${p.left ? 'left' : ''}`}>
               <Avatar a={faces[i]} name={p.name} left={p.left} decorative />
               <span className="home-t"><b>{p.name}</b><small>{p.left ? t('Left|player') : p.avg !== null ? t('avg {n}', { n: p.avg.toFixed(1) }) : p.winner ? t('Winner') : ' '}</small></span>
+              <span className="num home-score">{num}{unit && <small>{unit}</small>}</span>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+/** A team match (docs/DRUZYNY.md#historia-i-lobby): a row per team, its players' avatars and name, the winners first. */
+function LastTeamMatch({ last, teams, players }: { last: MatchSummary; teams: number[][]; players: ClientState['players'] }) {
+  const won = (ps: number[]) => ps.some(p => last.players[p].winner);
+  const order = teams.map((_, s) => s).sort((a, b) => Number(won(teams[b])) - Number(won(teams[a])));
+  return (
+    <section className="home-card home-last">
+      <div className="home-card-h"><span className="caps">{t('Last match')}</span><span className="muted">{ago(last.endedAt)}</span></div>
+      <div className="home-last-g"><span className="home-gi"><GameIcon game={last.game} stroke={1.6} /></span><span>{last.description.replace(/^X01 · /, '')}{last.status === 'ended' ? ` · ${t('ended early')}` : ''}</span></div>
+      <div className="home-last-rows">
+        {order.map(s => {
+          const ps = teams[s].map(p => last.players[p]);
+          const [num, unit] = splitValue(ps[0].value);
+          return (
+            <div key={s} className={`home-last-r ${won(teams[s]) ? 'win' : ''}`}>
+              <Stack people={ps} players={players} max={3} />
+              <span className="home-t"><b>{teamName(ps.map(p => p.name))}</b><small>{won(teams[s]) ? t('Winner') : ' '}</small></span>
               <span className="num home-score">{num}{unit && <small>{unit}</small>}</span>
             </div>
           );

@@ -9,7 +9,7 @@ import type { LiveMatch } from '../../server/protocol.ts';
 import { gameStats } from './components/Compare.tsx';
 import { t, tr } from './i18n.ts';
 import type { MiniMatch, X01Match } from './match.ts';
-import { isX01, legTarget, playOrder, removedNote, visitScored } from './match.ts';
+import { isX01, legTarget, playOrder, sideRemovedNote, throwing, visitScored } from './match.ts';
 import { boardCaption, boardProgress, boardStats } from './screens/boardHero.ts';
 import { fmtAvg } from './util.ts';
 
@@ -31,7 +31,7 @@ const dotsOrNumber = (label: string, won: number, of: number | null): Cell =>
 function x01Cells(m: X01Match, i: number): Cell[] {
   const v = m.view, mm = m.options.matchMode;
   const legs = dotsOrNumber(t('Legs'), v.legs[i], legTarget(m));
-  const avg = text(t('Avg'), fmtAvg(v.stats[i].matchAvg));
+  const avg = text(t('Avg'), fmtAvg(v.teams ? v.teamStats[i].matchAvg : v.stats[i].matchAvg));
   return mm.kind === 'sets' ? [dotsOrNumber(t('Sets'), v.sets[i], mm.firstTo), legs, avg] : [legs, avg];
 }
 
@@ -61,7 +61,7 @@ const stat = (m: LiveMatch, i: number, key: string) => (m.view.stats[i] as Recor
 
 /** The cells under the name in the player tile A (up to 4 players). */
 export function tileCells(m: LiveMatch, i: number): Cell[] {
-  const note = removedNote(m, i);
+  const note = sideRemovedNote(m, i);
   if (note) return [text('', note)];
   if (isX01(m)) return x01Cells(m, i);
   const lives = livesOf(m, i);
@@ -84,7 +84,7 @@ export function tileCells(m: LiveMatch, i: number): Cell[] {
 
 /** The key value of the one-line tile (5+ players): X01 set and leg dots, the hearts, Catch 40's target; none in the rest. */
 export function tileKey(m: LiveMatch, i: number): Cell[] {
-  if (removedNote(m, i)) return [];
+  if (sideRemovedNote(m, i)) return [];
   if (isX01(m)) return x01Cells(m, i).filter(c => c.label !== t('Avg')).map(c => ({ ...c, label: c.label[0] }));
   const lives = livesOf(m, i);
   const points = pointsCell(m, i).map(c => ({ ...c, label: c.label[0] }));
@@ -157,10 +157,12 @@ export interface PlayerPanel {
 export function playerPanel(m: LiveMatch, board: boolean): PlayerPanel {
   const p = m.view.current;
   if (isX01(m)) {
-    const st = m.view.stats[p];
+    // In a team match the score is the team's, the figures the thrower's, and the team's average comes first (docs/DRUZYNY.md#ekran-wyników).
+    const st = m.view.stats[throwing(m)];
+    const first: [string, string] = m.view.teams ? [t('Team avg'), fmtAvg(m.view.teamStats[p].matchAvg)] : [t('Leg avg'), fmtAvg(st.legAvg)];
     return {
       label: t('Left|score'), aim: false, big: String(m.view.scores[p]), of: null,
-      stats: [[t('Leg avg'), fmtAvg(st.legAvg)], [t('Match avg'), fmtAvg(st.matchAvg)], [t('Best visit'), st.bestVisit ? String(st.bestVisit) : '–'], [t('60+'), String(st.c60)], [t('80+'), String(st.c80)], [t('100+'), String(st.c100)]],
+      stats: [first, [t('Match avg'), fmtAvg(st.matchAvg)], [t('Best visit'), st.bestVisit ? String(st.bestVisit) : '–'], [t('60+'), String(st.c60)], [t('80+'), String(st.c80)], [t('100+'), String(st.c100)]],
     };
   }
   // Co-op: the lineup's figures (121 and Random Checkouts keep the attempts there), a player has only their own darts.

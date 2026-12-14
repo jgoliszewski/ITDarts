@@ -6,6 +6,7 @@ import type { LegRecord, X01View } from './x01/engine.ts';
 import type { CheckOut } from './x01/rules.ts';
 import type { X01Stats } from './x01/stats.ts';
 import { x01Stats } from './x01/stats.ts';
+import { teamName } from './teams.ts';
 
 /** Where one player's darts landed: board coords (1 = 170 mm, y up), darts without a position, and visits thrown. */
 export interface PlayerHeat {
@@ -34,6 +35,8 @@ export interface MatchReport {
   team: Record<string, number> | null;
   /** Random Checkouts: every number drawn, `closer` as an index into `names`; null in other games. */
   checkouts: CheckoutRow[] | null;
+  /** A team match (docs/DRUZYNY.md): the teams by name and their X01 numbers, above the players' own share; null otherwise. */
+  teams: { names: string[]; x01: X01Stats[] | null; totals: Record<string, number>[] | null } | null;
 }
 
 /** Each visit is a walk to the board and back. */
@@ -52,11 +55,14 @@ export function heatOf(legs: LegRecord[], players: number): PlayerHeat[] {
   return out;
 }
 
-export function x01Of(legs: LegRecord[], players: number, checkOut: CheckOut, startScore: number): X01Stats[] {
+/** X01 numbers per player; with `sideOf` (a team match) a leg is won by the team, and First 9 and Best leg are left out. */
+export function x01Of(legs: LegRecord[], players: number, checkOut: CheckOut, startScore: number, sideOf?: number[]): X01Stats[] {
+  const same = (a: number | null, p: number) => a !== null && (sideOf ? sideOf[a] === sideOf[p] : a === p);
   return Array.from({ length: players }, (_, p) => x01Stats(legs.flatMap((leg, legId) => leg.visits.filter(v => v.player === p).map(v => ({
     legId,
     legFinished: leg.winner !== null,
-    legWon: leg.winner === p,
+    legWon: same(leg.winner, p),
+    team: !!sideOf,
     startScore,
     visitNo: v.visitNo,
     start: v.start,
@@ -88,7 +94,8 @@ export function matchReport(m: {
   if ('winners' in m.view) {
     const w = m.view.winners;
     kicker = m.ended ? t('MATCH ENDED') : w.length > 1 ? t('SHARED WIN') : w.length === 1 ? t('WINNER') : t('GAME OVER');
-    title = w.length ? w.map(i => m.names[i]).join(' & ') : n > 1 ? t('Team') : m.names[0];
+    const v = m.view;
+    title = w.length ? w.map(i => (v.teams ? teamName(v.teams[i].map(p => m.names[p])) : m.names[i])).join(' & ') : n > 1 ? t('Team') : m.names[0];
     line = m.view.result;
   } else {
     const v = m.view;
@@ -100,11 +107,16 @@ export function matchReport(m: {
     const leader = v.matchWinner ?? (v.legs.filter(x => x === best).length === 1 ? v.legs.indexOf(best) : null);
     // The same words as the minigames (docs/UI.md, Start i koniec meczu).
     kicker = m.ended ? t('MATCH ENDED') : t('WINNER');
-    title = !m.ended && leader !== null ? m.names[leader] : m.names.join(' vs ');
+    const sides = v.teams ? v.teams.map(ps => teamName(ps.map(p => m.names[p]))) : m.names;
+    title = !m.ended && leader !== null ? sides[leader] : sides.join(' vs ');
   }
   const gone = (i: number) => m.view.removed[i] === 'match';
   const at = [...m.names.keys()].sort((a, b) => Number(gone(a)) - Number(gone(b)));
-  const x01 = m.checkOut ? x01Of(m.legs, n, m.checkOut, m.startScore ?? 501) : null;
+  const teams = ('teams' in m.view ? m.view.teams : null) ?? null;
+  const sideOf = teams ? m.names.map((_, p) => teams.findIndex(ps => ps.includes(p))) : undefined;
+  const x01 = m.checkOut ? x01Of(m.legs, n, m.checkOut, m.startScore ?? 501, sideOf) : null;
+  // The teams' own numbers: the legs as if each team were one player.
+  const teamLegs = sideOf && m.legs.map(l => ({ ...l, winner: l.winner === null ? null : sideOf[l.winner], visits: l.visits.map(x => ({ ...x, player: sideOf[x.player] })) }));
   const totals = 'winners' in m.view ? m.view.stats : null;
   return {
     game: m.game,
@@ -120,5 +132,16 @@ export function matchReport(m: {
     totals: totals && at.map(i => totals[i]),
     team: ('winners' in m.view && m.view.team) || null,
     checkouts: m.game === 'randomco' ? (m.view as RcView).history.map(c => ({ ...c, closer: c.closer === null ? null : at.indexOf(c.closer) })) : null,
+    teams: teams && {
+      names: teams.map(ps => teamName(ps.map(p => m.names[p]))),
+      x01: m.checkOut && teamLegs ? x01Of(teamLegs, teams.length, m.checkOut, m.startScore ?? 501) : null,
+      // Cricket: points and closed sectors are the team's already, darts and marks add up, the best visit is its best.
+      totals: totals && teams.map(ps => ({
+        ...totals[ps[0]],
+        darts: ps.reduce((a, p) => a + (totals[p].darts ?? 0), 0),
+        marks: ps.reduce((a, p) => a + (totals[p].marks ?? 0), 0),
+        bestVisit: Math.max(...ps.map(p => totals[p].bestVisit ?? 0)),
+      })),
+    },
   };
 }

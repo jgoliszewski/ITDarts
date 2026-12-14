@@ -10,7 +10,7 @@ import { Pips, PlayerRow } from '../components/PlayerRow.tsx';
 import { Avatar, AvatarChip, useFaces } from '../components/Avatar.tsx';
 import { Button, Icon, act } from '../components/ui.tsx';
 import type { LobbyRecord } from '../../../server/protocol.ts';
-import { aimHint, controls, dartFace, dartTone, isX01, legTarget, playOrder, removedNote, shortDescription, turnHead, withTournament, x01Dead } from '../match.ts';
+import { aimHint, controls, dartFace, dartTone, isX01, legTarget, playOrder, removedNote, shortDescription, sideName, sideRemovedNote, teamsOf, throwing, turnHead, withTournament, x01Dead } from '../match.ts';
 import { fmtAvg } from '../util.ts';
 import { Records } from './Lobby.tsx';
 import { EffectsTile, LastMatchCard, NewMatchButton, PlayersTile, RematchButton, TournamentsCard } from '../components/Home.tsx';
@@ -53,14 +53,16 @@ function Players({ m, onPick }: { m: LiveMatch; onPick?: (i: number) => void }) 
   return (
     <div className="p-players">
       {playOrder(m).map(i => {
-        const r = m.roster[i];
+        // In a team match a row per team: its name, the player throwing for it (docs/DRUZYNY.md#ekran-wyników).
+        const teams = teamsOf(m);
+        const r = teams ? { name: sideName(m, i) } : m.roster[i];
         const active = i === v.current && v.phase !== 'bulloff';
         let meta: ReactNode, big: string, out = false;
         if (isX01(m)) {
           // Legs as dots toward the target, like the rows on the scoreboard.
           const target = legTarget(m);
           const sets = m.options.matchMode.kind === 'sets' ? `${tn(m.view.sets[i], '{n} set', '{n} sets')} · ` : '';
-          const avg = t('avg {n}', { n: fmtAvg(m.view.stats[i].matchAvg) });
+          const avg = t('avg {n}', { n: fmtAvg(teams ? m.view.teamStats[i].matchAvg : m.view.stats[i].matchAvg) });
           meta = target ? <>{sets}<Pips won={m.view.legs[i]} of={target} />{avg}</> : `${sets}${legsWord(m.view.legs[i])} · ${avg}`;
           big = String(m.view.scores[i]);
         } else {
@@ -71,15 +73,16 @@ function Players({ m, onPick }: { m: LiveMatch; onPick?: (i: number) => void }) 
           if (active && m.game === '121') meta += ` · ${tn(m.view.attemptLeft, '{n} dart left in attempt', '{n} darts left in attempt')} · ${'♡'.repeat(m.view.lives)}`;
           if (active && m.game === 'catch40' && m.view.phase === 'throwing') meta = t('Target {target} · {left} left · {darts} left', { target: m.view.target, left: m.view.remaining, darts: tn(m.view.attemptLeft, '{n} dart', '{n} darts') });
         }
-        const note = removedNote(m, i);
+        const note = sideRemovedNote(m, i);
         if (note) meta = note;
+        else if (teams && active) meta = <>{m.roster[throwing(m)].name} · {meta}</>;
         // Hare and Hounds: the count big, its total small.
         const [count, total] = m.game === 'hare' ? big.split(' / ') : [big];
         return (
           <PlayerRow key={i} layout="pilot" name={r.name} meta={meta} active={active} out={out || !!note}
-            avatar={isX01(m) ? undefined : <Avatar a={faces[i]} name={r.name} left={!!note} decorative className="row-av" />}
+            avatar={isX01(m) || teams ? undefined : <Avatar a={faces[i]} name={r.name} left={!!note} decorative className="row-av" />}
             score={<>{count}{total && <span className="of"> / {total}</span>}</>}
-            onRemove={onPick ? () => onPick(i) : undefined} />
+            onRemove={onPick ? () => onPick(teams ? teams[i].find(p => !v.removed[p]) ?? teams[i][0] : i) : undefined} />
         );
       })}
     </div>
@@ -118,7 +121,7 @@ function Turn({ m, editable, onDart, hint }: { m: LiveMatch; editable: boolean; 
   return (
     <div className="section p-turn">
       <div className="p-turn-head">
-        <span className="caps">{t('{name} · this turn', { name: m.roster[m.view.current].name })}</span>
+        <span className="caps">{t('{name} · this turn', { name: m.roster[throwing(m)].name })}</span>
         <span className={`num ${head.tone}`}>{head.text}</span>
       </div>
       <Darts m={m} editable={editable} onDart={onDart} />

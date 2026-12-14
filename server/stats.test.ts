@@ -711,3 +711,42 @@ describe('recent minigame matches', () => {
     expect(r.map(x => [x.result, x.opponents])).toEqual([['left', 'Guest 1, Bob'], ['saved', 'Bob'], ['lost', 'Guest 1'], ['left', 'Bob']]);
   });
 });
+
+describe('team matches (docs/DRUZYNY.md#statystyki)', () => {
+  const TEAMS: X01Options = { ...OPTS, teams: [0, 1, 0] };
+  const C = () => ({ playerId: cy, name: 'Cy' });
+  /** Anna 1, Bob 1, Cy checks the 100 left out for Anna's team: T20 S20 D10. */
+  const teamWin = () => {
+    const at = NOW - DAY;
+    const events: X01Event[] = [...throws(at, 'S1'), { t: 'next', at }, ...throws(at, 'S1'), { t: 'next', at }, ...throws(at, 'T20', 'S20', 'D10')];
+    const v = x01.view(events, 3, TEAMS);
+    return db.saveMatch({
+      game: 'x01', options: TEAMS, roster: [A(), B(), C()], startedAt: at - 1000, endedAt: at, status: 'finished',
+      winners: v.teams![v.matchWinner!], sets: [], legs: x01.compact(events, 3, TEAMS), legsWon: [1, 0, 1],
+    });
+  };
+
+  it('keeps averages and checkouts, but no First 9, best leg, winrate or head-to-head', () => {
+    teamWin();
+    const cyStats = stats.player(cy, 'all')!;
+    expect(cyStats.x01.avg).toBe(100);
+    expect(cyStats.x01.highestCheckout).toBe(100);
+    expect(cyStats.x01.first9).toBeNull();
+    expect(cyStats.x01.bestLeg).toBeNull();
+    expect(cyStats.results.played).toBe(0);
+    expect(stats.h2h(anna, bob, 'all')?.played ?? 0).toBe(0);
+  });
+
+  it('gives no winrate to a lone player who wins against a pair', () => {
+    const at = NOW - DAY;
+    const events: X01Event[] = [...throws(at, 'S1'), { t: 'next', at }, ...throws(at, 'T20', 'S1', 'D20')];
+    db.saveMatch({ game: 'x01', options: TEAMS, roster: [A(), B(), C()], startedAt: at - 1000, endedAt: at, status: 'finished', winners: [1], sets: [], legs: x01.compact(events, 3, TEAMS), legsWon: [0, 1, 0] });
+    expect(stats.player(bob, 'all')!.results.played).toBe(0);
+  });
+
+  it('shows the other team by name and the own team’s legs first', () => {
+    teamWin();
+    expect(stats.player(bob, 'all')!.recent[0]).toMatchObject({ opponents: 'Anna & Cy', score: '0–1', result: 'lost' });
+    expect(stats.player(anna, 'all')!.recent[0]).toMatchObject({ opponents: 'Bob', score: '1–0', result: 'won' });
+  });
+});

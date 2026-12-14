@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
+import type { Dart } from '../../../games/darts.ts';
 import { label } from '../../../games/darts.ts';
 import type { GameId } from '../../../games/index.ts';
 import type { Verdict } from '../../../games/turns.ts';
@@ -16,7 +17,7 @@ import { ResultCard } from '../components/ResultCard.tsx';
 import { Button, Icon, Logo, Presence, Qr, act, pilotUrl } from '../components/ui.tsx';
 import { t, tn } from '../i18n.ts';
 import type { X01Match } from '../match.ts';
-import { controls, dartFace, dartTone, isX01, visitScored, withTournament, x01Dead } from '../match.ts';
+import { controls, dartFace, dartTone, isX01, sideName, visitScored, withTournament, x01Dead } from '../match.ts';
 import { FxLayer, useAnim } from '../components/FxLayer.tsx';
 import { fmtAvg, useNow } from '../util.ts';
 import { GameMain } from './GameMain.tsx';
@@ -100,15 +101,23 @@ function TurnOverlay({ s, m, onDart, canEdit, onDismiss }: {
 // the action row under the side column says what comes next (docs/UI.md, Start i koniec meczu).
 const toSummary = () => act({ type: 'closeMatch', then: 'summary' });
 
+/** The winning side's avatars: a team's players ringed in its colour (docs/DRUZYNY.md#koniec-legu-koniec-meczu-i-podsumowanie). */
+const winnersOf = (m: X01Match, side: number) =>
+  m.view.teams ? { roster: m.roster, winners: m.view.teams[side], ring: `var(--p${side + 1})` } : { roster: m.roster, winners: [side] };
+
+/** The checkout, in a team match with who threw it. */
+const checkoutValue = (m: X01Match, dart: Dart, closer: number | null): ReactNode =>
+  m.view.teams && closer !== null ? <>{label(dart)}<small className="by">{m.roster[closer].name}</small></> : label(dart);
+
 /** What the leg end says, on the scoreboard and on the pilot. */
 export function legEnd(m: X01Match) {
   const v = m.view;
   const leg = v.lastLeg!;
   return {
     kicker: m.options.matchMode.kind === 'sets' ? t('Set {set} · Leg {n} won', { set: v.set, n: v.legNo }) : t('Leg {n} won', { n: v.legNo }),
-    title: m.roster[leg.winner].name,
-    who: { roster: m.roster, winners: [leg.winner] },
-    tiles: [leg.checkout ? { label: 'Checkout', value: label(leg.checkout) } : { label: t('Won on'), value: t('Rounds|won') }, { label: t('Darts'), value: leg.darts }, { label: t('Leg avg'), value: fmtAvg(leg.avg) }],
+    title: sideName(m, leg.winner),
+    who: winnersOf(m, leg.winner),
+    tiles: [leg.checkout ? { label: 'Checkout', value: checkoutValue(m, leg.checkout, leg.closer) } : { label: t('Won on'), value: t('Rounds|won') }, { label: t('Darts'), value: leg.darts }, { label: t('Leg avg'), value: fmtAvg(leg.avg) }],
   };
 }
 
@@ -118,13 +127,13 @@ export function matchEnd(m: X01Match) {
   const sets = m.options.matchMode.kind === 'sets';
   return {
     kicker: t('Winner'),
-    title: m.roster[w].name,
+    title: sideName(m, w),
     advance: m.tournament?.note,
-    who: { roster: m.roster, winners: [w] },
+    who: winnersOf(m, w),
     tiles: [
       { label: sets ? t('Sets') : t('Legs'), value: [...(sets ? v.sets : v.legs)].sort((a, b) => b - a).join('–') },
-      { label: t('Match avg'), value: fmtAvg(v.stats[w].matchAvg) },
-      v.lastLeg && !v.lastLeg.checkout ? { label: t('Won on'), value: t('Rounds|won') } : { label: 'Checkout', value: v.lastLeg ? label(v.lastLeg.checkout!) : '–' },
+      { label: v.teams ? t('Team avg') : t('Match avg'), value: fmtAvg(v.teams ? v.teamStats[w].matchAvg : v.stats[w].matchAvg) },
+      v.lastLeg && !v.lastLeg.checkout ? { label: t('Won on'), value: t('Rounds|won') } : { label: 'Checkout', value: v.lastLeg ? checkoutValue(m, v.lastLeg.checkout!, v.lastLeg.closer) : '–' },
     ],
   };
 }

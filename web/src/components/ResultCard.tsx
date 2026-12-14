@@ -37,13 +37,13 @@ interface ResultCardProps {
   /** A tournament match: what the result decides (“Ania → Final”, docs/TURNIEJE.md). */
   advance?: string | null;
   /** Leg won / Match won: the winners' avatars over the name, each ringed in its place colour (docs/UI.md, Własne awatary). */
-  who?: { roster: RosterEntry[]; winners: number[] };
+  who?: { roster: RosterEntry[]; winners: number[]; ring?: string };
 }
 
-function WinnerAvatars({ roster, winners }: { roster: RosterEntry[]; winners: number[] }) {
+function WinnerAvatars({ roster, winners, ring }: { roster: RosterEntry[]; winners: number[]; ring?: string }) {
   const faces = useFaces(roster);
   if (!winners.length) return null;
-  return <div className="winner-avs">{winners.map(i => <Avatar key={i} a={faces[i]} name={roster[i].name} ring={playerColor(i)} decorative />)}</div>;
+  return <div className="winner-avs">{winners.map(i => <Avatar key={i} a={faces[i]} name={roster[i].name} ring={ring ?? playerColor(i)} decorative />)}</div>;
 }
 
 /** Record holders by name ("Ania & Bartek" for a team): their avatars, looked up among the players. */

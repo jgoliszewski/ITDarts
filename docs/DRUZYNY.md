@@ -73,7 +73,7 @@ Wybrane w makiecie: wariant A4 (D1) i samo Shuffle (D2).
 ## Koniec legu, koniec meczu i Podsumowanie
 
 - Karta „WINNER” pokazuje drużynę: nazwę, awatary i kafelki legów, średniej drużyny i checkoutu z imieniem gracza, który zamknął.
-- [Podsumowanie meczu](UI.md#podsumowanie-meczu) korzysta z tego samego układu co Gra wspólna: kafelki drużyn z ich liczbami, a pod nimi tabela [Wkładu](../GLOSSARY.md#wkład) graczy.
+- [Podsumowanie meczu](UI.md#podsumowanie-meczu) ma na górze porównanie drużyn (te same wiersze co porównanie graczy, w X01 liczone tak, jakby drużyna była jednym graczem; w Cricket lotki i znaczniki drużyny to suma jej graczy), a pod nim tabelę [Wkładu](../GLOSSARY.md#wkład) graczy.
 
 ## Rematch i pamięć ustawień
 

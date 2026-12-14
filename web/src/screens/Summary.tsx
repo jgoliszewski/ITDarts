@@ -74,6 +74,8 @@ export function Summary({ s, wide, onNew, onMenu }: { s: ClientState; wide: bool
   const figures = <>
     {/* Co-op: the lineup's numbers first, then what each player threw (docs/STATYSTYKI.md, Gra wspólna). */}
     {r.team && <Tiles rows={summaryRows(r.game, [r.team])} />}
+    {/* A team match: the teams side by side, then each player's share (docs/DRUZYNY.md#koniec-legu-koniec-meczu-i-podsumowanie). */}
+    {r.teams && <CompareTable names={r.teams.names} rows={r.teams.x01 ? x01Rows(r.teams.x01) : summaryRows(r.game, r.teams.totals ?? [])} />}
     {solo ? <Tiles rows={figureRows(r)} /> : <CompareTable names={r.names} rows={figureRows(r)} left={r.left} faces={faces} />}
     {r.checkouts && <Checkouts r={r} />}
   </>;

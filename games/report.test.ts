@@ -28,6 +28,35 @@ describe('match report', () => {
     expect(r.heat.map(h => [h.darts.length, h.noPos, h.visits])).toEqual([[4, 0, 2], [2, 1, 1]]);
   });
 
+  it('heads a team match with the winning team and compares the teams (docs/DRUZYNY.md)', () => {
+    // Ann and Cy against Bob: Ann 60, Bob 1, Cy checks out the 41 left.
+    const t = { ...o, teams: [0, 1, 0] };
+    const events = [d('T20'), next, d('S1'), next, d('S1'), d('D20')];
+    const x01 = GAMES.x01;
+    const r = matchReport({
+      game: 'x01', description: 'X01', names: ['Ann', 'Bob', 'Cy'], legs: x01.compact(events, 3, t), view: x01.view(events, 3, t),
+      checkOut: 'double', startScore: 101, ended: false,
+    });
+    expect(r.title).toBe('Ann & Cy');
+    expect(r.teams!.names).toEqual(['Ann & Cy', 'Bob']);
+    expect(r.teams!.x01!.map(x => [x.legsWon, x.darts])).toEqual([[1, 5], [0, 3]]);
+    // A player's leg is won with his team.
+    expect(r.x01!.map(x => x.legsWon)).toEqual([1, 0, 1]);
+  });
+
+  it('adds up a cricket team: its darts and marks together, its points once', () => {
+    const cricket = GAMES.cricket;
+    const t = { ...cricket.defaults, teams: [0, 1, 0] };
+    const c = (s: string): TurnEvent => ({ t: 'dart', dart: parseDart(s)!, at: ++clock });
+    const nx: TurnEvent = { t: 'next', at: 0 };
+    const events = [c('T20'), nx, nx, c('S20'), c('S20'), nx];
+    const r = matchReport({
+      game: 'cricket', description: 'Cricket', names: ['Ann', 'Bob', 'Cy'], legs: cricket.compact(events, 3, t), view: cricket.view(events, 3, t),
+      checkOut: null, ended: true,
+    });
+    expect(r.teams!.totals![0]).toMatchObject({ points: 40, closed: 1, darts: 6, marks: 5, bestVisit: 3 });
+  });
+
   it('heads an ended match with the players, and a minigame with its result', () => {
     const atc = GAMES.atc;
     const events = [{ t: 'dart', dart: parseDart('S1')!, at: 1 }];

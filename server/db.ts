@@ -10,6 +10,7 @@ import { GAMES } from '../games/index.ts';
 import type { LegRecord } from '../games/x01/index.ts';
 import type { Removed } from '../games/turns.ts';
 import type { MatchSummary, PlayerInfo, RosterEntry } from './protocol.ts';
+import { sidesOf } from '../games/teams.ts';
 import type { Format, Result } from '../games/tournament.ts';
 import { DEFAULT_AVATAR, cleanAvatar, cleanColor } from './avatar.ts';
 
@@ -452,7 +453,9 @@ export class Db {
   saveMatch(s: SaveMatch): number {
     const registered = s.roster.every(r => r.playerId !== null);
     const winner = s.winners.length === 1 ? s.winners[0] : null;
-    const counts = s.status === 'finished' && winner !== null && s.roster.length >= 2 && registered;
+    // A team match counts for no winrate or head-to-head (docs/DRUZYNY.md#statystyki).
+    const teams = Array.isArray((s.options as { teams?: unknown } | null)?.teams);
+    const counts = s.status === 'finished' && winner !== null && s.roster.length >= 2 && registered && !teams;
     const legsWon = s.legsWon ?? s.roster.map((_, i) => s.legs.filter(l => l.winner === i).length);
     return this.tx(() => {
       const matchId = Number(this.sql.prepare(
@@ -533,6 +536,7 @@ export class Db {
         left: !!p.removed,
       })),
       checkout: x01 && last ? label(last) : null,
+      teams: (S => (S.teams ? S.members : null))(sidesOf((options as { teams?: number[] }).teams, players.length)),
     };
   }
 
