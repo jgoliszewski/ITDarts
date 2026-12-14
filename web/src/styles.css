@@ -2275,3 +2275,14 @@ button.pcard:active { transform: scale(0.98); }
 @media (prefers-reduced-motion: reduce) { .snl .pawn { transition: none; } }
 .dart-tile .die, .p-dart .die { width: 0.8em; height: 0.8em; margin-right: 0.12em; vertical-align: -0.05em; }
 .dart-tile.luck { box-shadow: inset 0 0 0 calc(3 * var(--u)) var(--amber); }
+
+/* Tic-Tac-Toe (docs/GRY.md#tic-tac-toe): the grid fills the scene, team marks in the team colours of the tiles. */
+.ttt { min-height: 0; display: grid; place-items: center; }
+.ttt-grid { height: 100%; max-width: 100%; aspect-ratio: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: calc(14 * var(--u)); }
+.ttt-grid .sq { position: relative; display: grid; place-items: center; border-radius: var(--r-row); background: var(--card2); box-shadow: inset 0 0 0 calc(2 * var(--u)) var(--line); }
+.ttt-grid .sn { font-size: calc(120 * var(--u)); font-weight: 700; line-height: 1; color: var(--text); }
+.ttt-grid .own { box-shadow: none; background: color-mix(in srgb, var(--c) 28%, var(--card2)); }
+.ttt-grid .mk { font-weight: 900; font-size: calc(170 * var(--u)); line-height: 1; color: var(--c); }
+.ttt-grid .corner { position: absolute; top: calc(12 * var(--u)); left: calc(18 * var(--u)); font-size: calc(36 * var(--u)); font-weight: 700; color: var(--soft); }
+.ttt-grid .last { outline: calc(5 * var(--u)) solid var(--accent); outline-offset: calc(-5 * var(--u)); }
+.ttt-grid .tag { position: absolute; bottom: calc(12 * var(--u)); left: 50%; transform: translateX(-50%); padding: calc(3 * var(--u)) calc(12 * var(--u)); border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: calc(18 * var(--u)); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }

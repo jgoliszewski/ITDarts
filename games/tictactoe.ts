@@ -169,7 +169,7 @@ function view(events: TurnEvent[], players: number, o: TicTacToeOptions): TicTac
     ...f,
     visit: { ...f.visit, verdict: f.visit.verdict ?? (f.visit.dartsLeft === 0 ? verdictOf(s, marks) : null) },
     winners: s.winners,
-    hero: { big: String(owned(p)), caption: tl('Squares'), note: `${tl('Game {n}', { n: s.game })} · ${tl('First to {n}', { n: o.firstTo })}` },
+    hero: { big: String(owned(p)), caption: `${SIDE_MARK[p]} · ${tl('Squares')}`, note: `${tl('Game {n}', { n: s.game })} · ${tl('First to {n}', { n: o.firstTo })}` },
     rows: s.points.map((x, side) => ({ value: String(x), meta: `${SIDE_MARK[side]} · ${sq(side)}`, out: false })),
     result: s.over && s.winners.length ? tl('Points {scores}', { scores: [...s.points].sort((a, b) => b - a).join('–') }) : '',
     scores: s.points.map(() => null),

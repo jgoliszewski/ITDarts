@@ -107,7 +107,12 @@ export const dartValue = (m: LiveMatch, rec: DartRec): string | number =>
 const moveOf = (m: LiveMatch, i?: number) => (m.game === 'snakes' && i !== undefined ? m.view.moves[i] : undefined);
 
 /** A miss that drew luck shows the dice with the number drawn (docs/GRY.md#pudło--los). */
-export function dartFace(m: LiveMatch, rec: DartRec, i?: number): { field: string; value: string | number; luck?: boolean } {
+export function dartFace(m: LiveMatch, rec: DartRec, i?: number): { field: string; value: string | number; luck?: boolean; fieldFirst?: boolean } {
+  if (m.game === 'tictactoe' && i !== undefined && m.view.marks[i]) {
+    const mk = m.view.marks[i];
+    const what = mk.kind === 'take' ? t('Taken|square') : mk.kind === 'steal' ? t('Stolen') : mk.kind === 'off' ? t('not on grid') : t('No effect');
+    return { field: mk.luck ? String(m.view.grid[mk.cell!]) : label(rec.dart), value: what, luck: !!mk.luck, fieldFirst: true };
+  }
   const mv = moveOf(m, i);
   if (mv) return { field: mv.luck ? String(mv.luck) : label(rec.dart), value: `+${mv.steps}`, luck: !!mv.luck };
   return { field: label(rec.dart), value: dartValue(m, rec) };
@@ -118,7 +123,8 @@ export function dartFace(m: LiveMatch, rec: DartRec, i?: number): { field: strin
  * Bullseye colours by the dart's points: green for a gain, red for −1, grey for 0.
  */
 export const dartTone = (m: MiniMatch, good: boolean, rec?: DartRec, i?: number): 'hit' | 'miss' | '' | 'dead' =>
-  m.game === 'snakes' ? (moveOf(m, i)?.via === 'ladder' ? 'hit' : moveOf(m, i)?.via === 'snake' ? 'miss' : moveOf(m, i) ? '' : 'dead')
+  m.game === 'tictactoe' ? (i !== undefined && (m.view.marks[i]?.kind === 'take' || m.view.marks[i]?.kind === 'steal') ? 'hit' : 'dead')
+  : m.game === 'snakes' ? (moveOf(m, i)?.via === 'ladder' ? 'hit' : moveOf(m, i)?.via === 'snake' ? 'miss' : moveOf(m, i) ? '' : 'dead')
   : m.game === 'bullseye' && rec ? (dartPoints(rec) > 0 ? 'hit' : dartPoints(rec) < 0 ? 'miss' : 'dead')
   : m.game === 'hol' || m.game === '121' || m.game === 'catch40' || m.game === 'randomco' || m.game === 'gotcha' || m.game === 'knockout' || m.game === 'freethrow' ? (good ? '' : 'dead') : good ? 'hit' : 'miss';
 

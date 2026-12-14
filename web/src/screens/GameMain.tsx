@@ -21,6 +21,7 @@ import { livesOf, playerPanel, recordNow, tileCells, tileKey, tileProgress, tile
 import { boardNote } from './boardHero.ts';
 import { CricketGrid, HolScale, RaceBoard, ToBeat, attemptEnd, hasBoard, heroNote, recordBound, roleOf } from './MiniBoard.tsx';
 import { SnakesBoard } from './SnakesBoard.tsx';
+import { TicTacToeGrid } from './TicTacToeGrid.tsx';
 
 interface GameMainProps {
   m: LiveMatch;
@@ -163,6 +164,7 @@ export function Scene({ m, onRecords }: { m: LiveMatch; onRecords: () => void })
   if (!isX01(m) && hasBoard(m)) return <section className="card bcard"><RaceBoard m={m} /></section>;
   if (isX01(m)) return <section className="card scene"><X01Scene m={m} /></section>;
   if (m.game === 'snakes') return <section className="card bcard"><SnakesBoard m={m} /></section>;
+  if (m.game === 'tictactoe') return <section className="card bcard"><TicTacToeGrid m={m} /></section>;
   if (m.game === '121' || m.game === 'catch40') return <section className="card scene"><AttemptScene m={m} onRecords={onRecords} /></section>;
   return <section className="card scene"><NumberScene m={m} /></section>;
 }
