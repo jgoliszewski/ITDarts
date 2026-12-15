@@ -1,6 +1,5 @@
 // What the pilot can do right now, shared by the laptop bar and the phone pilot.
-import { label, value } from '../../games/darts.ts';
-import { dartPoints } from '../../games/bullseye.ts';
+import { dartPoints, label, value } from '../../games/darts.ts';
 import { MAX_PLAYERS } from '../../games/index.ts';
 import type { GameModule } from '../../games/index.ts';
 import { signed } from '../../games/turns.ts';
@@ -111,7 +110,7 @@ export function dartFace(m: LiveMatch, rec: DartRec, i?: number): { field: strin
   if (m.game === 'tictactoe' && i !== undefined && m.view.marks[i]) {
     const mk = m.view.marks[i];
     const what = mk.kind === 'take' ? t('Taken|square') : mk.kind === 'steal' ? t('Stolen') : mk.kind === 'off' ? t('not on grid') : t('No effect');
-    return { field: mk.luck ? String(m.view.grid[mk.cell!]) : label(rec.dart), value: what, luck: !!mk.luck, fieldFirst: true };
+    return { field: label(rec.dart), value: what, fieldFirst: true };
   }
   const mv = moveOf(m, i);
   if (mv) return { field: mv.luck ? String(mv.luck) : label(rec.dart), value: `+${mv.steps}`, luck: !!mv.luck };

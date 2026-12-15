@@ -98,7 +98,7 @@ const PICKER: [KindChoice, string, string][] = [
   ['setWon', m('Set won'), m('X01 with sets')],
   ['matchWon', m('Match won'), m('The end of every game')],
   ['tournamentWon', m('Tournament won'), m('The match that decides a tournament')],
-  ['hit', m('Hit'), m('A dart that counts: ATC, Full Board, Cricket, Shanghai, Bob\'s 27; a won visit in Higher or Lower')],
+  ['hit', m('Hit'), m('A dart that counts: ATC, Full Board, Cricket, Shanghai, Bob\'s 27, Bullseye; a won visit in Higher or Lower')],
   ['miss', m('Miss'), m('A dart that does not count; a lost visit in Higher or Lower')],
   ['game:targetHit', m('Target hit'), m('Around the Clock, Hare and Hounds')],
   ['game:sectorCleared', m('Sector cleared'), m('Full Board')],

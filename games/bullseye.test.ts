@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { parseDart } from './darts.ts';
+import { dartPoints, parseDart } from './darts.ts';
 import type { Coords } from './darts.ts';
-import { bullseye, dartPoints } from './bullseye.ts';
+import { bullseye } from './bullseye.ts';
 import type { TurnEvent } from './turns.ts';
 
 let clock = 0;

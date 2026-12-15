@@ -24,6 +24,13 @@ describe('dart sounds', () => {
     expect(cue('bobs27', 'D1', 'S1')).toBe('miss');
     expect(cue('bobs27', 'D1', 'D1', 'D2')).toBe('miss');
   });
+  it('sounds a Bullseye dart by its points: a gain hit, −1 miss, 0 silent', () => {
+    expect(cue('bullseye', '25')).toBe('hit');
+    expect(cue('bullseye', '25', 'Bull')).toBe('hit');
+    expect(cue('bullseye', '25', 'S20')).toBeNull();
+    expect(cue('bullseye', '25', 'T20')).toBe('miss');
+    expect(cue('bullseye', '25', 'Miss')).toBe('miss');
+  });
   it('sounds Higher or Lower once, when the visit is decided', () => {
     expect(cue('hol', 'S20', 'S20')).toBeNull();
     expect(cue('hol', 'S20', 'S20', 'S20')).toBe('hit');

@@ -47,12 +47,12 @@ describe('tic-tac-toe darts', () => {
     expect(tictactoe.happenings([seed, cell(v0, 0), next, cell(v0, 0, 'D')], 2, o)).toContainEqual({ slot: 'V2D1:stolen', fact: { kind: 'game', event: 'stolen' } });
   });
 
-  it('gives a miss a random free square, the same after undo and a fix', () => {
+  it('gives a miss nothing, also after a fix', () => {
     const v = play(2, d('MISS'));
-    const k = v.owner.indexOf(0);
-    expect(k).toBeGreaterThanOrEqual(0);
-    expect(v.marks[0]).toMatchObject({ kind: 'take', cell: k, luck: true });
-    expect(play(2, d('S1'), { t: 'undo' }, d('MISS')).owner).toEqual(v.owner);
+    expect(v.owner.every(x => x === null)).toBe(true);
+    expect(v.marks).toEqual([{ kind: 'none' }]);
+    expect(v.visit.good).toEqual([false]);
+    expect(v.stats[0]).toMatchObject({ squares: 0, darts: 1 });
     expect(play(2, cell(v0, 0), { t: 'fix', index: 0, dart: parseDart('MISS')! }).owner).toEqual(v.owner);
   });
 

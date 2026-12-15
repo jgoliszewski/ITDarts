@@ -1,6 +1,5 @@
 // Bullseye: points for darts near the bull; after a round in which someone reached the target, the most points win (docs/GRY.md). Pure, no I/O.
-import type { Coords, Dart } from './darts.ts';
-import { isBigSingle } from './darts.ts';
+import { dartPoints } from './darts.ts';
 import type { Happening } from './effects.ts';
 import type { BullOff } from './x01/rules.ts';
 import type { GameModule, MiniView, OptionDef, Turn, TurnEvent, Turns } from './turns.ts';
@@ -26,15 +25,6 @@ interface State extends Turn {
   tiebreak: boolean;
   /** Players in the round on screen: everyone, or the tied ones in a tiebreak. */
   playing: boolean[];
-}
-
-/** Bull +2, 25 +1, inner single 0 (also without coords), anything else −1. */
-export function dartPoints(rec: { dart: Dart; coords?: Coords }): number {
-  const { dart: d } = rec;
-  if (d.n === 25) return d.m === 2 ? 2 : 1;
-  if (d.n === 0 || d.m !== 1) return -1;
-  // The inner single ends halfway across the treble (SINGLE_SPLIT_MM); a single without coords is inner here.
-  return rec.coords && isBigSingle(rec) ? -1 : 0;
 }
 
 function play(t: Turns, players: number, o: BullseyeOptions): State {

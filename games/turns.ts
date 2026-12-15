@@ -3,7 +3,7 @@
 import type { BullDart, BullEvent, BullOffView } from './bulloff.ts';
 import { beforeStart, bullView, fromStarter, undoStart } from './bulloff.ts';
 import type { Coords, Dart } from './darts.ts';
-import { MISS, isValidDart } from './darts.ts';
+import { MISS, dartPoints, isValidDart } from './darts.ts';
 import type { GameEvent, Happening } from './effects.ts';
 import { m, t, tn, tr } from './i18n.ts';
 import type { DartRec, LegRecord } from './x01/engine.ts';
@@ -490,12 +490,16 @@ export const livesLabel = (n: number) => tn(n, '{n} life', '{n} lives');
 /**
  * Hit or Miss for a new dart (docs/EFEKTY.md, Wbudowane dźwięki), fired by the hub as the Next player, Hit and Miss
  * rules. `before` is how many darts the visit had. ATC, Full Board and Cricket judge every dart; Higher or Lower judges
- * the visit once it is decided. Other games have neither.
+ * the visit once it is decided; Bullseye judges a dart by its points and is silent at 0. Other games have neither.
  */
 export function dartCue(game: GameId, view: { phase: string; visit?: MiniView['visit'] }, before: number): 'hit' | 'miss' | null {
   const v = view.visit;
   if (game === 'x01' || view.phase === 'bulloff' || !v || v.darts.length !== before + 1) return null;
   if (game === 'atc' || game === 'fullboard' || game === 'cricket' || game === 'shanghai' || game === 'bobs27') return v.good.at(-1) ? 'hit' : 'miss';
+  if (game === 'bullseye') {
+    const n = dartPoints(v.darts.at(-1)!);
+    return n > 0 ? 'hit' : n < 0 ? 'miss' : null;
+  }
   if (game === 'hol' && v.dartsLeft === 0) return v.verdict?.tone === 'bad' ? 'miss' : 'hit';
   return null;
 }

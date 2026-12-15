@@ -105,11 +105,11 @@ Gracze wybrani w Nowym meczu, w kolejności wybierania. W UI „Lineup”: tyle 
 _Avoid_: roster (w UI), drużyna
 
 **Gry imprezowe**:
-Grupa „Party” w wyborze gry: Gotcha, Snakes and Ladders, Tic-Tac-Toe. Gry dla osób, które nie grają w darta: celność pomaga mało, a pudło jest losem, nie karą ([GRY.md](docs/GRY.md#wspólne-zasady)). W polskim UI „Imprezowe”.
+Grupa „Party” w wyborze gry: Gotcha, Snakes and Ladders, Tic-Tac-Toe. Gry dla osób, które nie grają w darta: celność pomaga mało, a pudło nie jest karą ([GRY.md](docs/GRY.md#wspólne-zasady)). W polskim UI „Imprezowe”.
 _Avoid_: party games, gry towarzyskie
 
 **Pudło = los**:
-Zasada gier imprezowych: pudło daje wynik losowany z ziarna w logu (1–6 pól, losowe wolne pole), więc Undo i Poprawka odtwarzają to samo. Kafelek lotki pokazuje kostkę z wynikiem.
+Zasada Snakes and Ladders: pudło daje wynik losowany z ziarna w logu (1–6 pól), więc Undo i Poprawka odtwarzają to samo. Kafelek lotki pokazuje kostkę z wynikiem.
 _Avoid_: rzut kostką (w UI). W kodzie wynik pudła to `luck`.
 
 **Przejęcie pola**:

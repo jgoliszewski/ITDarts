@@ -362,7 +362,7 @@ describe('teams on the Players step (docs/DRUZYNY.md#tworzenie-drużyn-krok-play
 });
 
 describe('tic-tac-toe dart faces', () => {
-  it('names what each dart did, the field first, and a miss shows the square it drew', async () => {
+  it('names what each dart did, the field first, and a miss does nothing', async () => {
     const { tictactoe } = await import('../../games/tictactoe.ts');
     const seed = { t: 'seed', seed: 11 };
     const g = tictactoe.view([seed], 2, tictactoe.defaults).grid;
@@ -371,8 +371,8 @@ describe('tic-tac-toe dart faces', () => {
     const view = tictactoe.view([seed, ...darts], 2, tictactoe.defaults);
     const m = { game: 'tictactoe', view } as unknown as LiveMatch;
     const faces = view.visit.darts.map((d, i) => dartFace(m, d, i));
-    expect(faces.map(f => [f.value, f.fieldFirst])).toEqual([['Taken', true], ['not on grid', true], ['Taken', true]]);
-    expect(faces[2]).toMatchObject({ luck: true, field: String(g[view.marks[2].cell!]) });
-    expect(view.visit.darts.map((d, i) => dartTone(m as MiniMatch, view.visit.good[i], d, i))).toEqual(['hit', 'dead', 'hit']);
+    expect(faces.map(f => [f.value, f.fieldFirst])).toEqual([['Taken', true], ['not on grid', true], ['No effect', true]]);
+    expect(faces[2].field).toBe('Miss');
+    expect(view.visit.darts.map((d, i) => dartTone(m as MiniMatch, view.visit.good[i], d, i))).toEqual(['hit', 'dead', 'dead']);
   });
 });

@@ -23,6 +23,15 @@ export const SINGLE_SPLIT_MM = 103;
 export const isBigSingle = (rec: { dart: Dart; coords?: Coords }): boolean =>
   rec.dart.m === 1 && (!rec.coords || !(Math.hypot(rec.coords.x, rec.coords.y) < SINGLE_SPLIT_MM / BOARD_RADIUS_MM));
 
+/** Bullseye (docs/GRY.md#bullseye): bull +2, 25 +1, inner single 0 (also without coords), anything else −1. */
+export function dartPoints(rec: { dart: Dart; coords?: Coords }): number {
+  const { dart: d } = rec;
+  if (d.n === 25) return d.m === 2 ? 2 : 1;
+  if (d.n === 0 || d.m !== 1) return -1;
+  // The inner single ends halfway across the treble (SINGLE_SPLIT_MM); a single without coords is inner here.
+  return rec.coords && isBigSingle(rec) ? -1 : 0;
+}
+
 export const MISS: Dart = { n: 0, m: 1 };
 
 /** Clockwise from the top. */

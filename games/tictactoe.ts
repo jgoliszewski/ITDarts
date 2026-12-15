@@ -24,11 +24,10 @@ export function drawGrid(rnd: () => number): number[] {
 /** X and O by throwing order (1st, 3rd, 5th player are X); two players are their own sides. */
 const tttTeams = (players: number) => matchTeams('tictactoe', null, players);
 
-/** What a dart did: took a free square, stole a rival's, nothing (`none`), or hit a number off the grid. */
+/** What a dart did: took a free square, stole a rival's, nothing (`none`, also a miss), or hit a number off the grid. */
 export interface Mark {
   kind: 'take' | 'steal' | 'none' | 'off';
   cell?: number;
-  luck?: true;
 }
 
 type Side = 0 | 1;
@@ -49,7 +48,7 @@ interface State extends Turn {
 }
 
 function play(t: Turns, players: number, o: TicTacToeOptions): State {
-  // One generator for the replay: each game's grid when it starts, the misses' and bulls' squares in order.
+  // One generator for the replay: each game's grid when it starts, the bulls' squares in order.
   const rnd = seeded(t.seed);
   const S = t.sides;
   let grid = drawGrid(rnd);
@@ -70,7 +69,7 @@ function play(t: Turns, players: number, o: TicTacToeOptions): State {
       const free = owner.flatMap((x, k) => (x === null ? [k] : []));
       const theirs = owner.flatMap((x, k) => (x === rival ? [k] : []));
       let mark: Mark;
-      if (d.n === 0) mark = { kind: 'take', cell: pick(rnd, free), luck: true };
+      if (d.n === 0) mark = { kind: 'none' };
       else if (d.n === 25) mark = theirs.length ? { kind: 'steal', cell: pick(rnd, theirs) } : { kind: 'take', cell: pick(rnd, free) };
       else {
         const k = grid.indexOf(d.n);
@@ -211,7 +210,7 @@ export const tictactoe: GameModule<TicTacToeOptions, TicTacToeView> = {
   howTo: {
     goal: m('Get three squares in a row before the other team. Players split into X and O by throwing order.'),
     turn: m('Teams take turns, three darts each, the team\'s players one after another.'),
-    counts: m('Each square shows a board number. Hit a free square\'s number in any ring to take it. A double or treble on a rival square steals it. A miss takes a random free square; a bull steals a random rival square (or takes a free one). Numbers off the grid do nothing.'),
+    counts: m('Each square shows a board number. Hit a free square\'s number in any ring to take it. A double or treble on a rival square steals it. A bull steals a random rival square (or takes a free one). Misses and numbers off the grid do nothing.'),
     win: m('A line of three wins the game at once. A full grid without a line is a draw and a new game. The first team to the set number of games wins the match.'),
   },
   points: { of: v => v.playerPoints, show: () => true },
