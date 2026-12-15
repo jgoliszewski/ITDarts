@@ -95,15 +95,17 @@ export function SnakesBoard({ m }: { m: SnakesMatch }) {
           {v.board.snakes.map(([a, b]) => <Snake key={a} from={a} to={b} />)}
           {v.moves.length > 0 && <polyline className="moves" points={path} />}
         </svg>
-        {[...on].flatMap(([cell, who]) => who.map((i, k) => {
-          const [x, y] = cellXY(cell);
+        {/* In player order, not by cell: a pawn React moves in the DOM jumps instead of sliding. */}
+        {v.pos.map((cell, i) => {
+          if (v.removed[i]) return null;
+          const [x, y] = cellXY(cell), who = on.get(cell)!, k = who.indexOf(i);
           const shift = (k - (who.length - 1) / 2) * (who.length > 3 ? 2.5 : 4.5);
           return (
             <span key={i} className={`pawn ${i === now ? 'on' : ''}`} style={{ '--x': Math.min(97, Math.max(3, x + shift)), '--y': y } as CSSProperties}>
               <Avatar a={faces[i]} name={m.roster[i].name} size="100%" ring={i === now ? 'var(--accent)' : undefined} />
             </span>
           );
-        }))}
+        })}
       </div>
     </div>
   );
