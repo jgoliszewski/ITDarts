@@ -53,7 +53,8 @@ function overEnd([a1, z1]: [number, number], [a2, z2]: [number, number]): boolea
 
 /**
  * A board for one match (docs/GRY.md#snakes-and-ladders): 7 ladders and 7 snakes, each 8+ cells long, spanning 1–4 rows
- * and leaning 3 columns at most, each crossing one other at most (4 crossings a board), none running over another's end,
+ * and leaning 3 columns at most, each crossing one other at most (4 crossings a board, counted on the straight lines from
+ * end to end; a drawn snake waves around its line), none running over another's end,
  * every end on its own cell (so no chains), nothing on 1 or 100, one snake head or more in 91–99.
  */
 export function drawBoard(rnd: () => number): Board {
@@ -67,7 +68,7 @@ export function drawBoard(rnd: () => number): Board {
       const hit = all.flatMap((o, k) => (crosses(o, [a, z]) ? [k] : []));
       return hit.length <= 1 && hit.every(k => !crossed.has(k)) && crossed.size / 2 + hit.length <= MAX_CROSSINGS;
     };
-    // ponytail: rejection sampling; 400 misses restart the board, which a seed needs about once in 300.
+    // ponytail: rejection sampling; 400 misses restart the board, which about one seed in 80,000 needs.
     const add = (pick: () => [number, number]) => {
       for (let miss = 0; miss < 400; miss++) {
         const [a, z] = pick();

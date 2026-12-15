@@ -1,4 +1,4 @@
-// Snakes and Ladders' scene (docs/GRY.md#snakes-and-ladders): the 10×10 board, thin snakes with a head, two-rail ladders,
+// Snakes and Ladders' scene (docs/GRY.md#snakes-and-ladders): the 10×10 board, wavy snakes that thin to the tail, two-rail ladders,
 // their start cells tinted, the pawns as avatars with the thrower ringed, and the visit's moves as a dashed line.
 import type { CSSProperties } from 'react';
 import type { Board } from '../../../games/snakes.ts';
@@ -99,7 +99,7 @@ export function SnakesBoard({ m }: { m: SnakesMatch }) {
           const [x, y] = cellXY(cell);
           const shift = (k - (who.length - 1) / 2) * (who.length > 3 ? 2.5 : 4.5);
           return (
-            <span key={i} className={`pawn ${i === now ? 'on' : ''}`} style={{ left: `${Math.min(97, Math.max(3, x + shift))}%`, top: `${y}%` } as CSSProperties}>
+            <span key={i} className={`pawn ${i === now ? 'on' : ''}`} style={{ '--x': Math.min(97, Math.max(3, x + shift)), '--y': y } as CSSProperties}>
               <Avatar a={faces[i]} name={m.roster[i].name} size="100%" ring={i === now ? 'var(--accent)' : undefined} />
             </span>
           );

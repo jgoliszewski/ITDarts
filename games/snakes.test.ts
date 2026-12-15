@@ -18,7 +18,8 @@ const starts = new Set([...board.ladders, ...board.snakes].map(([a]) => a));
 
 describe('snakes and ladders board', () => {
   it('follows the generator rules for any seed', () => {
-    for (let s = 1; s <= 500; s++) {
+    // Seed 152819005 gets stuck on its first try and draws the board again.
+    for (const s of [...Array.from({ length: 500 }, (_, i) => i + 1), 152819005]) {
       const b = drawBoard(seeded(s));
       expect(b.ladders).toHaveLength(7);
       expect(b.snakes).toHaveLength(7);
@@ -30,6 +31,8 @@ describe('snakes and ladders board', () => {
         expect(Math.abs(ra - rz), `seed ${s}: ${a}-${z} rows`).toBeLessThanOrEqual(4);
         expect(Math.abs(ca - cz), `seed ${s}: ${a}-${z} columns`).toBeLessThanOrEqual(3);
       }
+      const over = all.flatMap(x => all.flatMap(y => (x === y ? [] : y.filter(end => away(x, end) < 0.6 - 1e-9).map(end => `${x} over ${end}`))));
+      expect(over, `seed ${s}: runs over an end`).toEqual([]);
       const pairs = all.flatMap((x, i) => all.slice(i + 1).filter(y => crosses(x, y)).map(y => [x, y]));
       expect(pairs.length, `seed ${s}: crossings`).toBeLessThanOrEqual(4);
       expect(new Set(pairs.flat()).size, `seed ${s}: one thing crosses two`).toBe(pairs.length * 2);
@@ -193,6 +196,14 @@ describe('snakes and ladders moves', () => {
 function colRow(n: number): [number, number] {
   const i = n - 1, row = Math.floor(i / 10);
   return [row % 2 ? 9 - (i % 10) : i % 10, row];
+}
+
+/** How far, in cells, the straight line of a ladder or snake runs from the centre of a cell. */
+function away([a, z]: [number, number], cell: number): number {
+  const [[ax, ay], [zx, zy], [cx, cy]] = [colRow(a), colRow(z), colRow(cell)];
+  const dx = zx - ax, dy = zy - ay;
+  const t = Math.min(1, Math.max(0, ((cx - ax) * dx + (cy - ay) * dy) / (dx ** 2 + dy ** 2)));
+  return Math.hypot(cx - ax - t * dx, cy - ay - t * dy);
 }
 
 /** Do two ladders or snakes, drawn as straight lines, cross? */
