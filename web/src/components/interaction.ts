@@ -108,7 +108,7 @@ const SLOP = 8;
 export const sidewaysDrag = (dx: number, dy: number): boolean => Math.abs(dx) > SLOP && Math.abs(dx) > Math.abs(dy);
 
 /** The office joke: how long this player's tile must be held before he is added to a game. */
-export const HOLD_MS = 3000;
+export const HOLD_MS = 1000;
 
 /** Players named Maciej join a game only by a long hold; a tap on their tile does nothing. */
 export const mustHold = (name: string) => name.trim().toLowerCase() === 'maciej';

@@ -50,7 +50,7 @@ export function GamePill({ game, name, on, onPick }: { game: GameId; name: strin
   );
 }
 
-/** The button of a player tile: a tap picks or takes out, except that adding Maciej takes a 3 s hold (`mustHold`). */
+/** The button of a player tile: a tap picks or takes out, except that adding Maciej takes a 1 s hold (`mustHold`). */
 export function PlayerButton({ name, on, onPick, ...button }: { name: string; on: boolean; onPick: () => void } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'name' | 'onClick'>) {
   const pick = useRef(onPick);
   useEffect(() => { pick.current = onPick; });

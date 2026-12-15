@@ -259,10 +259,10 @@ describe('createHold', () => {
     expect(['Maciek', 'Maciej K', 'Jakub', ''].some(mustHold)).toBe(false);
   });
 
-  it('fires once after 3 seconds, not before', () => {
+  it('fires once after the hold time, not before', () => {
     const held = vi.fn();
     createHold(HOLD_MS, held).down(true);
-    vi.advanceTimersByTime(2999);
+    vi.advanceTimersByTime(HOLD_MS - 1);
     expect(held).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1);
     expect(held).toHaveBeenCalledTimes(1);
@@ -275,7 +275,7 @@ describe('createHold', () => {
     const h = createHold(HOLD_MS, held);
     for (let i = 0; i < 3; i++) {
       h.down(true);
-      vi.advanceTimersByTime(2000);
+      vi.advanceTimersByTime(HOLD_MS * 0.6);
       h.cancel();
       expect(h.endsHold()).toBe(false);
     }
