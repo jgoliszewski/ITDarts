@@ -121,11 +121,11 @@ export function ThrowFirst<T extends string>({ value, options, disabled, onChang
         onChange(next);
         (e.currentTarget.querySelector(`[data-v="${next}"]`) as HTMLElement | null)?.focus();
       }}>
-      {options.map((o, k) => <span key={`bg${o.value}`} className="ns-slide-bg" style={{ gridRow: k + 1 }} />)}
+      {options.map((o, k) => <span key={`bg${o.value}`} className="ns-slide-bg" style={{ '--k': k + 1 } as CSSProperties} />)}
       <span className="ns-slide-ind" aria-hidden />
       {options.map((o, k) => (
         <button key={o.value} data-v={o.value} role="radio" aria-checked={value === o.value} tabIndex={value === o.value ? 0 : -1}
-          disabled={disabled} style={{ gridRow: k + 1 }} onClick={() => onChange(o.value)}>
+          disabled={disabled} style={{ '--k': k + 1 } as CSSProperties} onClick={() => onChange(o.value)}>
           <span className="ic">{o.icon}</span><span className="tx"><b>{tr(o.label)}</b><span>{tr(o.text)}</span></span>
         </button>
       ))}
@@ -154,9 +154,9 @@ export function TeamsSwitch({ value, off, onChange }: { value: number; off: bool
 
 /**
  * A pill per team in its colour: number, name from the names, overlapping avatars. A tap on a player moves him to the
- * next team; an empty team says so.
+ * next team; an empty team says so. Shuffle teams is on the Players step only.
  */
-export function TeamPills({ teams, onMove, onShuffle }: { teams: { key: string; name: string; face: AvatarSpec }[][]; onMove: (key: string) => void; onShuffle: () => void }) {
+export function TeamPills({ teams, onMove, onShuffle }: { teams: { key: string; name: string; face: AvatarSpec }[][]; onMove: (key: string) => void; onShuffle?: () => void }) {
   return (
     <>
       {teams.map((ps, s) => (
@@ -172,7 +172,7 @@ export function TeamPills({ teams, onMove, onShuffle }: { teams: { key: string; 
           </span>
         </div>
       ))}
-      <button className="btn ghost ns-shuffle" onClick={onShuffle}>{t('Shuffle teams')}</button>
+      {onShuffle && <button className="btn ghost ns-shuffle" onClick={onShuffle}>{t('Shuffle teams')}</button>}
     </>
   );
 }

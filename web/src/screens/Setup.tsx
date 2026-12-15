@@ -272,11 +272,11 @@ export function Setup({ s, preset, start, onClose }: {
   const lineup = (
     <div className="ns-lineup">
       <LineupHead n={n} max={max} hint={split ? t('Tap a player to move them') : lineupHint(g, n)} need={!split && n < g.minPlayers} />
-      {teamsHere && <TeamsSwitch value={teamCount} off={n < MIN_TEAM_PLAYERS} onChange={setTeamCount} />}
+      {teamsHere && step === 'players' && <TeamsSwitch value={teamCount} off={n < MIN_TEAM_PLAYERS} onChange={setTeamCount} />}
       {split
         ? <TeamPills teams={Array.from({ length: teamCount }, (_, s) => picked.filter((_, i) => split[i] === s))}
             onMove={k => setMoved({ ...moved, [k]: (split[picked.findIndex(p => p.key === k)] + 1) % teamCount })}
-            onShuffle={() => setMoved(shuffleTeams(picked.map(p => p.key), split))} />
+            onShuffle={step === 'players' ? () => setMoved(shuffleTeams(picked.map(p => p.key), split)) : undefined} />
         : <LineupSlots max={max} min={g.minPlayers} onTake={i => toggle(roster[i])} players={picked} />}
     </div>
   );

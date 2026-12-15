@@ -1538,7 +1538,7 @@ input[type='range'] { accent-color: var(--accent); width: 100%; }
 .s-players .ns-next { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); flex: none; box-shadow: 0 0 0 12px var(--bg); }
 .ns-lineup { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 18px; background: var(--card); }
 .ns-lineup-h { display: flex; align-items: baseline; gap: 8px; }
-.ns-lineup-h b { font-size: 15px; }
+.ns-lineup-h b { font-size: 15px; white-space: nowrap; }
 .ns-hint { margin-left: auto; color: var(--muted); font-size: 13px; font-weight: 600; text-align: right; transition: color var(--dur-base) var(--ease-out); }
 .ns-hint.need { color: var(--accent-text); }
 .ns-slots { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
@@ -1575,7 +1575,7 @@ button.ns-slot:active { transform: scale(0.94); }
 .ns-shuffle { align-self: flex-start; }
 /* Who throws first: the light card slides to the picked one. */
 .ns-slide { --g: 8px; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; gap: var(--g); transition: opacity var(--dur-base) var(--ease-out); }
-.ns-slide > * { grid-column: 1; }
+.ns-slide > * { grid-area: var(--k) / 1; }
 .ns-slide-bg { background: var(--tile); }
 .ns-slide-bg, .ns-slide-ind { border-radius: 16px; }
 .ns-slide-ind { position: absolute; left: 0; top: 0; z-index: 1; width: 100%; height: calc((100% - (var(--n) - 1) * var(--g)) / var(--n)); background: var(--text);
@@ -1670,7 +1670,14 @@ button.ns-slot:active { transform: scale(0.94); }
   .ns-card .chk { top: calc(16 * var(--u)); right: calc(16 * var(--u)); width: calc(48 * var(--u)); height: calc(48 * var(--u)); }
   .ns-card.dash { box-shadow: inset 0 0 0 3px var(--faint); }
   .ns-side { display: flex; flex-direction: column; width: calc(640 * var(--u)); flex: none; gap: calc(24 * var(--u)); min-height: 0; }
-  .s-players .ns-next { position: static; margin-top: auto; box-shadow: none; }
+  /* New match only (a tournament has its own side column). Who throws first lies under the players, so the lineup has the right column down to Next, also with four teams; past that it scrolls. */
+  .s-players:not(.tr-setup) .ns-body { display: grid; grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr) calc(640 * var(--u)); gap: calc(24 * var(--u)) calc(48 * var(--u)); }
+  .s-players:not(.tr-setup) .ns-side { display: contents; }
+  .s-players:not(.tr-setup) .ns-pick { grid-area: 1 / 1; }
+  .s-players:not(.tr-setup) .ns-body:not(:has(.ns-throw)) .ns-pick { grid-row: 1 / -1; }
+  .s-players:not(.tr-setup) .ns-throw { grid-area: 2 / 1 / 4 / 2; }
+  .s-players:not(.tr-setup) .ns-lineup { grid-area: 1 / 2 / 3 / 3; align-self: start; max-height: 100%; overflow-y: auto; }
+  .s-players:not(.tr-setup) .ns-next { grid-area: 3 / 2; position: static; box-shadow: none; }
   .ns-lineup { gap: calc(20 * var(--u)); padding: calc(24 * var(--u)) calc(28 * var(--u)) calc(20 * var(--u)); border-radius: calc(32 * var(--u)); }
   .ns-lineup-h { gap: calc(16 * var(--u)); }
   .ns-lineup-h b { font-size: calc(32 * var(--u)); }
@@ -1684,22 +1691,31 @@ button.ns-slot:active { transform: scale(0.94); }
   .ns-throw { gap: calc(14 * var(--u)); }
   .ns-th-note { font-size: calc(24 * var(--u)); }
   .ns-teams { gap: calc(8 * var(--u)) calc(20 * var(--u)); }
-  .ns-team { --t: calc(72 * var(--u)); gap: calc(16 * var(--u)); padding: calc(12 * var(--u)) calc(16 * var(--u)) calc(12 * var(--u)) calc(12 * var(--u)); box-shadow: inset 0 0 0 3px var(--c); font-size: calc(28 * var(--u)); }
+  .ns-team { --t: calc(64 * var(--u)); gap: calc(16 * var(--u)); padding: calc(8 * var(--u)) calc(12 * var(--u)) calc(8 * var(--u)) calc(8 * var(--u)); box-shadow: inset 0 0 0 3px var(--c); font-size: calc(28 * var(--u)); }
   .ns-team.empty { box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--c) 50%, transparent); }
-  .ns-team-no { width: calc(72 * var(--u)); height: calc(72 * var(--u)); font-size: calc(34 * var(--u)); }
+  .ns-team-no { width: calc(64 * var(--u)); height: calc(64 * var(--u)); font-size: calc(34 * var(--u)); }
+  .ns .ns-shuffle { height: calc(72 * var(--u)); font-size: calc(28 * var(--u)); }
   .ns-slide { --g: calc(14 * var(--u)); height: calc(352 * var(--u)); }
   .ns-slide-bg, .ns-slide-ind { border-radius: calc(28 * var(--u)); }
   .ns-slide button { gap: calc(24 * var(--u)); padding: calc(16 * var(--u)) calc(28 * var(--u)); }
   .ns-slide .ic { width: calc(72 * var(--u)); height: calc(72 * var(--u)); }
   .ns-slide b { font-size: calc(32 * var(--u)); }
   .ns-slide .tx > span { font-size: calc(24 * var(--u)); }
+  .s-players:not(.tr-setup) .ns-slide { height: auto; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+  .s-players:not(.tr-setup) .ns-slide > * { grid-area: 1 / var(--k); }
+  .s-players:not(.tr-setup) .ns-slide button { gap: calc(16 * var(--u)); padding: calc(16 * var(--u)) calc(20 * var(--u)); }
+  .s-players:not(.tr-setup) .ns-slide-ind { width: calc((100% - (var(--n) - 1) * var(--g)) / var(--n)); height: 100%; transform: translateX(calc(var(--i) * (100% + var(--g)))); }
   .ns .guest-form .field { height: calc(84 * var(--u)); font-size: calc(30 * var(--u)); }
   .ns .guest-note { font-size: calc(24 * var(--u)); }
   /* Options */
   .ns-info { width: calc(560 * var(--u)); flex: none; gap: calc(24 * var(--u)); min-height: 0; }
-  .ns-gamecard { gap: calc(16 * var(--u)); padding: calc(40 * var(--u)); border-radius: calc(36 * var(--u)); }
+  .ns-info .ns-lineup { gap: calc(12 * var(--u)); min-height: 0; overflow-y: auto; }
+  .ns-gamecard { flex: none; gap: calc(16 * var(--u)); padding: calc(40 * var(--u)); border-radius: calc(36 * var(--u)); }
   .ns-gamecard h2 { font-size: calc(72 * var(--u)); }
   .ns-gamecard p { font-size: calc(28 * var(--u)); }
+  /* The teams need the height. */
+  .ns-info:has(.ns-team) .ns-gamecard { padding-block: calc(24 * var(--u)); }
+  .ns-info:has(.ns-team) .ns-gamecard p { display: none; }
   .ns-gamecard-ic { right: calc(-30 * var(--u)); top: calc(-30 * var(--u)); width: calc(200 * var(--u)); height: calc(200 * var(--u)); }
   .ns-gamecard .howto-btn { margin-top: calc(12 * var(--u)); }
   .ns-opts { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(56 * var(--u)); }
