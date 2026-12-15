@@ -70,7 +70,7 @@ function TurnOverlay({ s, m, onDart, canEdit, onDismiss }: {
   // Cricket counts marks, so a fixed S17 to T17 shows; hits would not change.
   const counted = m.game === 'cricket' ? tn(m.view.visitMarks, '{n} mark', '{n} marks') : tn(hits, '{n} hit', '{n} hits');
   // Bullseye: the visit's points with a sign, +3 or −2.
-  const headline = verdict ? verdict.text : m.game === 'bullseye' ? signed(m.view.visitPoints, true) : scored !== null ? String(scored) : counted;
+  const headline = verdict ? verdict.text : m.game === 'bullseye' ? signed(m.view.visitPoints, true) : m.game === 'snakes' ? signed(scored ?? 0, true) : scored !== null ? String(scored) : counted;
   const dead = isX01(m) ? x01Dead(m) : null;
   const tone = verdict?.tone ?? (scored === null ? 'neutral' : undefined);
   // Only the name, the headline and the darts; what the visit left shows on the hero once the card is gone.
@@ -87,8 +87,8 @@ function TurnOverlay({ s, m, onDart, canEdit, onDismiss }: {
             const addable = canEdit && i === darts.length && v.visit.dartsLeft > 0;
             return <DartTile key={i} onClick={addable ? () => onDart(i) : undefined} />;
           }
-          const face = dartFace(m, d);
-          const dartStyle = isX01(m) ? (dead?.[i] ? 'dead' : '') : dartTone(m, m.view.visit.good[i], d);
+          const face = dartFace(m, d, i);
+          const dartStyle = isX01(m) ? (dead?.[i] ? 'dead' : '') : dartTone(m, m.view.visit.good[i], d, i);
           return <DartTile key={i} face={face} tone={dartStyle}
             onClick={canEdit ? () => onDart(i) : undefined} actionLabel={t('Fix dart {n}: {field}', { n: i + 1, field: face.field })} />;
         })}

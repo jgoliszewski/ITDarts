@@ -21,6 +21,16 @@ export interface Sides {
 }
 
 /**
+ * The team of each roster index a match plays with: Tic-Tac-Toe's X and O by throwing order from 3 players
+ * (docs/GRY.md#tic-tac-toe), otherwise the `teams` option. Saved matches read it the same way.
+ */
+export function matchTeams(game: GameId, options: unknown, players: number): number[] | undefined {
+  if (game === 'tictactoe') return players >= MIN_TEAM_PLAYERS ? Array.from({ length: players }, (_, i) => i % 2) : undefined;
+  const t = (options as { teams?: unknown } | null)?.teams;
+  return Array.isArray(t) ? t : undefined;
+}
+
+/**
  * `teams` from the options: the team of each roster index, 0-based, 2–4 teams with at least one player each.
  * Anything else, or a roster it does not fit, plays without teams.
  */

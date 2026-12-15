@@ -20,6 +20,8 @@ export function gameStats(game: GameId, v: Record<string, number>): [string, str
     case 'gotcha': return [[m('Gotchas'), String(v.gotchas ?? 0), t('rivals sent back to 0')]];
     case 'knockout': return [[m('Average visit'), v.visits ? (v.points / v.visits).toFixed(1) : '–', tn(v.visits ?? 0, '{n} visit', '{n} visits')]];
     case 'football': return [[m('Goals'), String(v.goals ?? 0)]];
+    case 'tictactoe': return [[m('Squares taken'), String(v.squares ?? 0)], [m('Squares stolen'), String(v.steals ?? 0)]];
+    case 'snakes': return [[m('Ladders'), String(v.ladders ?? 0)], [m('Snakes'), String(v.snakes ?? 0)]];
     case 'freethrow': return [
       [m('Average'), v.darts ? ((v.points / v.darts) * 3).toFixed(1) : '–', t('per 3 darts')],
       [m('Darts'), String(v.darts ?? 0)],

@@ -21,7 +21,7 @@ import type { MiniView } from '../games/turns.ts';
 import type { Removed } from '../games/turns.ts';
 import { setLang, t, tn } from '../games/i18n.ts';
 import { dartCue, newSeed, removeBlock } from '../games/turns.ts';
-import { MIN_TEAM_PLAYERS, TEAM_GAMES, perPlayer, relabelTeams, rotateTeams, sidesOf, teamsWithout } from '../games/teams.ts';
+import { MIN_TEAM_PLAYERS, TEAM_GAMES, matchTeams, perPlayer, relabelTeams, rotateTeams, sidesOf, teamsWithout } from '../games/teams.ts';
 import type { X01View } from '../games/x01/index.ts';
 import { callerLines } from '../games/x01/index.ts';
 import type { Change, Fact, Happening } from '../games/effects.ts';
@@ -554,7 +554,7 @@ export class Hub {
       this.db.appendLive(e);
     }
     // Random draws come from a logged seed, so undo and fixes replay the same numbers; a rematch draws a new one.
-    if (gameId === 'randomco' || (gameId === 'atc' && opts.order === 'random') || (gameId === 'cricket' && opts.sectors === 'random') || (gameId === 'football' && opts.goalsOn === 'singles')) {
+    if (gameId === 'randomco' || (gameId === 'atc' && opts.order === 'random') || (gameId === 'cricket' && opts.sectors === 'random') || (gameId === 'football' && opts.goalsOn === 'singles') || gameId === 'snakes' || gameId === 'tictactoe') {
       const e = { t: 'seed', seed: newSeed() };
       rec.events.push(e);
       this.db.appendLive(e);
@@ -966,7 +966,7 @@ const HISTORY = 20;
 
 /** Status and winners (roster indexes) the match is saved with when it ends now. */
 /** The sides of the match: its Drużyny, or every player on his own (games/teams.ts). */
-const sides = (rec: LiveRecord) => sidesOf((rec.options as { teams?: number[] }).teams, rec.roster.length);
+const sides = (rec: LiveRecord) => sidesOf(matchTeams(rec.game, rec.options, rec.roster.length), rec.roster.length);
 
 /** Status and winners (roster indexes) the match is saved with when it ends now. A team wins for all its players. */
 function outcome(rec: LiveRecord, view: X01View | MiniView): { status: 'finished' | 'ended'; winners: number[] } {
@@ -1014,7 +1014,7 @@ export function savedOptions(rec: LiveRecord): LiveRecord['options'] {
 }
 
 /** Games where End match with Save ends the game itself, with the end screen first (docs/GRY.md). */
-const SAVE_ENDS: GameId[] = ['randomco', 'football', 'bullseye', 'freethrow', 'catch40', 'hare', 'bobs27'];
+const SAVE_ENDS: GameId[] = ['randomco', 'football', 'bullseye', 'freethrow', 'catch40', 'hare', 'bobs27', 'snakes', 'tictactoe'];
 
 /**
  * Rematch of Hare and Hounds (docs/GRY.md#hare-and-hounds): the roles swap, so last match's hound throws first as the hare.

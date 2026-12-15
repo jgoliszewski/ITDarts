@@ -80,6 +80,8 @@ Postanowienia z grillingu z 2026-10-30, żeby gry dało się szybciej rozpoznać
   | Hare and Hounds | dwie kropki goniące się po okręgu |
   | Catch 40 | stoper |
   | Bob's 27 | moneta z plusem i minusem |
+  | Snakes and Ladders | drabina i wąż obok |
+  | Tic-Tac-Toe | siatka z X i kółkiem |
 
 - **Kafelek gry w setupie:** ikona jest tłem w prawym dolnym rogu, 96 px, ucięta krawędzią o około 1/6. Mocniejsze ucięcie (1/4 i 1/2) odrzuciliśmy, bo ikony przestawały być rozpoznawalne. Ikony bez ucięcia (80 px) też, bo przy niskim kafelku wchodziła pod opis. Na zwykłym kafelku jest szara (`#3A3A40`), a na zaznaczonym przyciemnia pomarańcz. Tekst leży nad nią.
 - **Kafelek kompaktowy** (poniżej 1100 px, od 2026-11-18, patrz [Start i koniec meczu](#start-i-koniec-meczu)): bez opisu, ikona 64 px w rogu, też ucięta krawędzią i szara, a na zaznaczonym przyciemnia pomarańcz.

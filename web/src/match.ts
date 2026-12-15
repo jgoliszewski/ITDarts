@@ -103,7 +103,18 @@ export const endsNormally = (m: LiveMatch) =>
 export const dartValue = (m: LiveMatch, rec: DartRec): string | number =>
   m.game === 'bullseye' ? signed(dartPoints(rec), true) : m.game === 'hol' ? holValue(rec.dart) : value(rec.dart);
 
-export function dartFace(m: LiveMatch, rec: DartRec) {
+/** Snakes and Ladders: the move of dart `i` of the visit on screen; none for a miss filled in at the takeout. */
+const moveOf = (m: LiveMatch, i?: number) => (m.game === 'snakes' && i !== undefined ? m.view.moves[i] : undefined);
+
+/** A miss that drew luck shows the dice with the number drawn (docs/GRY.md#pudło--los). */
+export function dartFace(m: LiveMatch, rec: DartRec, i?: number): { field: string; value: string | number; luck?: boolean; fieldFirst?: boolean } {
+  if (m.game === 'tictactoe' && i !== undefined && m.view.marks[i]) {
+    const mk = m.view.marks[i];
+    const what = mk.kind === 'take' ? t('Taken|square') : mk.kind === 'steal' ? t('Stolen') : mk.kind === 'off' ? t('not on grid') : t('No effect');
+    return { field: mk.luck ? String(m.view.grid[mk.cell!]) : label(rec.dart), value: what, luck: !!mk.luck, fieldFirst: true };
+  }
+  const mv = moveOf(m, i);
+  if (mv) return { field: mv.luck ? String(mv.luck) : label(rec.dart), value: `+${mv.steps}`, luck: !!mv.luck };
   return { field: label(rec.dart), value: dartValue(m, rec) };
 }
 
@@ -111,8 +122,10 @@ export function dartFace(m: LiveMatch, rec: DartRec) {
  * Tile colour for a minigame dart: games counted in hits show green or red; scoring games dim the darts that did nothing.
  * Bullseye colours by the dart's points: green for a gain, red for −1, grey for 0.
  */
-export const dartTone = (m: MiniMatch, good: boolean, rec?: DartRec): 'hit' | 'miss' | '' | 'dead' =>
-  m.game === 'bullseye' && rec ? (dartPoints(rec) > 0 ? 'hit' : dartPoints(rec) < 0 ? 'miss' : 'dead')
+export const dartTone = (m: MiniMatch, good: boolean, rec?: DartRec, i?: number): 'hit' | 'miss' | '' | 'dead' =>
+  m.game === 'tictactoe' ? (i !== undefined && (m.view.marks[i]?.kind === 'take' || m.view.marks[i]?.kind === 'steal') ? 'hit' : 'dead')
+  : m.game === 'snakes' ? (moveOf(m, i)?.via === 'ladder' ? 'hit' : moveOf(m, i)?.via === 'snake' ? 'miss' : moveOf(m, i) ? '' : 'dead')
+  : m.game === 'bullseye' && rec ? (dartPoints(rec) > 0 ? 'hit' : dartPoints(rec) < 0 ? 'miss' : 'dead')
   : m.game === 'hol' || m.game === '121' || m.game === 'catch40' || m.game === 'randomco' || m.game === 'gotcha' || m.game === 'knockout' || m.game === 'freethrow' ? (good ? '' : 'dead') : good ? 'hit' : 'miss';
 
 /** Pips for legs won toward the current set or match, or null when there is no target. */
@@ -159,6 +172,8 @@ export function visitScored(m: LiveMatch): number | null {
     case 'bobs27': return m.view.delta;
     case 'knockout': return m.view.visitScore;
     case 'freethrow': return m.view.visitTotal;
+    // Snakes and Ladders: cells the visit moved the pawn, below zero after a snake.
+    case 'snakes': { const mv = m.view.moves; return mv.length ? mv[mv.length - 1].to - mv[0].from : 0; }
     case '121': case 'catch40': case 'randomco': case 'gotcha':
       return m.view.visit.darts.reduce((a, d, i) => a + (m.view.visit.good[i] ? value(d.dart) : 0), 0);
     default: return null;
@@ -174,6 +189,7 @@ export function turnHead(m: LiveMatch): { text: string; tone: 'sum' | 'count' | 
   if (m.view.visit.verdict) return { text: m.view.visit.verdict.text.toUpperCase(), tone: m.view.visit.verdict.tone };
   if (m.game === 'bullseye') return { text: signed(m.view.visitPoints, true), tone: 'sum' };
   if (m.game === 'bobs27') return { text: signed(m.view.delta, true), tone: 'sum' };
+  if (m.game === 'snakes') return { text: signed(visitScored(m) ?? 0, true), tone: 'sum' };
   const scored = visitScored(m);
   if (scored !== null) return { text: String(scored), tone: 'sum' };
   const text = m.game === 'cricket' ? tn(m.view.visitMarks, '{n} mark', '{n} marks') : tn(m.view.visit.good.filter(Boolean).length, '{n} hit', '{n} hits');

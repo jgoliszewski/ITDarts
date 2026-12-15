@@ -8,6 +8,8 @@ import type { GameModule } from './index.ts';
 import { killer } from './killer.ts';
 import { atc } from './race.ts';
 import { shanghai } from './shanghai.ts';
+import { snakes } from './snakes.ts';
+import { tictactoe } from './tictactoe.ts';
 import type { X01Options } from './x01/index.ts';
 import { x01 } from './x01/index.ts';
 
@@ -185,6 +187,26 @@ describe('minigame occurrences', () => {
     expect(triggerLabel({ kind: 'game', event: 'goal' })).toBe('Goal');
     const rules = [rule(1, { kind: 'matchWon' }), rule(2, { kind: 'game', event: 'goal' })];
     expect(pickRule(rules, cs)?.id).toBe(2);
+  });
+
+  it('fires Ladder and Snake, and they beat Match won on the winning dart', () => {
+    const seed = { t: 'seed', seed: 26 };
+    // Seed 26: a ladder from 9, a snake from 14.
+    expect(kinds(fired(snakes, [seed, d('S9')], snakes.defaults, 2))).toEqual(['dart', 'ladder']);
+    expect(kinds(fired(snakes, [seed, d('S8'), d('S6')], snakes.defaults, 1))).toEqual(['dart', 'snake']);
+    expect(triggerLabel({ kind: 'game', event: 'ladder' })).toBe('Ladder');
+    const won = [{ fact: { kind: 'game', event: 'ladder' } }, { fact: { kind: 'matchWon' } }] as Change[];
+    expect(pickRule([rule(1, { kind: 'matchWon' }), rule(2, { kind: 'game', event: 'ladder' })], won)?.id).toBe(2);
+    expect(pickRule([rule(1, { kind: 'matchWon' }), rule(2, { kind: 'game', event: 'snake' })], [{ fact: { kind: 'game', event: 'snake' } }, { fact: { kind: 'matchWon' } }] as Change[])?.id).toBe(2);
+  });
+
+  it('fires Square stolen on a double on a rival square, and it beats Match won', () => {
+    const seed = { t: 'seed', seed: 11 };
+    const grid = tictactoe.view([seed], 2, tictactoe.defaults).grid;
+    expect(kinds(fired(tictactoe, [seed, d(`S${grid[0]}`), next, d(`D${grid[0]}`)], tictactoe.defaults, 2))).toEqual(['dart', 'stolen']);
+    expect(triggerLabel({ kind: 'game', event: 'stolen' })).toBe('Square stolen');
+    const cs = [{ fact: { kind: 'game', event: 'stolen' } }, { fact: { kind: 'matchWon' } }] as Change[];
+    expect(pickRule([rule(1, { kind: 'matchWon' }), rule(2, { kind: 'game', event: 'stolen' })], cs)?.id).toBe(2);
   });
 });
 

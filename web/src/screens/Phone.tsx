@@ -107,8 +107,8 @@ function Darts({ m, editable, onDart }: { m: LiveMatch; editable: boolean; onDar
           return <DartTile key={i} layout="pilot" onClick={addable ? () => onDart(i) : undefined} />;
         }
         // As on the scoreboard (D1): neutral in scoring games, a dart that did nothing dimmed, green and red in games counted in hits.
-        const tone = isX01(m) ? (x01Dead(m)[i] ? 'dead' : '') : dartTone(m, m.view.visit.good[i], d);
-        return <DartTile key={editable ? `${i}-${flash}` : i} layout="pilot" face={dartFace(m, d)} tone={tone}
+        const tone = isX01(m) ? (x01Dead(m)[i] ? 'dead' : '') : dartTone(m, m.view.visit.good[i], d, i);
+        return <DartTile key={editable ? `${i}-${flash}` : i} layout="pilot" face={dartFace(m, d, i)} tone={tone}
           corrected={editable && flash === i} onClick={editable ? () => onDart(i) : undefined} />;
       })}
     </div>

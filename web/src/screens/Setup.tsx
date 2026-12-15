@@ -288,9 +288,9 @@ export function Setup({ s, preset, start, onClose }: {
         {header}
         <div className="ns-body">
           <div className="ns-games">
-            {GAME_GROUPS.map(({ group, title, ids }) => (
+            {GAME_GROUPS.map(({ group, title, note, ids }) => (
               <section key={group} className="ns-grp">
-                <h3 className="caps">{tr(title)}</h3>
+                <h3 className="caps">{tr(title)}{note && <span className="ns-grp-note">{tr(note)}</span>}</h3>
                 <div className="ns-pills">{ids.map(id => <GamePill key={id} game={id} name={GAMES[id].name} on={id === game} onPick={() => pickGame(id)} />)}</div>
               </section>
             ))}

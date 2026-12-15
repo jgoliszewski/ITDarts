@@ -1,13 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { parseDart } from '../../games/darts.ts';
 import type { MiniMatch, X01Match } from './match.ts';
-import { lineupBlock, lineupHint, tapPlayer, shuffled, throwOrder, teamSplit, shuffleTeams, teamOrder, aimHint, controls, dartTone, heroCorner, initialsOf, facesOf, cricketHeaders, presetFor, rematchLine, removeIntro, turnHead, startLabel, visitScored, x01Dead } from './match.ts';
+import { lineupBlock, lineupHint, tapPlayer, shuffled, throwOrder, teamSplit, shuffleTeams, teamOrder, aimHint, controls, dartFace, dartTone, heroCorner, initialsOf, facesOf, cricketHeaders, presetFor, rematchLine, removeIntro, turnHead, startLabel, visitScored, x01Dead } from './match.ts';
 import type { ClientState, LiveMatch } from '../../server/protocol.ts';
 import { SWATCHES } from '../../server/avatar.ts';
 
 // Bug reports: ATC and Cricket darts on the main screen were orange, the summary showed green and red.
 describe('minigame dart tile colour', () => {
   const tone = (game: string, good: boolean) => dartTone({ game } as MiniMatch, good);
+
+  it('colours a Snakes and Ladders dart by its move: ladder green, snake red, plain neutral, filled-in miss dead', () => {
+    const m = { game: 'snakes', view: { moves: [{ via: 'ladder' }, { via: 'snake' }, {}] } } as unknown as MiniMatch;
+    expect([0, 1, 2, 3].map(i => dartTone(m, true, undefined, i))).toEqual(['hit', 'miss', '', 'dead']);
+  });
 
   it('shows hits green and misses red in games counted in hits', () => {
     for (const game of ['atc', 'cricket', 'fullboard', 'shanghai', 'bobs27', 'football', 'hare']) {
@@ -76,6 +81,8 @@ describe('visit total', () => {
     expect(visitScored(mini('knockout', { visitScore: 66 }))).toBe(66);
     expect(visitScored(mini('freethrow', { visitTotal: 70 }))).toBe(70);
     expect(visitScored(mini('hol', { sum: 41 }))).toBe(41);
+    expect(visitScored(mini('snakes', { moves: [{ from: 30, to: 37, steps: 7 }, { from: 37, to: 12, steps: 4, via: 'snake', at: 41 }] }))).toBe(-18);
+    expect(visitScored(mini('snakes', { moves: [] }))).toBe(0);
     expect(visitScored(mini('atc', {}))).toBeNull();
     expect(visitScored(mini('hare', {}))).toBeNull();
   });
@@ -351,5 +358,21 @@ describe('teams on the Players step (docs/DRUZYNY.md#tworzenie-drużyn-krok-play
     const s = [0, 1, 0];
     expect(teamOrder(s, 'closest', () => 0.9)).toBe(s);
     expect(teamOrder(s, 'pdc', () => 0.9)).toBe(s);
+  });
+});
+
+describe('tic-tac-toe dart faces', () => {
+  it('names what each dart did, the field first, and a miss shows the square it drew', async () => {
+    const { tictactoe } = await import('../../games/tictactoe.ts');
+    const seed = { t: 'seed', seed: 11 };
+    const g = tictactoe.view([seed], 2, tictactoe.defaults).grid;
+    const off = [...Array(20).keys()].map(n => n + 1).find(n => !g.includes(n))!;
+    const darts = [`S${g[0]}`, `S${off}`, 'MISS'].map((s, i) => ({ t: 'dart', dart: parseDart(s)!, at: i + 1 }));
+    const view = tictactoe.view([seed, ...darts], 2, tictactoe.defaults);
+    const m = { game: 'tictactoe', view } as unknown as LiveMatch;
+    const faces = view.visit.darts.map((d, i) => dartFace(m, d, i));
+    expect(faces.map(f => [f.value, f.fieldFirst])).toEqual([['Taken', true], ['not on grid', true], ['Taken', true]]);
+    expect(faces[2]).toMatchObject({ luck: true, field: String(g[view.marks[2].cell!]) });
+    expect(view.visit.darts.map((d, i) => dartTone(m as MiniMatch, view.visit.good[i], d, i))).toEqual(['hit', 'dead', 'hit']);
   });
 });
