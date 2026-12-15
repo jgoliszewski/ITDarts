@@ -106,3 +106,30 @@ export function createModalStack<E>(dom: ModalDom<E>) {
  */
 const SLOP = 8;
 export const sidewaysDrag = (dx: number, dy: number): boolean => Math.abs(dx) > SLOP && Math.abs(dx) > Math.abs(dy);
+
+/** The office joke: how long this player's tile must be held before he is added to a game. */
+export const HOLD_MS = 3000;
+
+/** Players named Maciej join a game only by a long hold; a tap on their tile does nothing. */
+export const mustHold = (name: string) => name.trim().toLowerCase() === 'maciej';
+
+/** A press held for `ms` calls `onHeld` once, while still pressed. The click that ends such a hold is not a tap. */
+export function createHold(ms: number, onHeld: () => void) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let held = false;
+  return {
+    /** Every press goes through here, also one that needs no hold (`armed` false): it forgets the previous hold. */
+    down(armed: boolean) {
+      clearTimeout(timer);
+      held = false;
+      if (armed) timer = setTimeout(() => { held = true; onHeld(); }, ms);
+    },
+    cancel: () => clearTimeout(timer),
+    /** Whether this click only lets go of a finished hold. */
+    endsHold() {
+      const was = held;
+      held = false;
+      return was;
+    },
+  };
+}

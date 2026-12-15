@@ -7,6 +7,7 @@ import { Icon, Presence, act, useModal } from '../components/ui.tsx';
 import { Avatar } from '../components/Avatar.tsx';
 import { EffectsTile, LastMatchCard, NewMatchButton, PlayersTile, RematchButton, TournamentsCard } from '../components/Home.tsx';
 import { usePopupFit } from '../components/popupFit.ts';
+import { PlayerButton } from '../components/SetupParts.tsx';
 import { RecordPodium } from '../components/ResultCard.tsx';
 import { facesOf } from '../match.ts';
 import { NoRecords, RecordTile } from '../components/RecordTile.tsx';
@@ -291,12 +292,12 @@ export function AttemptDialog({ record: r, players, onStart, onClose }: { record
             {players.map((p, i) => {
               const on = shown.includes(p.id);
               return (
-                <button key={p.id} className={`attempt-player ${on ? 'on' : ''}`} aria-pressed={on} disabled={!on && r.maxPlayers > 1 && shown.length >= r.maxPlayers}
-                  onClick={() => setPicked(cur => togglePick(r, cur.filter(id => players.some(x => x.id === id)), p.id))}>
+                <PlayerButton key={p.id} name={p.name} on={on} className={`attempt-player ${on ? 'on' : ''}`} disabled={!on && r.maxPlayers > 1 && shown.length >= r.maxPlayers}
+                  onPick={() => setPicked(cur => togglePick(r, cur.filter(id => players.some(x => x.id === id)), p.id))}>
                   <Avatar a={faces[i]} name={p.name} decorative />
                   <span className="n" title={p.name}>{p.name}</span>
                   {on && <span className="ck">{Icon.check(16)}</span>}
-                </button>
+                </PlayerButton>
               );
             })}
           </div>

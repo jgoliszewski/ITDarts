@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { EXIT_MS, createModalStack, createPresence, listboxKey, sidewaysDrag, stepOf, tabKey } from './interaction.ts';
+import { EXIT_MS, HOLD_MS, createHold, createModalStack, createPresence, listboxKey, mustHold, sidewaysDrag, stepOf, tabKey } from './interaction.ts';
 
 describe('createPresence', () => {
   beforeEach(() => vi.useFakeTimers());
@@ -247,5 +247,62 @@ describe('EXIT_MS', () => {
   it('matches the --dur-exit token', () => {
     const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
     expect(css).toContain(`--dur-exit: ${EXIT_MS}ms;`);
+  });
+});
+
+describe('createHold', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('needs the hold for Maciej only, whatever the case', () => {
+    expect(['Maciej', ' maciej ', 'MACIEJ'].every(mustHold)).toBe(true);
+    expect(['Maciek', 'Maciej K', 'Jakub', ''].some(mustHold)).toBe(false);
+  });
+
+  it('fires once after 3 seconds, not before', () => {
+    const held = vi.fn();
+    createHold(HOLD_MS, held).down(true);
+    vi.advanceTimersByTime(2999);
+    expect(held).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(held).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(10_000);
+    expect(held).toHaveBeenCalledTimes(1);
+  });
+
+  it('does nothing when let go early, and short presses do not add up', () => {
+    const held = vi.fn();
+    const h = createHold(HOLD_MS, held);
+    for (let i = 0; i < 3; i++) {
+      h.down(true);
+      vi.advanceTimersByTime(2000);
+      h.cancel();
+      expect(h.endsHold()).toBe(false);
+    }
+    vi.advanceTimersByTime(10_000);
+    expect(held).not.toHaveBeenCalled();
+  });
+
+  it('takes the click that ends a hold once, so letting go does not take the player out again', () => {
+    const h = createHold(HOLD_MS, () => {});
+    h.down(true);
+    vi.advanceTimersByTime(HOLD_MS);
+    expect(h.endsHold()).toBe(true);
+    expect(h.endsHold()).toBe(false);
+  });
+
+  it('forgets a hold that ended without a click (touch) on the next press', () => {
+    const h = createHold(HOLD_MS, () => {});
+    h.down(true);
+    vi.advanceTimersByTime(HOLD_MS);
+    h.down(false);
+    expect(h.endsHold()).toBe(false);
+  });
+
+  it('never fires for a press that needs no hold', () => {
+    const held = vi.fn();
+    createHold(HOLD_MS, held).down(false);
+    vi.advanceTimersByTime(10_000);
+    expect(held).not.toHaveBeenCalled();
   });
 });
