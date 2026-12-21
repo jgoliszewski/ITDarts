@@ -91,6 +91,10 @@ app.get<{ Params: { id: string }; Querystring: { window?: string; game?: string 
   return r ?? reply.code(404).send({ error: t('No such player') });
 });
 
+app.get<{ Params: { id: string } }>('/api/stats/matches/:id', async (req, reply) => {
+  const m = stats.match(Number(req.params.id));
+  return m ?? reply.code(404).send({ error: t('Not found') });
+});
 app.get<{ Querystring: { game?: string } }>('/api/stats/records', async req => (isGameId(req.query.game) ? stats.records(req.query.game) : []));
 
 app.get<{ Querystring: { ids?: string; game?: string; window?: string } }>('/api/stats/heat', async req => {

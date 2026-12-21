@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GAMES } from '../../games/index.ts';
-import { ordinal, rate, summaryRows } from './summary.ts';
+import { blankColumns, ordinal, rate, summaryRows } from './summary.ts';
 
 const labels = (rows: { label: string }[]) => rows.map(r => r.label);
 
@@ -102,6 +102,23 @@ describe('match summary rows', () => {
     expect(rows.map(r => [r.label, ...r.values])).toEqual([
       ['Darts to finish', '60', '–'], ['Hit rate', '35%', '20%'], ['Darts', '60', '60'],
     ]);
+  });
+
+  it('keeps with “–” a row an older match from history was saved without, and only that one', () => {
+    const old = [{ darts: 30, marks: 21, points: 40, closed: 7 }, { darts: 27, marks: 12, points: 0, closed: 4 }];
+    const missing = ['marks3', 'marks4', 'marks5', 'marks6', 'marks7', 'marks8', 'marks9', 'whiteHorses'];
+    // After the match: no data, no row.
+    expect(labels(summaryRows('cricket', old))).not.toContain('3 marks');
+    const rows = summaryRows('cricket', old, missing);
+    expect(rows.find(r => r.label === '3 marks')!.values).toEqual(['–', '–']);
+    expect(rows.find(r => r.label === 'White Horse')!.values).toEqual(['–', '–']);
+    // Best visit is empty for another reason (the key is kept only with a value): it goes as after the match.
+    expect(labels(rows)).not.toContain('Best visit (marks)');
+  });
+
+  it('blanks the column of a player with no saved darts: a guest in X01 from history', () => {
+    const rows = blankColumns([{ label: 'Darts', values: ['9', '0'], nums: [9, 0], subs: ['a', 'b'], better: 'higher' }], [false, true]);
+    expect(rows).toEqual([{ label: 'Darts', values: ['9', '–'], nums: [9, null], subs: ['a', null], better: 'higher' }]);
   });
 
   it('writes places as ordinals', () => {

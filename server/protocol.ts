@@ -380,6 +380,17 @@ export interface RecentMatch {
   score: string;
 }
 
+/** One saved match as its summary, for /stats/:id/match/:matchId (docs/STATYSTYKI.md#szczegóły-meczu-z-historii). */
+export interface MatchDetails {
+  id: number;
+  endedAt: number;
+  report: MatchReport;
+  /** Stat keys the game keeps from the first dart that this older match was saved without: their rows show “–”. */
+  missing: string[];
+  /** X01 with a guest: guests' darts are not saved, so the guest has no numbers. */
+  guests: boolean;
+}
+
 export interface RecordTable {
   key: string;
   label: string;

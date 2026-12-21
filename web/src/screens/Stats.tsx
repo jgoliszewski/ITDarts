@@ -23,6 +23,7 @@ import {
 } from '../stats.ts';
 import type { MarksTable } from '../stats.ts';
 import { m, t, tn, tr } from '../i18n.ts';
+import { MatchPage } from './MatchDetails.tsx';
 import { getJson, useAsync, useJson } from '../useJson.ts';
 import { fmtAvg, fmtNum, shortDate, store } from '../util.ts';
 
@@ -117,20 +118,21 @@ const resultLabel: Record<RecentMatch['result'], () => string> = {
   won: () => t('WON'), lost: () => t('LOST'), saved: () => t('ENDED'), played: () => t('PLAYED'), left: () => t('LEFT'),
 };
 
-/** The player's last matches of this game in the Okno, the result from their side. */
-function RecentMatches({ rows, game }: { rows: RecentMatch[]; game: GameId }) {
+/** The player's last matches of this game in the Okno, the result from their side; a tap opens the match (docs/STATYSTYKI.md#szczegóły-meczu-z-historii). */
+function RecentMatches({ id, rows, game }: { id: number; rows: RecentMatch[]; game: GameId }) {
   if (rows.length === 0) return null;
   const prefix = `${GAMES[game].name} · `;
   return (
     <div className="section">
       <div className="caps">{t('Recent matches')}</div>
       {rows.map(r => (
-        <div key={r.id} className="match-row">
+        <button key={r.id} className="match-row open" onClick={() => go(`/stats/${id}/match/${r.id}`)}>
           <span className={`res ${r.result === 'played' ? 'saved' : r.result}`}>{resultLabel[r.result]()}</span>
           <div className="grow">{r.opponents === null ? 'Solo' : t('vs {names}', { names: r.opponents })}<small>{r.description.startsWith(prefix) ? r.description.slice(prefix.length) : r.description} · {shortDate(r.endedAt)}</small></div>
           {/* A bare “Won” only repeats the result on the left. */}
           {r.score && r.score !== t('Won') && <span className="num">{r.score}</span>}
-        </div>
+          <span className="chev" aria-hidden>{Icon.right(18)}</span>
+        </button>
       ))}
     </div>
   );
@@ -214,7 +216,7 @@ function ProfileBody({ id, name, w, setW, data, heat, vs, setVs }: {
           {vs !== null && <H2H a={id} b={vs} w={w} />}
         </div>
       )}
-      <RecentMatches rows={data.recent} game="x01" />
+      <RecentMatches id={id} rows={data.recent} game="x01" />
       <FunFacts distance={heat?.[0]?.distance} darts={x.darts} />
     </>
   );
@@ -233,7 +235,7 @@ function GameProfile({ id, name, game, w, setW }: { id: number; name: string; ga
     <div className="profile">
       {!never && <WindowPicker value={w} onChange={setW} unit="matches" />}
       {error ? <p className="muted">{t('This player does not exist.')}</p> : !data ? <p className="muted">{t('Loading…')}</p>
-        : <GameBody name={name || data.player.name} game={game} w={w} setW={setW} data={data} heat={heat} />}
+        : <GameBody id={id} name={name || data.player.name} game={game} w={w} setW={setW} data={data} heat={heat} />}
     </div>
   );
 }
@@ -258,7 +260,7 @@ function MarksSection({ table }: { table: MarksTable | null }) {
   );
 }
 
-function GameBody({ name, game, w, setW, data, heat }: { name: string; game: GameId; w: StatsWindow; setW: (w: StatsWindow) => void; data: GameStatsResponse; heat: HeatResponse | null }) {
+function GameBody({ id, name, game, w, setW, data, heat }: { id: number; name: string; game: GameId; w: StatsWindow; setW: (w: StatsWindow) => void; data: GameStatsResponse; heat: HeatResponse | null }) {
   const shown = profileMetrics(game, data);
   const win = winTile(data);
   const darts = dartsFact(data);
@@ -277,7 +279,8 @@ function GameBody({ name, game, w, setW, data, heat }: { name: string; game: Gam
         </div>
       )}
       {game === 'cricket' && <MarksSection table={marksTable(data)} />}
-      <PlayerHeat data={heat} />
+      {/* Cricket's heatmap says nothing (docs/UI.md#heatmapa); its distance still goes to Fun facts. */}
+      {game !== 'cricket' && <PlayerHeat data={heat} />}
       {data.bests.length > 0 && (
         <div className="section">
           <div className="caps">{t('Personal bests · all time')}</div>
@@ -286,7 +289,7 @@ function GameBody({ name, game, w, setW, data, heat }: { name: string; game: Gam
           ))}
         </div>
       )}
-      <RecentMatches rows={data.recent} game={game} />
+      <RecentMatches id={id} rows={data.recent} game={game} />
       <FunFacts distance={heat?.[0]?.distance} darts={darts?.darts} dartsSub={darts?.sub} />
     </>
   );
@@ -757,15 +760,17 @@ export function StatsPage({ path }: { path: string }) {
   const compare = seg === 'compare';
   const id = compare ? null : Number(seg) || null;
   const avatar = id !== null && sub === 'avatar';
-  const back = avatar ? `/stats/${id}` : id || compare ? '/stats' : '/';
+  // /stats/:id/match/:matchId: a match from the player's Recent matches.
+  const match = id !== null && sub === 'match' ? Number(path.split('/')[4]) || null : null;
+  const back = avatar || match ? `/stats/${id}` : id || compare ? '/stats' : '/';
   return (
     <div className={`stats-page ${!id && !compare ? 'wide' : ''}`}>
       <header className="stats-head">
         <button className="icon-btn" aria-label={t('Back')} onClick={() => go(back)}>{Icon.back(22)}</button>
-        <h1>{compare ? t('Compare') : avatar ? t('Avatar') : id ? t('Player') : t('Players')}</h1>
+        <h1>{compare ? t('Compare') : avatar ? t('Avatar') : match ? t('Match') : id ? t('Player') : t('Players')}</h1>
         {!id && !compare ? <button className="btn primary" onClick={() => go('/stats/compare')}>{t('Compare')}</button> : <Logo />}
       </header>
-      {compare ? <ComparePage /> : avatar ? <AvatarPage id={id} /> : id ? <PlayerPage id={id} /> : <PlayersHome />}
+      {compare ? <ComparePage /> : avatar ? <AvatarPage id={id} /> : match ? <MatchPage key={match} id={match} /> : id ? <PlayerPage id={id} /> : <PlayersHome />}
     </div>
   );
 }

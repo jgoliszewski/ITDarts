@@ -390,6 +390,7 @@ Puchar i Liga ([TURNIEJE.md](TURNIEJE.md#ekrany), makieta 2026-12-08 w `.scratch
 - Rysuje tylko lotki z coords; lotki poprawione albo dopisane ręcznie po prostu nie występują. Bez żadnych coords zamiast tarczy jest „No positions recorded”. Lotek z bull-offu nie ma.
 - **Dwóch graczy:** jedna tarcza z pionową linią, którą przeciąga się myszą, palcem albo uchwytem (od 2026-11-18 uchwyt ma 48 × 48 px). Na telefonie pionowy ruch palca po tarczy przewija stronę, a linię przesuwa dopiero ruch w bok o ponad 8 px, który jest większy niż ruch w pionie (`sidewaysDrag` w `web/src/components/interaction.ts`). Na lewo od linii są lotki pierwszego gracza, na prawo drugiego, a przy linii u góry wiszą ich imiona w ich kolorach. Przy 3–4 graczach nad tarczą, wyśrodkowane, są dwa pola wyboru, domyślnie dwaj pierwsi.
 - **Jeden gracz** (solo, profil gracza): tarcza bez linii.
+- **Cricket** nie ma heatmapy w profilu gracza ani w szczegółach meczu z historii, tylko w Podsumowaniu po meczu ([STATYSTYKI.md](STATYSTYKI.md#szczegóły-meczu-z-historii)).
 
 ## Lobby i QR
 
@@ -453,6 +454,7 @@ Players i Stats to jedna strona „Players” na `/stats` (od 2026-12-03, z prot
 - **Nowy gracz:** ostatnia karta to przerywana „+ New player”. Po stuknięciu zamienia się w pole imienia, kolory i „Create” / „Cancel”. Wolny kolor jest od razu zaznaczony, zajęte są przygaszone i nieklikalne. Widzi ją tylko Pilot.
 - **Archiwalni:** pod kartami „Show archived (N)” rozwija szare wiersze z „Archived · last played …”. Stuknięcie otwiera profil, gdzie Manage ma „Restore”.
 - **Manage na profilu:** przycisk „Manage” w rogu nagłówka gracza otwiera okno „Manage Ania” ze zmianą imienia, „Merge…”, „Archive” (albo „Restore”) i „Delete…” oraz „Done”. „Merge…” i „Delete…” otwierają potwierdzenia, „Archive” toast z „Undo”. Manage widzi tylko Pilot, bo serwer przyjmuje komendy graczy tylko od niego.
+- **Mecz z historii:** wiersz „Recent matches” na profilu otwiera `/stats/:id/match/:matchId` z Podsumowaniem tego meczu ułożonym jak na telefonie, bez przycisków ([STATYSTYKI.md](STATYSTYKI.md#szczegóły-meczu-z-historii)).
 - **Awatar:** ołówek na awatarze w nagłówku profilu otwiera edytor `/stats/:id/avatar` ([Własne awatary](#własne-awatary)). Ołówek widzi tylko Pilot.
 - **Jedno wejście:** przycisk „Players” prowadzi na `/stats` w lobby na TV, na telefonie Pilota i u widza (dawniej „Players” i „Stats”). Kafel w menu widza to „Players · Stats and records”.
 - **Odświeżanie:** lista pobiera się od nowa, gdy w stanie huba zmieni się gracz (nowy, imię, archiwum, awatar). Poprzednia lista zostaje na ekranie, dopóki nie przyjdzie nowa.

@@ -50,7 +50,7 @@ Postanowienia z grillingu z 2026-10-25 ([#4](https://github.com/jgoliszewski/ITD
 
 **Tabela double** (profil X01, pod statystykami; nie ma jej w Compare ani w podsumowaniu meczu): kolumny Double, Hit, Attempts i %, sortowane po próbach. Próba to lotka rzucona przy wyniku do zamknięcia jedną lotką, przypisana do double, którego ten wynik wymagał (wynik ÷ 2, 50 to bull). Trafienie to lotka, która zamknęła leg. Liczą się tylko Tury z check-out „double” i tylko dokończone legi, czyli ta sama pętla co Checkout %. Dla gracza, który gra wyłącznie double out, suma prób z tabeli równa się liczbie prób w Checkout %. Bull to double jak inne (w API `double: 25`).
 
-Później (policzą się wstecz z zapisanych lotek): celność (% treble, sektory), ekran szczegółów meczu z historii, ranking ([#6](https://github.com/jgoliszewski/ITDarts/issues/6)).
+Później (policzą się wstecz z zapisanych lotek): celność (% treble, sektory), ranking ([#6](https://github.com/jgoliszewski/ITDarts/issues/6)).
 
 ## Okna
 
@@ -206,13 +206,27 @@ Postanowienia z grillingu z 2026-12-21 (sesja, bez issue), pierwszy krok przeró
 - **Podsumowanie meczu:** wiersze „3 marks” … „9 marks” i „White Horse” po Best visit (marks), przed Darts, z gołymi liczbami jak 60+/80+/100+ w X01. Zostają także wtedy, gdy wszyscy mają 0. Solo: te same liczby jako kafelki.
 - **Drużyny:** w tabeli graczy każdy ma liczby ze swoich Tur, w tabeli drużyn suma jej graczy ([DRUZYNY.md](DRUZYNY.md#statystyki)).
 - **Zapis:** klucze `marks3` … `marks9` i `whiteHorses` w `stats` każdego gracza Cricketa, zawsze, także z zerem (gracz wycofany przed pierwszą lotką ma same zera).
-- **Profil** (od 2026-12-21, wariant A z makiet w `.scratch/marks/profil.html`): nie osiem kafelków, tylko sekcja „Visits by marks” pod kafelkami, przed heatmapą, ułożona jak tabela Doubles w X01. Wiersz na 3 marks … 9 marks i ostatni na White Horse (z obwódką i paskiem w kolorze akcentu). Kolumny: liczba marków, pasek względem najczęstszego wiersza, „Times” (suma z Okna) i „Per match”. Wiersz z zerem jest wyszarzony, ale zostaje. Bez strzałki: główną zostaje MPR.
+- **Profil** (od 2026-12-21, wariant A z makiet w `.scratch/marks/profil.html`): nie osiem kafelków, tylko sekcja „Visits by marks” pod kafelkami, ułożona jak tabela Doubles w X01. Wiersz na 3 marks … 9 marks i ostatni na White Horse (z obwódką i paskiem w kolorze akcentu). Kolumny: liczba marków, pasek względem najczęstszego wiersza, „Times” (suma z Okna) i „Per match”. Wiersz z zerem jest wyszarzony, ale zostaje. Bez strzałki: główną zostaje MPR.
 - **Compare:** te same osiem wierszy jako sumy z Okna obok siebie.
 - **Mecze sprzed wdrożenia** nie mają tych kluczy: brak danych, nie zero. Tabela liczy się z meczów, które klucze mają (`having`), i pod spodem dopisuje „from N of M matches”; gdy żaden mecz Okna ich nie ma, tabeli nie ma. Starych meczów nie odtwarzamy z zapisanych lotek.
 
+### Szczegóły meczu z historii
+
+Postanowienia z grillingu z 2026-12-21 (sesja, bez issue).
+
+- **Wejście:** stuknięcie wiersza w „Recent matches” na profilu gracza, w każdej grze. Na razie tylko stamtąd (bez karty „Last match” w lobby).
+- **Gdzie:** osobna strona `/stats/:id/match/:matchId`, tylko na urządzeniu, które ją otworzyło. Lobby, TV i Pilot nic o niej nie wiedzą, więc przeglądanie historii nikomu nie przerywa gry. „Back” wraca do profilu. Otworzyć może każdy, kto widzi `/stats`.
+- **Treść:** to samo co Podsumowanie meczu po meczu: nagłówek (kicker, zwycięzca, wynik), w drużynach tabela drużyn, tabela graczy obok siebie (solo: kafelki) i heatmapa. Nad tym data i opis gry. Bez przycisków Rematch, New match i Back to lobby. Układ jak Podsumowanie na telefonie (wszystko pod sobą), na każdym ekranie.
+- **Tylko zapisane dane,** bez odtwarzania meczu (patrz „Skąd są liczby”):
+  - wiersz wyniku: w X01 legi albo sety, w minigrach wyniki graczy tak jak w lobby i „Recent matches” (np. punkty Cricketa), bo zdanie wyniku gry nie trafia do bazy;
+  - X01 liczy się z zapisanych Tur; Gość ma „–” i nie ma go na heatmapie, a pod tabelą stoi „Guests' darts are not saved”. W minigrach Gość ma liczby, bo jego `stats` są zapisane;
+  - Random Checkouts nie ma listy „Checkouts”, a gra wspólna kafelków składu, tylko Wkład graczy.
+- **Mecz sprzed nowszych liczb** otwiera się z tym, co ma. Gra zapisuje od pierwszej lotki stały zestaw kluczy (np. Cricket `marks3` … `whiteHorses`); gdy meczowi brakuje któregoś z nich u wszystkich graczy, wiersz oparty na nim zostaje z „–”, zamiast zniknąć, a nad tabelą stoi „Saved before some figures were kept”. Wiersz pusty z innego powodu (np. Darts per checkout bez checkoutu) znika tak samo jak po meczu.
+- **Cricket bez heatmapy** w profilu gracza i w szczegółach meczu z historii (2026-12-21: przy Cricket nic nie mówi). Podsumowanie po meczu na TV i telefonie ma ją dalej.
+
 ### Poza zakresem
 
-Ekran szczegółów meczu z historii, zapis lotek Gości i momentu wycofania gracza, ranking ([#6](https://github.com/jgoliszewski/ITDarts/issues/6)).
+Zapis lotek Gości i momentu wycofania gracza, ranking ([#6](https://github.com/jgoliszewski/ITDarts/issues/6)).
 
 ## Rekordy biura X01
 
@@ -284,6 +298,6 @@ Mała sekcja „Fun facts” na dole profilu: **Darts** (liczba rzuconych lotek;
 
 ## Poza zakresem
 
-- Celność (% treble, sektory) i ekran szczegółów meczu z historii: patrz „Później” przy statystykach X01.
+- Celność (% treble, sektory): patrz „Później” przy statystykach X01.
 - Ranking: [#6](https://github.com/jgoliszewski/ITDarts/issues/6).
 - Import historii z konta Autodarts.
