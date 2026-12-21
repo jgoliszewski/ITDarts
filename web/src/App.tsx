@@ -98,7 +98,6 @@ export function Menu({ s, wide, onClose, open }: { s: ClientState; wide: boolean
   const tiles = pilot
     ? [
       s.match && tile(t('How to play'), s.match.description, Icon.help(26), () => open('howto')),
-      !s.match && tile(t('Tournaments'), t('Bracket and League'), Icon.trophy(26), () => void act({ type: 'showTournament', id: 'list' })),
       !wide && tile(t('Show QR'), t('On the big screen'), Icon.qr(26), () => open('qr')),
     ].filter(Boolean)
     : [tile(t('Take control'), t('Become the pilot'), Icon.phone(26), () => void act({ type: 'takeControl' }), true), tile(t('Players'), t('Stats and records'), Icon.stats(26), () => (location.href = '/stats'))];
@@ -348,7 +347,7 @@ function Main({ s }: { s: ClientState }) {
     );
     return m
       ? <Scoreboard s={s} onMenu={() => setMenu(true)} onBoard={s.you.isPilot ? () => setScreen('board') : undefined} onFix={openFix} onEnd={() => askEnd('end')} onPlayer={s.you.isPilot ? setRemoveOf : undefined} overlay={overlay} />
-      : <Lobby s={s} onMenu={() => setMenu(true)} onBoard={s.you.isPilot ? () => setScreen('board') : undefined} onNew={() => setScreen('setup')} onNewTournament={() => setScreen('tournamentSetup')} overlay={overlay} />;
+      : <Lobby s={s} onMenu={() => setMenu(true)} onBoard={s.you.isPilot ? () => setScreen('board') : undefined} onNew={() => setScreen('setup')} overlay={overlay} />;
   }
 
   if (!s.you.isPilot) return <><PhoneWatch s={s} onMenu={() => setMenu(true)} />{dialogs}</>;
@@ -356,7 +355,7 @@ function Main({ s }: { s: ClientState }) {
     <>
       {m
         ? <PhonePilot s={s} onMenu={() => setMenu(true)} onBoard={() => setScreen('board')} onFix={openFix} onEnd={() => askEnd('end')} onPlayer={setRemoveOf} />
-        : <PhoneHome s={s} onMenu={() => setMenu(true)} onBoard={() => setScreen('board')} onNew={() => setScreen('setup')} onNewTournament={() => setScreen('tournamentSetup')} onRecord={openRecord} />}
+        : <PhoneHome s={s} onMenu={() => setMenu(true)} onBoard={() => setScreen('board')} onNew={() => setScreen('setup')} onRecord={openRecord} />}
       {dialogs}
     </>
   );

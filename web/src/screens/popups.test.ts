@@ -52,8 +52,8 @@ describe('Board Manager page address', () => {
 });
 
 describe('Record attempt player tiles', () => {
-  it('are 4 a row up to 8 players, 5 up to 10, then 6', () => {
-    expect([1, 4, 8, 9, 10, 11, 18, 30].map(attemptColumns)).toEqual([4, 4, 4, 5, 5, 6, 6, 6]);
+  it('are 4 a row up to 12 players (3 rows), 5 up to 15, then 6', () => {
+    expect([1, 4, 8, 9, 12, 13, 15, 16, 18, 30].map(attemptColumns)).toEqual([4, 4, 4, 4, 4, 5, 5, 6, 6, 6]);
   });
 });
 
