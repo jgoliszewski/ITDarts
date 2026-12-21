@@ -1404,4 +1404,16 @@ describe('party games (docs/GRY.md#gry-imprezowe)', () => {
     await pilot({ type: 'closeMatch', then: 'lobby' });
     expect(rows().map(r => r.won)).toEqual([1, 0]);
   });
+
+  it('starts Glass, Halve-It and Survivor with a seed, Closest without, and Save ends each with a winner', async () => {
+    const pilot = client(true);
+    const roster = players(2);
+    for (const [game, seeds] of [['glass', 1], ['halveit', 1], ['survivor', 1], ['closest', 0]] as const) {
+      await pilot({ type: 'startMatch', game, options: {}, roster });
+      expect(db.loadLive()!.events.filter(e => e.t === 'seed'), game).toHaveLength(seeds);
+      await pilot({ type: 'endMatch', save: true });
+      expect(view().phase, game).toBe('matchWon');
+      await pilot({ type: 'closeMatch', then: 'lobby' });
+    }
+  });
 });

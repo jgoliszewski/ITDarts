@@ -77,7 +77,7 @@ Profil odpowiada najpierw na „czy się poprawiam”, więc statystyki porównu
 
 Każdy moduł gry w `games/` definiuje swoje statystyki liczone z zapisanych lotek, np. MPR w Cricket albo rekord w ATC. Lista, rekordy i tabele na `/stats` są w [GRY.md](GRY.md).
 
-**Częstości „na mecz”.** Liczniki minigierek profil pokazuje jako średnią na mecz, a sumę małym drukiem. Mianownikiem jest liczba meczów, które mają klucz licznika (`having`, patrz „Profil i Compare”), razem z meczami, z których gracz został wycofany, bo jego lotki liczą się w sumach. Główna statystyka ze strzałką: Shanghai: hit rate; ATC i Full Board: Darts to finish; Cricket: MPR; 121: Highest target; Random Checkouts: Darts per checkout; Knockout: Average visit; Killer: Lives taken na mecz; Football: Goals na mecz; Gotcha: Gotchas na mecz; Bullseye: Points na mecz; Free throw: Average; Hare and Hounds: hit rate; Snakes and Ladders: Ladders na mecz; Tic-Tac-Toe: Squares stolen na mecz; Catch 40: Points per target (punkty ÷ rozegrane cele, bo mecze mają różną długość).
+**Częstości „na mecz”.** Liczniki minigierek profil pokazuje jako średnią na mecz, a sumę małym drukiem. Mianownikiem jest liczba meczów, które mają klucz licznika (`having`, patrz „Profil i Compare”), razem z meczami, z których gracz został wycofany, bo jego lotki liczą się w sumach. Główna statystyka ze strzałką: Shanghai: hit rate; ATC i Full Board: Darts to finish; Cricket: MPR; 121: Highest target; Random Checkouts: Darts per checkout; Knockout: Average visit; Killer: Lives taken na mecz; Football: Goals na mecz; Gotcha: Gotchas na mecz; Bullseye: Points na mecz; Free throw: Average; Hare and Hounds: hit rate; Snakes and Ladders: Ladders na mecz; Tic-Tac-Toe: Squares stolen na mecz; Glass: Overflows na mecz (mniej lepiej); Closest: Best dart (mm, mniej lepiej); Halve-It: Halved na mecz (mniej lepiej); Survivor: Points taken na mecz; Catch 40: Points per target (punkty ÷ rozegrane cele, bo mecze mają różną długość).
 
 **Winrate w minigierkach** liczymy jak w X01: do „versus played / won / winrate” wchodzą mecze zakończone, z co najmniej dwoma Graczami, bez Gości, bez remisu (`matches.counts_results`), w których gracz nie został wycofany. Osobno zwracamy liczbę rozegranych meczów (solo też, bez wycofanych). W grze tylko solo (Free throw) versus to 0 i profil pokazuje samo „Played”. W Oknie z grami solo i versus naraz winrate liczy się z versus, a solo wchodzi tylko do „Played”. Mecz zapisany przez „Save” i remis (np. ATC) nie wchodzą do winrate.
 
@@ -127,6 +127,10 @@ Postanowienia z grillingu z 2026-12-07 ([#18](https://github.com/jgoliszewski/IT
 | Hare and Hounds | Rola i wynik | Hit rate | Najmniejszy i końcowy Gap | Darts |
 | Snakes and Ladders | Miejsce | Ladders, Snakes | | Darts |
 | Tic-Tac-Toe | Miejsce (punkty drużyny) | Squares taken | Squares stolen | Darts |
+| Glass | Miejsce | Overflows | | Darts |
+| Closest | Miejsce | Best dart (mm) | | Darts |
+| Halve-It | Miejsce | Halved | | Darts |
+| Survivor | Miejsce | Points taken | | Darts |
 
 Wiersze układa `web/src/summary.ts` (`summaryRows`), X01 zostaje przy `x01Rows`. Definicje, które nie wynikają z nazwy:
 
@@ -136,7 +140,7 @@ Wiersze układa `web/src/summary.ts` (`summaryRows`), X01 zostaje przy `x01Rows`
 - **Darts to finish** (ATC, Full Board): lotki gracza w chwili ukończenia; kto nie ukończył, ma zamiast tego „Darts”.
 - **Longest hit streak:** kolejne lotki, które się policzyły, także przez granicę Tur. W Bob's 27 seria liczy rundy z co najmniej jednym trafieniem.
 - **Best round** (Shanghai) i **Best visit** (Cricket w znacznikach, Bullseye w punktach): najlepsza pojedyncza Tura.
-- **Place** (Killer, Knockout, Higher or Lower, Gotcha, Snakes and Ladders, Tic-Tac-Toe): Killer i Knockout według kolejności odpadania (kto odpadł później, jest wyżej; ta sama runda w Knockoucie to to samo miejsce), Higher or Lower i Gotcha według wygranych gier, Snakes and Ladders według pola na końcu, Tic-Tac-Toe według punktów drużyny. Remis dzieli miejsce.
+- **Place** (Killer, Knockout, Higher or Lower, Gotcha, Snakes and Ladders, Tic-Tac-Toe, Glass, Closest, Halve-It, Survivor): Killer i Knockout według kolejności odpadania (kto odpadł później, jest wyżej; ta sama runda w Knockoucie to to samo miejsce), Higher or Lower i Gotcha według wygranych gier, Snakes and Ladders według pola na końcu, Tic-Tac-Toe według punktów drużyny, Glass według żyć (odpadli według kolejności odpadania), Closest według sumy, a przy równej sumie według najlepszej lotki, Halve-It i Survivor według wyniku. Remis dzieli miejsce.
 - **Hit rate as killer:** zabrane życia ÷ lotki rzucone ze statusem killera (razem z pudłami dopisanymi przy zamknięciu Tury).
 - **Average visit** w Gotcha: punkty Tur ÷ Tury, bust to 0 punktów.
 - **Fastest goal** (Football): najmniej lotek gracza od zdobycia piłki do gola; lotka, która zdobyła piłkę, się nie liczy.
@@ -178,6 +182,10 @@ Wiersze układa `web/src/summary.ts` (`summaryRows`), X01 zostaje przy `x01Rows`
 | Hare and Hounds | Hit rate | Wins as hare, Wins as hound, Hits |
 | Snakes and Ladders | Ladders na mecz | Average place, Snakes na mecz |
 | Tic-Tac-Toe | Squares stolen na mecz | Average place, Squares taken na mecz |
+| Glass | Overflows na mecz | Average place |
+| Closest | Best dart (mm) | Average place |
+| Halve-It | Halved na mecz | Average place |
+| Survivor | Points taken na mecz | Average place |
 
 \* wskaźnik całego podejścia: mecz gry wspólnej się do niego nie liczy.
 

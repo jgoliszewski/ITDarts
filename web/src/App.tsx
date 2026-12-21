@@ -181,7 +181,11 @@ export function EndMatchDialog({ m, onClose, onEnd }: { m: ClientState['match'];
     </>}>
       <p>{m?.game === 'randomco' && m.view.phase === 'throwing'
         ? t("Save ends the game: the most checkouts wins, and the darts go into everyone's stats. Discard removes the match completely.")
-        : m?.game === 'catch40' && m.view.phase === 'throwing'
+        : m?.game === 'glass' && m.view.phase === 'throwing'
+        ? t("Save ends the game: the most lives left wins, and the darts go into everyone's stats. Discard removes the match completely.")
+        : m?.game === 'closest' && m.view.phase === 'throwing'
+        ? t("Save ends the game: the highest total wins, the best dart breaking a tie, and the darts go into everyone's stats, but not into the records. Discard removes the match completely.")
+        : (m?.game === 'catch40' || m?.game === 'halveit' || m?.game === 'survivor') && m.view.phase === 'throwing'
         ? t("Save ends the game: the most points wins, and the darts go into everyone's stats, but not into the records. Discard removes the match completely.")
         : m?.game === 'bobs27' && m.view.phase === 'throwing'
         ? t("Save ends the game: the best score of those still in wins, and the darts go into everyone's stats, but not into the records. Discard removes the match completely.")

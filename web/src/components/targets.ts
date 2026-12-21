@@ -25,8 +25,10 @@ export interface Segment {
 export interface BoardTargets {
   /** Sectors 1–20 and the bull (25). */
   segments: Record<number, Segment>;
-  /** The whole ring counts all round (Football doubles): only it is lit, outlined by two circles. */
-  wholeRing?: 1 | 2 | 3;
+  /** The whole ring counts all round (Football doubles): only it is lit, outlined by two circles. Halve-It's “any double or treble” lights two. */
+  wholeRing?: 1 | 2 | 3 | (1 | 2 | 3)[];
+  /** Survivor: a sector tinted in its owner's colour (a CSS colour), the board's own colour showing through. */
+  tints?: Record<number, string>;
   /** Hare and Hounds: the sectors the two stand on, each marked with its token in the number ring. */
   roles?: Record<Role, number>;
 }
@@ -35,7 +37,7 @@ export const BULL = 25;
 export const ALL = [...BOARD_ORDER, BULL];
 
 /** Every sector and the bull in one state, then the given segments over it. */
-export function boardOf(base: Segment, over: [number, Segment][] = [], wholeRing?: 1 | 2 | 3): BoardTargets {
+export function boardOf(base: Segment, over: [number, Segment][] = [], wholeRing?: BoardTargets['wholeRing']): BoardTargets {
   const segments: Record<number, Segment> = {};
   for (const n of ALL) segments[n] = base;
   for (const [n, s] of over) segments[n] = s;

@@ -105,16 +105,28 @@ Gracze wybrani w Nowym meczu, w kolejności wybierania. W UI „Lineup”: tyle 
 _Avoid_: roster (w UI), drużyna
 
 **Gry imprezowe**:
-Grupa „Party” w wyborze gry: Gotcha, Snakes and Ladders, Tic-Tac-Toe. Gry dla osób, które nie grają w darta: celność pomaga mało, a pudło nie jest karą ([GRY.md](docs/GRY.md#wspólne-zasady)). W polskim UI „Imprezowe”.
+Grupa „Party” w wyborze gry: Gotcha, Snakes and Ladders, Tic-Tac-Toe, Glass, Closest, Halve-It, Survivor. Gry dla osób, które nie grają w darta: celność pomaga mało, a pudło nie jest karą ([GRY.md](docs/GRY.md#wspólne-zasady)). W polskim UI „Imprezowe”.
 _Avoid_: party games, gry towarzyskie
 
 **Pudło = los**:
-Zasada Snakes and Ladders: pudło daje wynik losowany z ziarna w logu (1–6 pól), więc Undo i Poprawka odtwarzają to samo. Kafelek lotki pokazuje kostkę z wynikiem.
+Zasada Snakes and Ladders i Glass: pudło daje wynik losowany z ziarna w logu (1–6 pól w Snakes, chlust 5–30 ml w Glass), więc Undo i Poprawka odtwarzają to samo. Kafelek lotki pokazuje kostkę z wynikiem, w Glass kropelkę.
 _Avoid_: rzut kostką (w UI). W kodzie wynik pudła to `luck`.
 
 **Przejęcie pola**:
 W Tic-Tac-Toe double albo treble w pole rywala zamienia jego znak na znak rzucającej drużyny. W angielskim UI „Stolen”, Moment „Square stolen”.
 _Avoid_: kradzież, steal (w polskim tekście)
+
+**Przelanie**:
+W Glass lotka, po której woda we wspólnej szklance przekracza jej ukrytą pojemność. Rzucający traci życie, a gra nalewa nową szklankę. W angielskim UI „Overflow”, Moment „Overflow”.
+_Avoid_: wylanie, bust (w Glass)
+
+**Strefa**:
+W Halve-It cel rundy: zestaw pól tarczy, np. górna połowa, parzyste, duże single. Tura bez trafienia w strefę dzieli wynik gracza przez 2. W angielskim UI cel ma własną nazwę („Top half”), Moment „Halved”.
+_Avoid_: sektor (strefa obejmuje wiele sektorów)
+
+**Wycinek**:
+W Survivor kawałek tarczy z sąsiednich numerów, który w danej rundzie należy do jednego gracza. Trafienie we własny wycinek daje punkty, w cudzy zabiera je właścicielowi. W angielskim UI „Your numbers”, Moment „Sabotage”.
+_Avoid_: sektor gracza, terytorium
 
 **Match mode**:
 Ustawienie X01: mecz do N wygranych legów albo setów. Wyłączony oznacza, że po każdym legu gracze decydują, czy grać dalej.

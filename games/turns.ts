@@ -166,6 +166,10 @@ const mark = (t: Turns) => {
 /** Removed from the match before visit `vi` (by now when it is left out). */
 export const isGone = (t: Turns, p: number, vi = Infinity) => t.removed.some(r => r.player === p && r.at <= vi);
 
+/** Place from 1 by a key, higher first, an equal key sharing the place; null for a removed player. */
+export const placesBy = (t: Turns, key: number[]) =>
+  key.map((x, i) => (isGone(t, i) ? null : 1 + key.filter((y, j) => !isGone(t, j) && y > x).length));
+
 /** Removed before dart `di` of visit `vi`: also in the middle of someone else's open visit. */
 export const isGoneAtDart = (t: Turns, p: number, vi: number, di: number) =>
   t.removed.some(r => r.player === p && (r.at <= vi || (r.at === vi + 1 && di >= (r.darts ?? 0))));
@@ -387,7 +391,7 @@ export const rotate = (order: number[], k: number) => order.map((_, i) => order[
 
 // ---------- game modules ----------
 
-export type GameId = 'snakes' | 'tictactoe' | 'x01' | 'atc' | 'fullboard' | '121' | 'cricket' | 'killer' | 'hol' | 'randomco' | 'shanghai' | 'gotcha' | 'knockout' | 'football' | 'bullseye' | 'freethrow' | 'hare' | 'catch40' | 'bobs27';
+export type GameId = 'glass' | 'closest' | 'halveit' | 'survivor' | 'snakes' | 'tictactoe' | 'x01' | 'atc' | 'fullboard' | '121' | 'cricket' | 'killer' | 'hol' | 'randomco' | 'shanghai' | 'gotcha' | 'knockout' | 'football' | 'bullseye' | 'freethrow' | 'hare' | 'catch40' | 'bobs27';
 
 /** The setup and /stats tiles come in these groups, in this order (docs/GRY.md, Setup na Pilocie). */
 export type GameGroup = 'classic' | 'practice' | 'versus' | 'party';
@@ -490,7 +494,7 @@ export const livesLabel = (n: number) => tn(n, '{n} life', '{n} lives');
 /**
  * Hit or Miss for a new dart (docs/EFEKTY.md, Wbudowane dźwięki), fired by the hub as the Next player, Hit and Miss
  * rules. `before` is how many darts the visit had. ATC, Full Board and Cricket judge every dart; Higher or Lower judges
- * the visit once it is decided; Bullseye judges a dart by its points and is silent at 0. Other games have neither.
+ * the visit once it is decided; Bullseye judges a dart by its points and is silent at 0; Closest cheers a bull. Other games have neither.
  */
 export function dartCue(game: GameId, view: { phase: string; visit?: MiniView['visit'] }, before: number): 'hit' | 'miss' | null {
   const v = view.visit;
@@ -501,6 +505,8 @@ export function dartCue(game: GameId, view: { phase: string; visit?: MiniView['v
     return n > 0 ? 'hit' : n < 0 ? 'miss' : null;
   }
   if (game === 'hol' && v.dartsLeft === 0) return v.verdict?.tone === 'bad' ? 'miss' : 'hit';
+  // Closest: only a dart in the bull (25 or 50) is cheered (docs/GRY.md#closest).
+  if (game === 'closest') return v.darts.at(-1)!.dart.n === 25 ? 'hit' : null;
   return null;
 }
 
@@ -521,7 +527,7 @@ export function removeBlock(
   if (v.removed[p] === undefined) return t('Unknown player');
   if (v.removed[p] === 'match' || (v.removed[p] === 'leg' && scope === 'leg')) return t('This player is already out');
   const after = v.removed.map((r, i) => (i === p ? scope : r));
-  const lost = (i: number) => (game === 'killer' || game === 'knockout' || game === 'bobs27') && !!v.rows?.[i].out;
+  const lost = (i: number) => (game === 'killer' || game === 'knockout' || game === 'bobs27' || game === 'glass') && !!v.rows?.[i].out;
   // In a team match a team stays in while one of its players does (docs/DRUZYNY.md#wycofanie-gracza).
   const sides = v.teams ?? after.map((_, i) => [i]);
   const inMatch = sides.filter(m => m.some(i => after[i] !== 'match' && !lost(i))).length;

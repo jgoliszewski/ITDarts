@@ -37,6 +37,11 @@ describe('dart sounds', () => {
     expect(cue('hol', 'S20', 'S5', 'S1')).toBe('miss');
     expect(cue('hol', 'T20', 'Miss')).toBe('miss');
   });
+  it('sounds a Closest dart only in the bull or the 25', () => {
+    expect(cue('closest', 'Bull')).toBe('hit');
+    expect(cue('closest', '25')).toBe('hit');
+    expect(cue('closest', 'T20')).toBeNull();
+  });
   it('stays silent in the other games', () => {
     expect(cue('x01', 'T20')).toBeNull();
     expect(cue('killer', 'D20')).toBeNull();

@@ -43,6 +43,14 @@ const PATHS: Record<GameId, ReactNode> = {
   tictactoe: <><path d="M9 3v18M15 3v18M3 9h18M3 15h18" /><path d="M4.5 4.5l3 3M7.5 4.5l-3 3" /><circle cx="18" cy="18" r="1.6" /></>,
   // A ladder and a snake beside it.
   snakes: <><path d="M4 21V3M9 21V3M4 7h5M4 12h5M4 17h5" /><path d="M19 4c-3 0-4 2-2.5 4s1.5 4-1 5.5S13 17 15 19.5" />{dot(19, 4)}</>,
+  // A glass with water and a drop over it.
+  glass: <><path d="M5 6l1.6 14.5h10.8L19 6" /><path d="M6 12.5h12" /><path d="M12 1.8c-1.4 1.6-2 2.6-2 3.4a2 2 0 0 0 4 0c0-.8-.6-1.8-2-3.4z" /></>,
+  // Rings round the bull, a dart close to it.
+  closest: <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4.5" strokeDasharray="2 2" />{dot(12, 12, 1.6)}{dot(14.6, 10.4, 1.4)}</>,
+  // A half.
+  halveit: <><circle cx="12" cy="12" r="9" /><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" /></>,
+  // A board cut into wedges.
+  survivor: <><circle cx="12" cy="12" r="9" /><path d="M12 12V3M12 12l7.8 4.5M12 12l-7.8 4.5" />{dot(12, 12, 1.6)}</>,
 };
 
 /** One game's icon in the text colour; `stroke` is thinner when drawn big as a tile's background. */
