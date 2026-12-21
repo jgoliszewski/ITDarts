@@ -1,4 +1,5 @@
 // What /stats shows and how: the figures of each game, which direction is better, and the change against the previous Okno. Pure.
+import { MARK_ROWS } from '../../games/cricket.ts';
 import type { GameId } from '../../games/index.ts';
 import type { BestLegAt, X01Stats } from '../../games/x01/stats.ts';
 import type { Key } from '../../games/i18n.ts';
@@ -172,6 +173,12 @@ const hitRate = (main = true): Metric => ({
 /** A counter as its sum over the Okno (Hare and Hounds wins by role: an average per match would read as a share). */
 const total = (label: Key, key: string): Metric => ({ label, fmt: fmtCount, value: v => v[key] ?? 0 });
 
+/** A counter as its sum over the Okno, the average per match in small print; only from the matches that hold the key. */
+const sum = (label: Key, key: string): Metric => ({
+  label, better: 'higher', since: key, fmt: fmtCount, value: v => v[key] ?? 0,
+  sub: (v, n) => t('{n} per match', { n: f1(perMatch(v[key], n)) }),
+});
+
 /** The best of the Okno: the engines keep it under a `best…` or `min…` key, the server takes the maximum or minimum. */
 const best = (label: Key, key = 'best', better: Better = 'higher'): Metric => ({ label, better, since: key, fmt: fmtCount, value: v => v[key] ?? null });
 
@@ -213,6 +220,9 @@ export const METRICS: Partial<Record<GameId, Metric[]>> = {
     counter('Points', 'points'),
     counter('Sectors closed', 'closed'),
     best(m('Best visit (marks)'), 'bestVisit'),
+    // How many times, not per match (docs/STATYSTYKI.md#cricket-tury-według-marks-i-white-horse).
+    ...MARK_ROWS.map(([label, key]) => sum(label, key)),
+    sum(m('White Horse'), 'whiteHorses'),
   ],
   '121': [
     average(m('Highest target'), 'target', 'higher', { main: true, solo: true }),

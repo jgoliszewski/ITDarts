@@ -96,6 +96,14 @@ _Avoid_: next (w tym znaczeniu)
 Rzut kończący leg zgodnie z regułą check-out gry. Też podpowiadana ścieżka, gdy lotki w turze mogą skończyć leg.
 _Avoid_: finisz
 
+**Mark** (w Cricket):
+Jednostka trafienia w sektor Cricketa: single to 1, double 2, treble 3, 25 to 1, bullseye 2. Trzy zamykają sektor. W statystykach („Marks w Turze”, MPR, Best visit) liczą się tylko Marks, które zamknęły sektor albo dały punkty. W polskim UI: „marki”.
+_Avoid_: znaczniki (w statystykach), punkty, podejście (zamiast Tury)
+
+**White Horse**:
+Tura w Cricket z trzema treble na trzech różnych numerach, w które strona (gracz albo drużyna) nie miała jeszcze żadnego Marka. Ma zawsze 9 Marks. Jest Momentem i statystyką ([STATYSTYKI.md](docs/STATYSTYKI.md#cricket-tury-według-marks-i-white-horse)).
+_Avoid_: biały koń
+
 **Setup**:
 Podpowiadane lotki, gdy w tej turze nie da się zrobić Checkoutu: ustawiają wynik pod Checkout w następnej turze. Pokazujemy go od 220 w dół ([UI.md](docs/UI.md#checkout-i-setup)).
 _Avoid_: ustawka, leave

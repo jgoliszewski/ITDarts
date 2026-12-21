@@ -71,6 +71,21 @@ describe('match summary rows', () => {
     expect(summaryRows('hare', [{ hare: 1, darts: 9, hits: 3 }, { hare: 0, darts: 9, hits: 4 }])[0].values).toEqual(['Hare', 'Hound']);
   });
 
+  it('gives Cricket the visits by marks and the White Horses, zeros included, before the darts', () => {
+    const buckets = { marks3: 4, marks4: 2, marks5: 1, marks6: 0, marks7: 0, marks8: 0, marks9: 1, whiteHorses: 1 };
+    const zero = { marks3: 1, marks4: 0, marks5: 0, marks6: 0, marks7: 0, marks8: 0, marks9: 0, whiteHorses: 0 };
+    const rows = summaryRows('cricket', [
+      { points: 60, closed: 7, marks: 40, darts: 45, bestVisit: 9, ...buckets },
+      { points: 20, closed: 3, marks: 15, darts: 45, bestVisit: 3, ...zero },
+    ]);
+    expect(rows.map(r => [r.label, ...r.values])).toEqual([
+      ['Points', '60', '20'], ['Sectors closed', '7', '3'], ['MPR', '2.67', '1.00'], ['Best visit (marks)', '9', '3'],
+      ['3 marks', '4', '1'], ['4 marks', '2', '0'], ['5 marks', '1', '0'], ['6 marks', '0', '0'], ['7 marks', '0', '0'], ['8 marks', '0', '0'], ['9 marks', '1', '0'],
+      ['White Horse', '1', '0'], ['Darts', '45', '45'],
+    ]);
+    expect(rows[4]).toMatchObject({ nums: [4, 1], better: 'higher' });
+  });
+
   it('has no Place row when the engines gave nobody a place: a match stopped with End match', () => {
     const totals = [{ points: 120, visits: 3, best: 60 }, { points: 30, visits: 1, best: 30 }];
     expect(labels(summaryRows('knockout', totals))).toEqual(['Average visit', 'Highest visit', 'Visits']);

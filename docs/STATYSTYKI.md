@@ -115,7 +115,7 @@ Postanowienia z grillingu z 2026-12-07 ([#18](https://github.com/jgoliszewski/IT
 | Random Checkouts | Checkouts | Darts per checkout, First visit | Highest checkout | Darts |
 | ATC, Full Board | Darts do końca | Hit rate | Najdłuższa seria trafień | Darts |
 | Shanghai | Points | Hit rate | Shanghais, najlepsza runda | Darts |
-| Cricket | Points, zamknięte sektory | MPR | Najlepsza Tura w znacznikach | Darts |
+| Cricket | Points, zamknięte sektory | MPR | Najlepsza Tura w Marks | Tury z 3 … 9 Marks, White Horse, Darts |
 | Bob's 27 | Score, Out at albo Completed | Hit rate | Najdłuższa seria rund z trafieniem | Darts |
 | Killer | Miejsce | Hit rate w cudze double | Lives taken | Darts |
 | Knockout | Miejsce | Average visit | Highest visit | Tury |
@@ -135,7 +135,8 @@ Wiersze układa `web/src/summary.ts` (`summaryRows`), X01 zostaje przy `x01Rows`
 - **3-point targets** (Catch 40): cele zamknięte za 3 punkty.
 - **Darts to finish** (ATC, Full Board): lotki gracza w chwili ukończenia; kto nie ukończył, ma zamiast tego „Darts”.
 - **Longest hit streak:** kolejne lotki, które się policzyły, także przez granicę Tur. W Bob's 27 seria liczy rundy z co najmniej jednym trafieniem.
-- **Best round** (Shanghai) i **Best visit** (Cricket w znacznikach, Bullseye w punktach): najlepsza pojedyncza Tura.
+- **Best round** (Shanghai) i **Best visit** (Cricket w Marks, Bullseye w punktach): najlepsza pojedyncza Tura.
+- **3 marks … 9 marks, White Horse** (Cricket): patrz [niżej](#cricket-tury-według-marks-i-white-horse).
 - **Place** (Killer, Knockout, Higher or Lower, Gotcha, Snakes and Ladders, Tic-Tac-Toe): Killer i Knockout według kolejności odpadania (kto odpadł później, jest wyżej; ta sama runda w Knockoucie to to samo miejsce), Higher or Lower i Gotcha według wygranych gier, Snakes and Ladders według pola na końcu, Tic-Tac-Toe według punktów drużyny. Remis dzieli miejsce.
 - **Hit rate as killer:** zabrane życia ÷ lotki rzucone ze statusem killera (razem z pudłami dopisanymi przy zamknięciu Tury).
 - **Average visit** w Gotcha: punkty Tur ÷ Tury, bust to 0 punktów.
@@ -166,7 +167,7 @@ Wiersze układa `web/src/summary.ts` (`summaryRows`), X01 zostaje przy `x01Rows`
 | Random Checkouts | Darts per checkout\* | Checkouts na mecz (razem z zamkniętymi w grze wspólnej), First visit\*, Highest checkout |
 | ATC, Full Board | Darts to finish\* (średnie) | Hit rate, Longest hit streak |
 | Shanghai | Hit rate | Points na mecz, Shanghais na mecz, Best round |
-| Cricket | MPR | Points na mecz, Sectors closed na mecz, Best visit (marks) |
+| Cricket | MPR | Points na mecz, Sectors closed na mecz, Best visit (marks), 3 marks … 9 marks i White Horse jako sumy z Okna |
 | Bob's 27 | Score | Hit rate, Games completed, Longest streak (rounds) |
 | Killer | Lives taken na mecz | Average place, Hit rate as killer |
 | Knockout | Average visit | Average place, Highest visit |
@@ -193,6 +194,20 @@ Wiersze układa `web/src/summary.ts` (`summaryRows`), X01 zostaje przy `x01Rows`
 - **Silnik liczy liczby z logu zdarzeń** i zapisuje je po meczu w `stats` gracza (`match_players.stats`), jak dotąd. Klucz z nazwą od `best` to maksimum, od `min` minimum, `place` to miejsce; klucza nie ma, gdy nie ma wartości. Liczby składu (`team`) nie trafiają do bazy. Nie budujemy odtwarzania zapisanych meczów: po zapisie nie ma w bazie ziarna losowania, numerów Killera, momentu wycofania gracza ani lotek Gości, więc dla większości gier wynik byłby niepełny.
 - **Mecze sprzed wdrożenia** nie mają nowych pól: to brak danych, nie zero, więc nie wchodzą ani do licznika, ani do mianownika (ta sama reguła co w Higher or Lower). Profil w Oknie „All” mówi, z ilu meczów liczba jest liczona. X01 liczy się z zapisanych Tur, więc jego to nie dotyczy.
 - **Ziarno losowania** (Random Checkouts, ATC Random, Cricket Random, Football na single) **i numery graczy w Killerze** zapisujemy w `options` zakończonego meczu (klucze `seed` i `numbers`, numery po ostatnim przelosowaniu), żeby mecz dało się kiedyś odtworzyć. Opis gry, wariant rekordu i Rematch ich nie widzą: Rematch losuje od nowa.
+
+### Cricket: Tury według Marks i White Horse
+
+Postanowienia z grillingu z 2026-12-21 (sesja, bez issue), pierwszy krok przeróbki statystyk Cricketa.
+
+- **Marks w Turze** to Marks, które się policzyły: zamknęły sektor albo dały punkty. Ta sama liczba co w MPR, Best visit i Momencie „Marks in visit”. Mark na sektorze zamkniętym u wszystkich (albo na własnym zamkniętym, gdy nikt nie ma go otwartego) to 0.
+- **Kosze 3, 4, 5, 6, 7, 8 i 9 są rozłączne:** każda Tura wpada do jednego (Tura z 7 Marks to tylko „7 marks”, nie też „5 marks”). Więcej niż 9 w Turze się nie da, a Tury z 0–2 Marks nie mają kosza.
+- **Liczy się każda Tura gracza,** także ostatnia zwycięska (np. 6 Marks w 2 lotkach) i Tura urwana przez „End match” z „Save”, tak jak Best visit. Lotki po zwycięskiej się nie liczą.
+- **White Horse** liczymy tak jak Moment o tej nazwie: trzy treble w jednej pełnej Turze na trzech różnych numerach, w które strona (gracz, w drużynach drużyna) nie miała jeszcze Marka. Taka Tura liczy się też w „9 marks”. Treble na już napoczętym numerze to nie White Horse, choć Tura może mieć 9 Marks.
+- **Podsumowanie meczu:** wiersze „3 marks” … „9 marks” i „White Horse” po Best visit (marks), przed Darts, z gołymi liczbami jak 60+/80+/100+ w X01. Zostają także wtedy, gdy wszyscy mają 0. Solo: te same liczby jako kafelki.
+- **Drużyny:** w tabeli graczy każdy ma liczby ze swoich Tur, w tabeli drużyn suma jej graczy ([DRUZYNY.md](DRUZYNY.md#statystyki)).
+- **Zapis:** klucze `marks3` … `marks9` i `whiteHorses` w `stats` każdego gracza Cricketa, zawsze, także z zerem (gracz wycofany przed pierwszą lotką ma same zera).
+- **Profil i Compare:** te same osiem wierszy. Duża liczba to suma z Okna („ile razy”), a małym drukiem średnia na mecz („0.4 per match”), odwrotnie niż inne liczniki minigierek. Bez strzałki: główną zostaje MPR. Compare pokazuje sumy obok siebie.
+- **Mecze sprzed wdrożenia** nie mają tych kluczy: brak danych, nie zero. Wiersz liczy się z meczów, które klucz mają (`having`), i dopisuje „from N of M matches”. Starych meczów nie odtwarzamy z zapisanych lotek.
 
 ### Poza zakresem
 

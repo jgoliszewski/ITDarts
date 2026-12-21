@@ -157,6 +157,28 @@ describe('the figures of each game', () => {
     expect(f[1].sub).toBe('1 of 3 visits');
   });
 
+  it('gives Cricket the visits by marks and the White Horses as totals of the Okno, per match in small print', () => {
+    const c = profileMetrics('cricket', tot({ marks: 120, darts: 150, points: 300, closed: 50, bestVisit: 9, marks3: 12, marks4: 5, marks5: 3, marks6: 2, marks7: 1, marks8: 0, marks9: 1, whiteHorses: 1 }, 10));
+    expect(c.map(m => [m.label, m.value])).toEqual([
+      ['MPR', '2.40'], ['Points', '30.0'], ['Sectors closed', '5.0'], ['Best visit (marks)', '9'],
+      ['3 marks', '12'], ['4 marks', '5'], ['5 marks', '3'], ['6 marks', '2'], ['7 marks', '1'], ['8 marks', '0'], ['9 marks', '1'], ['White Horse', '1'],
+    ]);
+    expect(c[4]).toMatchObject({ sub: '1.2 per match', delta: null, main: false });
+    expect(c[9].sub).toBe('0.0 per match');
+    // Matches saved before the buckets have no data, not zero: 4 of the 6 matches hold them.
+    const keys = { marks3: 2, marks4: 0, marks5: 0, marks6: 0, marks7: 0, marks8: 0, marks9: 0, whiteHorses: 0 };
+    const old = profileMetrics('cricket', { ...some(6, 4, keys, { marks: 30, darts: 45 }), previous: null });
+    expect(old[4]).toMatchObject({ value: '2', sub: '0.5 per match · from 4 of 6 matches' });
+    expect(profileMetrics('cricket', tot({ marks: 3, darts: 3 }))[4]).toMatchObject({ value: '–', sub: 'no data yet' });
+  });
+
+  it('compares the Cricket buckets as totals, not per match', () => {
+    const solo = { played: 1, versus: { played: 0, won: 0, winrate: null } };
+    const rows = gameCompareRows('cricket', [{ ...win({ marks: 9, darts: 9, marks3: 3, whiteHorses: 1 }, 3), ...solo }, { ...win({ marks: 3, darts: 9, marks3: 1, whiteHorses: 0 }), ...solo }]);
+    expect(rows.find(r => r.label === '3 marks')).toMatchObject({ values: ['3', '1'], better: 'higher' });
+    expect(rows.find(r => r.label === 'White Horse')).toMatchObject({ values: ['1', '0'] });
+  });
+
   it('gives Hare and Hounds the hit rate and the wins by role as totals', () => {
     const h = profileMetrics('hare', tot({ darts: 40, hits: 10, hareWins: 2, houndWins: 1 }, 4));
     expect(h.map(m => [m.label, m.value])).toEqual([['Hit rate', '25%'], ['Wins as hare', '2'], ['Wins as hound', '1'], ['Hits', '10']]);

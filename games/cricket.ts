@@ -17,6 +17,14 @@ export interface CricketOptions {
 
 export const CRICKET_SECTORS = [20, 19, 18, 17, 16, 15, 25];
 
+/** The marks of the visit buckets, each visit in one (docs/STATYSTYKI.md#cricket-tury-według-marks-i-white-horse). */
+export const MARK_BUCKETS = [3, 4, 5, 6, 7, 8, 9] as const;
+/** The rows of the buckets in the summary and the profile: the label and the key in `stats`. */
+export const MARK_ROWS = [
+  [m('3 marks'), 'marks3'], [m('4 marks'), 'marks4'], [m('5 marks'), 'marks5'], [m('6 marks'), 'marks6'],
+  [m('7 marks'), 'marks7'], [m('8 marks'), 'marks8'], [m('9 marks'), 'marks9'],
+] as const;
+
 /** The sectors in grid order: 15–20, or six numbers drawn from the match's logged seed, descending; the bull is always last. */
 export const cricketSectors = (o: CricketOptions, seed = 0) =>
   o.sectors === 'random' ? [...drawNumbers(6, seeded(seed)).sort((a, b) => b - a), 25] : CRICKET_SECTORS;
@@ -32,6 +40,10 @@ interface State extends Turn {
   visitMarks: number[];
   /** Most marks that counted in one visit per player, undefined before they threw. */
   bestVisit: (number | undefined)[];
+  /** Per player: visits by the marks that counted, index 0 for 3 marks … 6 for 9. */
+  buckets: number[][];
+  /** Per player: White Horses, as the Moment counts them. */
+  whiteHorses: number[];
   /** Winning sides. */
   winners: number[];
 }
@@ -42,6 +54,8 @@ function play(t: Turns, players: number, o: CricketOptions): State {
   const marks = Array.from({ length: sides }, () => sectors.map(() => 0));
   const points = Array(sides).fill(0), darts = Array(players).fill(0), scoredMarks = Array(players).fill(0);
   const bestVisit: (number | undefined)[] = Array(players).fill(undefined);
+  const buckets = Array.from({ length: players }, () => MARK_BUCKETS.map(() => 0));
+  const whiteHorses: number[] = Array(players).fill(0);
   const goods: boolean[][] = [], visitMarksAll: number[] = [];
   const closedAll = (p: number) => marks[p].every(m => m >= 3);
   // A removed player's marks and points stay as they were and no longer count against anyone (docs/UI.md#wycofanie-gracza).
@@ -82,11 +96,14 @@ function play(t: Turns, players: number, o: CricketOptions): State {
     goods.push(w.good);
     visitMarksAll.push(visitMarks);
     bestVisit[thrower] = Math.max(bestVisit[thrower] ?? visitMarks, visitMarks);
+    if (visitMarks >= 3) buckets[thrower][visitMarks - 3]++;
+    const whiteHorse = w.complete && freshTrebles.size === 3;
+    if (whiteHorse) whiteHorses[thrower]++;
     darts[thrower] += w.used;
     left = w.dartsLeft;
     // White Horse: three trebles on three different numbers, each one fresh.
     if (w.complete && visitMarks >= 5) {
-      fx.push({ slot: `V${vi + 1}:marks`, fact: { kind: 'game', event: 'marks', marks: Math.min(visitMarks, 9), whiteHorse: freshTrebles.size === 3 } });
+      fx.push({ slot: `V${vi + 1}:marks`, fact: { kind: 'game', event: 'marks', marks: Math.min(visitMarks, 9), whiteHorse } });
     }
     vi++;
   }
@@ -94,7 +111,7 @@ function play(t: Turns, players: number, o: CricketOptions): State {
   const last = t.visits.at(-1);
   const over = winner !== null;
   const current = last && !last.closed ? last.player : nextUp(t);
-  return { over, current, dartsLeft: over ? 0 : last && !last.closed ? left : 3, goods, fx, marks, points, darts, scoredMarks, visitMarks: visitMarksAll, bestVisit, winners: over ? [winner!] : [] };
+  return { over, current, dartsLeft: over ? 0 : last && !last.closed ? left : 3, goods, fx, marks, points, darts, scoredMarks, visitMarks: visitMarksAll, bestVisit, buckets, whiteHorses, winners: over ? [winner!] : [] };
 }
 
 export interface CricketView extends MiniView {
@@ -138,6 +155,8 @@ function view(events: TurnEvent[], players: number, o: CricketOptions): CricketV
     stats: s.darts.map((d, i) => ({
       darts: d, marks: s.scoredMarks[i], points: s.points[S.sideOf[i]], closed: s.marks[S.sideOf[i]].filter(m => m >= 3).length,
       ...(s.bestVisit[i] === undefined ? {} : { bestVisit: s.bestVisit[i] }),
+      ...Object.fromEntries(MARK_BUCKETS.map((n, k) => [`marks${n}`, s.buckets[i][k]])),
+      whiteHorses: s.whiteHorses[i],
     })),
     sectors: cricketSectors(o, t.seed),
     marks: s.marks,

@@ -1,4 +1,5 @@
 // Match summary figures of the minigames, in the order Result, Efficiency, Best moment, Volume (docs/STATYSTYKI.md, Stats v3). Pure.
+import { MARK_ROWS } from '../../games/cricket.ts';
 import type { GameId } from '../../games/index.ts';
 import type { Row } from './components/Compare.tsx';
 import type { Key } from './i18n.ts';
@@ -71,6 +72,9 @@ const DEFS: Partial<Record<GameId, Def[]>> = {
     ['Sectors closed', num('closed'), 'higher'],
     ['MPR', t => ratio((t.marks ?? 0) * 3, t.darts, 2), 'higher'],
     ['Best visit (marks)', num('bestVisit'), 'higher'],
+    // Visits by marks and White Horses, zeros included (docs/STATYSTYKI.md#cricket-tury-według-marks-i-white-horse).
+    ...MARK_ROWS.map(([label, key]): Def => [label, num(key), 'higher']),
+    ['White Horse', num('whiteHorses'), 'higher'],
     DARTS,
   ],
   bobs27: [

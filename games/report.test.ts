@@ -55,6 +55,15 @@ describe('match report', () => {
       checkOut: null, ended: true,
     });
     expect(r.teams!.totals![0]).toMatchObject({ points: 40, closed: 1, darts: 6, marks: 5, bestVisit: 3 });
+    // Visits by marks and White Horses add up too (docs/STATYSTYKI.md#cricket-tury-według-marks-i-white-horse).
+    // 2v1 throws A1, B, A2, B: Bob passes, Ann throws a White Horse, Bob passes, Cy closes 16.
+    const more = [...events, nx, c('T19'), c('T18'), c('T17'), nx, nx, c('T16'), c('M'), c('M'), nx];
+    const r2 = matchReport({
+      game: 'cricket', description: 'Cricket', names: ['Ann', 'Bob', 'Cy'], legs: cricket.compact(more, 3, t), view: cricket.view(more, 3, t),
+      checkOut: null, ended: true,
+    });
+    expect(r2.teams!.totals![0]).toMatchObject({ marks3: 2, marks9: 1, whiteHorses: 1, marks4: 0 });
+    expect(r2.teams!.totals![1]).toMatchObject({ marks3: 0, marks9: 0, whiteHorses: 0 });
   });
 
   it('heads an ended match with the players, and a minigame with its result', () => {

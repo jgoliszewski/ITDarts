@@ -1,6 +1,6 @@
 # ITDarts: stan prac
 
-Stan na 2026-12-14. Aktualizuj przy każdym większym kroku.
+Stan na 2026-12-21. Aktualizuj przy każdym większym kroku.
 
 ## Gałęzie
 
@@ -10,6 +10,7 @@ Stan na 2026-12-14. Aktualizuj przy każdym większym kroku.
 
 ## Gotowe
 
+- **Cricket: Tury według Marks i White Horse** (2026-12-21, grilling w sesji, [STATYSTYKI.md](STATYSTYKI.md#cricket-tury-według-marks-i-white-horse)): podsumowanie meczu ma wiersze „3 marks” … „9 marks” (rozłączne kosze, Marks, które się policzyły) i „White Horse” (jak Moment: trzy świeże treble), także z zerami; drużyny sumują je po graczach. Silnik zapisuje `marks3` … `marks9` i `whiteHorses` w `stats`, a profil i Compare pokazują je jako sumy z Okna z „N per match” małym drukiem. Sprawdzone testami i na `dev:shot` (1024×768 i 375 px, po polsku i angielsku, mecz 1 na 1 i 2v1). Niesprawdzone na laptopie przy tarczy.
 - **„Next” na ekranie w Nowym meczu z drużynami** (2026-12-15, [UI.md](UI.md#start-i-koniec-meczu)): „Who throws first” stoi pod kaflami graczy, skład ma prawą kolumnę dla siebie, a w Options drużyny nie wchodzą pod stopkę. Sprawdzone na `dev:shot` z 4 drużynami: 1280×620, 1536×730, 1920×1080 i 375 px, po polsku i angielsku. Niesprawdzone na laptopie przy tarczy.
 - **Dźwięki trafienia i pudła w Bullseye i pudło w Tic-Tac-Toe** (2026-12-15, [EFEKTY.md](EFEKTY.md#wbudowane-dźwięki), [GRY.md](GRY.md#tic-tac-toe)): lotka za 25 albo bulla w Bullseye zgłasza „Hit”, lotka za −1 „Miss”, a pudło w Tic-Tac-Toe nic nie robi zamiast zajmować losowe pole. Sprawdzone testami, niesłuchane na żywo.
 - **Gry imprezowe** (2026-12-14, gałąź `jgoliszewskiitboom/party-games`, [#21](https://github.com/jgoliszewski/ITDarts/issues/21), [GRY.md](GRY.md#gry-imprezowe)): grupa Party na końcu wyboru gry (Gotcha, Snakes and Ladders, Tic-Tac-Toe), zasada „pudło = los” z kostką na kafelku lotki. Snakes and Ladders (`games/snakes.ts`, `web/src/screens/SnakesBoard.tsx`): plansza 10×10 losowana z ziarna (7 drabin, 7 węży), pionki z awatarów, Momenty „Ladder” i „Snake”. Tic-Tac-Toe (`games/tictactoe.ts`, `web/src/screens/TicTacToeGrid.tsx`): drużyny X i O według kolejności rzucania, siatka 9 numerów na grę, przejęcie pola doublem lub treblem, First to 1–5, Moment „Square stolen”. Caller w obu milczy.
