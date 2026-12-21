@@ -18,9 +18,10 @@ import { Dialog, Dropdown, EmptyState, Icon, Logo, Presence, act, toast } from '
 import { facesOf } from '../match.ts';
 import { useSnapshot } from '../net.ts';
 import {
-  MIN_TREND, WINDOWS, X01_METRICS, dartsFact, delta, doubleName, soloGaps, fmtPct, noTrendNote, percent, previousLabel, profileMetrics, visitShare,
+  MIN_TREND, WINDOWS, X01_METRICS, dartsFact, delta, doubleName, soloGaps, fmtPct, marksTable, noTrendNote, percent, previousLabel, profileMetrics, visitShare,
   windowLabel, windowPhrase, windowsShown, winTile, x01Delta,
 } from '../stats.ts';
+import type { MarksTable } from '../stats.ts';
 import { m, t, tn, tr } from '../i18n.ts';
 import { getJson, useAsync, useJson } from '../useJson.ts';
 import { fmtAvg, fmtNum, shortDate, store } from '../util.ts';
@@ -237,6 +238,26 @@ function GameProfile({ id, name, game, w, setW }: { id: number; name: string; ga
   );
 }
 
+/** Cricket's visits by marks and White Horses, laid out as the X01 Doubles table (docs/STATYSTYKI.md#cricket-tury-według-marks-i-white-horse). */
+function MarksSection({ table }: { table: MarksTable | null }) {
+  if (!table) return null;
+  return (
+    <div className="section">
+      <div className="caps">{t('Visits by marks')}</div>
+      <div className="dbl marks head"><span>{t('Marks')}</span><span /><span>{t('Times')}</span><span>{t('Per match')}</span></div>
+      {table.rows.map(r => (
+        <div key={r.label} className={`dbl marks ${r.count ? '' : 'zero'} ${r.label === 'White Horse' ? 'wh' : ''}`}>
+          <b>{tr(r.label)}</b>
+          <div className="bar"><i style={{ width: `${r.share * 100}%` }} /></div>
+          <span className="num">{r.count}</span>
+          <span className="num pm">{r.perMatch}</span>
+        </div>
+      ))}
+      {table.note && <p className="muted note">{table.note}</p>}
+    </div>
+  );
+}
+
 function GameBody({ name, game, w, setW, data, heat }: { name: string; game: GameId; w: StatsWindow; setW: (w: StatsWindow) => void; data: GameStatsResponse; heat: HeatResponse | null }) {
   const shown = profileMetrics(game, data);
   const win = winTile(data);
@@ -255,6 +276,7 @@ function GameBody({ name, game, w, setW, data, heat }: { name: string; game: Gam
           {shown.filter(m => !m.main).map(m => <Stat key={m.label} l={tr(m.label)} v={m.value} s={m.sub} />)}
         </div>
       )}
+      {game === 'cricket' && <MarksSection table={marksTable(data)} />}
       <PlayerHeat data={heat} />
       {data.bests.length > 0 && (
         <div className="section">

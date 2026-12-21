@@ -167,7 +167,7 @@ Wiersze układa `web/src/summary.ts` (`summaryRows`), X01 zostaje przy `x01Rows`
 | Random Checkouts | Darts per checkout\* | Checkouts na mecz (razem z zamkniętymi w grze wspólnej), First visit\*, Highest checkout |
 | ATC, Full Board | Darts to finish\* (średnie) | Hit rate, Longest hit streak |
 | Shanghai | Hit rate | Points na mecz, Shanghais na mecz, Best round |
-| Cricket | MPR | Points na mecz, Sectors closed na mecz, Best visit (marks), 3 marks … 9 marks i White Horse jako sumy z Okna |
+| Cricket | MPR | Points na mecz, Sectors closed na mecz, Best visit (marks); w profilu tabela „Visits by marks” (3 marks … 9 marks, White Horse), w Compare te same wiersze jako sumy z Okna |
 | Bob's 27 | Score | Hit rate, Games completed, Longest streak (rounds) |
 | Killer | Lives taken na mecz | Average place, Hit rate as killer |
 | Knockout | Average visit | Average place, Highest visit |
@@ -206,8 +206,9 @@ Postanowienia z grillingu z 2026-12-21 (sesja, bez issue), pierwszy krok przeró
 - **Podsumowanie meczu:** wiersze „3 marks” … „9 marks” i „White Horse” po Best visit (marks), przed Darts, z gołymi liczbami jak 60+/80+/100+ w X01. Zostają także wtedy, gdy wszyscy mają 0. Solo: te same liczby jako kafelki.
 - **Drużyny:** w tabeli graczy każdy ma liczby ze swoich Tur, w tabeli drużyn suma jej graczy ([DRUZYNY.md](DRUZYNY.md#statystyki)).
 - **Zapis:** klucze `marks3` … `marks9` i `whiteHorses` w `stats` każdego gracza Cricketa, zawsze, także z zerem (gracz wycofany przed pierwszą lotką ma same zera).
-- **Profil i Compare:** te same osiem wierszy. Duża liczba to suma z Okna („ile razy”), a małym drukiem średnia na mecz („0.4 per match”), odwrotnie niż inne liczniki minigierek. Bez strzałki: główną zostaje MPR. Compare pokazuje sumy obok siebie.
-- **Mecze sprzed wdrożenia** nie mają tych kluczy: brak danych, nie zero. Wiersz liczy się z meczów, które klucz mają (`having`), i dopisuje „from N of M matches”. Starych meczów nie odtwarzamy z zapisanych lotek.
+- **Profil** (od 2026-12-21, wariant A z makiet w `.scratch/marks/profil.html`): nie osiem kafelków, tylko sekcja „Visits by marks” pod kafelkami, przed heatmapą, ułożona jak tabela Doubles w X01. Wiersz na 3 marks … 9 marks i ostatni na White Horse (z obwódką i paskiem w kolorze akcentu). Kolumny: liczba marków, pasek względem najczęstszego wiersza, „Times” (suma z Okna) i „Per match”. Wiersz z zerem jest wyszarzony, ale zostaje. Bez strzałki: główną zostaje MPR.
+- **Compare:** te same osiem wierszy jako sumy z Okna obok siebie.
+- **Mecze sprzed wdrożenia** nie mają tych kluczy: brak danych, nie zero. Tabela liczy się z meczów, które klucze mają (`having`), i pod spodem dopisuje „from N of M matches”; gdy żaden mecz Okna ich nie ma, tabeli nie ma. Starych meczów nie odtwarzamy z zapisanych lotek.
 
 ### Poza zakresem
 

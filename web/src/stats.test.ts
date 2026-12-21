@@ -7,7 +7,7 @@ import { GAMES } from '../../games/index.ts';
 import { TrendChart } from './components/StatParts.tsx';
 import { fill, gameCompareRows, gameStats, playerColor, x01CompareRows, x01Rows } from './components/Compare.tsx';
 import type { GameWindow } from '../../server/protocol.ts';
-import { X01_METRICS, x01Delta, MIN_TREND, chartScale, dartsFact, delta, doubleName, METRICS, soloGaps, percent, perMatch, previousLabel, profileMetrics, sharedBestLeg, visitShare, noTrendNote, windowLabel, windowPhrase, windowsShown, winTile } from './stats.ts';
+import { X01_METRICS, x01Delta, MIN_TREND, chartScale, dartsFact, delta, doubleName, METRICS, soloGaps, percent, perMatch, previousLabel, profileMetrics, sharedBestLeg, visitShare, noTrendNote, marksTable, windowLabel, windowPhrase, windowsShown, winTile } from './stats.ts';
 
 describe('delta', () => {
   it('is green when the figure moved the better way and red when it did not', () => {
@@ -157,19 +157,28 @@ describe('the figures of each game', () => {
     expect(f[1].sub).toBe('1 of 3 visits');
   });
 
-  it('gives Cricket the visits by marks and the White Horses as totals of the Okno, per match in small print', () => {
-    const c = profileMetrics('cricket', tot({ marks: 120, darts: 150, points: 300, closed: 50, bestVisit: 9, marks3: 12, marks4: 5, marks5: 3, marks6: 2, marks7: 1, marks8: 0, marks9: 1, whiteHorses: 1 }, 10));
-    expect(c.map(m => [m.label, m.value])).toEqual([
-      ['MPR', '2.40'], ['Points', '30.0'], ['Sectors closed', '5.0'], ['Best visit (marks)', '9'],
-      ['3 marks', '12'], ['4 marks', '5'], ['5 marks', '3'], ['6 marks', '2'], ['7 marks', '1'], ['8 marks', '0'], ['9 marks', '1'], ['White Horse', '1'],
+  it('keeps the Cricket visits by marks out of the tiles: they have their own table', () => {
+    const c = profileMetrics('cricket', tot({ marks: 120, darts: 150, points: 300, closed: 50, bestVisit: 9, marks3: 12, whiteHorses: 1 }, 10));
+    expect(c.map(m => [m.label, m.value])).toEqual([['MPR', '2.40'], ['Points', '30.0'], ['Sectors closed', '5.0'], ['Best visit (marks)', '9']]);
+  });
+
+  it('gives the Cricket table the times of the Okno, per match and the bar against the most frequent row', () => {
+    const t = marksTable(win({ marks3: 12, marks4: 6, marks5: 3, marks6: 0, marks7: 1, marks8: 0, marks9: 1, whiteHorses: 1 }, 10))!;
+    expect(t.rows.map(r => [r.label, r.count, r.perMatch])).toEqual([
+      ['3 marks', 12, '1.2'], ['4 marks', 6, '0.6'], ['5 marks', 3, '0.3'], ['6 marks', 0, '0.0'], ['7 marks', 1, '0.1'], ['8 marks', 0, '0.0'], ['9 marks', 1, '0.1'], ['White Horse', 1, '0.1'],
     ]);
-    expect(c[4]).toMatchObject({ sub: '1.2 per match', delta: null, main: false });
-    expect(c[9].sub).toBe('0.0 per match');
-    // Matches saved before the buckets have no data, not zero: 4 of the 6 matches hold them.
+    expect(t.rows.map(r => r.share)).toEqual([1, 0.5, 0.25, 0, 1 / 12, 0, 1 / 12, 1 / 12]);
+    expect(t.note).toBeUndefined();
+  });
+
+  it('counts the Cricket table only from matches that hold the buckets, and says so', () => {
+    // 4 of the 6 matches were saved with the buckets: no data, not zero, for the other two.
     const keys = { marks3: 2, marks4: 0, marks5: 0, marks6: 0, marks7: 0, marks8: 0, marks9: 0, whiteHorses: 0 };
-    const old = profileMetrics('cricket', { ...some(6, 4, keys, { marks: 30, darts: 45 }), previous: null });
-    expect(old[4]).toMatchObject({ value: '2', sub: '0.5 per match · from 4 of 6 matches' });
-    expect(profileMetrics('cricket', tot({ marks: 3, darts: 3 }))[4]).toMatchObject({ value: '–', sub: 'no data yet' });
+    const t = marksTable(some(6, 4, keys, { marks: 30, darts: 45 }))!;
+    expect(t.rows[0]).toMatchObject({ count: 2, perMatch: '0.5', share: 1 });
+    expect(t.rows[1].share).toBe(0);
+    expect(t.note).toBe('from 4 of 6 matches');
+    expect(marksTable(win({ marks: 3, darts: 3 }))).toBeNull();
   });
 
   it('compares the Cricket buckets as totals, not per match', () => {

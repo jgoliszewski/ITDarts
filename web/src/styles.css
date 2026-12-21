@@ -853,9 +853,16 @@ html.ui-zoom { --z: var(--ui-zoom, 1); zoom: var(--z); }
 /* Fewer than 5 attempts: the share says little, so it steps back. */
 .dbl.few .bar i { background: var(--muted2); opacity: 0.4; }
 .dbl.few .pct { color: var(--muted); }
+/* Cricket's visits by marks (docs/STATYSTYKI.md): no % column, a zero row muted, White Horse outlined in the accent. */
+.dbl.marks { grid-template-columns: 112px 1fr 56px 72px; }
+.dbl.marks .pm { color: var(--muted); }
+.dbl.marks b { white-space: nowrap; }
+.dbl.zero b, .dbl.zero .num { color: var(--off); }
+.dbl.wh { background: none; border: 1px solid var(--line); }
+.dbl.wh .bar i { background: var(--accent); }
 .fun .stat { background: none; border: 1px solid var(--line); padding: 10px 14px; }
 .fun .stat .num { font-size: var(--fs-ui-2xl); color: var(--soft); }
-@media (max-width: 600px) { .dbl { grid-template-columns: 48px 1fr 40px 64px 52px; gap: 8px; } }
+@media (max-width: 600px) { .dbl { grid-template-columns: 48px 1fr 40px 64px 52px; gap: 8px; } .dbl.marks { grid-template-columns: 104px 1fr 36px 52px; } }
 .windows { display: flex; min-width: 0; }
 /* One switch; on a narrow screen it scrolls sideways instead of wrapping. */
 .windows .seg { grid-auto-columns: auto; max-width: 100%; overflow-x: auto; scrollbar-width: none; }

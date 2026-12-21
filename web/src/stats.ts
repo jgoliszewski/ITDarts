@@ -147,6 +147,8 @@ export interface Metric {
   since?: string;
   /** A figure of the whole attempt: co-op matches do not have it, and Compare drops it unless both players do. */
   solo?: boolean;
+  /** Shown in the profile as a row of its own table, not as a tile; Compare keeps it as a row. */
+  table?: boolean;
 }
 
 const f1 = fmtFixed(1);
@@ -173,11 +175,11 @@ const hitRate = (main = true): Metric => ({
 /** A counter as its sum over the Okno (Hare and Hounds wins by role: an average per match would read as a share). */
 const total = (label: Key, key: string): Metric => ({ label, fmt: fmtCount, value: v => v[key] ?? 0 });
 
-/** A counter as its sum over the Okno, the average per match in small print; only from the matches that hold the key. */
-const sum = (label: Key, key: string): Metric => ({
-  label, better: 'higher', since: key, fmt: fmtCount, value: v => v[key] ?? 0,
-  sub: (v, n) => t('{n} per match', { n: f1(perMatch(v[key], n)) }),
-});
+/** The rows of the profile's Cricket table: visits by marks, then White Horses. */
+const CRICKET_TABLE: readonly (readonly [Key, string])[] = [...MARK_ROWS, [m('White Horse'), 'whiteHorses']];
+
+/** A counter of the profile's Cricket table, as its sum over the Okno; only from the matches that hold the key. */
+const inTable = (label: Key, key: string): Metric => ({ label, better: 'higher', since: key, fmt: fmtCount, value: v => v[key] ?? 0, table: true });
 
 /** The best of the Okno: the engines keep it under a `best…` or `min…` key, the server takes the maximum or minimum. */
 const best = (label: Key, key = 'best', better: Better = 'higher'): Metric => ({ label, better, since: key, fmt: fmtCount, value: v => v[key] ?? null });
@@ -221,8 +223,7 @@ export const METRICS: Partial<Record<GameId, Metric[]>> = {
     counter('Sectors closed', 'closed'),
     best(m('Best visit (marks)'), 'bestVisit'),
     // How many times, not per match (docs/STATYSTYKI.md#cricket-tury-według-marks-i-white-horse).
-    ...MARK_ROWS.map(([label, key]) => sum(label, key)),
-    sum(m('White Horse'), 'whiteHorses'),
+    ...CRICKET_TABLE.map(([label, key]) => inTable(label, key)),
   ],
   '121': [
     average(m('Highest target'), 'target', 'higher', { main: true, solo: true }),
@@ -292,6 +293,28 @@ export const METRICS: Partial<Record<GameId, Metric[]>> = {
   ],
 };
 
+export interface MarksTable {
+  rows: { label: Key; count: number; perMatch: string; share: number }[];
+  /** “from 4 of 6 matches” when matches saved before the buckets are in the Okno. */
+  note?: string;
+}
+
+/**
+ * Cricket's visits by marks and White Horses for the profile, as the X01 Doubles table (docs/STATYSTYKI.md#cricket-tury-według-marks-i-white-horse):
+ * the times in the Okno, per match and the bar against the most frequent row. Null when no match of the Okno holds them.
+ */
+export function marksTable(g: GameWindow): MarksTable | null {
+  // The engine writes every key of the table at once, so one of them stands for all.
+  const p = g.having[CRICKET_TABLE[0][1]];
+  if (!p) return null;
+  const counts = CRICKET_TABLE.map(([, key]) => p.totals[key] ?? 0);
+  const max = Math.max(...counts);
+  return {
+    rows: CRICKET_TABLE.map(([label], i) => ({ label, count: counts[i], perMatch: f1(perMatch(counts[i], p.matches)), share: max ? counts[i] / max : 0 })),
+    ...(p.matches < g.matches ? { note: fromMatches(p.matches, g.matches) } : {}),
+  };
+}
+
 /** A previous Okno needs this many matches to compare with (server: MIN_PREVIOUS). */
 const MIN_PREVIOUS = 3;
 
@@ -318,7 +341,7 @@ export interface Shown {
 
 /** The figures of a game for the profile; the headline carries the change against the previous Okno. */
 export function profileMetrics(game: GameId, g: GameWindow & Pick<GameStatsResponse, 'previous'>): Shown[] {
-  return (METRICS[game] ?? []).map(x => {
+  return (METRICS[game] ?? []).filter(x => !x.table).map(x => {
     const at = part(x, g);
     const cur = metricValue(x, g);
     // Progres: the previous Okno needs 3 matches, and for a figure with `since` 3 that hold it.
