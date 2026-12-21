@@ -12,3 +12,4 @@
 - **Zrzuty ekranu jako dowód:** gdy poprawka zmienia ekran, zrób zrzuty od nowa. Nie oddawaj tych sprzed poprawki.
 - **Nowy Moment:** ustaw go w `ORDER` (`games/effects.ts`) przed Momentami, które padają tą samą lotką (np. `matchWon`), bo hub gra tylko jedną regułę. Dodaj test `pickRule`, który sprawdza, że wygrywa nowy Moment ([EFEKTY.md](docs/EFEKTY.md)).
 - **Commity:** krótko, po angielsku, w trybie rozkazującym.
+- **Gracze dodają się do gry na równych zasadach:** jedno stuknięcie, bez przytrzymania, opóźnienia czy innego utrudnienia dla konkretnego gracza, także „dla żartu”. Funkcja „Maciej tylko po przytrzymaniu” (2026-12-15) została usunięta 2026-12-21 i nie wolno jej przywracać ani dodawać podobnych ([UI.md](docs/UI.md#start-i-koniec-meczu)).
