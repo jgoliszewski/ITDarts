@@ -48,7 +48,7 @@ export function isValidEvent(e: X01Event): boolean {
 }
 
 export const X01_OPTIONS: OptionDef<X01Options>[] = [
-  { key: 'startScore', label: m('Start score'), info: m('Points everyone starts from.'), choices: [[201, '201'], [301, '301'], [501, '501']] },
+  { key: 'startScore', label: m('Start score'), info: m('Points everyone starts from.'), choices: [[101, '101'], [201, '201'], [301, '301'], [501, '501']] },
   { key: 'checkIn', label: 'Check-in', info: m('Double: your score starts counting with your first double.'), choices: [['straight', m('Straight')], ['double', 'Double']] },
   {
     key: 'checkOut',

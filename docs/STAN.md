@@ -10,6 +10,7 @@ Stan na 2026-12-22. Aktualizuj przy każdym większym kroku.
 
 ## Gotowe
 
+- **X01 od 101** (2026-12-22, [UI.md](UI.md#start-i-koniec-meczu)): 101 jako czwarty start score w Nowym meczu. Sprawdzone na `dev:shot` (1920×1080 i 375 px, start meczu).
 - **Lobby jako dashboard** (2026-12-22, [UI.md](UI.md#lobby-i-qr), makieta układu E w `.scratch/dashboard/`): na kiosku New match, Tournaments, Newest record, Last match z Rematch, Last 7 days, Hot streak, Player of the month, Players i Effects. Nowy endpoint `GET /api/stats/home`. Zastąpił mozaikę gier z tabelą wariantów z 2026-12-21, usuniętą razem z `lobbyTop`, `mosaicLayout` i `gameTable`. Z 2026-12-21 zostają: w „Record attempt” do 12 graczy 3 rzędy po 4 oraz karta „Tournaments” widoczna zawsze (cała otwiera listę, bez kafla w Menu). Telefon bez zmian. „All records” na kaflu Newest record otwiera listę rekordów po jednej grze, z której startuje się dowolną próbę.
   - **Sprawdzone:** `npm test` i `npm run typecheck`, testy `home()`, `newestRecord` i kafli z mutacjami; na `dev:shot` z seedem: 1920×1080 w ciemnym i jasnym motywie, 1280×720 w jasnym, po polsku, baner obrotu tarczy, zwycięzca poprzedniego miesiąca, brak serii, pusta baza, długie imiona, ostatni mecz z 7 graczami, „Record attempt” z kafla i z „All records”, start przez Rematch i z listy, telefon.
   - **Niesprawdzone:** prawdziwy dotyk i TV, ostatni mecz turniejowy na żywo (tylko w teście renderowania), zmiana dnia o północy.
