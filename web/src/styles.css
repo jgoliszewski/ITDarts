@@ -520,6 +520,8 @@ button.player-row.active:focus-visible { outline-color: var(--on-accent); }
 .lobby-col .lobby-text { gap: calc(8 * var(--u)); margin-bottom: calc(8 * var(--u)); }
 .lobby-col .lobby-text .kicker { font-size: max(16px, calc(24 * var(--u))); }
 .lobby-col .lobby-text h1 { font-size: calc(96 * var(--u)); }
+/* A banner takes the height the winner's row of “Last match” needs: the heading gives way. */
+.big:has(> .banner) .lobby-col .lobby-text { display: none; }
 .home-new, .home-rematch, .home-card { flex: none; min-width: 0; transition: transform var(--dur-press) var(--ease-out); }
 .home-new:active, .home-rematch:active, a.home-card:active { transform: scale(0.97); }
 .home-new { display: flex; align-items: center; justify-content: center; gap: 10px; height: 64px; border-radius: 20px; background: var(--accent); color: var(--on-accent); font-size: 22px; font-weight: 800; }
