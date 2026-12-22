@@ -15,6 +15,7 @@ import { CompareTable } from '../components/Compare.tsx';
 import { LastMatchCard, NewestRecordCard, PlayerOfMonthPoster, RematchButton, StreakPoster, WeekCard, effectsLine } from '../components/Home.tsx';
 import { HolderAvatars, ResultCard } from '../components/ResultCard.tsx';
 import { PlayerColumn } from './GameMain.tsx';
+import { RecordsDialog } from './Lobby.tsx';
 
 const tones = (html: string) => [...html.matchAll(/--tone:([^;"]+)/g)].map(x => x[1]);
 const roster = [{ playerId: 1, name: 'Anna' }, { playerId: 2, name: 'Bob' }, { playerId: 3, name: 'Cy' }, { playerId: 4, name: 'Dee' }, { playerId: null, name: 'Eve' }];
@@ -57,15 +58,26 @@ describe('Dashboard tiles on the kiosk', () => {
     expect(html({ tournament: { id: 1 } }, () => {})).not.toContain('Rematch');
   });
 
-  it('shows the newest record with its runner-up, and a hint without any', () => {
+  it('shows the newest record with both ways to play one, and a hint without any', () => {
     const rec = (at: number, who: string, chase: object[]) => ({ key: who, game: 'atc', title: 'ATC', sub: 'Any', label: 'ATC · Any', value: '24 darts', who, at, chase, options: {}, coop: false, minPlayers: 1, maxPlayers: 1 });
-    const render = (records: object[] | undefined) => renderToStaticMarkup(createElement(NewestRecordCard, { records: records as never, onPick: () => {} }));
+    const render = (records: object[] | undefined) => renderToStaticMarkup(createElement(NewestRecordCard, { records: records as never, onPick: () => {}, onAll: () => {} }));
     const html = render([rec(1, 'Anna', []), rec(2, 'Bob', [{ who: 'Cy', value: '27 darts' }])]);
     expect(html).toContain('<b>Bob</b>');
-    expect(html).toContain('2nd: Cy 27 · Tap to beat it');
-    expect(render([rec(1, 'Anna', [])])).not.toContain('2nd');
+    expect(html).toContain('Beat it</button>');
+    expect(html).toContain('All records</button>');
     expect(render([])).toContain('No records yet');
+    expect(render([])).not.toContain('All records');
     expect(render(undefined)).not.toContain('No records yet');
+  });
+
+  it('lists all records one game at a time: every game with its count, only the picked one\'s records', () => {
+    vi.stubGlobal('HTMLElement', class {});
+    vi.stubGlobal('document', { activeElement: null });
+    const rec = (game: string, title: string, sub: string) => ({ key: `${game}:${sub}`, game, title, sub, label: `${title} · ${sub}`, value: '24 darts', who: 'Anna', at: 1, chase: [], options: {}, coop: false, minPlayers: 1, maxPlayers: 1 });
+    const html = renderToStaticMarkup(createElement(RecordsDialog, { records: [rec('atc', 'ATC', 'Any'), rec('121', '121', '3 visits'), rec('121', '121', '4 visits')] as never, game: '121', onGame: () => {}, onPick: () => {}, onClose: () => {} }));
+    vi.unstubAllGlobals();
+    expect([...html.matchAll(/aria-pressed="(\w+)".*?<b>([^<]+)<\/b><span class="num">(\d)/g)].map(x => x.slice(1))).toEqual([['false', 'ATC', '1'], ['true', '121', '2']]);
+    expect([...html.matchAll(/aria-label="(Record attempt[^"]*)"/g)].map(x => x[1])).toEqual(['Record attempt: 121 · 3 visits, record 24 darts by Anna', 'Record attempt: 121 · 4 visits, record 24 darts by Anna']);
   });
 
   it('names the month only while last month\'s winner stays, and shows the change', () => {

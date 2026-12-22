@@ -10,11 +10,11 @@ function OptionLabel({ text }: { text: string }) {
   return <>{text.split(' · ').map((seg, i) => <Fragment key={i}>{i > 0 && ' · '}<span className="opt">{seg}</span></Fragment>)}</>;
 }
 
-/** An office record of a minigame variant on the phone (docs/UI.md#lobby-i-qr): the game, the variant, the value and the holder with the avatar. Opens New match set up like the record's match. */
-export function RecordTile({ r, onPick }: { r: LobbyRecord; onPick: (r: LobbyRecord) => void }) {
+/** An office record of a minigame variant (docs/UI.md#lobby-i-qr): the game, the variant, the value and the holder with the avatar. On the phone it opens New match set up like the record's match, on the kiosk Record attempt (`label`). */
+export function RecordTile({ r, onPick, label = t('New match: {label}', { label: r.label }) }: { r: LobbyRecord; onPick: (r: LobbyRecord) => void; label?: string }) {
   const [num, unit] = splitValue(r.value);
   return (
-    <button className="record-tile" onClick={() => onPick(r)} aria-label={t('New match: {label}', { label: r.label })}>
+    <button className="record-tile" onClick={() => onPick(r)} aria-label={label}>
       <span className="rec-g"><GameIcon game={r.game} /><b>{r.title}</b></span>
       <span className="what"><OptionLabel text={r.sub || r.title} /></span>
       <span className="val"><span className="num">{num}</span>{unit && <span className="unit">{unit}</span>}</span>

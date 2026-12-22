@@ -177,7 +177,7 @@ Gracze, którzy w meczu X01 albo Cricketa mają jeden wspólny wynik i rywalizuj
 _Avoid_: para, side, skład (w tym znaczeniu)
 
 **Rekord biura**:
-Najlepszy wynik wariantu minigierki w biurze. Pokazuje go Ekran rekordu przed grą, lobby (na kiosku najnowszy rekord, stuknięcie otwiera „Record attempt”; na telefonie kafelki wszystkich, stuknięcie otwiera „New match” z tym wariantem) i tabele na `/stats`.
+Najlepszy wynik wariantu minigierki w biurze. Pokazuje go Ekran rekordu przed grą, lobby (na kiosku najnowszy rekord i lista „All records”, stuknięcie otwiera „Record attempt”; na telefonie kafelki wszystkich, stuknięcie otwiera „New match” z tym wariantem) i tabele na `/stats`.
 _Avoid_: high score, top score
 
 **Rekord osobisty**:
@@ -189,7 +189,7 @@ Najlepszy wynik dokładnie tego składu gry wspólnej w wariancie: zbiór zareje
 _Avoid_: rekord drużyny, team record
 
 **Record attempt**:
-Okno w lobby kiosku po stuknięciu najnowszego rekordu: pokazuje rekord do pobicia i pozwala wybrać graczy (solo 1, gra wspólna 2 lub więcej, bez Gościa), a „Start” uruchamia mecz z opcjami meczu rekordu, bez Setupu.
+Okno w lobby kiosku po „Beat it” na najnowszym rekordzie albo po stuknięciu rekordu w „All records”: pokazuje rekord do pobicia i pozwala wybrać graczy (solo 1, gra wspólna 2 lub więcej, bez Gościa), a „Start” uruchamia mecz z opcjami meczu rekordu, bez Setupu.
 _Avoid_: challenge, quick start
 
 **Pościg**:

@@ -526,13 +526,16 @@ button.player-row.active:focus-visible { outline-color: var(--on-accent); }
 .home-grid .home-card > p { margin: auto 0; color: var(--muted); font-size: max(16px, calc(28 * var(--u))); line-height: 1.35; }
 .home-again { flex: none; height: max(var(--tap), calc(76 * var(--u))); margin-top: auto; border-radius: calc(22 * var(--u)); font-size: calc(32 * var(--u)); font-weight: 800; }
 .home-again svg { width: 1.1em; height: 1.1em; }
-.home-rec { justify-content: space-between; text-align: left; }
+.home-rec { justify-content: space-between; }
+.home-rec-act { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: calc(14 * var(--u)); }
 .home-rec-v { display: flex; align-items: center; justify-content: space-between; gap: calc(24 * var(--u)); min-width: 0; }
 .home-rec-v .num { flex: none; color: var(--accent-text); font-size: calc(150 * var(--u)); line-height: 0.9; }
 .home-rec-v .num small { margin-left: 0.2em; font-size: calc(36 * var(--u)); }
 .home-rec-v .who { display: flex; flex-direction: column; align-items: flex-end; gap: calc(8 * var(--u)); min-width: 0; }
 .home-rec-v .who b { max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; line-height: 1.15; font-size: calc(32 * var(--u)); }
 .home-rec-v .who .avatar { --sz: calc(84 * var(--u)); }
+/* A banner takes the room of a second line of names. */
+.banner ~ .home-grid .home-rec-v .who b { -webkit-line-clamp: 1; }
 .home-bars { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: calc(12 * var(--u)); }
 .home-bars > span { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; align-items: end; gap: calc(6 * var(--u)); }
 .home-bars b { min-height: 1.2em; font-size: max(16px, calc(26 * var(--u))); }
@@ -548,6 +551,27 @@ button.player-row.active:focus-visible { outline-color: var(--on-accent); }
 .home-poster b { margin-top: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(44 * var(--u)); line-height: 1.15; }
 .home-poster .sub { font-size: max(16px, calc(26 * var(--u))); font-weight: 600; line-height: 1.2; }
 .home-poster .home-fig { --sz: calc(250 * var(--u)); position: absolute; right: calc(-6 * var(--u)); bottom: 0; border-radius: 0; background: none; font-size: calc(110 * var(--u)); }
+/* All records (docs/UI.md): the games on the left, the picked one's records beside; a fixed height, so changing the game moves nothing. */
+.dialog.records-pick { width: min(calc(1720 * var(--u)), calc(100vw - 32px)); height: min(calc(940 * var(--u)), calc(100vh - 32px)); padding: 0; gap: 0; display: grid; grid-template-columns: calc(460 * var(--u)) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); overflow: hidden; border-radius: calc(36 * var(--u)); }
+.records-pick nav { display: flex; flex-direction: column; gap: calc(6 * var(--u)); padding: calc(32 * var(--u)) calc(24 * var(--u)); overflow-y: auto; background: var(--record-panel); }
+.records-pick nav button { flex: none; display: flex; align-items: center; gap: calc(16 * var(--u)); height: max(var(--tap), calc(72 * var(--u))); padding: 0 calc(20 * var(--u)); border-radius: calc(22 * var(--u)); background: transparent; color: var(--text); font-size: max(16px, calc(28 * var(--u))); text-align: left; }
+.records-pick nav button[aria-pressed='true'] { background: var(--text); color: var(--on-text); }
+.records-pick nav svg { flex: none; width: calc(32 * var(--u)); height: calc(32 * var(--u)); }
+.records-pick nav b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.records-pick section { display: flex; flex-direction: column; gap: calc(28 * var(--u)); min-width: 0; min-height: 0; padding: calc(40 * var(--u)) calc(40 * var(--u)) 0; }
+.records-pick header { display: flex; align-items: flex-start; justify-content: space-between; }
+.records-pick .caps { font-size: max(14px, calc(22 * var(--u))); }
+.records-pick h2 { font-size: calc(48 * var(--u)); line-height: 1.1; }
+.records-pick .icon-btn { width: max(var(--tap), calc(64 * var(--u))); height: max(var(--tap), calc(64 * var(--u))); border-radius: 50%; background: var(--raised); }
+.records-pick .record-list { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; gap: calc(16 * var(--u)); padding-bottom: calc(40 * var(--u)); overflow-y: auto; }
+.records-pick .record-tile { gap: calc(8 * var(--u)); padding: calc(20 * var(--u)) calc(24 * var(--u)); border-radius: calc(26 * var(--u)); background: var(--card2); }
+/* The heading names the game. */
+.records-pick .record-tile .rec-g { display: none; }
+.records-pick .record-tile .what { min-height: 2.5em; -webkit-line-clamp: 3; font-size: max(16px, calc(24 * var(--u))); }
+.records-pick .record-tile .val .num { font-size: calc(80 * var(--u)); }
+.records-pick .record-tile .val .unit { font-size: max(16px, calc(26 * var(--u))); }
+.records-pick .record-tile .who { gap: calc(12 * var(--u)); font-size: max(16px, calc(26 * var(--u))); }
+.records-pick .record-tile .who .avatar { --sz: calc(48 * var(--u)); font-size: calc(18 * var(--u)); }
 /* Record attempt popup: sized in u like the rest of the kiosk, never narrower than a touch target. */
 /* Record attempt (docs/UI.md): the record on the orange panel with the podium and the team, the players as tiles beside it. */
 .dialog.attempt { width: min(calc(1500 * var(--u)), calc(100vw - 32px)); padding: 0; gap: 0; display: grid; grid-template-columns: calc(640 * var(--u)) minmax(0, 1fr); overflow: hidden; border-radius: calc(36 * var(--u)); }

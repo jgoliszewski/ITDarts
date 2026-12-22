@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ClientState, HomeHighlights, LobbyRecord, PlayerInfo } from '../../../server/protocol.ts';
+import type { GameId } from '../../../games/index.ts';
 import { GameIcon } from '../components/GameIcon.tsx';
 import { HowToOverlay } from '../components/HowTo.tsx';
 import { Icon, Presence, act, useModal } from '../components/ui.tsx';
@@ -42,6 +43,41 @@ export function Records({ lastId, onPick }: { lastId: number | undefined; onPick
         ? <NoRecords />
         : <div className="record-list">{[...groupByGame(records)].flatMap(([, items]) => items).map(r => <RecordTile key={r.key} r={r} onPick={onPick} />)}</div>}
     </section>
+  );
+}
+
+/**
+ * “All records” (docs/UI.md): every office record, one game at a time, so 121's eight variants never stand next to other
+ * games' ones. A tap on a record opens Record attempt.
+ */
+export function RecordsDialog({ records, game, onGame, onPick, onClose }: { records: LobbyRecord[]; game: GameId; onGame: (g: GameId) => void; onPick: (r: LobbyRecord) => void; onClose: () => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  useModal(box, onClose);
+  usePopupFit(box);
+  const games = groupByGame(records);
+  const shown = games.get(game) ?? [];
+  return (
+    <>
+      <div className="scrim" onClick={onClose} />
+      <div ref={box} tabIndex={-1} className="dialog records-pick" role="dialog" aria-modal="true" aria-label={t('Office records')}>
+        <nav>
+          {[...games].map(([g, items]) => (
+            <button key={g} aria-pressed={g === game} onClick={() => onGame(g)}>
+              <GameIcon game={g} /><b>{items[0].title}</b><span className="num">{items.length}</span>
+            </button>
+          ))}
+        </nav>
+        <section>
+          <header>
+            <div><div className="caps">{t('Office records')}</div><h2>{shown[0]?.title}</h2></div>
+            <button className="icon-btn" aria-label={t('Close')} onClick={onClose}>{Icon.close(22)}</button>
+          </header>
+          <div className="record-list" key={game}>
+            {shown.map(r => <RecordTile key={r.key} r={r} onPick={onPick} label={t('Record attempt: {label}, record {value} by {who}', { label: r.label, value: r.value, who: r.who })} />)}
+          </div>
+        </section>
+      </div>
+    </>
   );
 }
 
@@ -139,6 +175,8 @@ export function Lobby({ s, onMenu, onBoard, onNew, overlay }: {
   s: ClientState; onMenu: () => void; onBoard?: () => void; onNew: () => void; overlay?: ReactNode }) {
   const last = s.lastMatch;
   const [attempt, setAttempt] = useState<LobbyRecord | null>(null);
+  // The game open in “All records”; it stays while an attempt is open, so closing that one comes back to the list.
+  const [listed, setListed] = useState<GameId | null>(null);
   const records = useLive<LobbyRecord[]>('/api/lobby/records', last?.id);
   const home = useLive<HomeHighlights>('/api/stats/home', last?.id);
   const takeThen = async (fn: () => void | Promise<unknown>) => {
@@ -160,7 +198,7 @@ export function Lobby({ s, onMenu, onBoard, onNew, overlay }: {
       <main className="home-grid">
         <NewMatchButton onClick={() => takeThen(onNew)} />
         <TournamentsCard s={s} max={1} onOpen={() => takeThen(() => act({ type: 'showTournament', id: 'list' }))} />
-        <NewestRecordCard records={records} onPick={r => takeThen(() => setAttempt(r))} />
+        <NewestRecordCard records={records} onPick={r => takeThen(() => setAttempt(r))} onAll={r => setListed(r.game)} />
         <LastMatchCard last={last} players={s.players} onRematch={() => takeThen(() => act({ type: 'rematch' }))} />
         <WeekCard week={home?.week} />
         <StreakPoster streak={home?.streak} players={s.players} />
@@ -168,6 +206,7 @@ export function Lobby({ s, onMenu, onBoard, onNew, overlay }: {
         <nav className="home-tiles"><PlayersTile players={s.players} /><EffectsTile fx={s.effects} /></nav>
       </main>
       <HowToOverlay s={s} />
+      <Presence>{listed && !attempt && records && <RecordsDialog records={records} game={listed} onGame={setListed} onClose={() => setListed(null)} onPick={r => void takeThen(() => setAttempt(r))} />}</Presence>
       <Presence>{attempt && <AttemptDialog record={attempt} players={players} onClose={() => setAttempt(null)} onStart={async cmd => { let ok = false; await takeThen(async () => { ok = (await act(cmd)).ok; }); return ok; }} />}</Presence>
       {overlay}
     </div>

@@ -160,21 +160,23 @@ export function TournamentsCard({ s, max, onOpen }: { s: ClientState; max: numbe
 }
 
 /** The newest office record of a minigame, whoever set it; a tap opens Record attempt. Undefined while it loads. */
-export function NewestRecordCard({ records, onPick }: { records: LobbyRecord[] | undefined; onPick: (r: LobbyRecord) => void }) {
+export function NewestRecordCard({ records, onPick, onAll }: { records: LobbyRecord[] | undefined; onPick: (r: LobbyRecord) => void; onAll: (r: LobbyRecord) => void }) {
   const r = newestRecord(records ?? []);
   if (!r) return <section className="home-card home-rec empty"><span className="caps">{t('Newest record')}</span>{records && <p>{t('No records yet')} · {t('Play a minigame to set one')}</p>}</section>;
   const [num, unit] = splitValue(r.value);
-  const next = r.chase[0];
   return (
-    <button className="home-card home-rec" onClick={() => onPick(r)} aria-label={t('Record attempt: {label}, record {value} by {who}', { label: r.label, value: r.value, who: r.who })}>
+    <section className="home-card home-rec">
       <span className="home-card-h"><span className="caps">{t('Newest record')}</span><span className="muted">{ago(r.at)}</span></span>
       <span className="home-last-g"><span className="home-gi"><GameIcon game={r.game} stroke={1.6} /></span><span>{[r.title, r.sub].filter(Boolean).join(' · ')}</span></span>
       <span className="home-rec-v">
         <span className="num">{num}{unit && <small>{unit}</small>}</span>
         <span className="who" title={r.who}><HolderAvatars who={r.who} max={3} /><b>{r.who}</b></span>
       </span>
-      <small className="muted">{next && `${t('2nd: {who} {value}', { who: next.who, value: splitValue(next.value)[0] })} · `}{t('Tap to beat it')}</small>
-    </button>
+      <span className="home-rec-act">
+        <button className="btn home-again" onClick={() => onPick(r)} aria-label={t('Record attempt: {label}, record {value} by {who}', { label: r.label, value: r.value, who: r.who })}>{t('Beat it')}</button>
+        <button className="btn home-again" aria-haspopup="dialog" onClick={() => onAll(r)}>{t('All records')}</button>
+      </span>
+    </section>
   );
 }
 
@@ -218,7 +220,8 @@ function Poster({ label, id, players, value, unit, sub, empty }: { label: string
 
 /** The longest run of wins this month. */
 export function StreakPoster({ streak, players }: { streak: HomeHighlights['streak'] | undefined; players: ClientState['players'] }) {
-  return <Poster label={t('Hot streak')} id={streak?.id} players={players} value={String(streak?.wins)} sub={`${tn(streak?.wins ?? 0, 'wins in a row', 'wins in a row')}, ${monthName(Date.now())}`}
+  // The month in the heading: under the name the Polish line took two rows and pushed the name out below a banner.
+  return <Poster label={`${t('Hot streak')} · ${monthName(Date.now())}`} id={streak?.id} players={players} value={String(streak?.wins)} sub={tn(streak?.wins ?? 0, 'wins in a row', 'wins in a row')}
     empty={streak === undefined ? null : t('Win 2 matches in a row to get here')} />;
 }
 
