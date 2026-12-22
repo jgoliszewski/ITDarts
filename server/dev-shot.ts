@@ -11,9 +11,10 @@ import { networkInterfaces, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const SERVER = 3300;
-const BOARD = 3380;
-const WLED = 3390;
+// SHOT_PORT moves all three, so a second worktree can run its own next to the first (README.md).
+const SERVER = Number(process.env.SHOT_PORT ?? 3300);
+const BOARD = SERVER + 80;
+const WLED = SERVER + 90;
 const root = resolve('.');
 // An absolute loader, so a child can run from the temporary folder.
 const tsx = pathToFileURL(createRequire(import.meta.url).resolve('tsx')).href;

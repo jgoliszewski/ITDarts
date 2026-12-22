@@ -105,8 +105,36 @@ export const dartValue = (m: LiveMatch, rec: DartRec): string | number =>
 /** Snakes and Ladders: the move of dart `i` of the visit on screen; none for a miss filled in at the takeout. */
 const moveOf = (m: LiveMatch, i?: number) => (m.game === 'snakes' && i !== undefined ? m.view.moves[i] : undefined);
 
+/** Glass, Closest, Halve-It and Survivor: what dart `i` of the visit on screen did (docs/GRY.md); null for other games. */
+function partyFace(m: LiveMatch, rec: DartRec, i: number): ReturnType<typeof dartFace> | null {
+  switch (m.game) {
+    case 'glass': {
+      const p = m.view.pours[i];
+      if (!p) return { field: label(rec.dart), value: t('{n} ml', { n: 0 }) };
+      return { field: p.splash ? String(p.ml) : label(rec.dart), value: t('+{n} ml', { n: p.ml }), luck: p.splash ? 'drop' : undefined };
+    }
+    case 'closest': {
+      const d = m.view.darts[i];
+      return d ? { field: String(d.points), value: t('{mm} mm', { mm: `${d.estimated ? '~' : ''}${d.mm}` }) } : null;
+    }
+    case 'halveit': {
+      const d = m.view.darts[i];
+      return d ? { field: label(rec.dart), value: d.inZone ? `+${d.points}` : t('off target') } : null;
+    }
+    case 'survivor': {
+      const d = m.view.darts[i];
+      if (!d) return null;
+      const rival = d.player !== null && d.player !== m.view.visit.player;
+      return { field: label(rec.dart), value: rival ? `${m.roster[d.player!].name} ${signed(d.delta, true)}` : signed(d.delta, true) };
+    }
+    default: return null;
+  }
+}
+
 /** A miss that drew luck shows the dice with the number drawn (docs/GRY.md#pudło--los). */
-export function dartFace(m: LiveMatch, rec: DartRec, i?: number): { field: string; value: string | number; luck?: boolean; fieldFirst?: boolean } {
+export function dartFace(m: LiveMatch, rec: DartRec, i?: number): { field: string; value: string | number; luck?: boolean | 'drop'; fieldFirst?: boolean } {
+  const party = i === undefined ? null : partyFace(m, rec, i);
+  if (party) return party;
   if (m.game === 'tictactoe' && i !== undefined && m.view.marks[i]) {
     const mk = m.view.marks[i];
     const what = mk.kind === 'take' ? t('Taken|square') : mk.kind === 'steal' ? t('Stolen') : mk.kind === 'off' ? t('not on grid') : t('No effect');
@@ -122,7 +150,11 @@ export function dartFace(m: LiveMatch, rec: DartRec, i?: number): { field: strin
  * Bullseye colours by the dart's points: green for a gain, red for −1, grey for 0.
  */
 export const dartTone = (m: MiniMatch, good: boolean, rec?: DartRec, i?: number): 'hit' | 'miss' | '' | 'dead' =>
-  m.game === 'tictactoe' ? (i !== undefined && (m.view.marks[i]?.kind === 'take' || m.view.marks[i]?.kind === 'steal') ? 'hit' : 'dead')
+  m.game === 'glass' ? (i !== undefined && m.view.pours[i] ? '' : 'dead')
+  : m.game === 'closest' ? (i === m.view.best ? 'hit' : '')
+  : m.game === 'halveit' ? (i !== undefined && m.view.darts[i]?.inZone ? 'hit' : 'miss')
+  : m.game === 'survivor' ? (i !== undefined && m.view.darts[i]?.delta ? 'hit' : 'dead')
+  : m.game === 'tictactoe' ? (i !== undefined && (m.view.marks[i]?.kind === 'take' || m.view.marks[i]?.kind === 'steal') ? 'hit' : 'dead')
   : m.game === 'snakes' ? (moveOf(m, i)?.via === 'ladder' ? 'hit' : moveOf(m, i)?.via === 'snake' ? 'miss' : moveOf(m, i) ? '' : 'dead')
   : m.game === 'bullseye' && rec ? (dartPoints(rec) > 0 ? 'hit' : dartPoints(rec) < 0 ? 'miss' : 'dead')
   : m.game === 'hol' || m.game === '121' || m.game === 'catch40' || m.game === 'randomco' || m.game === 'gotcha' || m.game === 'knockout' || m.game === 'freethrow' ? (good ? '' : 'dead') : good ? 'hit' : 'miss';
@@ -173,6 +205,11 @@ export function visitScored(m: LiveMatch): number | null {
     case 'freethrow': return m.view.visitTotal;
     // Snakes and Ladders: cells the visit moved the pawn, below zero after a snake.
     case 'snakes': { const mv = m.view.moves; return mv.length ? mv[mv.length - 1].to - mv[0].from : 0; }
+    case 'glass': return m.view.pours.reduce((a, p) => a + p.ml, 0);
+    case 'closest': return m.view.best >= 0 ? m.view.darts[m.view.best].points : 0;
+    case 'halveit': return m.view.darts.reduce((a, d) => a + (d.inZone ? d.points : 0), 0);
+    // Survivor: what the thrower gained; points taken from rivals show on their tiles.
+    case 'survivor': return m.view.darts.reduce((a, d) => a + (d.player === m.view.visit.player ? d.delta : 0), 0);
     case '121': case 'catch40': case 'randomco': case 'gotcha':
       return m.view.visit.darts.reduce((a, d, i) => a + (m.view.visit.good[i] ? value(d.dart) : 0), 0);
     default: return null;

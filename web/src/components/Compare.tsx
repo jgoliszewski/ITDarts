@@ -22,6 +22,10 @@ export function gameStats(game: GameId, v: Record<string, number>): [string, str
     case 'football': return [[m('Goals'), String(v.goals ?? 0)]];
     case 'tictactoe': return [[m('Squares taken'), String(v.squares ?? 0)], [m('Squares stolen'), String(v.steals ?? 0)]];
     case 'snakes': return [[m('Ladders'), String(v.ladders ?? 0)], [m('Snakes'), String(v.snakes ?? 0)]];
+    case 'glass': return [[m('Overflows'), String(v.overflows ?? 0)]];
+    case 'closest': return [[m('Best dart (mm)'), v.minMm === undefined ? '–' : String(v.minMm)]];
+    case 'halveit': return [[m('Halved|stat'), String(v.halved ?? 0)]];
+    case 'survivor': return [[m('Points taken'), String(v.taken ?? 0)]];
     case 'freethrow': return [
       [m('Average'), v.darts ? ((v.points / v.darts) * 3).toFixed(1) : '–', t('per 3 darts')],
       [m('Darts'), String(v.darts ?? 0)],

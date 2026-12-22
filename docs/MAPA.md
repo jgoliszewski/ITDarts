@@ -62,6 +62,10 @@ Otwiera `http://localhost:5173/led-sim.html` (strona działa też przy `npm run 
 | | Ladder | Snakes and Ladders: wejście po drabinie | M | dobry | kilka na grę | Ton | jak Ton |
 | | Snake | Snakes and Ladders: zjazd po wężu | M | zły | kilka na grę | No score | jak Life lost |
 | | Square stolen | Tic-Tac-Toe: przejęcie pola rywala | M | zabawny | kilka na grę | Bed and breakfast | jak Bed and breakfast |
+| | Overflow | Glass: lotka przelewa szklankę | L | zły i zabawny | kilka na grę | Bust | jak Bust |
+| | Close call | Glass: Tura kończy się z wodą w mgle, bez przelania | M | dobry | kilka na grę | Ton | jak Ton |
+| | Halved | Halve-It: Tura bez trafienia w strefę | M | zły | kilka na grę | Life lost | jak Life lost |
+| | Sabotage | Survivor: treble w wycinek rywala | M | zabawny | kilka na grę | Bed and breakfast | jak Bed and breakfast |
 | | Life lost | Killer, 121, Knockout: utrata życia | M | zły | kilka na grę | brak | brak |
 | | Lowest visit | Knockout: najniższa Tura rundy do tej pory | M | zły | kilka na grę | No score | jak Life lost |
 | | Became killer | Killer: gracz zostaje killerem | M | dobry | raz na gracza | brak | brak |

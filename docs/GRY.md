@@ -4,16 +4,16 @@ Postanowienia z grillingu z 2026-10-26 ([#3](https://github.com/jgoliszewski/ITD
 
 ## Zakres
 
-Gramy w X01 oraz 18 minigierek: Around the Clock, Full Board, 121, Cricket, Killer, Higher or Lower, Random Checkouts, Shanghai, Gotcha (dwie od 2026-10-29), Knockout, Football (od 2026-10-30), Bullseye (od 2026-11-09), Free throw (od 2026-11-13), Hare and Hounds, Catch 40 (dwie od 2026-11-27), Bob's 27 (od 2026-11-27), Snakes and Ladders i Tic-Tac-Toe (dwie od 2026-12-14, [#21](https://github.com/jgoliszewski/ITDarts/issues/21)).
+Gramy w X01 oraz 22 minigierki: Around the Clock, Full Board, 121, Cricket, Killer, Higher or Lower, Random Checkouts, Shanghai, Gotcha (dwie od 2026-10-29), Knockout, Football (od 2026-10-30), Bullseye (od 2026-11-09), Free throw (od 2026-11-13), Hare and Hounds, Catch 40 (dwie od 2026-11-27), Bob's 27 (od 2026-11-27), Snakes and Ladders i Tic-Tac-Toe (dwie od 2026-12-14, [#21](https://github.com/jgoliszewski/ITDarts/issues/21)), Glass, Closest, Halve-It i Survivor (cztery od 2026-12-21).
 
-Backlogu nie ma. Halve-It, Count Up i Bermuda Triangle odrzuciliśmy 2026-10-30 (Count Up dalej odrzucony jako gra z wynikiem do pobicia: rzuty treningowe bez celu i bez zwycięzcy to osobny [Free throw](#free-throw), decyzja z 2026-11-13), razem z innymi propozycjami z tamtej rozmowy (m.in. Tic-Tac-Toe, Follow the Leader, Baseball, Golf) ([#7](https://github.com/jgoliszewski/ITDarts/issues/7)). Bob's 27 był na tej liście, ale 2026-11-27 odwróciliśmy tę decyzję: gra weszła jako trening double'ów z własnym rekordem ([Bob's 27](#bobs-27)).
+Backlogu nie ma. Halve-It, Count Up i Bermuda Triangle odrzuciliśmy 2026-10-30 (Halve-It weszło 2026-12-21 w wersji ze strefami zamiast numerów, [Halve-It](#halve-it)) (Count Up dalej odrzucony jako gra z wynikiem do pobicia: rzuty treningowe bez celu i bez zwycięzcy to osobny [Free throw](#free-throw), decyzja z 2026-11-13), razem z innymi propozycjami z tamtej rozmowy (m.in. Tic-Tac-Toe, Follow the Leader, Baseball, Golf) ([#7](https://github.com/jgoliszewski/ITDarts/issues/7)). Bob's 27 był na tej liście, ale 2026-11-27 odwróciliśmy tę decyzję: gra weszła jako trening double'ów z własnym rekordem ([Bob's 27](#bobs-27)).
 
 ## Wspólne zasady
 
 - **Jedna gra, bez legów i setów.** Po końcu gry jest ekran wygranej z „Rematch”, „New match” i „Back to lobby”, jak w X01. Wyjątkiem są Higher or Lower i Gotcha z opcją „First to”.
 - **Bez limitu rund** w żadnej grze poza Shanghai, który ma 7 albo 20 rund, Free throw z opcją „Visits” (10, 20 albo 30 Tur, domyślnie bez limitu), Catch 40, który kończy się po wybranej liczbie celów (5, 10, 20 albo 40), i Bob's 27, który ma 21 rund. Grę, która się zawiesi, kończy „End match” z Pilota. Random Checkouts i Free throw bez limitu nie mają końca wcale i zawsze kończy je „End match”.
 - **Gracze:** 1–8, bez drużyn (poza Cricketem, [DRUZYNY.md](DRUZYNY.md)). Killer i Higher or Lower wymagają co najmniej 2 graczy, Hare and Hounds dokładnie 2, a Free throw dokładnie 1 (pole `maxPlayers` modułu gry: hub odrzuca start z większym składem).
-- **Gry imprezowe** (grupa Party, od 2026-12-14, [#21](https://github.com/jgoliszewski/ITDarts/issues/21)): Gotcha, Snakes and Ladders i Tic-Tac-Toe, dla osób, które nie grają w darta. Tic-Tac-Toe gra zawsze w dwóch stałych drużynach X i O, dzielonych przez samą grę (bez przełącznika „Teams”, [DRUZYNY.md](DRUZYNY.md)).
+- **Gry imprezowe** (grupa Party, od 2026-12-14, [#21](https://github.com/jgoliszewski/ITDarts/issues/21); Glass, Closest, Halve-It i Survivor od 2026-12-21): Gotcha, Snakes and Ladders, Tic-Tac-Toe, Glass, Closest, Halve-It i Survivor, dla osób, które nie grają w darta. Tic-Tac-Toe gra zawsze w dwóch stałych drużynach X i O, dzielonych przez samą grę (bez przełącznika „Teams”, [DRUZYNY.md](DRUZYNY.md)).
 - <a id="pudło--los"></a>**Pudło = los** (Snakes and Ladders): pudło nie jest karą, tylko losem, 1–6 pól. Tic-Tac-Toe też tak działało, od 2026-12-15 pudło nic tam nie robi. Los idzie z ziarna w logu, po kolei z jednego generatora, więc Undo i Poprawka dają to samo. Kafelek lotki pokazuje ikonę kostki z wynikiem losu zamiast „Miss”. Pudła dopisane przy zamknięciu Tury przed trzecią lotką losu nie dają: inaczej Takeout po jednej lotce opłacałby się bardziej niż rzut.
 - **Wycofanie gracza** w trakcie gry jest w każdej grze, zasady w [UI.md](UI.md#wycofanie-gracza).
 - **Silnik:** każda gra liczy stan wyłącznie z Logu zdarzeń. Poprawka i Undo działają więc w każdej grze bez osobnej logiki, np. poprawka cofa zaliczony sektor przez przeliczenie stanu.
@@ -27,7 +27,7 @@ Backlogu nie ma. Halve-It, Count Up i Bermuda Triangle odrzuciliśmy 2026-10-30 
   - **Classic:** X01;
   - **Practice:** ATC, Full Board, 121, Random Checkouts, Free throw, Catch 40, Bob's 27;
   - **Versus:** Cricket, Killer, Higher or Lower, Shanghai, Knockout, Football, Bullseye, Hare and Hounds;
-  - **Party** (pl „Imprezowe”, nagłówek z dopiskiem „no darts skill needed”): Gotcha, Snakes and Ladders, Tic-Tac-Toe.
+  - **Party** (pl „Imprezowe”, nagłówek z dopiskiem „no darts skill needed”): Gotcha, Snakes and Ladders, Tic-Tac-Toe, Glass, Closest, Halve-It, Survivor.
 
   Kafelek ma nazwę i opis (najwyżej 2 linie). Kafle nie są wygaszane, bo gra jest wybierana przed składem; gdy skład nie pasuje, przycisk Next na kroku Players jest zablokowany z powodem („2+ players”, „2 players” przy Hare and Hounds albo „Solo only”). Te same grupy są w wyborze gry na `/stats`.
 - **Gracze, kolejność rzucania (Random, Closest, PDC) i goście** działają tak samo jak w X01. Kolejność wybiera się w kroku Players, jedna dla wszystkich gier; Nowy mecz wkłada bull-off do opcji każdej gry, która go ma (wszystkie poza Free throw).
@@ -405,6 +405,65 @@ Postanowienia z grillingu z 2026-12-14 ([#21](https://github.com/jgoliszewski/IT
 - **Caller** milczy, jak w Football.
 - **Wyzwalacze:** nowy „Square stolen” (M, na start dźwięk i ledy z Gotcha), „Game won” (po każdej grze poza ostatnią) i „Match won”. „Square stolen” w `ORDER` przed „Match won”.
 - **Statystyki:** wygrane (każdy gracz zwycięskiej drużyny), zajęte pola i przejęcia z własnych lotek gracza. Punkty (wygrane gry) zapisują się jako `legs_won`, jak w Gotcha. Bez rekordu.
+
+## Glass
+
+Postanowienia z grillingu z 2026-12-21, makieta `.scratch/party-games-2/warianty.html` (iteracje 1–2). Gra imprezowa w stylu Lucky Balloon z DARTSLIVE: dobry rzut to ryzyko, nie nagroda.
+
+- **Szklanka:** jedna wspólna dla wszystkich. Każda lotka dolewa wody, a gracz, po którego lotce woda przekroczy pojemność, przelewa szklankę.
+- **Dolewka:** lotka dolewa tyle ml, ile ma punktów (T20 = 60 ml, S1 = 1 ml, bull 50 ml, 25 = 25 ml).
+- **Pudło = chlust:** pudło dolewa losowo 5–30 ml z ziarna w logu ([pudło = los](#pudło--los)), żeby celowe rzucanie w ścianę się nie opłacało. Kafelek lotki pokazuje kropelkę z wynikiem.
+- **Pojemność:** losowana z ziarna dla każdej szklanki, 150–350 ml, ukryta. Na ekranie widać poziom wody (wlane przez pojemność), a górne 30% szklanki jest zamglone: woda w mgle znika z oczu, aż się przeleje.
+- **Wcześniejszy Takeout:** Tura może skończyć się po 1 albo 2 lotkach (minimum 1). Lotki niewyrzucone nic nie dolewają. Tura zamknięta bez żadnej lotki dolewa chlust za pierwszą, żeby nie dało się przekazać pełnej szklanki bez ryzyka. To wyjątek od zasady, że pudła dopisane przy wcześniejszym zamknięciu Tury nie dają losu: tu nie dają nic.
+- **„All 3 darts!”:** około co piąta Tura (losowane z ziarna przy starcie Tury) wymaga trzech lotek. Na szklance stoi pieczątka „All 3 darts!”. Wcześniejszy Takeout dolewa wtedy za każdą brakującą lotkę chlust 5–30 ml.
+- **Przelanie:** kończy Turę od razu, gracz traci życie, a po stracie ostatniego odpada. Szklanka zaczyna się od zera z nową pojemnością, a zaczyna następny gracz w kolejności (przegrany rzuca ostatni). Wyeliminowanych kolejka pomija.
+- **Opcje:** „Lives” 1, 2 albo 3 (domyślnie 3) i Bull-off. **Gracze:** 2–8.
+- **Wygrana:** ostatni gracz z życiem. „End match” z „Save”: wygrywa gracz z największą liczbą żyć, remis to wspólna wygrana.
+- **Ekran wyników** (D1 AB2): w scenie szklanka z niebieską wodą, każda dolewka to warstwa lekko zabarwiona kolorem gracza z jego awatarem przy ściance, górne 30% w mgle z „?”. Bez sumy ml na ekranie (D2 A), a widok dostaje poziom wody tylko do linii mgły, zaokrąglony do 2%, żeby pojemności nie dało się wyliczyć z danych: kafelki lotek pokazują „+60 ml”, a „This turn” sumę Tury. Lewa kolumna: imię, serca, numer szklanki, statystyki gracza (szklanki, przelania). Kafelki graczy: serca i przelania. „All 3 darts!” to pieczątka na szklance (D3 B). Przelanie to fala przez cały ekran z „SPLASH!” i „Kuba overflowed · −1 ♥” (D4 B). Nagłówek „Glass · 3 lives”.
+- **Caller** milczy.
+- **Wyzwalacze:** nowy „Overflow” (L, zły i zabawny, na start dźwięk i ledy z Bust), nowy „Close call” (M: Tura rzucającego skończyła się w mgle bez przelania, na start dźwięk i ledy z Ton), „Life lost”, „Player eliminated” i „Match won”. Oba nowe w `ORDER` przed „Match won”.
+- **Statystyki:** wygrane i przelania. Bez rekordu.
+
+## Closest
+
+Postanowienia z grillingu z 2026-12-21. Punkty za odległość od środka zamiast za sektor.
+
+- **Lotka:** `round(100 × (1 − d / 170 mm))` punktów, gdzie d to odległość od środka; poza tarczą i pudło 0. Lotka bez pozycji (dodana albo poprawiona ręcznie) liczy się od środka swojego pola: bull 0 mm, 25 11 mm, single 55 mm, treble 103 mm, double 166 mm.
+- **Tura:** liczy się najlepsza lotka Tury.
+- **Opcje:** „Rounds” 5 albo 10 (domyślnie 5) i Bull-off. **Gracze:** 1–8; solo gra na rekord.
+- **Wygrana:** najwyższa suma po N rundach. Remis rozstrzyga najlepsza pojedyncza lotka meczu, dalszy remis to wspólna wygrana. „End match” z „Save” liczy tak samo.
+- **Rekord** (solo): najwyższa suma, osobno dla 5 i 10 rund. Liczy się tylko gra rozegrana do ostatniej rundy, nie zakończona przez „End match”.
+- **Ekran wyników:** tarcza z lotkami Tury i kółkiem odległości najlepszej lotki. Kafelek lotki „87 · 22 mm”, najlepsza lotka Tury podświetlona. Kafelki graczy z sumą. Nagłówek np. „Closest · 5 rounds”.
+- **Caller** milczy. **Wyzwalacze:** „Hit” przy bullu (25 i 50) i „Match won”.
+- **Statystyki:** wygrane i najlepsza lotka (mm).
+
+## Halve-It
+
+Postanowienia z grillingu z 2026-12-21. Klasyczne Halve-It ze strefami zamiast numerów.
+
+- **Cele:** co rundę inna strefa, losowana z ziarna bez powtórzeń. Ostatnia runda to zawsze „Bull or 25”. Pula:
+  - górna połowa (11, 14, 9, 12, 5, 20, 1, 18, 4, 13), dolna (6, 10, 15, 2, 17, 3, 19, 7, 16, 8), lewa (5, 12, 9, 14, 11, 8, 16, 7, 19, 3), prawa (20, 1, 18, 4, 13, 6, 10, 15, 2, 17), parzyste, nieparzyste, 1–10, 11–20;
+  - duże single (pole między treble i double; single bez pozycji liczy się jako duży), dowolny double lub treble.
+  W grze na 6 rund nie ma obu połówek tej samej pary (górna i dolna, lewa i prawa, parzyste i nieparzyste, 1–10 i 11–20). Bez par zostaje tylko 6 stref, więc w grze na 9 rund dwie ostatnie strefy przed finałem to drugie połówki już wylosowanych par. Bull i 25 należą tylko do finału.
+- **Punkty:** lotka w strefie daje swoje punkty (S/D/T × numer, bull 50, 25). Tura bez trafienia w strefę dzieli wynik przez 2 w dół.
+- **Opcje:** „Rounds” 6 albo 9 (domyślnie 6) i Bull-off. **Gracze:** 1–8; solo gra na rekord.
+- **Wygrana:** najwyższy wynik po ostatniej rundzie, remis to wspólna wygrana. „End match” z „Save” liczy tak samo.
+- **Rekord** (solo): najwyższy wynik, osobno dla 6 i 9 rund. Liczy się tylko gra rozegrana do ostatniej rundy, nie zakończona przez „End match”.
+- **Ekran wyników:** tarcza z podświetloną strefą bieżącego celu, lista celów (zaliczone na zielono, „½” przy obciętych). Kafelek lotki „T20 · +60” albo „S3 · off target”. Karta Tury przy połówce „Halved! 140 → 70”. Nagłówek np. „Halve-It · 6 rounds”.
+- **Caller** milczy. **Wyzwalacze:** nowy „Halved” (M, zły, na start dźwięk i ledy z Life lost) i „Match won”.
+- **Statystyki:** wygrane i obcięcia.
+
+## Survivor
+
+Postanowienia z grillingu z 2026-12-21, makieta `.scratch/party-games-2/warianty.html` (D5 A). Każda lotka w tarczy coś robi.
+
+- **Podział tarczy:** co rundę tarcza dzieli się między graczy na wycinki sąsiednich numerów, od losowego numeru i w losowej kolejności graczy (z ziarna). Nierówną resztę dostają pierwsi w tej kolejności (3 graczy: 7, 7, 6). Wyeliminowani i wycofani nie dostają wycinka.
+- **Lotka:** we własny wycinek daje +1, +2 albo +3 (S, D, T), w wycinek rywala odbiera mu tyle samo, a bull (25 i 50) daje +3 sobie. Wynik nie spada poniżej 0. Pudło nic nie robi.
+- **Opcje:** „Rounds” 5 albo 10 (domyślnie 5) i Bull-off. **Gracze:** 2–8.
+- **Wygrana:** najwyższy wynik po ostatniej rundzie, remis to wspólna wygrana. „End match” z „Save” liczy tak samo.
+- **Ekran wyników** (D5 A): tarcza w scenie z sektorami zabarwionymi kolorem właściciela (wyjątek od pełnych kolorów tarczy), awatary graczy przy ich wycinkach, wycinek rzucającego w pomarańczowym obrysie. Lewa kolumna: imię, „Your numbers”, wynik, runda i punkty zabrane rywalom. Kafelek lotki „S5 · +1” albo „T18 · Ania −3”. Nagłówek np. „Survivor · 5 rounds”.
+- **Caller** milczy. **Wyzwalacze:** nowy „Sabotage” (M, zabawny: treble w wycinek rywala, na start dźwięk i ledy z Gotcha) i „Match won”.
+- **Statystyki:** wygrane i punkty zabrane rywalom. Bez rekordu.
 
 ## Statystyki na `/stats`
 

@@ -86,6 +86,10 @@ const DEFS: Partial<Record<GameId, Def[]>> = {
   gotcha: [PLACE, AVG_VISIT, ['Gotchas', num('gotchas'), 'higher'], HIGH_VISIT, DARTS],
   tictactoe: [PLACE, ['Squares taken', num('squares'), 'higher'], ['Squares stolen', num('steals'), 'higher'], DARTS],
   snakes: [PLACE, ['Ladders', num('ladders'), 'higher'], ['Snakes', num('snakes'), 'lower'], DARTS],
+  glass: [PLACE, ['Overflows', num('overflows'), 'lower'], DARTS],
+  closest: [PLACE, ['Best dart (mm)', num('minMm'), 'lower'], DARTS],
+  halveit: [PLACE, ['Halved|stat', num('halved'), 'lower'], DARTS],
+  survivor: [PLACE, ['Points taken', num('taken'), 'higher'], DARTS],
   football: [
     ['Goals', num('goals'), 'higher'],
     ['Darts per goal', t => ratio(t.darts, t.goals, 1), 'lower'],

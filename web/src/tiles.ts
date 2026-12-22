@@ -42,6 +42,7 @@ export function livesOf(m: LiveMatch, i: number): { lives: number; max: number }
     case 'knockout': return { lives: m.view.lives[i], max: KNOCKOUT_LIVES };
     case 'hol': return { lives: m.view.lives[i], max: m.view.maxLives };
     case 'killer': return { lives: m.view.lives[i], max: m.options.lives };
+    case 'glass': return { lives: m.view.lives[i], max: m.view.livesMax };
     default: return null;
   }
 }
@@ -75,6 +76,7 @@ export function tileCells(m: LiveMatch, i: number): Cell[] {
     case 'shanghai': return [text(t('Hits'), stat(m, i, 'hits')), text(t('Shanghais'), stat(m, i, 'shanghais'))];
     case 'killer': return [text(m.view.killer[i] ? t('Killer') : t('Double'), `D${m.view.numbers[i]}`), ...hearts];
     case 'knockout': return m.view.rows[i].out ? [text('', t('Out|tile'))] : hearts;
+    case 'glass': return [...(m.view.rows[i].out ? [text('', t('Out|tile'))] : []), text(t('Overflows'), m.view.overflows[i])];
     case 'hol': return [...pointsCell(m, i), ...(m.view.rows[i].out ? [text('', t('Out|tile'))] : hearts)];
     case 'gotcha': return [...pointsCell(m, i), text(t('Left|score'), m.options.target - m.view.totals[i])];
     case 'randomco': return [m.view.coop ? text(t('Number'), m.view.number) : text(t('Left|score'), m.view.left[i])];
@@ -119,7 +121,9 @@ export function tileProgress(m: LiveMatch, i: number): number {
     case 'killer': return m.roster.length > 1 ? clamp(m.view.rows.filter((r, k) => k !== i && r.out).length / (m.roster.length - 1)) : 0;
     case 'gotcha': return clamp(m.view.totals[i] / m.options.target);
     case 'randomco': return clamp((m.view.number - m.view.left[i]) / m.view.number);
-    case 'knockout': case 'hol': { const l = livesOf(m, i)!; return clamp(l.lives / l.max); }
+    case 'knockout': case 'hol': case 'glass': { const l = livesOf(m, i)!; return clamp(l.lives / l.max); }
+    case 'closest': case 'survivor': return clamp((m.view.round - 1 + (playedThisRound(m, i) ? 1 : 0)) / m.view.rounds);
+    case 'halveit': return clamp((m.view.round + (playedThisRound(m, i) ? 1 : 0)) / m.view.targets.length);
     case 'cricket': return clamp(m.view.marks[i].filter(n => n >= 3).length / m.view.sectors.length);
     default: return 0;
   }
@@ -139,7 +143,8 @@ export function turnValue(m: LiveMatch): { text: string; tone: '' | 'zero' | 'bu
   if (m.game === 'cricket') return n(m.view.visitMarks);
   if (m.game === 'bullseye') return n(m.view.visitPoints, signed(m.view.visitPoints, true));
   if (m.game === 'bobs27') return n(m.view.delta, signed(m.view.delta, true));
-  if (m.game === 'snakes') { const x = visitScored(m) ?? 0; return n(x, signed(x, true)); }
+  if (m.game === 'snakes' || m.game === 'survivor') { const x = visitScored(m) ?? 0; return n(x, signed(x, true)); }
+  if (m.game === 'glass') { const x = visitScored(m) ?? 0; return n(x, t('{n} ml', { n: x })); }
   const scored = visitScored(m);
   return n(scored ?? m.view.visit.good.filter(Boolean).length);
 }

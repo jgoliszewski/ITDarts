@@ -9,6 +9,7 @@ import { killer } from './killer.ts';
 import { atc } from './race.ts';
 import { shanghai } from './shanghai.ts';
 import { snakes } from './snakes.ts';
+import { survivor } from './survivor.ts';
 import { tictactoe } from './tictactoe.ts';
 import type { X01Options } from './x01/index.ts';
 import { x01 } from './x01/index.ts';
@@ -207,6 +208,23 @@ describe('minigame occurrences', () => {
     expect(triggerLabel({ kind: 'game', event: 'stolen' })).toBe('Square stolen');
     const cs = [{ fact: { kind: 'game', event: 'stolen' } }, { fact: { kind: 'matchWon' } }] as Change[];
     expect(pickRule([rule(1, { kind: 'matchWon' }), rule(2, { kind: 'game', event: 'stolen' })], cs)?.id).toBe(2);
+  });
+
+  it('fires Sabotage on a treble in a rival wedge, and it beats Match won', () => {
+    const seed = { t: 'seed', seed: 7 };
+    const owner = survivor.view([seed], 2, survivor.defaults).owner;
+    const rival = owner.findIndex(o => o === 1);
+    expect(kinds(fired(survivor, [seed, d(`T${rival}`)], survivor.defaults, 2))).toEqual(['dart', 'sabotage']);
+    expect(triggerLabel({ kind: 'game', event: 'sabotage' })).toBe('Sabotage');
+    const cs = [{ fact: { kind: 'game', event: 'sabotage' } }, { fact: { kind: 'matchWon' } }] as Change[];
+    expect(pickRule([rule(1, { kind: 'matchWon' }), rule(2, { kind: 'game', event: 'sabotage' })], cs)?.id).toBe(2);
+  });
+
+  it('lets Overflow, Close call and Halved beat Match won', () => {
+    for (const event of ['overflow', 'closeCall', 'halved'] as const) {
+      const cs = [{ fact: { kind: 'game', event } }, { fact: { kind: 'matchWon' } }] as Change[];
+      expect(pickRule([rule(1, { kind: 'matchWon' }), rule(2, { kind: 'game', event })], cs)?.id, event).toBe(2);
+    }
   });
 });
 

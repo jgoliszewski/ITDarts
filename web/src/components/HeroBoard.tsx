@@ -108,7 +108,8 @@ export function HeroBoard({ board, darts, label, children }: {
   const hatched = (n: number) => seg(n).state === 'closedAll';
   const fill = (n: number, part: 'in' | 'big' | 2 | 3, k: number) => {
     if (hatched(n)) return hatch;
-    return (part === 2 || part === 3 ? RING : SINGLE)[k % 2];
+    const ring = part === 2 || part === 3, own = (ring ? RING : SINGLE)[k % 2], tint = board.tints?.[n];
+    return tint ? `color-mix(in srgb, ${tint} ${ring ? 40 : 62}%, ${own})` : own;
   };
 
 
@@ -116,6 +117,9 @@ export function HeroBoard({ board, darts, label, children }: {
   const oRuns = runs(BOARD_ORDER.map(n => outlineKey(seg(n))));
   const oClash = clashes(oRuns, null);
   const bull = seg(BULL);
+
+  // color-mix() (Survivor tints) works only in CSS, so a tinted sector gets it as a style.
+  const paint = (f: string) => (f.startsWith('color-mix') ? { style: { fill: f } } : { fill: f });
 
   // The band: neighbouring segments in the same colour form one band with thin dividers.
   const sRuns = runs(BOARD_ORDER.map(n => LOOK[seg(n).state][0]));
@@ -132,13 +136,13 @@ export function HeroBoard({ board, darts, label, children }: {
       </defs>
       <circle r="430" fill="#141416" />
       {BOARD_ORDER.map((n, k) => ([[S[1], S[2], 'in'], [S[2], S[3], 3], [S[3], S[4], 'big'], [S[4], S[5], 2]] as const).map(([r1, r2, part], j) => (
-        <path key={`${n}-${j}`} d={arc(r1, r2, start(k), start(k + 1))} fill={fill(n, part, k)} stroke={WIRE} strokeWidth="2" />
+        <path key={`${n}-${j}`} d={arc(r1, r2, start(k), start(k + 1))} {...paint(fill(n, part, k))} stroke={WIRE} strokeWidth="2" />
       )))}
       {/* The bull's two rings: green outer bull, red bullseye. */}
       <circle r={S[1]} fill={hatched(BULL) ? hatch : RING[1]} stroke={WIRE} strokeWidth="2" />
       <circle r={S[0]} fill={hatched(BULL) ? '#1C1C1F' : RING[0]} stroke={WIRE} strokeWidth="2" />
 
-      {board.wholeRing && <><RingOutline r={RING_R[board.wholeRing][0]} /><RingOutline r={RING_R[board.wholeRing][1]} /></>}
+      {[board.wholeRing ?? []].flat().map(r => <g key={`w${r}`}><RingOutline r={RING_R[r][0]} /><RingOutline r={RING_R[r][1]} /></g>)}
       {oRuns.map(({ k, len, key }, i) => {
         const [ring, state] = key.split('|') as [`${1 | 2 | 3}`, SegmentState];
         const [r1, r2] = RING_R[Number(ring) as 1 | 2 | 3], colour = OUTLINE[state]!;

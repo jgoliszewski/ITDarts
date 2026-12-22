@@ -20,6 +20,8 @@ import { attemptBar, axis121, axisCatch40, ladderMarks, recordPanel } from '../r
 import { livesOf, playerPanel, recordNow, tileCells, tileKey, tileProgress, tileScore, turnValue } from '../tiles.ts';
 import { boardNote } from './boardHero.ts';
 import { CricketGrid, HolScale, RaceBoard, ToBeat, attemptEnd, hasBoard, heroNote, recordBound, roleOf } from './MiniBoard.tsx';
+import { GlassScene } from './GlassScene.tsx';
+import { ClosestBoard, HalveItBoard, SurvivorBoard } from './PartyBoards.tsx';
 import { SnakesBoard } from './SnakesBoard.tsx';
 import { TicTacToeGrid } from './TicTacToeGrid.tsx';
 
@@ -165,6 +167,10 @@ export function Scene({ m, onRecords }: { m: LiveMatch; onRecords: () => void })
   if (isX01(m)) return <section className="card scene"><X01Scene m={m} /></section>;
   if (m.game === 'snakes') return <section className="card bcard"><SnakesBoard m={m} /></section>;
   if (m.game === 'tictactoe') return <section className="card bcard"><TicTacToeGrid m={m} /></section>;
+  if (m.game === 'glass') return <section className="card bcard"><GlassScene m={m} /></section>;
+  if (m.game === 'closest') return <section className="card bcard"><ClosestBoard m={m} /></section>;
+  if (m.game === 'halveit') return <section className="card bcard"><HalveItBoard m={m} /></section>;
+  if (m.game === 'survivor') return <section className="card bcard"><SurvivorBoard m={m} /></section>;
   if (m.game === '121' || m.game === 'catch40') return <section className="card scene"><AttemptScene m={m} onRecords={onRecords} /></section>;
   return <section className="card scene"><NumberScene m={m} /></section>;
 }

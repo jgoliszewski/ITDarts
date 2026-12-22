@@ -313,6 +313,14 @@ describe('when the Pilot may remove a player', () => {
     const bobs = play('bobs27', [1, 2, 3, 4, 5].flatMap(r => [...visit('M', 'M', 'M'), ...visit(`D${r}`), ...visit(`D${r}`)]));
     expect(bobs.rows.map(r => r.out)).toEqual([true, false, false]);
     expect(removeBlock('bobs27', bobs, 1, 'match')).toMatch(/End match/);
+    // Glass with 1 life: T20s until the first overflow puts somebody out; removing another would leave one.
+    const log: TurnEvent[] = [{ t: 'seed', seed: 3 }];
+    const glassOf = () => play('glass', log, 3, { lives: 1 });
+    for (let k = 0; k < 9 && !glassOf().rows.some((r: { out: boolean }) => r.out); k++) log.push(...visit('T20', 'T20', 'T20'));
+    const glass = glassOf();
+    const out = glass.rows.findIndex((r: { out: boolean }) => r.out);
+    expect(out).toBeGreaterThanOrEqual(0);
+    expect(removeBlock('glass', glass, (out + 1) % 3, 'match')).toMatch(/End match/);
   });
 
   it('blocks it during the bull-off, after the game and twice for the same player', () => {

@@ -7,7 +7,7 @@ import { m, t, tn, tr } from './i18n.ts';
 
 export type GameEvent =
   | 'newRecord' | 'eliminated' | 'lifeLost' | 'lowest' | 'becameKiller' | 'attemptFailed'
-  | 'whiteHorse' | 'shanghai' | 'gotcha' | 'goal' | 'marks' | 'sectorClosed' | 'sectorCleared' | 'targetHit' | 'ladder' | 'snake' | 'stolen';
+  | 'whiteHorse' | 'shanghai' | 'gotcha' | 'goal' | 'marks' | 'sectorClosed' | 'sectorCleared' | 'targetHit' | 'ladder' | 'snake' | 'stolen' | 'overflow' | 'closeCall' | 'halved' | 'sabotage';
 
 export type Fact =
   | { kind: 'dart'; dart: Dart }
@@ -45,7 +45,7 @@ export interface Happening {
 }
 
 /** Game events tied to a single dart: like the dart itself, a fix does not fire them. */
-const DART_LEVEL = new Set<GameEvent>(['targetHit', 'sectorCleared', 'sectorClosed', 'becameKiller', 'lifeLost', 'gotcha', 'ladder', 'snake', 'stolen']);
+const DART_LEVEL = new Set<GameEvent>(['targetHit', 'sectorCleared', 'sectorClosed', 'becameKiller', 'lifeLost', 'gotcha', 'ladder', 'snake', 'stolen', 'overflow', 'sabotage']);
 
 export interface Change {
   fact: Fact;
@@ -116,7 +116,7 @@ export function matches(t: Trigger, f: Fact): boolean {
 
 /** Most important first. Game events and the hub's own triggers are not in the list from the grilling, so they sit around it. */
 const ORDER = [
-  'tournamentWon', 'newRecord', 'shanghai', 'goal', 'ladder', 'snake', 'stolen', 'matchWon', 'setWon', 'onlyCheckout', 'checkout', 'bust',
+  'tournamentWon', 'newRecord', 'shanghai', 'goal', 'ladder', 'snake', 'stolen', 'overflow', 'closeCall', 'halved', 'sabotage', 'matchWon', 'setWon', 'onlyCheckout', 'checkout', 'bust',
   'eliminated', 'lifeLost', 'lowest', 'becameKiller', 'attemptFailed', 'whiteHorse', 'gotcha', 'marks', 'sectorClosed', 'sectorCleared', 'targetHit',
   'combo', 'total', 'range', 'left', 'dart', 'hit', 'miss', 'matchStart', 'legStart', 'nextPlayer', 'takeoutStart', 'takeoutEnd', 'boardOffline', 'boardOnline',
 ] as const;
@@ -169,7 +169,7 @@ export function pickRule<R extends RuleLike>(rules: R[], cs: Change[]): R | null
 
 // ---------- validation and wording ----------
 
-const GAME_EVENTS: GameEvent[] = ['newRecord', 'eliminated', 'lifeLost', 'lowest', 'becameKiller', 'attemptFailed', 'whiteHorse', 'shanghai', 'gotcha', 'goal', 'ladder', 'snake', 'stolen', 'marks', 'sectorClosed', 'sectorCleared', 'targetHit'];
+const GAME_EVENTS: GameEvent[] = ['newRecord', 'eliminated', 'lifeLost', 'lowest', 'becameKiller', 'attemptFailed', 'whiteHorse', 'shanghai', 'gotcha', 'goal', 'ladder', 'snake', 'stolen', 'overflow', 'closeCall', 'halved', 'sabotage', 'marks', 'sectorClosed', 'sectorCleared', 'targetHit'];
 
 const isPattern = (p: unknown): p is DartPattern => {
   if (!p || typeof p !== 'object') return false;
@@ -234,6 +234,10 @@ export const GAME_EVENT_LABELS: Record<GameEvent, string> = {
   ladder: m('Ladder'),
   snake: m('Snake'),
   stolen: m('Square stolen'),
+  overflow: m('Overflow'),
+  closeCall: m('Close call'),
+  halved: m('Halved'),
+  sabotage: m('Sabotage'),
   marks: m('Marks in visit'),
   sectorClosed: m('Sector closed'),
   sectorCleared: m('Sector cleared'),
