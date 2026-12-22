@@ -1,7 +1,6 @@
 // New match parts (docs/UI.md, Start i koniec meczu): the steps, game pills, player cards, the lineup slots, who throws
 // first and the stepper.
-import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from 'react';
-import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { GameId } from '../../../games/index.ts';
 import type { BullOff } from '../../../games/x01/rules.ts';
 import type { AvatarSpec } from '../../../server/avatar.ts';
@@ -10,7 +9,6 @@ import { Avatar } from './Avatar.tsx';
 import { SegmentedControl } from './controls.tsx';
 import { teamName } from '../../../games/teams.ts';
 import { GameIcon } from './GameIcon.tsx';
-import { HOLD_MS, createHold, mustHold } from './interaction.ts';
 import { Icon } from './primitives.tsx';
 
 /** Game → Players → Options; the done steps are buttons back, the steps ahead are not (Q10). */
@@ -50,30 +48,14 @@ export function GamePill({ game, name, on, onPick }: { game: GameId; name: strin
   );
 }
 
-/** The button of a player tile: a tap picks or takes out, except that adding Maciej takes a 1 s hold (`mustHold`). */
-export function PlayerButton({ name, on, onPick, ...button }: { name: string; on: boolean; onPick: () => void } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'name' | 'onClick'>) {
-  const pick = useRef(onPick);
-  useEffect(() => { pick.current = onPick; });
-  const [hold] = useState(() => createHold(HOLD_MS, () => pick.current()));
-  useEffect(() => hold.cancel, [hold]);
-  const slow = !on && mustHold(name);
-  return (
-    <button {...button} aria-pressed={on}
-      onPointerDown={e => hold.down(slow && e.button === 0)} onPointerUp={hold.cancel} onPointerLeave={hold.cancel} onPointerCancel={hold.cancel}
-      // A long press on a touchscreen opens the browser's menu, which would end the hold.
-      onContextMenu={e => { if (mustHold(name)) e.preventDefault(); }}
-      onClick={() => { if (!hold.endsHold() && !slow) onPick(); }} />
-  );
-}
-
 /** A player on the Players step: big avatar, name, “Guest”, and a tick that pops in once picked. A full lineup locks the rest. */
 export function PlayerCard({ name, face, guest, on, locked, onToggle }: { name: string; face: AvatarSpec; guest: boolean; on: boolean; locked: boolean; onToggle: () => void }) {
   return (
-    <PlayerButton name={name} on={on} onPick={onToggle} className={`ns-card ${on ? 'on' : ''} ${locked ? 'locked' : ''}`} aria-disabled={locked || undefined}>
+    <button className={`ns-card ${on ? 'on' : ''} ${locked ? 'locked' : ''}`} aria-pressed={on} aria-disabled={locked || undefined} onClick={onToggle}>
       <Avatar a={face} name={name} decorative />
       <span className="ns-card-n"><span>{name}</span>{guest && <small>{t('Guest')}</small>}</span>
       <span className="chk" aria-hidden><span className="tick">{Icon.check()}</span></span>
-    </PlayerButton>
+    </button>
   );
 }
 

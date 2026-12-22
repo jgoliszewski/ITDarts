@@ -86,7 +86,7 @@ Karta ostatniego meczu w lobby i lista meczów pokazują drużyny z wynikiem, np
 
 ## Statystyki
 
-- Z własnych Tur gracza liczą się normalnie: Average, 60+/80+/100+, Bust rate, Highest visit, Checkout %, tabela double i Highest checkout. Checkout liczy się temu, kto zamknął. W Cricket MPR liczy się z własnych znaczników gracza.
+- Z własnych Tur gracza liczą się normalnie: Average, 60+/80+/100+, Bust rate, Highest visit, Checkout %, tabela double i Highest checkout. Checkout liczy się temu, kto zamknął. W Cricket MPR, Tury z 3 … 9 Marks i White Horse liczą się z własnych Tur gracza, a tabela drużyn w podsumowaniu sumuje je po graczach ([STATYSTYKI.md](STATYSTYKI.md#cricket-tury-według-marks-i-white-horse)).
 - Nie liczą się:
   - First 9, bo pierwsze trzy Tury gracza nie są początkiem legu;
   - Best leg, bo to lotki drużyny, a nie gracza;

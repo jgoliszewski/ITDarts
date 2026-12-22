@@ -1,12 +1,16 @@
 // Match summary (docs/UI.md, Podsumowanie meczu): numbers and dart positions of one match, guests included. Pure.
 import { t } from './i18n.ts';
+import { MARK_BUCKETS } from './cricket.ts';
 import type { CheckoutRow, RcView } from './randomco.ts';
-import type { GameId, MiniView } from './turns.ts';
-import type { LegRecord, X01View } from './x01/engine.ts';
+import type { GameId, Removed } from './turns.ts';
+import type { LegRecord } from './x01/engine.ts';
 import type { CheckOut } from './x01/rules.ts';
 import type { X01Stats } from './x01/stats.ts';
 import { x01Stats } from './x01/stats.ts';
 import { teamName } from './teams.ts';
+
+/** The keys a team's players add up: Cricket's darts, marks, visits by marks and White Horses. */
+const SUMMED = ['darts', 'marks', ...MARK_BUCKETS.map(n => `marks${n}`), 'whiteHorses'];
 
 /** Where one player's darts landed: board coords (1 = 170 mm, y up), darts without a position, and visits thrown. */
 export interface PlayerHeat {
@@ -38,6 +42,14 @@ export interface MatchReport {
   /** A team match (docs/DRUZYNY.md): the teams by name and their X01 numbers, above the players' own share; null otherwise. */
   teams: { names: string[]; x01: X01Stats[] | null; totals: Record<string, number>[] | null } | null;
 }
+
+/**
+ * What the report reads of the match: a minigame's or X01's view as it is live, or the same rebuilt from history
+ * (server/stats.ts, `match`), where the result sentence, the co-op lineup's numbers and Random Checkouts' list are not kept.
+ */
+export type ReportView =
+  | { winners: number[]; result: string; stats: Record<string, number>[] | null; team?: Record<string, number> | null; removed: Removed[]; teams?: number[][] | null; history?: RcView['history'] }
+  | { sets: number[]; legs: number[]; matchWinner: number | null; removed: Removed[]; teams: number[][] | null };
 
 /** Each visit is a walk to the board and back. */
 export const walked = (visits: number, ocheMeters: number) => Math.round(visits * 2 * ocheMeters * 10) / 10;
@@ -82,7 +94,7 @@ export function matchReport(m: {
   /** Player ids in roster order, null for a guest; unknown ids count as guests. */
   ids?: (number | null)[];
   legs: LegRecord[];
-  view: X01View | MiniView;
+  view: ReportView;
   checkOut: CheckOut | null;
   /** The X01 start score; ignored without `checkOut`. */
   startScore?: number;
@@ -131,15 +143,15 @@ export function matchReport(m: {
     x01: x01 && at.map(i => x01[i]),
     totals: totals && at.map(i => totals[i]),
     team: ('winners' in m.view && m.view.team) || null,
-    checkouts: m.game === 'randomco' ? (m.view as RcView).history.map(c => ({ ...c, closer: c.closer === null ? null : at.indexOf(c.closer) })) : null,
+    checkouts: m.game === 'randomco' && 'history' in m.view && m.view.history ? m.view.history.map(c => ({ ...c, closer: c.closer === null ? null : at.indexOf(c.closer) })) : null,
     teams: teams && {
       names: teams.map(ps => teamName(ps.map(p => m.names[p]))),
       x01: m.checkOut && teamLegs ? x01Of(teamLegs, teams.length, m.checkOut, m.startScore ?? 501) : null,
-      // Cricket: points and closed sectors are the team's already, darts and marks add up, the best visit is its best.
+      // Cricket: points and closed sectors are the team's already, darts, marks, visits by marks and White Horses add up,
+      // the best visit is its best.
       totals: totals && teams.map(ps => ({
         ...totals[ps[0]],
-        darts: ps.reduce((a, p) => a + (totals[p].darts ?? 0), 0),
-        marks: ps.reduce((a, p) => a + (totals[p].marks ?? 0), 0),
+        ...Object.fromEntries(SUMMED.filter(k => k in totals[ps[0]]).map(k => [k, ps.reduce((a, p) => a + (totals[p][k] ?? 0), 0)])),
         bestVisit: Math.max(...ps.map(p => totals[p].bestVisit ?? 0)),
       })),
     },

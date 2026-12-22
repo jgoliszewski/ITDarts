@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GAMES } from '../../games/index.ts';
-import { ordinal, rate, summaryRows } from './summary.ts';
+import { blankColumns, ordinal, rate, summaryRows } from './summary.ts';
 
 const labels = (rows: { label: string }[]) => rows.map(r => r.label);
 
@@ -71,6 +71,21 @@ describe('match summary rows', () => {
     expect(summaryRows('hare', [{ hare: 1, darts: 9, hits: 3 }, { hare: 0, darts: 9, hits: 4 }])[0].values).toEqual(['Hare', 'Hound']);
   });
 
+  it('gives Cricket the visits by marks and the White Horses, zeros included, before the darts', () => {
+    const buckets = { marks3: 4, marks4: 2, marks5: 1, marks6: 0, marks7: 0, marks8: 0, marks9: 1, whiteHorses: 1 };
+    const zero = { marks3: 1, marks4: 0, marks5: 0, marks6: 0, marks7: 0, marks8: 0, marks9: 0, whiteHorses: 0 };
+    const rows = summaryRows('cricket', [
+      { points: 60, closed: 7, marks: 40, darts: 45, bestVisit: 9, ...buckets },
+      { points: 20, closed: 3, marks: 15, darts: 45, bestVisit: 3, ...zero },
+    ]);
+    expect(rows.map(r => [r.label, ...r.values])).toEqual([
+      ['Points', '60', '20'], ['Sectors closed', '7', '3'], ['MPR', '2.67', '1.00'], ['Best visit (marks)', '9', '3'],
+      ['3 marks', '4', '1'], ['4 marks', '2', '0'], ['5 marks', '1', '0'], ['6 marks', '0', '0'], ['7 marks', '0', '0'], ['8 marks', '0', '0'], ['9 marks', '1', '0'],
+      ['White Horse', '1', '0'], ['Darts', '45', '45'],
+    ]);
+    expect(rows[4]).toMatchObject({ nums: [4, 1], better: 'higher' });
+  });
+
   it('has no Place row when the engines gave nobody a place: a match stopped with End match', () => {
     const totals = [{ points: 120, visits: 3, best: 60 }, { points: 30, visits: 1, best: 30 }];
     expect(labels(summaryRows('knockout', totals))).toEqual(['Average visit', 'Highest visit', 'Visits']);
@@ -87,6 +102,23 @@ describe('match summary rows', () => {
     expect(rows.map(r => [r.label, ...r.values])).toEqual([
       ['Darts to finish', '60', '–'], ['Hit rate', '35%', '20%'], ['Darts', '60', '60'],
     ]);
+  });
+
+  it('keeps with “–” a row an older match from history was saved without, and only that one', () => {
+    const old = [{ darts: 30, marks: 21, points: 40, closed: 7 }, { darts: 27, marks: 12, points: 0, closed: 4 }];
+    const missing = ['marks3', 'marks4', 'marks5', 'marks6', 'marks7', 'marks8', 'marks9', 'whiteHorses'];
+    // After the match: no data, no row.
+    expect(labels(summaryRows('cricket', old))).not.toContain('3 marks');
+    const rows = summaryRows('cricket', old, missing);
+    expect(rows.find(r => r.label === '3 marks')!.values).toEqual(['–', '–']);
+    expect(rows.find(r => r.label === 'White Horse')!.values).toEqual(['–', '–']);
+    // Best visit is empty for another reason (the key is kept only with a value): it goes as after the match.
+    expect(labels(rows)).not.toContain('Best visit (marks)');
+  });
+
+  it('blanks the column of a player with no saved darts: a guest in X01 from history', () => {
+    const rows = blankColumns([{ label: 'Darts', values: ['9', '0'], nums: [9, 0], subs: ['a', 'b'], better: 'higher' }], [false, true]);
+    expect(rows).toEqual([{ label: 'Darts', values: ['9', '–'], nums: [9, null], subs: ['a', null], better: 'higher' }]);
   });
 
   it('writes places as ordinals', () => {

@@ -1,4 +1,5 @@
 // Match summary figures of the minigames, in the order Result, Efficiency, Best moment, Volume (docs/STATYSTYKI.md, Stats v3). Pure.
+import { MARK_ROWS } from '../../games/cricket.ts';
 import type { GameId } from '../../games/index.ts';
 import type { Row } from './components/Compare.tsx';
 import type { Key } from './i18n.ts';
@@ -71,6 +72,9 @@ const DEFS: Partial<Record<GameId, Def[]>> = {
     ['Sectors closed', num('closed'), 'higher'],
     ['MPR', t => ratio((t.marks ?? 0) * 3, t.darts, 2), 'higher'],
     ['Best visit (marks)', num('bestVisit'), 'higher'],
+    // Visits by marks and White Horses, zeros included (docs/STATYSTYKI.md#cricket-tury-według-marks-i-white-horse).
+    ...MARK_ROWS.map(([label, key]): Def => [label, num(key), 'higher']),
+    ['White Horse', num('whiteHorses'), 'higher'],
     DARTS,
   ],
   bobs27: [
@@ -114,11 +118,33 @@ const DEFS: Partial<Record<GameId, Def[]>> = {
   ],
 };
 
-/** One row per figure, a value per player; a row nobody has data for is left out, a player without it shows “–”. */
-export function summaryRows(game: GameId, totals: T[]): Row[] {
+/** `blank` players, as in the rows' columns, have no data: “–” and no bar (a guest in X01 from history, whose darts are not saved). */
+export function blankColumns(rows: Row[], blank: boolean[]): Row[] {
+  return rows.map(r => ({
+    ...r,
+    values: r.values.map((v, i) => (blank[i] ? '–' : v)),
+    ...(r.nums ? { nums: r.nums.map((v, i) => (blank[i] ? null : v)) } : {}),
+    ...(r.subs ? { subs: r.subs.map((v, i) => (blank[i] ? null : v)) } : {}),
+  }));
+}
+
+/** The keys a row reads from a player's totals. */
+function reads(value: Def[1]): string[] {
+  const seen = new Set<string>();
+  value(new Proxy({}, { get: (_, k) => (typeof k === 'string' && seen.add(k), undefined) }));
+  return [...seen];
+}
+
+/**
+ * One row per figure, a value per player; a row nobody has data for is left out, a player without it shows “–”.
+ * `missing`: keys an older match from history was saved without (docs/STATYSTYKI.md#szczegóły-meczu-z-historii); a row on
+ * them stays, all “–”, so the gap shows.
+ */
+export function summaryRows(game: GameId, totals: T[], missing: readonly string[] = []): Row[] {
   return (DEFS[game] ?? []).flatMap(([label, value, better, unless]) => {
     const all = totals.map(value);
-    if (all.every(v => v === null) || (unless && totals.every(t => has(t[unless])))) return [];
+    const gap = missing.length > 0 && reads(value).some(k => missing.includes(k));
+    if ((all.every(v => v === null) && !gap) || (unless && totals.every(t => has(t[unless])))) return [];
     const vals = all.map(v => (Array.isArray(v) ? v[0] : v));
     const subs = all.map(v => (Array.isArray(v) ? v[1] : null));
     const nums = vals.map(v => (v !== null && Number.isFinite(parseFloat(v)) ? parseFloat(v) : null));

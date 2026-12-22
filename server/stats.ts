@@ -6,8 +6,11 @@ import { GAMES, GAME_GROUPS, MAX_PLAYERS } from '../games/index.ts';
 import type { X01Options, X01Stats } from '../games/x01/index.ts';
 import { x01Stats } from '../games/x01/index.ts';
 import type { Db } from './db.ts';
-import { walked } from '../games/report.ts';
-import type { GameStatsResponse, GameTotals, GameWindow, H2HResponse, HeatResponse, LobbyRecord, MonthHighlights, PlayerListItem, PlayerStatsResponse, RecentMatch, RecordTable, StatsWindow } from './protocol.ts';
+import type { ReportView } from '../games/report.ts';
+import { matchReport, walked } from '../games/report.ts';
+import type { LegRecord } from '../games/x01/engine.ts';
+import type { Removed } from '../games/turns.ts';
+import type { GameStatsResponse, GameTotals, GameWindow, H2HResponse, HeatResponse, LobbyRecord, MatchDetails, MonthHighlights, PlayerListItem, PlayerStatsResponse, RecentMatch, RecordTable, StatsWindow } from './protocol.ts';
 import { resultValue } from './db.ts';
 import { matchTeams, sidesOf, teamName } from '../games/teams.ts';
 
@@ -255,6 +258,78 @@ export class Stats {
         score: game === 'x01' ? teams?.legs ?? r.legs : resultValue(game, options, r),
       };
     });
+  }
+
+  /**
+   * One saved match as the summary shown after it (docs/STATYSTYKI.md#szczegóły-meczu-z-historii), from what the database
+   * keeps: no replay. The minigames' line is each player's result as the lobby shows it, since the game's sentence is not stored.
+   */
+  match(id: number): MatchDetails | null {
+    const m = this.db.sql.prepare('SELECT id, game, options, ended_at, status FROM matches WHERE id = ?').get(id) as
+      { id: number; game: GameId; options: string; ended_at: number; status: 'finished' | 'ended' } | undefined;
+    if (!m || !(m.game in GAMES)) return null;
+    const game = GAMES[m.game];
+    const options = game.normalizeOptions(JSON.parse(m.options));
+    const players = this.db.sql.prepare(`
+      SELECT mp.player_id AS playerId, COALESCE(p.name, mp.guest_name) AS name, mp.won, mp.legs_won, mp.sets_won, mp.score, mp.removed, mp.stats
+      FROM match_players mp LEFT JOIN players p ON p.id = mp.player_id WHERE mp.match_id = ? ORDER BY mp.position`).all(id) as
+      { playerId: number | null; name: string; won: number; legs_won: number; sets_won: number; score: number | null; removed: number; stats: string | null }[];
+    const n = players.length;
+    const S = sidesOf(matchTeams(m.game, options, n), n);
+    const teams = S.teams ? S.members : null;
+    const removed = players.map((p): Removed => (p.removed ? 'match' : null));
+    // Per side: a team's players all carry its legs, sets and win.
+    const bySide = (x: number[]) => S.members.map(ps => x[ps[0]]);
+    const won = S.members.flatMap((ps, s) => (ps.some(p => players[p].won) ? [s] : []));
+    const x01 = m.game === 'x01';
+    let view: ReportView, missing: string[] = [];
+    if (x01) {
+      view = { sets: bySide(players.map(p => p.sets_won)), legs: bySide(players.map(p => p.legs_won)), matchWinner: won.length === 1 ? won[0] : null, removed, teams };
+    } else {
+      const stats = players.map(p => (p.stats ? (JSON.parse(p.stats) as Record<string, number>) : {}));
+      // The keys the game writes from the first dart; `place` is missing too from a match ended undecided.
+      const kept = Object.keys(game.view([], n, options as never).stats?.[0] ?? {}).filter(k => k !== 'place');
+      missing = kept.filter(k => stats.every(x => !(k in x)));
+      // In the order of the report: players who left last.
+      const at = [...players.keys()].sort((a, b) => players[a].removed - players[b].removed);
+      // Cricket keeps no result of its own for the lobby: its points are the result.
+      const value = (i: number) => (m.game === 'cricket' && stats[i].points !== undefined ? String(stats[i].points) : resultValue(m.game, options, players[i]));
+      const results = at.map(i => ({ name: players[i].name, value: value(i) })).filter(r => r.value && r.value !== t('Won'));
+      const result = n === 1 ? results[0]?.value ?? '' : results.map(r => `${r.name} ${r.value}`).join(' · ');
+      view = { winners: won, result, stats, removed, teams };
+    }
+    const report = matchReport({
+      game: m.game, description: game.describe(options as never, n), names: players.map(p => p.name), ids: players.map(p => p.playerId),
+      legs: this.legsOf(id, players.map(p => p.playerId)), view, ended: m.status === 'ended',
+      checkOut: x01 ? (options as X01Options).checkOut : null, startScore: x01 ? (options as X01Options).startScore : undefined,
+    });
+    return { id, endedAt: m.ended_at, report, missing, guests: x01 && players.some(p => p.playerId === null) };
+  }
+
+  /** The stored legs of a match with their visits and darts; a visit's player is his roster index, guests have none. */
+  private legsOf(matchId: number, ids: (number | null)[]): LegRecord[] {
+    const legs = this.db.sql.prepare('SELECT id, set_no, leg_no, starter_position, winner_position FROM legs WHERE match_id = ? ORDER BY id').all(matchId) as
+      { id: number; set_no: number; leg_no: number; starter_position: number; winner_position: number | null }[];
+    const visits = this.db.sql.prepare(`
+      SELECT v.id, v.leg_id, v.player_id, v.visit_no, v.score_before, v.scored, v.bust, v.checkout, v.darts_count
+      FROM visits v JOIN legs l ON l.id = v.leg_id WHERE l.match_id = ? ORDER BY v.id`).all(matchId) as
+      { id: number; leg_id: number; player_id: number; visit_no: number; score_before: number; scored: number; bust: number; checkout: number; darts_count: number }[];
+    const darts = this.db.sql.prepare(`
+      SELECT d.visit_id, d.n, d.m, d.x, d.y, d.at FROM darts d JOIN visits v ON v.id = d.visit_id JOIN legs l ON l.id = v.leg_id
+      WHERE l.match_id = ? ORDER BY d.visit_id, d.idx`).all(matchId) as { visit_id: number; n: number; m: 1 | 2 | 3; x: number | null; y: number | null; at: number }[];
+    const byVisit = new Map<number, LegRecord['visits'][number]['darts']>();
+    for (const d of darts) {
+      const list = byVisit.get(d.visit_id) ?? [];
+      list.push({ dart: { n: d.n, m: d.m }, ...(d.x === null || d.y === null ? {} : { coords: { x: d.x, y: d.y } }), at: d.at });
+      byVisit.set(d.visit_id, list);
+    }
+    return legs.map(l => ({
+      set: l.set_no, legNo: l.leg_no, starter: l.starter_position, winner: l.winner_position,
+      visits: visits.filter(v => v.leg_id === l.id).map(v => ({
+        player: ids.indexOf(v.player_id), visitNo: v.visit_no, start: v.score_before, scored: v.scored, bust: !!v.bust, checkout: !!v.checkout,
+        dartsCount: v.darts_count, darts: byVisit.get(v.id) ?? [],
+      })),
+    }));
   }
 
   /** A team match from one player's side (docs/DRUZYNY.md#historia-i-lobby): the other teams by name, the legs of his team first. */
