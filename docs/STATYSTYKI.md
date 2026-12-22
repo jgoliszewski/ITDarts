@@ -117,7 +117,7 @@ Postanowienia z grillingu z 2026-12-07 ([#18](https://github.com/jgoliszewski/IT
 | Shanghai | Points | Hit rate | Shanghais, najlepsza runda | Darts |
 | Cricket | Points, zamknięte sektory | MPR | Najlepsza Tura w Marks | Tury z 3 … 9 Marks, White Horse, Darts |
 | Bob's 27 | Score, Out at albo Completed | Hit rate | Najdłuższa seria rund z trafieniem | Darts |
-| Killer | Miejsce | Hit rate w cudze double | Lives taken | Darts |
+| Killer | Miejsce | Hit rate w cudze numery | Lives taken | Darts |
 | Knockout | Miejsce | Average visit | Highest visit | Tury |
 | Higher or Lower | Miejsce | Visits survived | Highest visit | Tury |
 | Gotcha | Miejsce | Average visit | Gotchas, Highest visit | Darts |
@@ -142,7 +142,7 @@ Wiersze układa `web/src/summary.ts` (`summaryRows`), X01 zostaje przy `x01Rows`
 - **Best round** (Shanghai) i **Best visit** (Cricket w Marks, Bullseye w punktach): najlepsza pojedyncza Tura.
 - **3 marks … 9 marks, White Horse** (Cricket): patrz [niżej](#cricket-tury-według-marks-i-white-horse).
 - **Place** (Killer, Knockout, Higher or Lower, Gotcha, Snakes and Ladders, Tic-Tac-Toe, Glass, Closest, Halve-It, Survivor): Killer i Knockout według kolejności odpadania (kto odpadł później, jest wyżej; ta sama runda w Knockoucie to to samo miejsce), Higher or Lower i Gotcha według wygranych gier, Snakes and Ladders według pola na końcu, Tic-Tac-Toe według punktów drużyny, Glass według żyć (odpadli według kolejności odpadania), Closest według sumy, a przy równej sumie według najlepszej lotki, Halve-It i Survivor według wyniku. Remis dzieli miejsce.
-- **Hit rate as killer:** zabrane życia ÷ lotki rzucone ze statusem killera (razem z pudłami dopisanymi przy zamknięciu Tury).
+- **Hit rate as killer:** lotki, które zabrały życie ÷ lotki rzucone ze statusem killera (razem z pudłami dopisanymi przy zamknięciu Tury). Lotka może zabrać do 3 żyć, więc trafienia to `taken` − `extra` (`extra`: życia ponad pierwsze z danej lotki). Mecze sprzed 2026-12-22 nie mają `extra`: tam jedna lotka zabierała jedno życie.
 - **Average visit** w Gotcha: punkty Tur ÷ Tury, bust to 0 punktów.
 - **Fastest goal** (Football): najmniej lotek gracza od zdobycia piłki do gola; lotka, która zdobyła piłkę, się nie liczy.
 - **Bull hit rate** (Bullseye): lotki w 25 lub 50 ÷ lotki.

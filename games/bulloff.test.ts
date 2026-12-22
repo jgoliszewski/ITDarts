@@ -146,7 +146,7 @@ describe('bull-off in the log', () => {
   });
 
   it('Killer: skips an eliminated player in the playing order', () => {
-    const kl = { ...killer.defaults, lives: 1, bullOff: 'closest' as const };
+    const kl = { ...killer.defaults, target: 'doubles' as const, lives: 1, bullOff: 'closest' as const };
     const numbers = { t: 'numbers' as const, numbers: [5, 9, 13, 17] };
     // C and A miss; D hits their own double, then takes B out. B is next after D, so C throws.
     const v = killer.view([numbers, ...bulls, dart(0), next, dart(0), next, dart(17, 2), dart(9, 2), next], 4, kl);

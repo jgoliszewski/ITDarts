@@ -1,4 +1,5 @@
 // Each game with a board in the hero, mapped to what the board shows (components/targets.ts). Pure.
+import { CHARGE } from '../../../games/killer.ts';
 import type { TargetMode } from '../../../games/race.ts';
 import { SECTORS } from '../../../games/race.ts';
 import type { BoardTargets, Segment, TargetRing } from '../components/targets.ts';
@@ -58,16 +59,20 @@ export function boardTargets(m: BoardMatch): { board: BoardTargets; label: strin
     case 'freethrow':
       return { board: boardOf({ state: 'none' }), label: t('No target') };
     case 'killer': {
-      // Before killer status only the own double counts. A killer aims at the doubles of living rivals (ticks: their lives);
-      // the own double turns red, since hitting it costs a life. The eliminated and numbers nobody has are out of play.
-      const { numbers, lives, killer: isKiller, rows } = m.view;
-      const max = m.options.lives;
+      // Before killer status only the own number counts (Target Any: ticks are the charge, the hearts already show the lives).
+      // A killer aims at living rivals (ticks: their lives); the own number turns red, since hitting it costs a life.
+      // The eliminated and numbers nobody has are out of play. Target Doubles: only the double, ticks always lives.
+      const { numbers, lives, charge, killer: isKiller, rows } = m.view;
+      const max = m.options.lives, any = m.options.target === 'any', ring: TargetRing = any ? 'any' : 2;
       const over = numbers.flatMap((n, i): [number, Segment][] => {
         if (rows[i].out) return [];
-        if (i === cur) return [[n, { state: isKiller[cur] ? 'danger' : 'target', ring: 2, ticks: ticks(lives[i], max) }]];
-        return isKiller[cur] ? [[n, { state: 'target', ring: 2, ticks: ticks(lives[i], max) }]] : [];
+        if (i === cur) return [[n, { state: isKiller[cur] ? 'danger' : 'target', ring, ticks: any && !isKiller[cur] ? ticks(charge[i], CHARGE) : ticks(lives[i], max) }]];
+        return isKiller[cur] ? [[n, { state: 'target', ring, ticks: ticks(lives[i], max) }]] : [];
       });
-      const label = isKiller[cur] ? t('Rival doubles: {list}', { list: over.filter(([, s]) => s.state === 'target').map(([n]) => `D${n}`).join(' · ') }) : t('Your double: {field}', { field: `D${numbers[cur]}` });
+      const list = over.filter(([, s]) => s.state === 'target').map(([n]) => (any ? String(n) : `D${n}`)).join(' · ');
+      const label = isKiller[cur]
+        ? any ? t('Rival numbers: {list}', { list }) : t('Rival doubles: {list}', { list })
+        : any ? t('Your number: {n}', { n: numbers[cur] }) : t('Your double: {field}', { field: `D${numbers[cur]}` });
       return { board: boardOf(OFF, over), label };
     }
     case 'hare': {

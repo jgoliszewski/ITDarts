@@ -154,6 +154,8 @@ export interface Metric {
 const f1 = fmtFixed(1);
 const fmtCount = (n: number | null) => (n === null ? '–' : String(n));
 const round1 = (n: number) => Math.round(n * 10) / 10;
+/** Darts that took a life: one can take up to three (`extra`; matches from before Target Any have none). */
+const killerHits = (v: T) => (v.taken ?? 0) - (v.extra ?? 0);
 /** “3 / 12 darts”: hits of the darts thrown. */
 export const dartsOf = (v: T) => tn(v.darts ?? 0, '{hits} / {n} dart', '{hits} / {n} darts', { hits: v.hits ?? 0 });
 /** “from 2 of 3 matches”: a figure counted from fewer matches than the Okno has. */
@@ -242,7 +244,7 @@ export const METRICS: Partial<Record<GameId, Metric[]>> = {
   killer: [
     counter('Lives taken', 'taken', true),
     place(),
-    { label: m('Hit rate as killer'), better: 'higher', since: 'shots', fmt: fmtPct, value: v => percent(v.taken, v.shots), sub: v => dartsOf({ hits: v.taken, darts: v.shots }) },
+    { label: m('Hit rate as killer'), better: 'higher', since: 'shots', fmt: fmtPct, value: v => percent(killerHits(v), v.shots), sub: v => dartsOf({ hits: killerHits(v), darts: v.shots }) },
   ],
   football: [
     counter('Goals', 'goals', true),

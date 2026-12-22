@@ -80,7 +80,7 @@ describe('Cricket around the board', () => {
 
 describe('Killer around the board', () => {
   const numbers = [14, 5, 17, 9, 11];
-  const o = { ...killer.defaults, lives: 1 };
+  const o = { ...killer.defaults, target: 'doubles' as const, lives: 1 };
   const m = (events: TurnEvent[], players = 5) => match('killer', o, killer.view([{ t: 'numbers', numbers: numbers.slice(0, players) }, ...events], players, o));
 
   it('counts lives taken and the rivals still in, without an eliminated one', () => {
@@ -94,6 +94,13 @@ describe('Killer around the board', () => {
     expect(boardNote(m([d('D14')]))).toBeNull();
     expect(boardCaption(m([]))).toBe('Your double');
     expect(boardCaption(m([d('D14')]))).toBe('Killer');
+  });
+
+  it('Target Any: counts the charge until the status', () => {
+    const any = (events: TurnEvent[]) => match('killer', killer.defaults, killer.view([{ t: 'numbers', numbers }, ...events], 5, killer.defaults));
+    expect(boardCaption(any([d('S14')]))).toBe('Your number');
+    expect(boardNote(any([d('S14')]))).toBe('1 / 3 to become a killer');
+    expect(boardNote(any([d('T14')]))).toBeNull();
   });
 
   it('has no bar: the hearts are the progress', () => {

@@ -84,7 +84,7 @@ const DEFS: Partial<Record<GameId, Def[]>> = {
     ['Longest streak (rounds)', num('bestStreak'), 'higher'],
     DARTS,
   ],
-  killer: [PLACE, ['Hit rate as killer', t => rate(t.taken, t.shots), 'higher'], ['Lives taken', num('taken'), 'higher'], DARTS],
+  killer: [PLACE, ['Hit rate as killer', t => rate((t.taken ?? 0) - (t.extra ?? 0), t.shots), 'higher'], ['Lives taken', num('taken'), 'higher'], DARTS],
   knockout: [PLACE, AVG_VISIT, HIGH_VISIT, ['Visits', num('visits')]],
   hol: [PLACE, ['Visits survived', t => rate(t.survived, t.visits), 'higher'], HIGH_VISIT, ['Visits', num('visits')]],
   gotcha: [PLACE, AVG_VISIT, ['Gotchas', num('gotchas'), 'higher'], HIGH_VISIT, DARTS],

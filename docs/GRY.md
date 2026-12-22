@@ -149,13 +149,15 @@ Postanowienia z grillingu z 2026-11-23 (plan i makieta w `.scratch/records-live/
 ## Killer
 
 - **Numery:** serwer losuje każdemu graczowi unikalny numer 1–20 i pokazuje go przed startem. Pilot ma „Reroll”.
-- **Killer:** trafienie własnego double daje status killera do końca gry. Liczy się tylko D.
-- **Życia:** opcja „Lives” 1–5, domyślnie 3.
-  - Killer, który trafi double rywala, zabiera mu 1 życie.
-  - Killer, który trafi własny double, traci 1 życie.
-  - Single i treble nic nie robią.
+- **Cel** (od 2026-12-22, bo gra na same double była za trudna): opcja „Target”, „Any” (domyślnie) albo „Doubles”.
+  - **Any:** liczy się każde pole numeru: single 1, double 2, treble 3. Gracz najpierw ładuje się na własnym numerze: 3 punkty dają status killera do końca gry, a nadwyżka przepada. Killer zabiera rywalowi 1, 2 albo 3 życia, najwyżej tyle, ile rywal ma.
+  - **Doubles** (dawne zasady): liczy się tylko D. Jeden własny double daje status killera, a double rywala zabiera mu 1 życie.
+  - W obu wariantach killer, który trafi własny numer (w Doubles własny double), traci 1 życie, niezależnie od pola.
+  - Opcje zapisane bez „Target” (mecze sprzed zmiany) znaczą Doubles.
+  - Odrzucone: życia budowane od zera, z utratą statusu (Gran Darts), bo kto wolno zaczyna, odpada, zanim zdobędzie pierwsze życie.
+- **Życia:** opcja „Lives” 1–5, domyślnie 5 (do 2026-12-22: 3).
 - **Eliminacja** od razu po utracie ostatniego życia, także w środku Tury. Wygrywa ostatni gracz z życiem.
-- **Ekran wyników:** lista pokazuje numer, życia (serca) i czerwoną plakietkę „Killer”, a wyeliminowani są wyszarzeni. Lewa kolumna to aktywny gracz z sercami pod imieniem, kickerem „Your double” (przed statusem) albo „Killer”, numerem i statystykami Lives taken i Rivals left. Kafelki lotek stoją pod tarczą. **Tarcza** ([UI.md](UI.md#tarcza-w-hero), od 2026-11-26) pokazuje rzucającemu, w co celować:
+- **Ekran wyników:** lista pokazuje numer, życia (serca) i czerwoną plakietkę „Killer”, a wyeliminowani są wyszarzeni. Lewa kolumna to aktywny gracz z sercami pod imieniem, kickerem „Your number” (w Doubles „Your double”) przed statusem albo „Killer”, numerem, w Any notką „1 / 3 to become a killer” i statystykami Lives taken i Rivals left. Kafelek gracza bez statusu ma w Any „Charge 1 / 3”. Kafelki lotek stoją pod tarczą. **Tarcza** ([UI.md](UI.md#tarcza-w-hero), od 2026-11-26) pokazuje rzucającemu, w co celować (niżej wariant Doubles; w Any liczy się cały numer, więc segmenty nie mają obrysu pierścienia, a przed statusem kreski własnego numeru to 3 punkty ładowania, bo życia pokazują serca):
   - przed statusem killera jedynym celem jest własny double: pomarańczowy segment z obrysem pierścienia double i kreskami własnych żyć;
   - killer widzi double żywych rywali jako pomarańczowe segmenty z obrysem double i kreskami ich żyć (tyle kresek, ile opcja „Lives”, do 5). Własny double jest **czerwony** z kreskami własnych żyć, bo trafienie go odbiera życie;
   - wyeliminowani i numery, których nikt nie ma, są szare. Sąsiednie double w tym samym kolorze mają jeden obrys, a w różnych (np. czerwony obok pomarańczowego) osobne.

@@ -285,8 +285,49 @@ describe('cricket with random sectors', () => {
   });
 });
 
-describe('killer', () => {
+describe('killer, Target Any', () => {
   const o = killer.defaults;
+  const numbers: TurnEvent = { t: 'numbers', numbers: [5, 9, 13] };
+  const see = (...darts: string[]) => killer.view([numbers, ...darts.map(d)], 3, o);
+
+  it('charges 1, 2 or 3 by the ring; 3 marks make a killer and the rest is lost', () => {
+    expect(see('S5').charge).toEqual([1, 0, 0]);
+    expect(see('S5', 'S5').killer[0]).toBe(false);
+    expect(see('S5', 'S5', 'S5').killer[0]).toBe(true);
+    expect(see('S5', 'D5').killer[0]).toBe(true);
+    expect(see('T5').killer[0]).toBe(true);
+    const over = see('D5', 'T5');
+    expect(over.charge[0]).toBe(3);
+    expect(over.lives[0]).toBe(5);
+  });
+
+  it('a rival is safe until the charge is full', () => {
+    expect(see('D5', 'T9').lives).toEqual([5, 5, 5]);
+  });
+
+  it('takes 1, 2 or 3 lives by the ring', () => {
+    expect(see('T5', 'S9', 'D13').lives).toEqual([5, 4, 3]);
+    expect(see('T5', 'T9').lives).toEqual([5, 2, 5]);
+  });
+
+  it('never goes below 0 lives and eliminates at once', () => {
+    const v = see('T5', 'T9', 'T9');
+    expect(v.lives[1]).toBe(0);
+    expect(v.rows[1].out).toBe(true);
+  });
+
+  it('a killer on the own number loses one life, whatever the ring', () => {
+    expect(see('T5', 'T5').lives[0]).toBe(4);
+  });
+
+  it('keeps Doubles for options saved before Target existed, and starts new games on Any', () => {
+    expect(killer.normalizeOptions({ lives: 3, bullOff: 'off' })).toEqual({ target: 'doubles', lives: 3, bullOff: 'off' });
+    expect(killer.normalizeOptions(killer.defaults)).toEqual({ target: 'any', lives: 5, bullOff: 'off' });
+  });
+});
+
+describe('killer, Target Doubles', () => {
+  const o = { ...killer.defaults, target: 'doubles' as const, lives: 3 };
   const numbers: TurnEvent = { t: 'numbers', numbers: [5, 9, 13] };
 
   it('needs your own double to become a killer', () => {

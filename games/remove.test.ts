@@ -15,6 +15,9 @@ const undo: TurnEvent = { t: 'undo' };
 const play = (game: GameId, log: TurnEvent[], players = 3, o: object = {}): MiniView & Record<string, any> =>
   GAMES[game].view(log, players, { ...GAMES[game].defaults, ...o });
 
+/** Killer as it was before Target Any. */
+const doubles = { target: 'doubles', lives: 3 };
+
 describe('a game with a plain queue (Around the Clock)', () => {
   it('skips the removed player from then on and greys him out', () => {
     const v = play('atc', [...visit('S1'), remove(1)]);
@@ -107,20 +110,20 @@ describe('killer', () => {
 
   it('takes a removed player out of the queue, and nobody hits his number any more', () => {
     const log = [numbers, ...visit('D1'), remove(1), ...visit('S5'), ...visit('D2', 'D3')];
-    const v = play('killer', log);
+    const v = play('killer', log, 3, doubles);
     expect(v.removed).toEqual([null, 'match', null]);
     expect(v.lives).toEqual([3, 3, 2]);
     expect(v.current).toBe(2);
-    expect(play('killer', [numbers, ...visit('D1'), remove(1)]).rows[1].out).toBe(true);
+    expect(play('killer', [numbers, ...visit('D1'), remove(1)], 3, doubles).rows[1].out).toBe(true);
   });
 
   it('lets the last one standing win with the removed player counted out', () => {
     const log = [numbers, ...visit('D1'), remove(1), ...visit('S5'), ...visit('D3', 'D3', 'D3')];
-    const v = play('killer', log);
+    const v = play('killer', log, 3, doubles);
     expect(v.phase).toBe('matchWon');
     expect(v.winners).toEqual([0]);
     // No elimination Wyzwalacz for the removal: only Ada going out.
-    const out = GAMES.killer.happenings(log, 3, GAMES.killer.defaults).filter(h => h.fact.kind === 'game' && h.fact.event === 'eliminated');
+    const out = GAMES.killer.happenings(log, 3, { ...GAMES.killer.defaults, ...doubles }).filter(h => h.fact.kind === 'game' && h.fact.event === 'eliminated');
     expect(out).toHaveLength(1);
   });
 });
@@ -306,7 +309,7 @@ describe('when the Pilot may remove a player', () => {
     expect(removeBlock('atc', play('atc', visit('S1'), 2), 1, 'match')).toMatch(/End match/);
     expect(removeBlock('atc', play('atc', [remove(0)]), 1, 'match')).toMatch(/End match/);
     // Killer: Ada is out of lives, so removing Ola would leave Kuba alone.
-    const killer = play('killer', [{ t: 'numbers', numbers: [1, 2, 3] }, ...visit('D1'), ...visit('S5'), ...visit('S5'), ...visit('D3', 'D3', 'D3')]);
+    const killer = play('killer', [{ t: 'numbers', numbers: [1, 2, 3] }, ...visit('D1'), ...visit('S5'), ...visit('S5'), ...visit('D3', 'D3', 'D3')], 3, doubles);
     expect(killer.removed).toEqual([null, null, null]);
     expect(removeBlock('killer', killer, 1, 'match')).toMatch(/End match/);
     // Bob's 27: Ann went out at D5, so removing Bob would leave Cy alone.

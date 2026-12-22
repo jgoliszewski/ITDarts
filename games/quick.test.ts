@@ -44,7 +44,7 @@ describe('slotLabel', () => {
   });
 
   it('never mentions the bull-off', () => {
-    expect(slotLabel('killer', { lives: 3, bullOff: 'pdc' }, 2)).toBe('Lives 3');
+    expect(slotLabel('killer', { lives: 3, bullOff: 'pdc' }, 2)).toBe('Target Doubles · Lives 3');
   });
 
   it('gives the Random Checkouts range as numbers', () => {
@@ -54,7 +54,7 @@ describe('slotLabel', () => {
 
 describe('normalizeSlot', () => {
   it('cleans bad options and leaves the bull-off out', () => {
-    expect(normalizeSlot({ game: 'killer', options: { lives: 99, bullOff: 'pdc', junk: 1 } }, 'multi')).toEqual({ game: 'killer', options: { lives: 3 } });
+    expect(normalizeSlot({ game: 'killer', options: { lives: 99, bullOff: 'pdc', junk: 1 } }, 'multi')).toEqual({ game: 'killer', options: { target: 'doubles', lives: 5 } });
   });
 
   it('refuses a game that does not fit the set, or is not a game', () => {

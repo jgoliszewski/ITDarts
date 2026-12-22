@@ -176,8 +176,8 @@ describe('minigame occurrences', () => {
 
   it('fires killer, lives and elimination in Killer', () => {
     const log: object[] = [{ t: 'numbers', numbers: [1, 2] }, d('D1'), d('D2')];
-    expect(kinds(fired(killer, log.slice(0, 2), { lives: 1, bullOff: 'off' }, 2))).toEqual(['dart', 'becameKiller']);
-    expect(kinds(fired(killer, log, { lives: 1, bullOff: 'off' }, 2))).toEqual(['dart', 'lifeLost', 'eliminated', 'matchWon']);
+    expect(kinds(fired(killer, log.slice(0, 2), { target: 'doubles', lives: 1, bullOff: 'off' }, 2))).toEqual(['dart', 'becameKiller']);
+    expect(kinds(fired(killer, log, { target: 'doubles', lives: 1, bullOff: 'off' }, 2))).toEqual(['dart', 'lifeLost', 'eliminated', 'matchWon']);
   });
 
   it('fires Goal on each goal, and it beats Match won on the winning dart', () => {

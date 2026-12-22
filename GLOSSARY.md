@@ -51,7 +51,7 @@ Pas z numerami 1–20 wokół tarczy w hero. Składa się z Segmentów, po jedny
 _Avoid_: obwódka, ramka z numerami
 
 **Segment** (w hero):
-Jedno pole Pierścienia numerów: sektor 1–20 albo bull (pierścień wokół zewnętrznego bulla). Ma stan (cel, zaliczony, własny double killera, poza grą, zamknięty u wszystkich, bez celu), kolor tego stanu i Kreski stanu. Nie mylić z segmentem Rzutu z Board Managera.
+Jedno pole Pierścienia numerów: sektor 1–20 albo bull (pierścień wokół zewnętrznego bulla). Ma stan (cel, zaliczony, własny numer killera, poza grą, zamknięty u wszystkich, bez celu), kolor tego stanu i Kreski stanu. Nie mylić z segmentem Rzutu z Board Managera.
 _Avoid_: kafelek (kafelek to lotka), pole, klocek
 
 **Ciąg**:
@@ -59,7 +59,7 @@ Sąsiednie Segmenty (5 sąsiaduje z 20) w tym samym kolorze albo, dla obrysu, z 
 _Avoid_: grupa, blok, seria
 
 **Kreski stanu**:
-Do trzech (w Killer pięciu) łuków na wewnętrznej krawędzi Segmentu: znaczniki Cricketa, życia w Killer, S, D i T w Shanghai. Pełna kreska to „jest”, pusta to „jeszcze nie”. Nie mylić ze znacznikami w siatce Cricketa ani z kropkami lotek.
+Do trzech (w Killer pięciu) łuków na wewnętrznej krawędzi Segmentu: znaczniki Cricketa, życia albo ładowanie w Killer, S, D i T w Shanghai. Pełna kreska to „jest”, pusta to „jeszcze nie”. Nie mylić ze znacznikami w siatce Cricketa ani z kropkami lotek.
 _Avoid_: pipsy, kropki (kropki to lotki Tury na tarczy), znaczniki (w tym znaczeniu)
 
 **Ring celu**:

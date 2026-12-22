@@ -234,7 +234,7 @@ describe('Cricket on the board', () => {
 describe('Killer on the board', () => {
   // Players 0–4 get numbers 14, 5, 17, 9, 11 (5 and 20 neighbour, 17 and 3 too).
   const numbers = [14, 5, 17, 9, 11];
-  const o = { ...killer.defaults, lives: 5 };
+  const o: typeof killer.defaults = { ...killer.defaults, target: 'doubles', lives: 5 };
   const start = (players = 5): TurnEvent[] => [{ t: 'numbers', numbers: numbers.slice(0, players) }];
   const m = (events: TurnEvent[], players = 5, opts = o) => match('killer', opts, killer.view([...start(players), ...events], players, opts));
 
@@ -252,6 +252,15 @@ describe('Killer on the board', () => {
     expect(b.segments[5]).toEqual({ state: 'target', ring: 2, ticks: [true, true, true, true, false] });
     expect(inState(m([d('D14'), d('D5')]), 'target')).toEqual([5, 9, 11, 17]);
     expect(b.segments[20].state).toBe('off');
+  });
+
+  it('Target Any: the whole own number with the charge as ticks, then whole rival numbers with their lives', () => {
+    const any = { ...o, target: 'any' as const };
+    expect(board(m([d('D14')], 5, any)).segments[14]).toEqual({ state: 'target', ring: 'any', ticks: [true, true, false] });
+    const b = board(m([d('T14'), d('T5')], 5, any));
+    expect(b.segments[14]).toEqual({ state: 'danger', ring: 'any', ticks: [true, true, true, true, true] });
+    expect(b.segments[5]).toEqual({ state: 'target', ring: 'any', ticks: [true, true, false, false, false] });
+    expect(boardTargets(m([d('T14')], 5, any)).label).toBe('Rival numbers: 5 · 17 · 9 · 11');
   });
 
   it('puts an eliminated rival out of play', () => {

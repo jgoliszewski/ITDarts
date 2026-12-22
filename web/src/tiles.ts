@@ -3,6 +3,7 @@
 // without a DOM; the components only draw it.
 import { LIVES, START_TARGET } from '../../games/121.ts';
 import { ROUNDS as BOBS_ROUNDS } from '../../games/bobs27.ts';
+import { CHARGE } from '../../games/killer.ts';
 import { KNOCKOUT_LIVES } from '../../games/knockout.ts';
 import { signed } from '../../games/turns.ts';
 import type { LiveMatch } from '../../server/protocol.ts';
@@ -74,7 +75,11 @@ export function tileCells(m: LiveMatch, i: number): Cell[] {
     case 'atc': return [text(t('Done|cleared'), `${Math.min(m.view.progress[i], m.view.targets.length)} / ${m.view.targets.length}`), text(t('Darts'), stat(m, i, 'darts'))];
     case 'fullboard': return [text(t('Done|cleared'), `${m.view.cleared[i].length} / 20`), text(t('Darts'), stat(m, i, 'darts'))];
     case 'shanghai': return [text(t('Hits'), stat(m, i, 'hits')), text(t('Shanghais'), stat(m, i, 'shanghais'))];
-    case 'killer': return [text(m.view.killer[i] ? t('Killer') : t('Double'), `D${m.view.numbers[i]}`), ...hearts];
+    case 'killer': {
+      // Target Any: the number is the tile's score, so before the status the cell counts the charge.
+      if (m.options.target === 'doubles') return [text(m.view.killer[i] ? t('Killer') : t('Double'), `D${m.view.numbers[i]}`), ...hearts];
+      return [m.view.killer[i] ? text(t('Killer'), m.view.numbers[i]) : text(t('Charge'), `${m.view.charge[i]} / ${CHARGE}`), ...hearts];
+    }
     case 'knockout': return m.view.rows[i].out ? [text('', t('Out|tile'))] : hearts;
     case 'glass': return [...(m.view.rows[i].out ? [text('', t('Out|tile'))] : []), text(t('Overflows'), m.view.overflows[i])];
     case 'hol': return [...pointsCell(m, i), ...(m.view.rows[i].out ? [text('', t('Out|tile'))] : hearts)];

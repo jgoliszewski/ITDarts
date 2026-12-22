@@ -220,7 +220,7 @@ Od 2026-11-26 (gałąź `feat/board-targets`, plan, decyzje i makiety w `.scratc
 - **Kolory segmentu** (jeden stan na segment):
   - **pomarańczowy:** cel, w który trzeba trafić teraz (numer i kreski ciemne);
   - **zielony** (ciemnozielony pas, zielony numer i kreski): zamknięty albo zaliczony przez gracza, który rzuca;
-  - **czerwony:** własny double killera, bo trafienie go kosztuje życie (numer i kreski ciemne);
+  - **czerwony:** własny numer killera (w Doubles jego double), bo trafienie go kosztuje życie (numer i kreski ciemne);
   - **szary:** poza grą;
   - **szary z ciemniejszym numerem:** zamknięty u wszystkich graczy (Cricket), a na tarczy jego klin jest zakreskowany;
   - **szary z jasnym numerem:** gra bez celu w sektorze (Free throw, Football z piłką w Doubles, gdzie celem jest cały ring double).
@@ -237,10 +237,10 @@ Od 2026-11-26 (gałąź `feat/board-targets`, plan, decyzje i makiety w `.scratc
 | Stan | Segment | Tarcza | Gry |
 |---|---|---|---|
 | Cel, dowolny ring | pomarańczowy | klin bez obrysu | ATC i Full Board w Any, Shanghai (sektor rundy), Bullseye i Football bez piłki (bull), Cricket (sektory w grze) |
-| Cel, jeden ring | pomarańczowy | ten ring z pomarańczowym obrysem | ATC i Full Board w Doubles lub Trebles, Football Big singles, Killer (double), Bob's 27 (double sektora rundy, w rundzie bull sam bullseye) |
-| Cel z kreskami | pomarańczowy z kreskami | jak wyżej | Cricket (znaczniki 0–2), Shanghai (S, D, T w tej Turze), Killer (życia rywala) |
+| Cel, jeden ring | pomarańczowy | ten ring z pomarańczowym obrysem | ATC i Full Board w Doubles lub Trebles, Football Big singles, Killer w Doubles, Bob's 27 (double sektora rundy, w rundzie bull sam bullseye) |
+| Cel z kreskami | pomarańczowy z kreskami | jak wyżej | Cricket (znaczniki 0–2), Shanghai (S, D, T w tej Turze), Killer (życia rywala, przed statusem w Any punkty ładowania) |
 | Zaliczony albo zamknięty przez ciebie | zielony | bez obrysu | ATC, Full Board, Cricket (3 znaczniki) |
-| Własny double killera | czerwony, z kreskami własnych żyć | double z czerwonym obrysem | Killer, po statusie killera |
+| Własny numer killera | czerwony, z kreskami własnych żyć | w Doubles double z czerwonym obrysem, w Any bez obrysu | Killer, po statusie killera |
 | Poza grą | szary | bez obrysu | każda gra: sektory bez celu, wyeliminowani w Killer |
 | Zamknięty u wszystkich | szary z ciemniejszym numerem | klin zakreskowany | Cricket |
 | Bez celu w sektorze | szary z jasnym numerem | Free throw: bez obrysu. Football z piłką w Doubles: pierścień double obrysowany dwoma okręgami | Free throw, Football |
@@ -257,7 +257,7 @@ Od 2026-11-26, dla ATC, Full Board, Shanghai, Football, Bullseye, Free throw, Cr
   - Cricket: Marks i Darts (solo tylko Marks, bo lotki są dużą liczbą). Killer: Lives taken i Rivals left. Football: To win (ile goli brakuje);
   - Bullseye bez kafelków: widok gry nie ma nic poza punktami;
   - Hare and Hounds: Darts i Hit rate, a nad nimi pod imieniem rola ze znacznikiem („HARE” turkusem, „HOUND” fioletem) i kicker „Gap” nad dystansem jako dużą liczbą.
-- **Kicker i notka** zostają tylko tam, gdzie tarcza ich nie powie: „Target” (ATC), „Sectors” (Full Board), „Round N / M” i punkty („61 points · 12 this visit”, Shanghai), „Goals” i kto ma piłkę (Football), „Points” i zasady punktacji (Bullseye), „This visit” i „Visit N of M” (Free throw), „Killer” albo „Your double” (Killer). Cricket nie ma kickera „Points” (liczba to zawsze punkty, a nagłówek siatki je powtarza), a jego MPR jest notką; solo Cricket ma kicker „Darts”.
+- **Kicker i notka** zostają tylko tam, gdzie tarcza ich nie powie: „Target” (ATC), „Sectors” (Full Board), „Round N / M” i punkty („61 points · 12 this visit”, Shanghai), „Goals” i kto ma piłkę (Football), „Points” i zasady punktacji (Bullseye), „This visit” i „Visit N of M” (Free throw), „Killer”, „Your number” z notką „1 / 3 to become a killer” albo „Your double” (Killer). Cricket nie ma kickera „Points” (liczba to zawsze punkty, a nagłówek siatki je powtarza), a jego MPR jest notką; solo Cricket ma kicker „Darts”.
 - **Usunięte teksty** (tarcza pokazuje to samo): „Hit a rival double” i „Hit your double to become a killer” w Killer, „· doubles score” i „· hit the bull” w Football, kicker „Points” w Cricket. „⚽ Your ball”, „Ball in the centre” i „Bob has the ball” zostają, bo tarcza nie mówi, kto ma piłkę. Postęp i lotki ATC wróciły 2026-12-04: lotki w panelu rekordu, a „Done 6 / 21” i „Darts” w kafelkach.
 - **Karta tarczy** (środek): tarcza tak duża, jak pozwala karta, bez plakietek rekordów w rogu (od 2026-12-04 rekord jest w panelu w lewej kolumnie).
 - **Kafelki graczy** (prawa kolumna): kafelek A do 4 graczy i wiersz od 5, jak w każdej grze ([Ekran wyników](#ekran-wyników)). Pasek postępu: zaliczone cele z 21 (ATC), zaliczone sektory z 21 (Full Board), gole z celu gry (Football), cele zająca z 20 i trafienia ogara z jego drogi do zająca (Hare and Hounds, wynik „7 / 20” i „12 / 13” z mniejszym mianownikiem, kafelek ze znacznikiem roli), rundy z liczby rund (Shanghai, Bob's 27, Free throw), punkty z celu gry (Bullseye), rywale wyeliminowani (Killer). W Killer serca stoją w komórce, a killera oznacza czerwona plakietka „Killer”. Cricket ma zamiast kafelków siatkę znaczników.

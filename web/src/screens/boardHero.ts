@@ -1,5 +1,6 @@
 // What the left column and the player list show around the board in the games with one (docs/UI.md, Ekran wyników). Pure.
 import { BOARD_ORDER } from '../../../games/darts.ts';
+import { CHARGE } from '../../../games/killer.ts';
 import { SECTORS } from '../../../games/race.ts';
 import { t } from '../i18n.ts';
 import type { BoardMatch } from './boardTargets.ts';
@@ -14,13 +15,15 @@ export const boardCaption = (m: BoardMatch): string | null =>
 
 /**
  * The line under the big number, without what the board already shows: progress and darts (ATC, Full Board, also in the
- * stats), the double to hit (Killer) and the ring that scores (Football). Who has the ball, MPR and the game's rules stay.
+ * stats), what to hit (Killer, only the charge stays) and the ring that scores (Football). Who has the ball, MPR and the game's rules stay.
  */
 export function boardNote(m: BoardMatch): string | null {
   const v = m.view;
   switch (m.game) {
     // Hare and Hounds: the gap is the big number, the role its own chip.
-    case 'atc': case 'fullboard': case 'killer': case 'hare': return null;
+    case 'atc': case 'fullboard': case 'hare': return null;
+    case 'killer':
+      return m.options.target === 'any' && !m.view.killer[v.current] ? t('{n} / {total} to become a killer', { n: m.view.charge[v.current], total: CHARGE }) : null;
     case 'football':
       return m.view.ball === v.current ? t('⚽ Your ball') : m.view.ball === null ? t('Ball in the centre') : t('{name} has the ball', { name: m.roster[m.view.ball].name });
     default: return v.hero.note || null;

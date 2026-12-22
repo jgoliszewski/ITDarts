@@ -903,10 +903,10 @@ describe('quick games (GLOSSARY: Szybka gra)', () => {
   it('saves a slot for every device and keeps the other slots', async () => {
     const pilot = client(true);
     const state = stateOf();
-    expect(await pilot({ type: 'setQuickGame', set: 'multi', index: 2, slot: { game: 'killer', options: { lives: 5 } } })).toMatchObject({ ok: true });
+    expect(await pilot({ type: 'setQuickGame', set: 'multi', index: 2, slot: { game: 'killer', options: { target: 'any', lives: 5 } } })).toMatchObject({ ok: true });
     await settled();
     expect(state().quickGames.multi).toEqual([
-      { game: 'x01', options: { startScore: 501, checkIn: 'straight', checkOut: 'double', matchMode: { kind: 'off' }, maxRounds: 0 } }, null, { game: 'killer', options: { lives: 5 } }]);
+      { game: 'x01', options: { startScore: 501, checkIn: 'straight', checkOut: 'double', matchMode: { kind: 'off' }, maxRounds: 0 } }, null, { game: 'killer', options: { target: 'any', lives: 5 } }]);
     expect(state().quickGames.solo[0]).toMatchObject({ game: '121' });
     expect(db.quickGames()).toEqual(state().quickGames);
   });

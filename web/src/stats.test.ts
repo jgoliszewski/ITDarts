@@ -296,6 +296,9 @@ describe('the figures of each game', () => {
     const k = profileMetrics('killer', { totals: all, matches: 4, having: { taken: { totals: all, matches: 4 }, shots: { totals: { taken: 2, shots: 8 }, matches: 1 } }, previous: null });
     expect(k[0]).toMatchObject({ label: 'Lives taken', value: '2.5', sub: '10 in total' });
     expect(k[2]).toMatchObject({ label: 'Hit rate as killer', value: '25%', sub: '2 / 8 darts · from 1 of 4 matches' });
+    // A treble takes three lives with one dart: two of them are extra.
+    const any = { taken: 5, extra: 3, shots: 8 };
+    expect(profileMetrics('killer', tot(any, 1))[2]).toMatchObject({ value: '25%' });
     const one = { goals: 2, darts: 30, minGoalDarts: 4 }, three = { ...one, goals: 9 };
     const f = profileMetrics('football', { totals: three, matches: 3, having: { goals: { totals: three, matches: 3 }, darts: { totals: one, matches: 1 }, minGoalDarts: { totals: one, matches: 1 } }, previous: null });
     expect(f.map(m => [m.label, m.value])).toEqual([['Goals', '3.0'], ['Darts per goal', '15.0'], ['Fastest goal (darts)', '4']]);

@@ -10,7 +10,7 @@ const next: TurnEvent = { t: 'next', at: 0 };
 const end: TurnEvent = { t: 'end' };
 const remove = (player: number): TurnEvent => ({ t: 'remove', player, scope: 'match' });
 const numbers: TurnEvent = { t: 'numbers', numbers: [5, 9, 13] };
-const stats = (log: TurnEvent[], players = 3, lives = 3) => killer.view([numbers, ...log], players, { ...killer.defaults, lives }).stats;
+const stats = (log: TurnEvent[], players = 3, lives = 3) => killer.view([numbers, ...log], players, { ...killer.defaults, target: 'doubles', lives }).stats;
 
 describe('killer darts, shots and shot hits', () => {
   it('counts a shot for every dart thrown as a killer, and a hit when it lands on a living rival double', () => {
@@ -23,7 +23,7 @@ describe('killer darts, shots and shot hits', () => {
     const s = stats([d('D9'), d('S1'), d('S1')]);
     expect(s[0]).toMatchObject({ darts: 3, shots: 0, taken: 0 });
     // Nobody has thrown: the counters are there, at 0.
-    expect(s[1]).toEqual({ taken: 0, place: 1, darts: 0, shots: 0 });
+    expect(s[1]).toEqual({ taken: 0, extra: 0, place: 1, darts: 0, shots: 0 });
   });
 
   it('counts a dart on his own double after the status as a shot that is not a hit', () => {
@@ -41,10 +41,18 @@ describe('killer darts, shots and shot hits', () => {
   });
 });
 
+describe('killer hits with Target Any', () => {
+  it('counts lives taken, and those beyond the first of a dart apart, so a treble is still one hit', () => {
+    // T5 makes Ann a killer; T9 takes 3 of 5, the next T9 only the 2 left.
+    const s = killer.view([numbers, d('T5'), d('T9'), d('T9')], 3, killer.defaults).stats;
+    expect(s[0]).toMatchObject({ taken: 5, extra: 3, shots: 2 });
+  });
+});
+
 describe('killer place', () => {
   it('ranks the winner first and the others by how late they went out', () => {
     const log = [d('D5'), d('D9'), d('D13')];
-    const v = killer.view([numbers, ...log], 3, { ...killer.defaults, lives: 1 });
+    const v = killer.view([numbers, ...log], 3, { ...killer.defaults, target: 'doubles', lives: 1 });
     expect(v.phase).toBe('matchWon');
     expect(v.stats.map(x => x.place)).toEqual([1, 3, 2]);
   });
