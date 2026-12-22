@@ -152,7 +152,7 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 .btn, .icon-btn, .chip, .tile, .key, .seg button, .mult-row button, button.list-row, button.dart-tile,
 .fx-tile, .fx-pick-main, .fx-chip button, .fx-preset, .howto-btn, .record-tile, .pick-btn, .pick-list button, .stepper button { transition: transform var(--dur-press) var(--ease-out); }
 :is(.btn, .icon-btn, .chip, .tile, .key, .seg button, .mult-row button, button.dart-tile, .fx-tile, .fx-pick-main, .fx-chip button, .fx-preset, .howto-btn, .pick-btn, .pick-list button, .stepper button):active:not(:disabled) { transform: scale(0.97); }
-:is(button.list-row, .record-tile, .rec-tile, .rec-game-tile, .rec-cell, .rec-back):active:not(:disabled) { transform: scale(0.98); }
+:is(button.list-row, .record-tile):active:not(:disabled) { transform: scale(0.98); }
 /* A button that turns on or off (a grey Start turning orange) changes colour smoothly, not in one frame. */
 .btn { transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out); }
 :is(button.player-row, [role='button'].ch) { transition: opacity var(--dur-press) var(--ease-out); }
@@ -433,95 +433,8 @@ button.player-row.active:focus-visible { outline-color: var(--on-accent); }
 .qr-content { display: flex; align-items: center; gap: calc(72 * var(--u)); scale: var(--popup-fit, 1); }
 
 /* lobby */
-.lobby-main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) calc(600 * var(--u)); gap: calc(48 * var(--u)); padding: calc(8 * var(--u)) calc(40 * var(--u)) calc(32 * var(--u)); min-height: 0; }
-/* Records on the left (docs/UI.md, Lobby i QR): the grid takes the room, "All records" sits under it. */
-.lobby-records-col { display: flex; flex-direction: column; gap: calc(16 * var(--u)); min-height: 0; min-width: 0; }
-.rec-head { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: calc(20 * var(--u)); font-size: max(16px, calc(24 * var(--u))); }
-.rec-head .muted { font-weight: 600; }
-/* Records on the kiosk (docs/UI.md, Lobby i QR): a mosaic with a tile per game, and an open game with a podium per variant. */
-.rec-board { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.rec-board > * { flex: 1; min-height: 0; min-width: 0; }
-.rec-mosaic { display: grid; grid-auto-flow: dense; gap: calc(16 * var(--u)); }
-.rec-game-tile { min-width: 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: calc(6 * var(--u)); padding: calc(24 * var(--u)); border-radius: var(--r-tile); background: var(--card); color: var(--text); text-align: left; }
-.rec-game-tile > svg { flex: none; width: calc(48 * var(--u)); height: calc(48 * var(--u)); color: var(--muted); }
-.rec-game-tile .nm { max-width: 100%; font-size: max(16px, calc(30 * var(--u))); font-weight: 800; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rec-game-tile .best { margin-top: auto; max-width: 100%; display: flex; align-items: baseline; gap: calc(12 * var(--u)); min-width: 0; }
-.rec-game-tile .val { flex: none; display: flex; align-items: baseline; gap: calc(6 * var(--u)); color: var(--accent-text); line-height: 0.9; white-space: nowrap; }
-.rec-game-tile .val .num { font-size: calc(48 * var(--u)); }
-.rec-game-tile .val .unit { font-size: max(14px, calc(20 * var(--u))); font-weight: 700; }
-.rec-game-tile .who { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--soft); font-weight: 700; font-size: max(16px, calc(24 * var(--u))); }
-.rec-game-tile .vr { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); font-weight: 700; font-size: max(14px, calc(20 * var(--u))); }
-.rec-game-tile.span-big .vr { font-size: calc(30 * var(--u)); }
-.rec-game-tile .more { color: var(--accent-text); font-weight: 800; font-size: max(14px, calc(22 * var(--u))); }
-.rec-game-tile.span-big { padding: calc(36 * var(--u)); }
-.rec-game-tile.span-big > svg { width: calc(96 * var(--u)); height: calc(96 * var(--u)); }
-.rec-game-tile.span-big .nm { font-size: calc(64 * var(--u)); }
-.rec-game-tile.span-big .val .num { font-size: calc(120 * var(--u)); }
-.rec-game-tile.span-big .val .unit { font-size: calc(32 * var(--u)); }
-.rec-game-tile.span-big .who { font-size: calc(36 * var(--u)); }
-.rec-game-tile.span-big .more { font-size: calc(30 * var(--u)); }
-.rec-game-tile.span-wide .val .num { font-size: calc(64 * var(--u)); }
-.rec-board > .rec-tile.empty { flex: 1; }
-.rec-game { display: flex; flex-direction: column; gap: calc(16 * var(--u)); }
-.rec-game-top { flex: none; display: flex; align-items: center; gap: calc(24 * var(--u)); font-size: max(16px, calc(24 * var(--u))); }
-.rec-back { height: max(var(--tap), calc(64 * var(--u))); padding: 0 calc(24 * var(--u)); border-radius: var(--r-pill); background: var(--raised); color: var(--text); font-weight: 700; font-size: max(16px, calc(24 * var(--u))); }
-.rec-game-name { display: inline-flex; align-items: center; gap: 0.4em; min-width: 0; font-size: calc(36 * var(--u)); }
-.rec-game-name svg { flex: none; width: 1.2em; height: 1.2em; color: var(--muted); }
-.rec-game-name b { white-space: nowrap; }
-.rec-table { flex: 1; min-height: 0; display: grid; align-content: start; gap: calc(12 * var(--u)) calc(14 * var(--u)); }
-.rec-col { align-self: end; text-align: center; color: var(--muted); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; font-size: max(14px, calc(20 * var(--u))); }
-.rec-row { display: flex; flex-direction: column; justify-content: center; gap: calc(4 * var(--u)); min-width: 0; }
-.rec-row b { font-size: max(16px, calc(30 * var(--u))); line-height: 1.1; }
-.rec-row span { color: var(--muted); font-size: max(14px, calc(22 * var(--u))); font-weight: 700; line-height: 1.2; }
-/* A podium in a cell: sizes follow the cell (container units, the smaller of its height and width), so 4 rows of 121 and one wide row of Full Board both fit. */
-.rec-cell { container-type: size; min-width: 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(10 * var(--u)); padding: calc(10 * var(--u)) calc(20 * var(--u)); border-radius: var(--r-tile); background: var(--card); color: var(--text); text-align: center; }
-.rec-cell .val { display: flex; justify-content: center; align-items: baseline; flex-wrap: wrap; gap: 0 0.25em; line-height: 0.9; color: var(--accent-text); }
-.rec-cell .val .num { font-size: max(28px, min(46cqh, 20cqw)); }
-.rec-cell .val .unit { font-size: max(12px, min(11cqh, 4.5cqw)); font-weight: 700; }
-.rec-cell .who { display: flex; align-items: center; justify-content: center; gap: 0.45em; max-width: 100%; min-width: 0; line-height: 1.15; font-size: max(15px, min(16cqh, 6cqw)); font-weight: 700; text-align: left; }
-.rec-cell .who b { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
-.rec-cell .who .avatar { --sz: max(30px, min(32cqh, 13cqw)); }
-.rec-cell .holder-avs .avatar + .avatar { margin-left: calc(var(--sz) * -0.3); box-shadow: 0 0 0 2px var(--card); }
-.rec-cell.empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(4 * var(--u)); padding: 0; background: none; border: 2px dashed var(--line); color: var(--muted); font-size: max(14px, calc(20 * var(--u))); }
-.rec-cell.empty b { color: var(--soft); font-size: max(16px, calc(24 * var(--u))); }
-.rec-tile { position: relative; overflow: hidden; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: flex-start; gap: calc(8 * var(--u)); padding: calc(24 * var(--u)) calc(28 * var(--u)); border-radius: calc(28 * var(--u)); background: var(--card); text-align: left; transition: transform var(--dur-press) var(--ease-out); }
-.rec-tile > * { max-width: 100%; min-width: 0; }
-.opt { white-space: nowrap; }
-/* The game on every tile (an icon and its name), so the pages need no headings. */
-.rec-g { display: flex; align-items: center; gap: 0.4em; min-width: 0; color: var(--muted); }
-.rec-g b { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rec-g svg { flex: none; width: 1.25em; height: 1.25em; }
-.rec-tile .rec-g { font-size: max(16px, calc(24 * var(--u))); }
-.rec-tile .what { font-size: max(16px, calc(26 * var(--u))); font-weight: 700; line-height: 1.25; color: var(--soft); }
-.rec-tile .val { margin-top: auto; display: flex; align-items: baseline; gap: calc(8 * var(--u)); color: var(--accent-text); line-height: 0.85; white-space: nowrap; }
-.rec-tile .val .num { font-size: calc(88 * var(--u)); }
-.rec-tile .val .unit { font-size: max(16px, calc(28 * var(--u))); font-weight: 700; }
-.rec-tile .who, .record-tile .who { display: flex; align-items: center; min-width: 0; color: var(--text); font-weight: 700; }
-.rec-tile .who b, .record-tile .who b { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rec-tile .who { gap: calc(12 * var(--u)); font-size: max(16px, calc(28 * var(--u))); }
-.rec-tile .who .avatar { --sz: calc(44 * var(--u)); }
-/* The chase: 2nd and 3rd place, a row each; the place is a round badge (silver, bronze) so it does not blend into the name. */
-.rec-tile .chase { width: 100%; display: flex; flex-direction: column; gap: calc(6 * var(--u)); padding-top: calc(12 * var(--u)); border-top: 1px solid var(--line); min-height: calc(2.4em + calc(18 * var(--u))); font-size: max(16px, calc(24 * var(--u))); color: var(--muted); }
-.rec-tile .chase .row { display: flex; align-items: center; gap: 0.4em; min-width: 0; line-height: 1.2; }
-.rec-tile .chase .pl { flex: none; width: 1.35em; height: 1.35em; border-radius: 50%; display: grid; place-items: center; background: var(--silver); color: var(--ink); font-size: 0.85em; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
-.rec-tile .chase .pl.bronze { background: var(--bronze); }
-.rec-tile .chase .none { color: var(--muted); }
-.rec-tile .chase .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rec-tile .chase .v { font-weight: 700; color: var(--soft); white-space: nowrap; }
-.rec-tile.empty { grid-column: 1 / -1; grid-row: 1 / -1; align-items: center; justify-content: center; background: transparent; border: 2px dashed var(--line); cursor: default; }
-.rec-tile.empty b { font-size: max(16px, calc(40 * var(--u))); font-weight: 800; }
-.rec-tile.empty span { font-size: max(16px, calc(26 * var(--u))); color: var(--muted); }
-.rec-foot { flex: none; display: flex; align-items: center; gap: calc(12 * var(--u)); min-height: max(var(--tap), calc(56 * var(--u))); }
-.all-link { margin-left: auto; display: inline-flex; align-items: center; gap: 0.5em; flex: none; min-height: max(var(--tap), calc(56 * var(--u))); padding: 0 calc(8 * var(--u)); color: var(--soft); font-weight: 700; text-decoration: none; font-size: max(16px, calc(24 * var(--u))); }
-.all-link .arrow { color: var(--accent-text); }
-/* ---------- main screen (docs/UI.md, Lobby i QR): New match, Rematch, last match, Players and Effects ----------
+/* ---------- main screen (docs/UI.md, Lobby i QR): the kiosk's dashboard, and the parts the phone home shares ----------
    Phone sizes in px; the kiosk (.big) scales the same parts in u. --av is the avatar size of a part. */
-.lobby-col { display: flex; flex-direction: column; gap: calc(14 * var(--u)); min-width: 0; min-height: 0; }
-.lobby-col .lobby-text { gap: calc(8 * var(--u)); margin-bottom: calc(8 * var(--u)); }
-.lobby-col .lobby-text .kicker { font-size: max(16px, calc(24 * var(--u))); }
-.lobby-col .lobby-text h1 { font-size: calc(96 * var(--u)); }
-/* A banner takes the height the winner's row of “Last match” needs: the heading gives way. */
-.big:has(> .banner) .lobby-col .lobby-text { display: none; }
 .home-new, .home-rematch, .home-card { flex: none; min-width: 0; transition: transform var(--dur-press) var(--ease-out); }
 .home-new:active, .home-rematch:active, a.home-card:active { transform: scale(0.97); }
 .home-new { display: flex; align-items: center; justify-content: center; gap: 10px; height: 64px; border-radius: 20px; background: var(--accent); color: var(--on-accent); font-size: 22px; font-weight: 800; }
@@ -601,6 +514,40 @@ button.player-row.active:focus-visible { outline-color: var(--on-accent); }
 .big .home-tour-r { gap: calc(24 * var(--u)); padding: calc(8 * var(--u)) 0; }
 .big .home-tour-r b { font-size: calc(36 * var(--u)); }
 .big .home-tour-r small { font-size: max(16px, calc(24 * var(--u))); }
+/* The kiosk's dashboard: 3 columns; New match and Tournaments on top, news in the middle, people and the ways out below. */
+.home-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(calc(170 * var(--u)), auto) minmax(0, 1.3fr) minmax(0, 1fr); gap: calc(20 * var(--u)); padding: calc(8 * var(--u)) calc(40 * var(--u)) calc(32 * var(--u)); }
+.home-grid > * { min-width: 0; min-height: 0; }
+.home-grid .home-new { grid-column: span 2; height: auto; font-size: calc(68 * var(--u)); }
+.home-grid .home-tiles { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); margin: 0; }
+/* Two tiles share a cell: the avatars with their “+N” and the line with what is on say enough. */
+.home-grid .home-tile { min-height: 0; overflow: hidden; }
+.home-grid .home-tile > .home-stack ~ small, .home-grid .home-fx { display: none; }
+.home-grid .home-tile > small { color: var(--text); font-size: calc(36 * var(--u)); font-weight: 800; }
+.home-grid .home-card > p { margin: auto 0; color: var(--muted); font-size: max(16px, calc(28 * var(--u))); line-height: 1.35; }
+.home-again { flex: none; height: max(var(--tap), calc(76 * var(--u))); margin-top: auto; border-radius: calc(22 * var(--u)); font-size: calc(32 * var(--u)); font-weight: 800; }
+.home-again svg { width: 1.1em; height: 1.1em; }
+.home-rec { justify-content: space-between; text-align: left; }
+.home-rec-v { display: flex; align-items: center; justify-content: space-between; gap: calc(24 * var(--u)); min-width: 0; }
+.home-rec-v .num { flex: none; color: var(--accent-text); font-size: calc(150 * var(--u)); line-height: 0.9; }
+.home-rec-v .num small { margin-left: 0.2em; font-size: calc(36 * var(--u)); }
+.home-rec-v .who { display: flex; flex-direction: column; align-items: flex-end; gap: calc(8 * var(--u)); min-width: 0; }
+.home-rec-v .who b { max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; line-height: 1.15; font-size: calc(32 * var(--u)); }
+.home-rec-v .who .avatar { --sz: calc(84 * var(--u)); }
+.home-bars { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: calc(12 * var(--u)); }
+.home-bars > span { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; align-items: end; gap: calc(6 * var(--u)); }
+.home-bars b { min-height: 1.2em; font-size: max(16px, calc(26 * var(--u))); }
+.home-bars i { width: 100%; min-height: calc(6 * var(--u)); border-radius: calc(8 * var(--u)); background: var(--off); }
+.home-bars .now i { background: var(--accent); }
+.home-bars small { color: var(--muted); font-size: max(14px, calc(24 * var(--u))); font-weight: 600; }
+/* A person's tile in their colour: dark letters on it, as on the avatar. */
+.big .home-poster:not(.empty) { position: relative; overflow: hidden; gap: calc(6 * var(--u)); background: var(--tone); color: var(--ink); }
+.home-poster:not(.empty) .caps { color: inherit; white-space: nowrap; }
+.home-poster .num { font-size: calc(120 * var(--u)); line-height: 0.95; }
+.home-poster .num small { margin-left: 0.15em; font-size: calc(40 * var(--u)); }
+.home-poster b, .home-poster .sub { position: relative; z-index: 1; max-width: calc(100% - 220 * var(--u)); }
+.home-poster b { margin-top: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(44 * var(--u)); line-height: 1.15; }
+.home-poster .sub { font-size: max(16px, calc(26 * var(--u))); font-weight: 600; line-height: 1.2; }
+.home-poster .home-fig { --sz: calc(250 * var(--u)); position: absolute; right: calc(-6 * var(--u)); bottom: 0; border-radius: 0; background: none; font-size: calc(110 * var(--u)); }
 /* Record attempt popup: sized in u like the rest of the kiosk, never narrower than a touch target. */
 /* Record attempt (docs/UI.md): the record on the orange panel with the podium and the team, the players as tiles beside it. */
 .dialog.attempt { width: min(calc(1500 * var(--u)), calc(100vw - 32px)); padding: 0; gap: 0; display: grid; grid-template-columns: calc(640 * var(--u)) minmax(0, 1fr); overflow: hidden; border-radius: calc(36 * var(--u)); }
@@ -609,8 +556,6 @@ button.player-row.active:focus-visible { outline-color: var(--on-accent); }
 .attempt-game svg { width: calc(40 * var(--u)); height: calc(40 * var(--u)); }
 .attempt-pills { display: flex; flex-wrap: wrap; gap: calc(8 * var(--u)); }
 .attempt-pills span { padding: calc(6 * var(--u)) calc(16 * var(--u)); border-radius: var(--r-pill); background: var(--sheet); font-size: max(14px, calc(20 * var(--u))); font-weight: 700; }
-.attempt-none { margin-top: auto; min-height: calc(260 * var(--u)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(8 * var(--u)); border-radius: var(--r-tile); border: 2px dashed var(--line); color: var(--muted); font-size: max(14px, calc(22 * var(--u))); }
-.attempt-none b { color: var(--text); font-size: max(18px, calc(36 * var(--u))); }
 .attempt-rec .record-podium { margin-top: auto; gap: calc(10 * var(--u)); }
 .attempt-rec .record-podium .podium-step { background: var(--sheet); padding: calc(18 * var(--u)) calc(8 * var(--u)); gap: calc(8 * var(--u)); }
 .attempt-rec .record-podium .p1 { min-height: calc(260 * var(--u)); }
@@ -1441,7 +1386,13 @@ input[type='range'] { accent-color: var(--accent); width: 100%; }
 /* ---------- master volume in the pilot menu ---------- */
 
 /* ---------- lobby records (D6) ---------- */
-/* The phone home: one tile per minigame variant with a record; the kiosk has its own mosaic (.rec-board). */
+/* The phone home: one tile per minigame variant with a record; the kiosk shows the newest one (.home-rec). */
+.opt { white-space: nowrap; }
+.rec-g { display: flex; align-items: center; gap: 0.4em; min-width: 0; color: var(--muted); }
+.rec-g b { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rec-g svg { flex: none; width: 1.25em; height: 1.25em; }
+.record-tile .who { display: flex; align-items: center; min-width: 0; color: var(--text); font-weight: 700; }
+.record-tile .who b { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lobby-records { display: flex; flex-direction: column; gap: 8px; }
 .lobby-records .caps { font-size: 12px; }
 .lobby-records .record-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }

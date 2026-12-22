@@ -122,9 +122,6 @@
 
 /* Records */
 .catalog-records { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 12px; }
-.catalog-records.scoreboard { --u: .55px; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
-.catalog-records.scoreboard .rec-tile { height: 240px; }
-.catalog-records.scoreboard .rec-tile.empty { grid-area: auto; align-items: center; }
 
 /* New match */
 .catalog-steps { overflow-x: auto; }

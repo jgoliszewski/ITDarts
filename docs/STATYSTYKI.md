@@ -222,7 +222,7 @@ Postanowienia z grillingu z 2026-12-21 (sesja, bez issue), pierwszy krok przeró
 
 Postanowienia z grillingu z 2026-12-21 (sesja, bez issue).
 
-- **Wejście:** stuknięcie wiersza w „Recent matches” na profilu gracza, w każdej grze. Na razie tylko stamtąd (bez karty „Last match” w lobby).
+- **Wejście:** stuknięcie wiersza w „Recent matches” na profilu gracza, w każdej grze. Na razie tylko stamtąd (karta „Last match” w lobby tam nie prowadzi).
 - **Gdzie:** osobna strona `/stats/:id/match/:matchId`, tylko na urządzeniu, które ją otworzyło. Lobby, TV i Pilot nic o niej nie wiedzą, więc przeglądanie historii nikomu nie przerywa gry. „Back” wraca do profilu. Otworzyć może każdy, kto widzi `/stats`.
 - **Treść:** to samo co Podsumowanie meczu po meczu: nagłówek (kicker, zwycięzca, wynik), w drużynach tabela drużyn, tabela graczy obok siebie (solo: kafelki) i heatmapa. Nad tym data i opis gry. Bez przycisków Rematch, New match i Back to lobby. Układ jak Podsumowanie na telefonie (wszystko pod sobą), na każdym ekranie.
 - **Tylko zapisane dane,** bez odtwarzania meczu (patrz „Skąd są liczby”):
@@ -297,6 +297,7 @@ Mała sekcja „Fun facts” na dole profilu: **Darts** (liczba rzuconych lotek;
     - **Newest record:** najnowszy rekord ustanowiony w tym miesiącu;
     - **Most matches:** gracz z największą liczbą meczów w tym miesiącu;
     - **Hot streak:** najdłuższa seria wygranych meczów z rzędu w tym miesiącu, tylko w meczach z przeciwnikiem, od 2 wygranych.
+  - Lobby kiosku pokazuje „Form of the month” jako „Player of the month” i tę samą „Hot streak” ([UI.md](UI.md#lobby-i-qr)).
 
 ## Backup
 

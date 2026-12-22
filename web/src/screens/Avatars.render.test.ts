@@ -12,7 +12,7 @@ const players = [
 vi.mock('../net.ts', () => ({ onFx: () => () => {}, send: async () => ({ ok: true }), useSnapshot: () => ({ state: { players } }) }));
 import { cricket } from '../../../games/cricket.ts';
 import { CompareTable } from '../components/Compare.tsx';
-import { LastMatchCard, RematchButton, effectsLine } from '../components/Home.tsx';
+import { LastMatchCard, NewestRecordCard, PlayerOfMonthPoster, RematchButton, StreakPoster, WeekCard, effectsLine } from '../components/Home.tsx';
 import { HolderAvatars, ResultCard } from '../components/ResultCard.tsx';
 import { PlayerColumn } from './GameMain.tsx';
 
@@ -42,6 +42,54 @@ describe('Rematch and the last match on the main screen', () => {
     expect([...html.matchAll(/<b>([^<]+)<\/b>/g)].map(x => x[1])).toEqual(['Cy', 'Bob', 'Dee', 'Eve', 'Anna']);
     expect(html).toContain('5 players');
     expect(html).toMatch(/home-last-r  left"><span class="avatar initials left/);
+  });
+});
+
+describe('Dashboard tiles on the kiosk', () => {
+  const p = players as never;
+  const last = (o: object) => ({ id: 1, game: 'x01' as const, description: 'X01 · 501', endedAt: 0, status: 'finished' as const, checkout: null, players: roster.slice(0, 2).map((r, i) => ({ ...r, value: String(i), avg: null, winner: i === 1, left: false })), ...o }) as never;
+
+  it('puts Rematch on the last match, except on the phone and after a tournament match', () => {
+    const html = (o: object, onRematch?: () => void) => renderToStaticMarkup(createElement(LastMatchCard, { last: last(o), players: p, onRematch }));
+    expect(html({}, () => {})).toContain('Rematch</button>');
+    expect(html({ teams: [[0], [1]] }, () => {})).toContain('Rematch</button>');
+    expect(html({})).not.toContain('Rematch');
+    expect(html({ tournament: { id: 1 } }, () => {})).not.toContain('Rematch');
+  });
+
+  it('shows the newest record with its runner-up, and a hint without any', () => {
+    const rec = (at: number, who: string, chase: object[]) => ({ key: who, game: 'atc', title: 'ATC', sub: 'Any', label: 'ATC · Any', value: '24 darts', who, at, chase, options: {}, coop: false, minPlayers: 1, maxPlayers: 1 });
+    const render = (records: object[] | undefined) => renderToStaticMarkup(createElement(NewestRecordCard, { records: records as never, onPick: () => {} }));
+    const html = render([rec(1, 'Anna', []), rec(2, 'Bob', [{ who: 'Cy', value: '27 darts' }])]);
+    expect(html).toContain('<b>Bob</b>');
+    expect(html).toContain('2nd: Cy 27 · Tap to beat it');
+    expect(render([rec(1, 'Anna', [])])).not.toContain('2nd');
+    expect(render([])).toContain('No records yet');
+    expect(render(undefined)).not.toContain('No records yet');
+  });
+
+  it('names the month only while last month\'s winner stays, and shows the change', () => {
+    const now = new Date();
+    const render = (back: number, change: number | null) => renderToStaticMarkup(createElement(PlayerOfMonthPoster, { best: { id: 1, avg: 58.44, matches: 3, month: new Date(now.getFullYear(), now.getMonth() - back, 1).getTime(), change }, players: p }));
+    expect(render(0, 4.3)).toContain('Player of the month</span>');
+    expect(render(0, 4.3)).toContain('3 matches · ↑ 4.3');
+    expect(render(0, -1)).toContain('↓ 1.0');
+    expect(render(0, null)).toContain('3 matches</span>');
+    expect(render(1, null)).toContain(`Player of the month · ${new Date(now.getFullYear(), now.getMonth() - 1, 1).toLocaleDateString('en-GB', { month: 'long' })}`);
+    expect(tones(render(0, null))[0]).toBe('#E0325F');
+  });
+
+  it('says how to get on an empty tile, but not while it loads', () => {
+    const render = (streak: null | undefined) => renderToStaticMarkup(createElement(StreakPoster, { streak, players: p }));
+    expect(render(null)).toContain('Win 2 matches in a row');
+    expect(render(undefined)).not.toContain('Win 2');
+  });
+
+  it('scales the bars to the busiest day and adds the matches up', () => {
+    const html = renderToStaticMarkup(createElement(WeekCard, { week: [0, 0, 4, 0, 0, 2, 1].map((matches, i) => ({ at: i * 86_400_000, matches })) }));
+    expect([...html.matchAll(/height:(\d+)%/g)].map(x => x[1])).toEqual(['0', '0', '100', '0', '0', '50', '25']);
+    expect(html).toContain('7 matches');
+    expect(html.match(/class="now"/g)).toHaveLength(1);
   });
 });
 

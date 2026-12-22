@@ -1,14 +1,16 @@
-// The main screen's parts (docs/UI.md, Lobby i QR, H1): Rematch with the lineup's avatars, the last match, and the Players
-// and Effects tiles. The kiosk's lobby and the phone pilot's home use the same parts; `.big` scales them to the TV.
-import type { ClientState, MatchSummary } from '../../../server/protocol.ts';
+// The main screen's parts (docs/UI.md, Lobby i QR): the kiosk's dashboard tiles and what the phone pilot's home shares with
+// them; `.big` scales them to the TV.
+import type { CSSProperties } from 'react';
+import type { ClientState, HomeHighlights, LobbyRecord, MatchSummary } from '../../../server/protocol.ts';
 import { facesOf, rematchLine } from '../match.ts';
 import { readyAll } from '../tournaments.ts';
-import { splitValue } from '../records.ts';
+import { newestRecord, splitValue } from '../records.ts';
 import { ago } from '../util.ts';
-import { t, tn } from '../i18n.ts';
-import { Avatar } from './Avatar.tsx';
+import { dateLocale, t, tn } from '../i18n.ts';
+import { Avatar, NO_COLOR } from './Avatar.tsx';
 import { GameIcon } from './GameIcon.tsx';
 import { Icon } from './primitives.tsx';
+import { HolderAvatars } from './ResultCard.tsx';
 import { teamName } from '../../../games/teams.ts';
 
 /** Avatars in a row, overlapping; past `max` a “+N”. */
@@ -40,11 +42,12 @@ export function NewMatchButton({ onClick }: { onClick: () => void }) {
 /**
  * The last match: game, when, and every player with avatar, average and result; the winner bright, the rest dimmed.
  * Winners first, a removed player last. On the TV the rows that do not fit the column are left out whole (they wrap
- * into a hidden column), so the game line says how many played.
+ * into a hidden column), so the game line says how many played. With `onRematch` (the kiosk) Rematch is on the card, except
+ * after a tournament match: the next one comes from the bracket or the table.
  */
-export function LastMatchCard({ last, players }: { last: MatchSummary | null; players: ClientState['players'] }) {
+export function LastMatchCard({ last, players, onRematch }: { last: MatchSummary | null; players: ClientState['players']; onRematch?: () => void }) {
   if (!last) return <section className="home-card home-last empty"><span className="caps">{t('Last match')}</span><p>{t('The first match shows up here, with its winner and averages.')}</p></section>;
-  if (last.teams) return <LastTeamMatch last={last} teams={last.teams} players={players} />;
+  if (last.teams) return <LastTeamMatch last={last} teams={last.teams} players={players} onRematch={onRematch} />;
   const faces = facesOf(last.players, players);
   const solo = last.players.length === 1;
   const order = last.players.map((_, i) => i).sort((a, b) => Number(last.players[b].winner) - Number(last.players[a].winner) || Number(last.players[a].left) - Number(last.players[b].left));
@@ -66,12 +69,13 @@ export function LastMatchCard({ last, players }: { last: MatchSummary | null; pl
           );
         })}
       </div>
+      {onRematch && !last.tournament && <button className="btn home-again" onClick={onRematch}>{Icon.restart()}{t('Rematch')}</button>}
     </section>
   );
 }
 
 /** A team match (docs/DRUZYNY.md#historia-i-lobby): a row per team, its players' avatars and name, the winners first. */
-function LastTeamMatch({ last, teams, players }: { last: MatchSummary; teams: number[][]; players: ClientState['players'] }) {
+function LastTeamMatch({ last, teams, players, onRematch }: { last: MatchSummary; teams: number[][]; players: ClientState['players']; onRematch?: () => void }) {
   const won = (ps: number[]) => ps.some(p => last.players[p].winner);
   const order = teams.map((_, s) => s).sort((a, b) => Number(won(teams[b])) - Number(won(teams[a])));
   return (
@@ -91,6 +95,7 @@ function LastTeamMatch({ last, teams, players }: { last: MatchSummary; teams: nu
           );
         })}
       </div>
+      {onRematch && !last.tournament && <button className="btn home-again" onClick={onRematch}>{Icon.restart()}{t('Rematch')}</button>}
     </section>
   );
 }
@@ -130,10 +135,6 @@ export function EffectsTile({ fx }: { fx: ClientState['effects'] }) {
 }
 
 /**
- * Active tournaments (docs/TURNIEJE.md, Ekrany): the first `max` ready matches with Start, the way to all tournaments and,
- * on the Pilot, to a new one. Without a ready match each tournament opens its page (a League tie waits there).
- */
-/**
  * Always on the home screen (docs/TURNIEJE.md, Ekrany): the whole card opens the Tournaments list, where a tournament
  * is created and its matches started. The card only tells what is on, no shortcut to a match.
  */
@@ -156,4 +157,75 @@ export function TournamentsCard({ s, max, onOpen }: { s: ClientState; max: numbe
         })}
     </button>
   );
+}
+
+/** The newest office record of a minigame, whoever set it; a tap opens Record attempt. Undefined while it loads. */
+export function NewestRecordCard({ records, onPick }: { records: LobbyRecord[] | undefined; onPick: (r: LobbyRecord) => void }) {
+  const r = newestRecord(records ?? []);
+  if (!r) return <section className="home-card home-rec empty"><span className="caps">{t('Newest record')}</span>{records && <p>{t('No records yet')} · {t('Play a minigame to set one')}</p>}</section>;
+  const [num, unit] = splitValue(r.value);
+  const next = r.chase[0];
+  return (
+    <button className="home-card home-rec" onClick={() => onPick(r)} aria-label={t('Record attempt: {label}, record {value} by {who}', { label: r.label, value: r.value, who: r.who })}>
+      <span className="home-card-h"><span className="caps">{t('Newest record')}</span><span className="muted">{ago(r.at)}</span></span>
+      <span className="home-last-g"><span className="home-gi"><GameIcon game={r.game} stroke={1.6} /></span><span>{[r.title, r.sub].filter(Boolean).join(' · ')}</span></span>
+      <span className="home-rec-v">
+        <span className="num">{num}{unit && <small>{unit}</small>}</span>
+        <span className="who" title={r.who}><HolderAvatars who={r.who} max={3} /><b>{r.who}</b></span>
+      </span>
+      <small className="muted">{next && `${t('2nd: {who} {value}', { who: next.who, value: splitValue(next.value)[0] })} · `}{t('Tap to beat it')}</small>
+    </button>
+  );
+}
+
+/** Matches on each of the last 7 days as bars, today in orange. */
+export function WeekCard({ week }: { week: HomeHighlights['week'] | undefined }) {
+  const total = week?.reduce((n, d) => n + d.matches, 0) ?? 0;
+  const max = Math.max(1, ...(week ?? []).map(d => d.matches));
+  return (
+    <section className="home-card home-week">
+      <div className="home-card-h"><span className="caps">{t('Last 7 days')}</span>{week && <span className="muted">{tn(total, '{n} match', '{n} matches')}</span>}</div>
+      <div className="home-bars">
+        {week?.map((d, i) => (
+          <span key={d.at} className={i === week.length - 1 ? 'now' : ''}>
+            <b className="num">{d.matches || ''}</b>
+            <i style={{ height: `${(d.matches / max) * 100}%` }} />
+            <small>{new Date(d.at).toLocaleDateString(dateLocale(), { weekday: 'short' }).replace('.', '')}</small>
+          </span>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+const monthName = (at: number) => new Date(at).toLocaleDateString(dateLocale(), { month: 'long' });
+
+/** A person and their number on a tile in their colour. Without anyone yet a plain tile that says how to get there. */
+function Poster({ label, id, players, value, unit, sub, empty }: { label: string; id: number | undefined; players: ClientState['players']; value: string; unit?: string; sub: string; empty: string | null }) {
+  const p = players.find(x => x.id === id);
+  if (!p) return <section className="home-card home-poster empty"><span className="caps">{label}</span>{empty && <p>{empty}</p>}</section>;
+  const [face] = facesOf([{ playerId: p.id, name: p.name }], players);
+  return (
+    <section className="home-card home-poster" style={{ '--tone': face.color ?? NO_COLOR } as CSSProperties}>
+      <span className="caps">{label}</span>
+      <span className="num">{value}{unit && <small>{unit}</small>}</span>
+      <b title={p.name}>{p.name}</b>
+      <span className="sub">{sub}</span>
+      <Avatar a={face} name={p.name} className="home-fig" decorative />
+    </section>
+  );
+}
+
+/** The longest run of wins this month. */
+export function StreakPoster({ streak, players }: { streak: HomeHighlights['streak'] | undefined; players: ClientState['players'] }) {
+  return <Poster label={t('Hot streak')} id={streak?.id} players={players} value={String(streak?.wins)} sub={`${tn(streak?.wins ?? 0, 'wins in a row', 'wins in a row')}, ${monthName(Date.now())}`}
+    empty={streak === undefined ? null : t('Win 2 matches in a row to get here')} />;
+}
+
+/** The best X01 average of the month; last month's winner, with the month named, until someone has 3 matches in this one. */
+export function PlayerOfMonthPoster({ best, players }: { best: HomeHighlights['player'] | undefined; players: ClientState['players'] }) {
+  const past = best && new Date(best.month).getMonth() !== new Date().getMonth();
+  const change = best?.change ? ` · ${best.change > 0 ? '↑' : '↓'} ${Math.abs(best.change).toFixed(1)}` : '';
+  return <Poster label={t('Player of the month') + (past ? ` · ${monthName(best.month)}` : '')} id={best?.id} players={players} value={(best?.avg ?? 0).toFixed(1)} unit={t('avg')}
+    sub={tn(best?.matches ?? 0, '{n} match', '{n} matches') + change} empty={best === undefined ? null : t('Play 3 X01 matches this month to get here')} />;
 }

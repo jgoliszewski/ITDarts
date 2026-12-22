@@ -1,4 +1,4 @@
-// Catalog tab: the office records outside the game: the lobby's tiles and the records modal.
+// Catalog tab: the office records outside the game: the phone home's tiles and the records modal.
 import { useState } from 'react';
 import type { LobbyRecord, RecordResult } from '../../../server/protocol.ts';
 import { Button } from '../components/controls.tsx';
@@ -6,8 +6,7 @@ import { toast } from '../components/primitives.tsx';
 import { RecordsModal } from '../components/RecordPills.tsx';
 import { NoRecords, RecordTile } from '../components/RecordTile.tsx';
 import { shortDate } from '../util.ts';
-import type { Layout } from './shared.tsx';
-import { CatalogCard, DAY, LayoutSwitch } from './shared.tsx';
+import { CatalogCard, DAY } from './shared.tsx';
 
 const record = (r: Pick<LobbyRecord, 'game' | 'title' | 'sub' | 'value' | 'who' | 'chase'>): LobbyRecord =>
   ({ ...r, key: `${r.game}:${r.sub}`, label: `${r.title} · ${r.sub}`, at: Date.now() - 9 * DAY, options: {}, coop: false, minPlayers: 1, maxPlayers: 1 });
@@ -22,19 +21,17 @@ const tileExamples: [string, LobbyRecord][] = [
 ];
 
 function RecordTiles() {
-  const [layout, setLayout] = useState<Layout>('scoreboard');
-  const pick = (r: LobbyRecord) => toast({ text: layout === 'pilot' ? `New match: ${r.label}.` : `Record attempt: ${r.label}.` });
+  const pick = (r: LobbyRecord) => toast({ text: `New match: ${r.label}.` });
   return (
-    <CatalogCard title="Record tiles" wide note="The kiosk lobby pages them 4 × 2 with the chase; the phone lists them under game headings.">
-      <LayoutSwitch label="Record tile layout" value={layout} onChange={setLayout} />
-      <div className={`catalog-records catalog-kiosk ${layout}`}>
+    <CatalogCard title="Record tiles" wide note="The phone home lists them game by game.">
+      <div className="catalog-records">
         {tileExamples.map(([title, r]) => (
           <div className="catalog-tile-example" key={title}>
             <span>{title}</span>
-            <RecordTile r={r} layout={layout} onPick={pick} />
+            <RecordTile r={r} onPick={pick} />
           </div>
         ))}
-        <div className="catalog-tile-example"><span>No records</span><NoRecords layout={layout} /></div>
+        <div className="catalog-tile-example"><span>No records</span><NoRecords /></div>
       </div>
     </CatalogCard>
   );

@@ -484,6 +484,33 @@ describe('this month', () => {
     saveX01([B()], throws(NOW - DAY, 'T20', 'T20', 'T20'), 1, { ...OPTS, startScore: 301 }, 'ended');
     expect(stats.month().record).toMatchObject({ who: 'Bob', label: 'Highest visit', value: '180' });
   });
+
+  it('names the player of the month with their matches, the change against last month and none without 3 matches then', () => {
+    for (const d of [1, 2, 3]) saveX01([A(), B()], sixty(d), d, OPTS, 'ended');
+    const month = new Date(1972, 8, 1).getTime();
+    for (const d of [30, 31]) saveX01([A(), B()], sixty(d, 'S10'), d, OPTS, 'ended');
+    expect(stats.home().player).toEqual({ id: anna, avg: 60, matches: 3, month, change: null });
+    saveX01([A(), B()], sixty(32, 'S10'), 32, OPTS, 'ended');
+    for (const d of [33, 34, 35]) saveX01([B(), A()], sixty(d), d, OPTS, 'ended'); // better last month: not whom Anna is measured against
+    expect(stats.home().player).toEqual({ id: anna, avg: 60, matches: 3, month, change: 30 });
+  });
+
+  it('keeps last month\'s winner until someone has 3 X01 matches this month', () => {
+    expect(stats.home().player).toBeNull();
+    for (const d of [30, 31, 32]) saveX01([A(), B()], sixty(d), d, OPTS, 'ended');
+    for (const d of [1, 2]) saveX01([B(), A()], sixty(d), d, OPTS, 'ended');
+    expect(stats.home().player).toMatchObject({ id: anna, month: new Date(1972, 7, 1).getTime() });
+    saveX01([B(), A()], sixty(3), 3, OPTS, 'ended');
+    expect(stats.home().player).toMatchObject({ id: bob, month: new Date(1972, 8, 1).getTime() });
+  });
+
+  it('counts the matches of the last 7 calendar days, today last', () => {
+    duel(0, 0); duel(1, 0); duel(1, 1); duel(6, 0); duel(7, 0);
+    const { week } = stats.home();
+    expect(week.map(d => d.matches)).toEqual([1, 0, 0, 0, 0, 2, 1]);
+    const today = new Date(NOW);
+    expect(week[6].at).toBe(new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime());
+  });
 });
 
 // D6 (ui-overhaul DECISIONS.md): the lobby shows the office record of every minigame variant played, with the options
@@ -540,80 +567,15 @@ describe('lobby records: order, chase, players', () => {
       winners: [], sets: [], legs: [], variant, scores, stats: roster.map(() => ({})),
     } as SaveMatch);
   const C = () => ({ playerId: cy, name: 'Cy' });
-  /** Ten ATC and Shanghai variants: the shanghai ones differ by rounds (3..10), so each gets its own key. */
-  const shanghai = (rounds: number, times: number, daysAgo: number) => {
-    for (let i = 0; i < times; i++) save('shanghai', { rounds }, `shanghai:solo:${rounds}`, [A()], [50 + i], daysAgo);
-  };
-
-  it('sorts by matches in the last 30 days, most first', () => {
-    shanghai(3, 1, 2); shanghai(4, 3, 10); shanghai(5, 2, 29);
-    expect(stats.lobbyTop().map(r => r.key)).toEqual(['shanghai:solo:4', 'shanghai:solo:5', 'shanghai:solo:3']);
-  });
-
-  it('fills up with the most played of all time when fewer than 8 were played lately', () => {
-    shanghai(3, 1, 5); shanghai(4, 4, 90); shanghai(5, 2, 40); shanghai(6, 2, 200);
-    // Recent first (3), then by all-time count (4: 4, then 5 and 6: 2 each, by label).
-    expect(stats.lobbyTop().map(r => r.key)).toEqual(['shanghai:solo:3', 'shanghai:solo:4', 'shanghai:solo:5', 'shanghai:solo:6']);
-  });
-
-  it('puts the busier of two variants without recent matches first, whatever their labels', () => {
-    shanghai(4, 2, 90); shanghai(6, 3, 100);
-    expect(stats.lobbyTop().map(r => r.key)).toEqual(['shanghai:solo:6', 'shanghai:solo:4']);
-  });
-
-  it('ranks a recent variant above a busier old one, and breaks ties by label', () => {
-    shanghai(7, 1, 1); shanghai(8, 1, 1); shanghai(9, 5, 100);
-    expect(stats.lobbyTop().map(r => r.key)).toEqual(['shanghai:solo:7', 'shanghai:solo:8', 'shanghai:solo:9']);
-  });
-
-  it('keeps every variant with a record, none is cut', () => {
-    for (let r = 3; r <= 12; r++) shanghai(r, 1, 3);
-    expect(stats.lobbyTop()).toHaveLength(10);
-    expect(stats.lobbyRecords()).toHaveLength(10);
-  });
-
-  it('groups the variants by game and orders the games by their matches in the last 30 days', () => {
-    // ATC: 3 recent matches over two variants; Shanghai: 4 recent in one; Full Board: only old ones, but many.
-    save('atc', { target: 'any', skips: true }, 'atc:any:skips', [A()], [30], 2);
-    save('atc', { target: 'any', skips: false }, 'atc:any:noskips', [A()], [30], 3);
-    save('atc', { target: 'any', skips: false }, 'atc:any:noskips', [B()], [31], 4);
-    shanghai(4, 4, 5);
-    for (let i = 0; i < 6; i++) save('fullboard', { target: 'any' }, 'fullboard:any', [A()], [40 + i], 100);
-    // Shanghai (4 recent) before ATC (3), the old Full Board last; within ATC the busier variant first.
-    expect(stats.lobbyTop().map(r => r.key)).toEqual(['shanghai:solo:4', 'atc:any:noskips', 'atc:any:skips', 'fullboard:any']);
-  });
-
-  it('keeps a game together although another game has a variant in between by popularity', () => {
-    // ATC's busiest variant (3) beats Shanghai's (2), but Shanghai has more matches in all; the game total decides.
-    save('atc', { target: 'any', skips: true }, 'atc:any:skips', [A()], [30], 2);
-    save('atc', { target: 'any', skips: true }, 'atc:any:skips', [B()], [31], 2);
-    save('atc', { target: 'any', skips: true }, 'atc:any:skips', [B()], [32], 2);
-    shanghai(4, 2, 3); shanghai(5, 2, 3);
-    expect(stats.lobbyTop().map(r => r.game)).toEqual(['shanghai', 'shanghai', 'atc']);
-  });
-
-  it('breaks a tie between games by matches of all time, then by name', () => {
-    save('atc', { target: 'any', skips: true }, 'atc:any:skips', [A()], [30], 100);
-    shanghai(4, 2, 100);
-    for (let i = 0; i < 2; i++) save('fullboard', { target: 'any' }, 'fullboard:any', [A()], [40 + i], 100);
-    // None recent; Shanghai and Full Board have 2 each, ATC 1. Around the Clock < Full Board < Shanghai only by name, so Full Board first.
-    expect(stats.lobbyTop().map(r => r.game)).toEqual(['fullboard', 'shanghai', 'atc']);
-  });
 
   it('names the game and gives the options without it', () => {
     save('atc', { target: 'any', order: 'clockwise', skips: true }, 'atc:any:skips', [A()], [24], 1);
     save('121', { visits: 3, refill: true }, '121:v3:refill:coop', [A(), B()], [140, 140], 1);
     save('cricket', {}, 'cricket:solo', [A()], [50], 1);
-    const by = Object.fromEntries(stats.lobbyTop().map(r => [r.game, r]));
+    const by = Object.fromEntries(stats.lobbyRecords().map(r => [r.game, r]));
     expect(by.atc).toMatchObject({ title: 'ATC', sub: 'Any · Skips · Clockwise', label: 'ATC · Any · Skips · Clockwise' });
     expect(by['121']).toMatchObject({ title: '121', sub: '3 visits · Refill lives · Co-op' });
     expect(by.cricket).toMatchObject({ title: 'Cricket', sub: 'Solo' });
-  });
-
-  it('counts only the last 30 days as recent, the 30th day included', () => {
-    shanghai(3, 3, 31); shanghai(4, 1, 30); shanghai(5, 1, 29);
-    // 4 and 5 are recent (one match each, label breaks the tie); 3 has more matches overall but none lately.
-    expect(stats.lobbyTop().map(r => r.key)).toEqual(['shanghai:solo:4', 'shanghai:solo:5', 'shanghai:solo:3']);
   });
 
   it('chases with the 2nd and 3rd place, fewer when there are fewer results', () => {
@@ -637,7 +599,7 @@ describe('lobby records: order, chase, players', () => {
     expect(stats.lobbyRecords()[0]).toMatchObject({ who: 'Anna', value: '90 points' });
     expect(stats.lobbyRecords()[0].chase).toEqual([{ who: 'Bob', value: '70 points' }]);
     save('shanghai', { rounds: 7 }, 'shanghai:solo:7', [C()], [65], 1);
-    expect(stats.lobbyTop()[0].chase).toEqual([{ who: 'Bob', value: '70 points' }, { who: 'Cy', value: '65 points' }]);
+    expect(stats.lobbyRecords()[0].chase).toEqual([{ who: 'Bob', value: '70 points' }, { who: 'Cy', value: '65 points' }]);
   });
 
   it('chases lineups in co-op: the same lineup twice is one place', () => {

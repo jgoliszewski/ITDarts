@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { LobbyRecord, RecordInfo, RecordResult, RosterEntry } from '../../server/protocol.ts';
-import { recordPodium, ladderMarks, modalRows, ownRecord, recordPills, splitValue, attemptHint, attemptReady, togglePick, attemptCommand, mosaicLayout, gameTable, variantRow, emptyVariant, isEmptyVariant } from './records.ts';
+import { recordPodium, ladderMarks, modalRows, ownRecord, recordPills, splitValue, attemptHint, attemptReady, togglePick, attemptCommand, newestRecord } from './records.ts';
 
 const res = (raw: number, place: number, by = 'X', at = 0): RecordResult => ({ raw, value: `${raw} darts`, by, at, place });
 const info = (o: Partial<RecordInfo> = {}): RecordInfo => ({
@@ -231,73 +231,11 @@ describe('record attempt command', () => {
   });
 });
 
+describe('newest record', () => {
+  const rec = (key: string, at: number) => ({ key, at }) as LobbyRecord;
 
-const rec = (o: Partial<LobbyRecord> = {}): LobbyRecord => ({
-  game: '121', key: 'k', label: '121', title: '121', sub: '', value: '133', who: 'Kuba', at: 0,
-  options: {}, chase: [], coop: false, minPlayers: 1, maxPlayers: 1, ...o,
-});
-
-describe('records mosaic', () => {
-  const show = (n: number) => { const l = mosaicLayout(n); return `${l.cols}x${l.rows} ${l.spans.filter(Boolean).join('+')}`; };
-
-  it('puts 1 or 2 games side by side', () => {
-    expect([0, 1, 2].map(show)).toEqual(['1x1 ', '1x1 ', '2x1 ']);
-  });
-
-  it('gives the most played game 2×2 and the next two columns, in the layout with the fewest holes', () => {
-    expect([3, 4, 5, 6, 7, 8, 9].map(show)).toEqual(['4x2 big+wide', '4x2 big+wide', '4x2 big', '4x3 big+wide', '4x3 big+wide', '4x3 big+wide', '4x3 big']);
-  });
-
-  it('drops the big tiles before it adds a fourth row', () => {
-    expect([10, 11, 12].map(show)).toEqual(['4x3 ', '4x3 ', '4x3 ']);
-  });
-
-  it('adds rows only when 3 do not hold all games', () => {
-    expect(show(13)).toBe('4x4 big');
-    expect(show(17)).toBe('4x5 big');
-  });
-});
-
-describe('records of an open game', () => {
-  const v = (sub: string, coop = false) => rec({ key: `${sub}:${coop}`, sub: coop ? `${sub} · Co-op` : sub, coop });
-
-  it('makes a row per set of options and a Solo and a Co-op column, a missing record null', () => {
-    const t = gameTable([v('4 visits · Refill lives'), v('4 visits · Refill lives', true), v('3 visits · No refill')]);
-    expect(t.cols).toEqual([false, true]);
-    expect(t.rows.map(r => [r.label, ...r.cells.map(c => c?.key ?? null)])).toEqual([
-      ['4 visits · Refill lives', '4 visits · Refill lives:false', '4 visits · Refill lives:true'],
-      ['3 visits · No refill', '3 visits · No refill:false', null],
-    ]);
-  });
-
-  it('has only the Solo column for a game without co-op records', () => {
-    expect(gameTable([v('40 targets'), v('10 targets')]).cols).toEqual([false]);
-  });
-
-  it('keeps the Co-op word of a solo record, as Cricket\'s Solo stays', () => {
-    expect(variantRow(rec({ sub: 'Solo · Random' }))).toBe('Solo · Random');
-    expect(variantRow(rec({ sub: 'Any · Co-op', coop: true }))).toBe('Any');
-  });
-});
-
-describe('a cell without a record', () => {
-  const solo = rec({ key: 'v4', sub: '4 visits · Refill lives', options: { visits: 4, coop: false }, chase: [{ who: 'Ola', value: '120' }] });
-
-  it('is the record next to it played co-op, nobody on it', () => {
-    const r = emptyVariant(solo, true, 8);
-    expect(r).toMatchObject({ sub: '4 visits · Refill lives · Co-op', coop: true, minPlayers: 2, maxPlayers: 8, who: '', chase: [], options: { visits: 4, coop: true } });
-    expect(isEmptyVariant(r)).toBe(true);
-    expect(isEmptyVariant(solo)).toBe(false);
-    expect(r.key).not.toBe(solo.key);
-  });
-
-  it('is the co-op record played solo, without “Co-op” in its options', () => {
-    const r = emptyVariant(rec({ sub: '3 visits · Co-op', options: { visits: 3, coop: true }, coop: true, minPlayers: 2, maxPlayers: 8 }), false, 8);
-    expect(r).toMatchObject({ sub: '3 visits', coop: false, minPlayers: 1, maxPlayers: 1, options: { visits: 3, coop: false } });
-  });
-
-  it('starts an attempt with those options', () => {
-    expect(attemptCommand(emptyVariant(solo, false, 8), [1], [{ id: 1, name: 'Ola' }])?.options).toEqual({ visits: 4, coop: false });
-    expect(attemptCommand(emptyVariant(solo, true, 8), [1, 2], [{ id: 1, name: 'Ola' }, { id: 2, name: 'Ewa' }])?.options).toEqual({ visits: 4, coop: true });
+  it('is the one set last, wherever it is on the list, and null without records', () => {
+    expect(newestRecord([rec('a', 2), rec('b', 5), rec('c', 3)])?.key).toBe('b');
+    expect(newestRecord([])).toBeNull();
   });
 });

@@ -205,57 +205,8 @@ export function groupByGame(records: LobbyRecord[]): Map<GameId, LobbyRecord[]> 
   return games;
 }
 
-/** Where a game's tile sits on the kiosk mosaic: 2×2, two columns wide, or one cell. */
-export type MosaicSpan = 'big' | 'wide' | null;
-
-/**
- * The kiosk's mosaic of games (docs/UI.md, Lobby i QR): one tile per game, in the order of the list (most played first).
- * Up to 2 games side by side; from 3 a grid of 4 columns where the first game may take 2×2 and the second two columns.
- * Of those layouts the one with the fewest empty cells wins, then the one with bigger tiles; at least 2 rows, and more
- * than 3 only when no layout fits 3.
- */
-export function mosaicLayout(n: number): { cols: number; rows: number; spans: MosaicSpan[] } {
-  if (n <= 2) return { cols: Math.max(1, n), rows: 1, spans: Array(n).fill(null) };
-  const fits = ([['big', 'wide'], ['big'], []] as MosaicSpan[][]).map(head => {
-    const spans = [...head, ...Array(n - head.length).fill(null)];
-    const cells = spans.reduce((c, s) => c + (s === 'big' ? 4 : s === 'wide' ? 2 : 1), 0);
-    const rows = Math.max(2, Math.ceil(cells / 4));
-    return { cols: 4, rows, spans, holes: rows * 4 - cells };
-  });
-  const pool = fits.some(f => f.rows <= 3) ? fits.filter(f => f.rows <= 3) : fits;
-  const { cols, rows, spans } = pool.reduce((a, b) => (b.holes < a.holes ? b : a));
-  return { cols, rows, spans };
-}
-
-/** The options of a record without the Co-op its column already says; '' for a game's only variant. */
-export const variantRow = (r: Pick<LobbyRecord, 'sub' | 'coop'>) => (r.coop ? r.sub.split(' · ').filter(s => s !== 'Co-op').join(' · ') : r.sub);
-
-/**
- * A game opened from the mosaic: a row per set of options (in the order of the list), a column for Solo and one for Co-op,
- * each only when the game has such records. A cell without a record is null.
- */
-export function gameTable(items: LobbyRecord[]): { cols: boolean[]; rows: { label: string; cells: (LobbyRecord | null)[] }[] } {
-  const cols = [false, true].filter(coop => items.some(r => r.coop === coop));
-  const labels = [...new Set(items.map(variantRow))];
-  return { cols, rows: labels.map(label => ({ label, cells: cols.map(coop => items.find(r => r.coop === coop && variantRow(r) === label) ?? null) })) };
-}
-
-/**
- * A cell of an open game without a record yet: the options of the record next to it, played the other way (solo or
- * co-op), nobody on it. A tap starts an attempt like at any record; the first result sets it.
- */
-export function emptyVariant(sibling: LobbyRecord, coop: boolean, maxPlayers: number): LobbyRecord {
-  const sub = [variantRow(sibling), ...(coop ? ['Co-op'] : [])].filter(Boolean).join(' · ');
-  const options = sibling.options && typeof sibling.options === 'object' && 'coop' in sibling.options ? { ...sibling.options, coop } : sibling.options;
-  return {
-    ...sibling, key: `${sibling.key}>${coop ? 'coop' : 'solo'}`, label: [sibling.title, sub].filter(Boolean).join(' · '), sub,
-    value: '', who: '', at: 0, options, chase: [], coop, minPlayers: coop ? 2 : 1, maxPlayers: coop ? maxPlayers : 1,
-  };
-}
-
-/** A record nobody has set yet (`emptyVariant`). */
-export const isEmptyVariant = (r: Pick<LobbyRecord, 'who'>) => r.who === '';
-
+/** The record set last: the kiosk lobby's “Newest record”. */
+export const newestRecord = (records: LobbyRecord[]): LobbyRecord | null => records.reduce<LobbyRecord | null>((a, r) => (a && a.at >= r.at ? a : r), null);
 
 /** What a record attempt takes (the lobby's “Record attempt” popup): a solo record exactly one player, a co-op one two or more up to the game's limit. */
 export interface AttemptRule { coop: boolean; minPlayers: number; maxPlayers: number }

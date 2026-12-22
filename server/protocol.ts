@@ -428,6 +428,16 @@ export interface PlayerListItem {
   tournamentsWon: number;
 }
 
+/** The kiosk lobby's tiles that are not in the hub's state (docs/UI.md, Lobby i QR). */
+export interface HomeHighlights {
+  /** Player of the month: the best X01 Average with 3 or more matches this month, or last month's winner until then. */
+  player: { id: number; avg: number; matches: number; /** Its first day. */ month: number; /** Against the month before; null with fewer than 3 matches then. */ change: number | null } | null;
+  /** As in `MonthHighlights`. */
+  streak: { id: number; wins: number } | null;
+  /** Matches ended on each of the last 7 calendar days, today last; `at` is the day's midnight. */
+  week: { at: number; matches: number }[];
+}
+
 /** “This month” on Players (docs/STATYSTYKI.md, Kafle „This month”), counted from the 1st of the month; null when nobody qualifies. */
 export interface MonthHighlights {
   /** The highest X01 Average this month among players with 3 or more X01 matches. */

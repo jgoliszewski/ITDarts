@@ -31,7 +31,7 @@ Urządzenie (np. telefon), z którego gracze startują mecz i poprawiają rzuty.
 _Avoid_: kontroler, remote
 
 **Lobby**:
-Widok Ekranu wyników, gdy nie trwa mecz: rekordy biura, duże „New match” i „Rematch”, karta ostatniego meczu oraz kafle Players i Effects. Telefon-Pilot ma te same części na swoim ekranie startu.
+Widok Ekranu wyników, gdy nie trwa mecz: dashboard z „New match”, turniejami, najnowszym rekordem, ostatnim meczem (z „Rematch”), meczami z 7 dni, serią wygranych, Graczem miesiąca oraz kaflami Players i Effects. Telefon-Pilot ma na swoim ekranie startu część z nich i kafelki wszystkich rekordów.
 _Avoid_: ekran startowy, home
 
 **Awatar**:
@@ -177,7 +177,7 @@ Gracze, którzy w meczu X01 albo Cricketa mają jeden wspólny wynik i rywalizuj
 _Avoid_: para, side, skład (w tym znaczeniu)
 
 **Rekord biura**:
-Najlepszy wynik wariantu minigierki w biurze. Pokazuje go Ekran rekordu przed grą, kafelki rekordów w lobby (na kiosku stuknięcie otwiera „Record attempt”, na telefonie „New match” z tym wariantem) i tabele na `/stats`.
+Najlepszy wynik wariantu minigierki w biurze. Pokazuje go Ekran rekordu przed grą, lobby (na kiosku najnowszy rekord, stuknięcie otwiera „Record attempt”; na telefonie kafelki wszystkich, stuknięcie otwiera „New match” z tym wariantem) i tabele na `/stats`.
 _Avoid_: high score, top score
 
 **Rekord osobisty**:
@@ -189,15 +189,15 @@ Najlepszy wynik dokładnie tego składu gry wspólnej w wariancie: zbiór zareje
 _Avoid_: rekord drużyny, team record
 
 **Record attempt**:
-Okno w lobby kiosku po stuknięciu rekordu w mozaice: pokazuje rekord do pobicia i pozwala wybrać graczy (solo 1, gra wspólna 2 lub więcej, bez Gościa), a „Start” uruchamia mecz z opcjami meczu rekordu, bez Setupu.
+Okno w lobby kiosku po stuknięciu najnowszego rekordu: pokazuje rekord do pobicia i pozwala wybrać graczy (solo 1, gra wspólna 2 lub więcej, bez Gościa), a „Start” uruchamia mecz z opcjami meczu rekordu, bez Setupu.
 _Avoid_: challenge, quick start
 
 **Pościg**:
-Dwie szare linie na kafelku rekordu z 2. i 3. miejscem w okrągłej plakietce („2 Bob 28”, „3 Cy 31”), czyli to, co trzeba jeszcze pobić po rekordziście. Miejsce liczy osoby (co-op: składy), nie wyniki. W UI bez nazwy.
+Dwie szare linie na kafelku rekordu (telefon) z 2. i 3. miejscem w okrągłej plakietce („2 Bob 28”, „3 Cy 31”), czyli to, co trzeba jeszcze pobić po rekordziście. Miejsce liczy osoby (co-op: składy), nie wyniki. W UI bez nazwy.
 
-**Mozaika rekordów**:
-Lewa część lobby kiosku: jeden kafelek na grę z rekordem, najczęściej grana gra największa. Stuknięcie w grę z kilkoma wariantami otwiera **widok gry**: tabelę wariantów (wiersze opcji, kolumny Solo i Co-op) z rekordem i rekordzistą w każdej komórce.
-_Avoid_: strona rekordów, karuzela (w UI bez nazwy)
+**Gracz miesiąca**:
+Gracz z najwyższym Average X01 w bieżącym miesiącu, od 3 meczów. Zanim ktoś je zagra, kafel w lobby pokazuje zwycięzcę poprzedniego miesiąca. W UI „Player of the month”, a na `/stats` „Form of the month”.
+_Avoid_: ranking, MVP
 
 **Ekran rekordu**:
 Kilkusekundowy ekran przed startem gry z podium biura (trzy najlepsze wyniki) dla wybranego wariantu gry, a pod nim rekordami osobistymi graczy spoza podium albo rekordem składu.

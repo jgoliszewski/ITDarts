@@ -10,7 +10,7 @@ import type { ReportView } from '../games/report.ts';
 import { matchReport, walked } from '../games/report.ts';
 import type { LegRecord } from '../games/x01/engine.ts';
 import type { Removed } from '../games/turns.ts';
-import type { GameStatsResponse, GameTotals, GameWindow, H2HResponse, HeatResponse, LobbyRecord, MatchDetails, MonthHighlights, PlayerListItem, PlayerStatsResponse, RecentMatch, RecordTable, StatsWindow } from './protocol.ts';
+import type { GameStatsResponse, GameTotals, GameWindow, H2HResponse, HeatResponse, HomeHighlights, LobbyRecord, MatchDetails, MonthHighlights, PlayerListItem, PlayerStatsResponse, RecentMatch, RecordTable, StatsWindow } from './protocol.ts';
 import { resultValue } from './db.ts';
 import { matchTeams, sidesOf, teamName } from '../games/teams.ts';
 
@@ -445,39 +445,20 @@ export class Stats {
       .sort((a, b) => a.order - b.order || byLabel(a.r, b.r)).map(e => e.r);
   }
 
-  /**
-   * The kiosk's records: every variant with a record, grouped by game. Games and the variants within a game go by matches
-   * in the last 30 days, most first, then by matches of all time, then by name, so the order is stable.
-   */
-  lobbyTop(): LobbyRecord[] {
-    const played = this.playedVariants().map(p => ({ ...p, label: this.variantLabel(p.game, p.variant) }));
-    const games = new Map<GameId, { recent: number; n: number }>();
-    for (const p of played) {
-      const g = games.get(p.game) ?? { recent: 0, n: 0 };
-      games.set(p.game, { recent: g.recent + p.recent, n: g.n + p.n });
-    }
-    const popular = (a: { recent: number; n: number }, b: { recent: number; n: number }) => b.recent - a.recent || b.n - a.n;
-    played.sort((a, b) => popular(games.get(a.game)!, games.get(b.game)!) || GAMES[a.game].name.localeCompare(GAMES[b.game].name)
-      || popular(a, b) || byLabel(a, b));
-    return played.flatMap(p => this.lobbyRecord(p.game, p.variant, p.label) ?? []);
-  }
-
-  /** The variants played that have a record, with their matches in the last 30 days and in all. */
-  private playedVariants(): { game: GameId; variant: string; n: number; recent: number }[] {
-    const since = this.now() - 30 * DAY;
-    return (this.db.sql.prepare(`
-      SELECT game, variant, COUNT(*) AS n, COALESCE(SUM(ended_at >= ?), 0) AS recent FROM matches WHERE variant IS NOT NULL GROUP BY game, variant`)
-      .all(since) as { game: GameId; variant: string; n: number; recent: number }[]).filter(p => GAMES[p.game]?.record);
+  /** The variants played that have a record. */
+  private playedVariants(): { game: GameId; variant: string }[] {
+    return (this.db.sql.prepare('SELECT DISTINCT game, variant FROM matches WHERE variant IS NOT NULL').all() as { game: GameId; variant: string }[])
+      .filter(p => GAMES[p.game]?.record);
   }
 
   /** One lobby tile; the chase is the 2nd and 3rd person (co-op: lineup), not result. */
-  private lobbyRecord(game: GameId, variant: string, variantLabel = this.variantLabel(game, variant)): LobbyRecord | null {
+  private lobbyRecord(game: GameId, variant: string): LobbyRecord | null {
     const g = GAMES[game];
     const rec = g.record!;
     const [best, ...chase] = this.db.rankedRecords(variant, rec.better, 3);
     if (!best) return null;
     const options = g.normalizeOptions(JSON.parse(best.options));
-    const [title, ...rest] = [variantLabel, rec.extra?.(options)].filter(Boolean).join(' · ').split(' · ');
+    const [title, ...rest] = [this.variantLabel(game, variant), rec.extra?.(options)].filter(Boolean).join(' · ').split(' · ');
     const label = [title, ...rest].join(' · ');
     const coop = variant.endsWith(':coop');
     return {
@@ -547,15 +528,38 @@ export class Stats {
     return [...x01, ...games];
   }
 
+  /** The highest X01 Average of matches ended in [from, to) with 3 or more of them; of `player` alone when given. */
+  private bestForm(from: number, to: number, player: number | null = null): { id: number; avg: number; matches: number } | null {
+    const r = this.db.sql.prepare(`
+      SELECT v.player_id AS id, SUM(v.scored) * 3.0 / NULLIF(SUM(v.darts_count), 0) AS avg, COUNT(DISTINCT m.id) AS n
+      FROM visits v JOIN legs l ON l.id = v.leg_id JOIN matches m ON m.id = l.match_id JOIN players p ON p.id = v.player_id
+      WHERE m.game = 'x01' AND m.ended_at >= ? AND m.ended_at < ? AND p.anonymized = 0 AND (? IS NULL OR v.player_id = ?)
+      GROUP BY v.player_id HAVING n >= 3 AND avg IS NOT NULL ORDER BY avg DESC, v.player_id LIMIT 1`).get(from, to, player, player) as { id: number; avg: number; n: number } | undefined;
+    return r ? { id: r.id, avg: Math.round(r.avg * 100) / 100, matches: r.n } : null;
+  }
+
+  /** The kiosk lobby's tiles (docs/UI.md, Lobby i QR). Days and months are the server's calendar ones. */
+  home(): HomeHighlights {
+    const d = new Date(this.now());
+    const month = (back: number) => new Date(d.getFullYear(), d.getMonth() - back, 1).getTime();
+    const day = (back: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() - back).getTime();
+    // Until someone has 3 X01 matches this month, last month's winner stays.
+    const back = this.bestForm(month(0), Number.MAX_SAFE_INTEGER) ? 0 : 1;
+    const best = this.bestForm(month(back), back ? month(0) : Number.MAX_SAFE_INTEGER);
+    const before = best && this.bestForm(month(back + 1), month(back), best.id);
+    const count = this.db.sql.prepare('SELECT COUNT(*) AS n FROM matches WHERE ended_at >= ? AND ended_at < ?');
+    return {
+      player: best && { ...best, month: month(back), change: before ? Math.round((best.avg - before.avg) * 10) / 10 : null },
+      streak: this.month().streak,
+      week: [6, 5, 4, 3, 2, 1, 0].map(b => ({ at: day(b), matches: (count.get(day(b), day(b - 1)) as { n: number }).n })),
+    };
+  }
+
   /** “This month” on Players: form, newest record, most matches and hot streak since the 1st of this month. */
   month(): MonthHighlights {
     const d = new Date(this.now());
     const from = new Date(d.getFullYear(), d.getMonth(), 1).getTime();
-    const form = this.db.sql.prepare(`
-      SELECT v.player_id AS id, SUM(v.scored) * 3.0 / NULLIF(SUM(v.darts_count), 0) AS avg, COUNT(DISTINCT m.id) AS n
-      FROM visits v JOIN legs l ON l.id = v.leg_id JOIN matches m ON m.id = l.match_id JOIN players p ON p.id = v.player_id
-      WHERE m.game = 'x01' AND m.ended_at >= ? AND p.anonymized = 0
-      GROUP BY v.player_id HAVING n >= 3 AND avg IS NOT NULL ORDER BY avg DESC, v.player_id LIMIT 1`).get(from) as { id: number; avg: number } | undefined;
+    const form = this.bestForm(from, Number.MAX_SAFE_INTEGER);
     const most = this.db.sql.prepare(`
       SELECT mp.player_id AS id, COUNT(*) AS matches FROM match_players mp JOIN matches m ON m.id = mp.match_id JOIN players p ON p.id = mp.player_id
       WHERE m.ended_at >= ? AND mp.removed = 0 AND p.anonymized = 0
@@ -568,7 +572,7 @@ export class Stats {
     const streak = longestStreak(played);
     const record = this.holders().filter(h => h.at >= from).sort((a, b) => b.at - a.at)[0] ?? null;
     return {
-      form: form ? { id: form.id, avg: Math.round(form.avg * 100) / 100 } : null,
+      form: form ? { id: form.id, avg: form.avg } : null,
       record,
       most: most ? { id: most.id, matches: most.matches } : null,
       streak: streak && streak.wins >= 2 ? streak : null,

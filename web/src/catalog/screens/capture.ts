@@ -247,7 +247,7 @@ keep('lobby', 'Lobby');
 screens.unshift(screens.pop()!);
 const stats = new Stats(db);
 // The answers the lobby fetches; the catalog serves them in place of the server.
-const api = { '/api/lobby/records': stats.lobbyRecords(), '/api/lobby/records?top=1': stats.lobbyTop() };
+const api = { '/api/lobby/records': stats.lobbyRecords(), '/api/stats/home': stats.home() };
 
 hub.close();
 db.close();
